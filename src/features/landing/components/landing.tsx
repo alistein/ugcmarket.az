@@ -148,32 +148,72 @@ function Hero() {
   );
 }
 
-/** Partner logos (public/partners/, transparent PNG, 160px tall). Add a partner = add a row here. */
-/** `size` balances logos optically: wide wordmarks sit lower than compact marks. */
-const PARTNERS: { name: string; src: string; srcDark?: string; width: number; height: number; size?: string }[] = [
-  { name: "Decoliv", src: "/partners/decoliv.png", width: 743, height: 160 },
-  { name: "bir-yer", src: "/partners/bir-yer.png", srcDark: "/partners/bir-yer-dark.png", width: 601, height: 160 },
-  { name: "Rossmann", src: "/partners/rossmann.png", width: 1099, height: 160, size: "h-6 sm:h-7" },
-  { name: "Favorite", src: "/partners/favorite.png", width: 799, height: 160, size: "h-6 sm:h-7" },
-  // Horizontal lockup built from their stacked logo (G mark + name on one line) to match the row.
-  { name: "Georgian Point", src: "/partners/georgian-point.png", width: 1024, height: 160, size: "h-8 sm:h-9" },
+/**
+ * Partner logos: public/partners/<slug>.png, trimmed, transparent, 160px tall, original colors.
+ * `dark: true` → <slug>-dark.png for dark mode: black/grey parts turned light (Mercedes: only the
+ * wordmark; Changan: navy lifted toward white). Logos drawn in white (Crocus, San Tortino, Narin)
+ * are the other way round: the light file has the white parts recolored (Crocus and Narin in ink,
+ * San Tortino in its cherry), the -dark file is the original. Add a partner = add a row here.
+ * Ordered for rows of 6 on desktop.
+ */
+const PARTNERS: { name: string; slug: string; width: number; dark?: boolean; boost?: number }[] = [
+  { name: "Rossmann", slug: "rossmann", width: 1099 },
+  { name: "Mercedes-Benz", slug: "mercedes-benz", width: 277, dark: true, boost: 1.6 },
+  { name: "Decoliv", slug: "decoliv", width: 743 },
+  { name: "189 Taxi", slug: "189-taxi", width: 188, dark: true, boost: 1.3 },
+  { name: "Favorite", slug: "favorite", width: 799 },
+  { name: "Apar", slug: "apar", width: 319 },
+  { name: "Škoda", slug: "skoda", width: 758, dark: true },
+  { name: "Berg", slug: "berg", width: 290 },
+  // Horizontal lockup built from their stacked logo (G mark + name on one line).
+  { name: "Georgian Point", slug: "georgian-point", width: 1024, dark: true },
+  { name: "Div", slug: "div", width: 292, dark: true },
+  { name: "bir-yer", slug: "bir-yer", width: 601, dark: true },
+  { name: "Crocus Fitness", slug: "crocus", width: 297, dark: true },
+  { name: "Changan", slug: "changan", width: 902, dark: true },
+  { name: "San Tortino", slug: "san-tortino", width: 204, dark: true, boost: 1.3 },
+  { name: "Park Hub Baku", slug: "park-hub-baku", width: 730, dark: true },
+  { name: "Gül Təmizlik", slug: "gul-temizlik", width: 276, boost: 1.3 },
+  { name: "Chameleon Nails Studio", slug: "chameleon", width: 423, dark: true, boost: 1.5 },
+  { name: "Narin Flowers", slug: "narin-flowers", width: 367, dark: true },
 ];
+
+/**
+ * Optical balance: every logo covers about the same area, so a wide wordmark sits lower than a
+ * compact mark, capped to a 150×46 box inside a 160×56 slot. `boost` gives thin-stroke or airy
+ * logos (script, line art, marks with a lot of empty space) more area so they don't read lighter
+ * than the solid ones. Sizes are for desktop; phones scale them by 0.66.
+ */
+const LOGO_AREA = 3300;
+function logoSize(width: number, boost = 1, height = 160) {
+  const ratio = width / height;
+  let h = Math.min(46, Math.sqrt((LOGO_AREA * boost) / ratio));
+  if (h * ratio > 150) h = 150 / ratio;
+  return { w: Math.round(h * ratio), h: Math.round(h) };
+}
 
 function Partner() {
   const t = useTranslations("landing.partner");
   return (
     <section className="mx-auto max-w-6xl px-4">
-      <div className="flex flex-col items-center gap-6 border-y border-border/70 py-10">
-        <span className="text-sm text-muted-foreground">{t("label")}</span>
-        <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
-          {PARTNERS.map((p) => (
-            <span key={p.name} className="flex items-center">
-              <Image src={p.src} alt={p.name} width={p.width} height={p.height} className={cn("w-auto", p.size ?? "h-9 sm:h-10", p.srcDark && "dark:hidden")} />
-              {/* Dark-mode variant for logos with dark wordmarks. */}
-              {p.srcDark && <Image src={p.srcDark} alt={p.name} width={p.width} height={p.height} className={cn("hidden w-auto dark:block", p.size ?? "h-9 sm:h-10")} />}
-            </span>
-          ))}
-        </div>
+      <div className="flex flex-col items-center gap-10 border-y border-border/70 py-14 sm:py-16">
+        <h2 className="font-heading text-xl font-semibold tracking-[-0.025em] sm:text-2xl">{t("label")}</h2>
+        <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-8 sm:gap-x-8 sm:gap-y-10">
+          {PARTNERS.map((p) => {
+            const { w, h } = logoSize(p.width, p.boost);
+            const img = "h-[calc(var(--logo-h)*0.66)] w-[calc(var(--logo-w)*0.66)] object-contain sm:h-(--logo-h) sm:w-(--logo-w)";
+            return (
+              <li
+                key={p.slug}
+                style={{ "--logo-w": `${w}px`, "--logo-h": `${h}px` } as React.CSSProperties}
+                className="flex h-10 w-25 items-center justify-center transition-[scale] duration-200 ease-out hover:scale-[1.04] sm:h-14 sm:w-40"
+              >
+                <Image src={`/partners/${p.slug}.png`} alt={p.name} width={w} height={h} className={cn(img, p.dark && "dark:hidden")} />
+                {p.dark && <Image src={`/partners/${p.slug}-dark.png`} alt={p.name} width={w} height={h} className={cn(img, "hidden dark:block")} />}
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );
