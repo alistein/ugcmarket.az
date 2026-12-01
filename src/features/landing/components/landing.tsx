@@ -150,20 +150,20 @@ function Hero() {
 
 /**
  * Partner logos: public/partners/<slug>.png, trimmed, transparent, 160px tall, original colors.
- * `dark: true` → <slug>-dark.png for dark mode: black/grey parts turned light (Mercedes: only the
- * wordmark; Changan: navy lifted toward white). Logos drawn in white (Crocus, San Tortino, Narin)
- * are the other way round: the light file has the white parts recolored (Crocus and Narin in ink,
- * San Tortino in its cherry), the -dark file is the original. Add a partner = add a row here.
+ * `dark: true` → <slug>-dark.png for dark mode: black/grey parts turned light (Changan: navy
+ * lifted toward white). Logos drawn in white (Crocus, Narin) are the other way round: the light
+ * file has the white parts recolored in ink, the -dark file is the original. Add a partner = add a
+ * row here.
  * Ordered for rows of 6 on desktop.
  */
 const PARTNERS: { name: string; slug: string; width: number; dark?: boolean; boost?: number }[] = [
   { name: "Rossmann", slug: "rossmann", width: 1099 },
-  { name: "Mercedes-Benz", slug: "mercedes-benz", width: 277, dark: true, boost: 1.6 },
+  { name: "Lynk & Co", slug: "lynk-co", width: 1076, dark: true },
   { name: "Decoliv", slug: "decoliv", width: 743 },
   { name: "189 Taxi", slug: "189-taxi", width: 188, dark: true, boost: 1.3 },
   { name: "Favorite", slug: "favorite", width: 799 },
   { name: "Apar", slug: "apar", width: 319 },
-  { name: "Škoda", slug: "skoda", width: 758, dark: true },
+  { name: "Avatr", slug: "avatr", width: 1625, dark: true },
   { name: "Berg", slug: "berg", width: 290 },
   // Horizontal lockup built from their stacked logo (G mark + name on one line).
   { name: "Georgian Point", slug: "georgian-point", width: 1024, dark: true },
@@ -171,7 +171,7 @@ const PARTNERS: { name: string; slug: string; width: number; dark?: boolean; boo
   { name: "bir-yer", slug: "bir-yer", width: 601, dark: true },
   { name: "Crocus Fitness", slug: "crocus", width: 297, dark: true },
   { name: "Changan", slug: "changan", width: 902, dark: true },
-  { name: "San Tortino", slug: "san-tortino", width: 204, dark: true, boost: 1.3 },
+  { name: "San Tortino", slug: "san-tortino-bakery", width: 194, dark: true, boost: 1.3 },
   { name: "Park Hub Baku", slug: "park-hub-baku", width: 730, dark: true },
   { name: "Gül Təmizlik", slug: "gul-temizlik", width: 276, boost: 1.3 },
   { name: "Chameleon Nails Studio", slug: "chameleon", width: 423, dark: true, boost: 1.5 },
