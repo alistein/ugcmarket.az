@@ -10,7 +10,7 @@ pnpm install
 cp .env.example .env.local                   # fill in keys (see Database below)
 pnpm dev                                  # http://localhost:3000 → /az
 ```
-Make yourself admin: in Supabase Studio, set `profiles.role = 'admin'` for your user.
+Admins work in the separate admin app (`ugcmarket-admin`, admin.ugcmarket.az): create one there with `pnpm admin:create <email>`.
 
 **Package manager: pnpm only.** `npm install` is blocked (`devEngines`). Add packages with `pnpm add <pkg>`.
 Dependency install scripts must be approved in `pnpm-workspace.yaml` → `allowBuilds`.

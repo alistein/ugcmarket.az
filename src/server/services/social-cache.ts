@@ -29,7 +29,7 @@ async function write(kind: Kind, key: string, source: string, value: unknown) {
   const fetched_at = new Date().toISOString();
   const { error } = await createAdminClient()
     .from("social_cache")
-    .upsert({ kind, key, source, data: value as Json, fetched_at });
+    .upsert({ kind, key, source, data: value as NonNullable<Json>, fetched_at });
   if (error) console.warn(`[social-cache] write ${kind} ${key} failed`, error.message);
   return fetched_at;
 }

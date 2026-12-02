@@ -6,7 +6,7 @@ import { type Locale, routing } from "@/i18n/routing";
  */
 
 /** Need a session. Role checks happen in RoleGate (client) and requireRole (API). */
-export const PROTECTED_PREFIXES = ["/me", "/brand", "/admin", "/onboarding"] as const;
+export const PROTECTED_PREFIXES = ["/me", "/brand", "/onboarding"] as const;
 /** Signed-in users are bounced away from these. */
 export const GUEST_ONLY_PREFIXES = ["/login", "/signup"] as const;
 
@@ -18,11 +18,14 @@ export const isGuestOnlyPath = (path: string) => matches(path, GUEST_ONLY_PREFIX
 
 export type AppRole = "brand" | "creator" | "admin";
 
-/** Where a signed-in user lands. No role yet → onboarding. */
-export function homeFor(role: AppRole | null | undefined): "/me" | "/brand" | "/admin" | "/onboarding" {
+/**
+ * Where a signed-in user lands. No role yet → onboarding. Admins moderate in the separate admin app
+ * (admin.ugcmarket.az); on this site they land on the listing board.
+ */
+export function homeFor(role: AppRole | null | undefined): "/me" | "/brand" | "/campaigns" | "/onboarding" {
   if (role === "creator") return "/me";
   if (role === "brand") return "/brand";
-  if (role === "admin") return "/admin";
+  if (role === "admin") return "/campaigns";
   return "/onboarding";
 }
 

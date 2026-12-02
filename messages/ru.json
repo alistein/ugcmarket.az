@@ -32,12 +32,7 @@
     "brandProfile": "Профиль бренда",
     "campaignNew": "Новое объявление",
     "campaignEdit": "Редактировать объявление",
-    "campaignApplicants": "Отклики",
-    "adminDashboard": "Админ-панель",
-    "adminCreators": "Креаторы",
-    "adminBrands": "Бренды",
-    "adminCampaigns": "Объявления",
-    "adminUsers": "Пользователи"
+    "campaignApplicants": "Отклики"
   },
   "errors": {
     "unknown": "Произошла неизвестная ошибка",

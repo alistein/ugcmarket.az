@@ -55,7 +55,7 @@ describe("guards", () => {
   it("routes each role home; no role → onboarding", () => {
     expect(homeFor("creator")).toBe("/me");
     expect(homeFor("brand")).toBe("/brand");
-    expect(homeFor("admin")).toBe("/admin");
+    expect(homeFor("admin")).toBe("/campaigns");
     expect(homeFor(null)).toBe("/onboarding");
   });
 

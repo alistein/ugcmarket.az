@@ -32,12 +32,7 @@
     "brandProfile": "Brand profile",
     "campaignNew": "New listing",
     "campaignEdit": "Edit listing",
-    "campaignApplicants": "Applicants",
-    "adminDashboard": "Admin",
-    "adminCreators": "Creators",
-    "adminBrands": "Brands",
-    "adminCampaigns": "Listings",
-    "adminUsers": "Users"
+    "campaignApplicants": "Applicants"
   },
   "errors": {
     "unknown": "Something went wrong",

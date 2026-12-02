@@ -32,12 +32,7 @@
     "brandProfile": "Brend profili",
     "campaignNew": "Yeni elan",
     "campaignEdit": "Elanı redaktə et",
-    "campaignApplicants": "Müraciət edənlər",
-    "adminDashboard": "Admin panel",
-    "adminCreators": "Kreatorlar",
-    "adminBrands": "Brendlər",
-    "adminCampaigns": "Elanlar",
-    "adminUsers": "İstifadəçilər"
+    "campaignApplicants": "Müraciət edənlər"
   },
   "errors": {
     "unknown": "Naməlum xəta baş verdi",

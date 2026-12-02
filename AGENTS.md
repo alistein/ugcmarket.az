@@ -105,7 +105,7 @@ Follow the `ugc-copywriting` skill (`.agents/skills/ugc-copywriting/SKILL.md`) f
 ## Folder map
 
 ```
-src/app/[locale]/(marketing|auth|public|creator|brand|admin)/  pages (client)
+src/app/[locale]/(marketing|auth|public|creator|brand)/  pages (client); the admin is a separate app (ugcmarket-admin)
 src/app/api/                                                   route handlers
 src/features/<domain>/{hooks.ts,components/}                   UI by domain
 src/components/{ui,shared}/                                    shadcn primitives, shared UI
