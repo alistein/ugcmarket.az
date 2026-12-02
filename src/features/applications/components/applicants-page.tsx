@@ -311,7 +311,8 @@ function ApplicantCard({ applicant: a, currency }: { applicant: Applicant; curre
         </p>
       )}
 
-      <div className="mt-auto grid gap-1 border-t border-border/70 pt-3 text-sm [&:not(:first-child)]:mt-4">
+      {/* ph-no-capture: contacts never go into session replays. */}
+      <div className="ph-no-capture mt-auto grid gap-1 border-t border-border/70 pt-3 text-sm [&:not(:first-child)]:mt-4">
         {instagram && (
           <ContactRow
             icon={InstagramIcon}

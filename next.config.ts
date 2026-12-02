@@ -17,6 +17,17 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
   },
+  // PostHog through our own domain (/ingest), so ad blockers don't drop pageviews, replays and
+  // the anonymous id that joins board views to the sign-up. EU cloud.
+  async rewrites() {
+    return [
+      { source: "/ingest/static/:path*", destination: "https://eu-assets.i.posthog.com/static/:path*" },
+      { source: "/ingest/array/:path*", destination: "https://eu-assets.i.posthog.com/array/:path*" },
+      { source: "/ingest/:path*", destination: "https://eu.i.posthog.com/:path*" },
+    ];
+  },
+  // PostHog calls end in a slash (/ingest/e/); a redirect would break them.
+  skipTrailingSlashRedirect: true,
 };
 
 export default withNextIntl(nextConfig);

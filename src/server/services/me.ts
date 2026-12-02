@@ -1,10 +1,11 @@
 import "server-only";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
-import { createUserClient } from "@/server/db/supabase";
+import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
 
 export async function getMe(user: SessionUser) {
+  await trackSignupOnce(user);
   const supabase = await createUserClient();
   const [{ data: creator }, { data: brand }] = await Promise.all([
     supabase.from("creators").select("id, handle, review_status").eq("profile_id", user.id).maybeSingle(),
@@ -34,7 +35,32 @@ export async function setRole(user: SessionUser, role: "brand" | "creator") {
     throw new Error("set_my_role() is missing in the database. Run `pnpm db:push && pnpm db:types:remote`.");
   }
   if (error) throw error;
-  await track(user.id, "role_selected", { role });
+  await track(user.id, "role_selected", { role }, { set: { role } });
+}
+
+/**
+ * `signup_completed`, once per account. Sign-up happens in the browser (Supabase), so it's sent
+ * the first time the new account reaches the API (GET /api/me after any sign-in, role not set yet).
+ * The atomic claim on `profiles.signup_tracked_at` keeps it to one event across tabs and refetches.
+ */
+async function trackSignupOnce(user: SessionUser) {
+  if (user.role) return;
+  const { data, error } = await createAdminClient()
+    .from("profiles")
+    .update({ signup_tracked_at: new Date().toISOString() })
+    .eq("id", user.id)
+    .is("signup_tracked_at", null)
+    .select("created_at, locale")
+    .maybeSingle();
+  // Analytics must never break /api/me (e.g. the migration isn't applied yet).
+  if (error) return console.error("signup tracking:", error.message);
+  if (!data) return;
+  await track(
+    user.id,
+    "signup_completed",
+    { locale: data.locale },
+    { set: { email: user.email, locale: data.locale, signed_up_at: data.created_at } },
+  );
 }
 
 export async function setLocale(user: SessionUser, locale: "az" | "ru" | "en") {

@@ -70,6 +70,8 @@ export async function apply(
     applicationId = data.id;
     await track(user.id, "application_created", {
       campaign_id: campaignId,
+      brand_id: campaign.brand_id,
+      compensation_type: campaign.compensation_type,
       ...(isBid && { bid_amount }),
     });
   }
@@ -106,6 +108,7 @@ export async function listApplicants(user: SessionUser, campaignId: string) {
     .select("creator_id, instagram, phone")
     .in("creator_id", creatorIds.length ? creatorIds : ["00000000-0000-0000-0000-000000000000"]);
   const byId = new Map((contacts ?? []).map((c) => [c.creator_id, c]));
+  await track(user.id, "applicants_viewed", { campaign_id: campaignId, applicants: data.length });
 
   return data.map((a) => ({ ...a, contact: a.creator ? (byId.get(a.creator.id) ?? null) : null }));
 }

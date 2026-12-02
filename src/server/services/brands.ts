@@ -47,7 +47,12 @@ export async function createMyBrand(user: SessionUser, input: BrandProfileInput)
     .from("brand_contacts")
     .insert({ brand_id: data.id, instagram: contact_instagram, phone: contact_phone, email: contact_email });
   if (contactError) throw contactError;
-  await track(user.id, "brand_profile_completed");
+  await track(
+    user.id,
+    "brand_profile_completed",
+    { brand_id: data.id, category: brand.category },
+    { set: { role: "brand", brand_id: data.id, brand_name: brand.name, brand_category: brand.category } },
+  );
   await notifyNewRegistration({ kind: "brand", id: data.id, name: brand.name });
   return getMyBrand(user);
 }

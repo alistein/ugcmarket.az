@@ -3,6 +3,7 @@ import { connection, NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError, errors } from "./errors";
 import type { ApiErrorBody } from "@/lib/api-types";
+import { trackException } from "@/server/analytics";
 
 type Ctx<P> = { params: Promise<P> };
 
@@ -21,6 +22,7 @@ export function handler<P = Record<string, string>>(fn: (req: Request, ctx: Ctx<
         e instanceof ApiError ? e : e instanceof z.ZodError ? errors.validation(z.flattenError(e)) : null;
       if (!err) {
         console.error(e);
+        trackException(e, req);
         return privately(
           NextResponse.json<ApiErrorBody>(
             { error: { code: "internal", message: "errors.internal" } },

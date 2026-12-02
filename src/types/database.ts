@@ -1117,6 +1117,7 @@ export type Database = {
           id: string
           locale: string
           role: Database["public"]["Enums"]["user_role"] | null
+          signup_tracked_at: string | null
           status: Database["public"]["Enums"]["account_status"]
         }
         ComputedFields: never
@@ -1125,6 +1126,7 @@ export type Database = {
           id: string
           locale?: string
           role?: Database["public"]["Enums"]["user_role"] | null
+          signup_tracked_at?: string | null
           status?: Database["public"]["Enums"]["account_status"]
         }
         Update: {
@@ -1132,6 +1134,7 @@ export type Database = {
           id?: string
           locale?: string
           role?: Database["public"]["Enums"]["user_role"] | null
+          signup_tracked_at?: string | null
           status?: Database["public"]["Enums"]["account_status"]
         }
         Relationships: []

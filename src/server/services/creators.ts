@@ -143,7 +143,12 @@ export async function createMyCreator(user: SessionUser, input: CreatorProfileIn
   // Sign-up doesn't ask to connect the account: look the numbers up now, so the new profile
   // shows them right away. Never throws; a failed lookup can be retried from the profile.
   if (socials?.length) await refreshCreatorSocialStatsQuietly(data.id);
-  await track(user.id, "creator_profile_completed");
+  await track(
+    user.id,
+    "creator_profile_completed",
+    { city: profile.city, categories: profile.categories, networks: socials?.map((s) => s.network) ?? [] },
+    { set: { role: "creator", city: profile.city, categories: profile.categories } },
+  );
   await notifyNewRegistration({ kind: "creator", id: data.id, name: `@${data.handle}` });
   return getMyCreator(user);
 }

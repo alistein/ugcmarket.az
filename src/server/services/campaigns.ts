@@ -249,7 +249,7 @@ export async function createCampaign(user: SessionUser, input: CampaignDraft) {
     .select()
     .single();
   if (error) throw error;
-  await track(user.id, "campaign_created", { campaign_id: data.id });
+  await track(user.id, "campaign_created", { campaign_id: data.id, brand_id: brand.id });
   return data;
 }
 
@@ -299,8 +299,34 @@ export async function changeCampaignStatus(
     .select()
     .single();
   if (error) throw error;
-  if (next === "published")
-    await track(user.id, "campaign_published", { campaign_id: id, gift_type: data.gift_type });
+
+  const listing = {
+    campaign_id: id,
+    brand_id: brand.id,
+    compensation_type: data.compensation_type,
+    network: data.network,
+    category: data.category,
+    city: data.city,
+    gift_type: data.gift_type,
+  };
+  if (next === "published") {
+    // H5 (brands come back): a brand's second listing onward is a repeat.
+    const { count } = await createAdminClient()
+      .from("campaigns")
+      .select("id", { count: "exact", head: true })
+      .eq("brand_id", brand.id)
+      .neq("id", id)
+      .not("published_at", "is", null);
+    await track(user.id, "campaign_published", {
+      ...listing,
+      first_publish: !campaign.published_at,
+      is_repeat: (count ?? 0) > 0,
+    });
+  } else if (next === "pending_review") {
+    await track(user.id, "campaign_submitted_for_review", listing);
+  }
+  if (next !== campaign.status)
+    await track(user.id, "campaign_status_changed", { ...listing, from: campaign.status, to: next });
   return data;
 }
 

@@ -24,8 +24,22 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
-    if (env.posthogKey)
-      posthog.init(env.posthogKey, { api_host: env.posthogHost, person_profiles: "identified_only" });
+    // __loaded: StrictMode runs effects twice in dev.
+    if (!env.posthogKey || posthog.__loaded) return;
+    posthog.init(env.posthogKey, {
+      api_host: "/ingest", // rewrite to the EU cloud (next.config.ts)
+      ui_host: "https://eu.posthog.com",
+      // Pinned defaults: pageviews on every App Router navigation (history change) + pageleave.
+      defaults: "2026-08-30",
+      person_profiles: "identified_only",
+      // Product events are sent from the server (src/server/analytics.ts); no click autocapture.
+      autocapture: false,
+      capture_exceptions: true,
+      // Replays: every input is masked; contact details carry `ph-no-capture` and are not recorded.
+      session_recording: { maskAllInputs: true },
+      // Only production sessions are recorded.
+      disable_session_recording: process.env.NODE_ENV !== "production",
+    });
   }, []);
 
   return (

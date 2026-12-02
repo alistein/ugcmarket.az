@@ -311,7 +311,8 @@ function Contacts({ contact }: { contact: ApplyResult["contact"] }) {
       </p>
       <p className="text-sm text-pretty text-muted-foreground">{t("contactsNote")}</p>
       {rows.length > 0 ? (
-        <div className="grid gap-1 rounded-3xl bg-card p-3 shadow-(--shadow-soft)">
+        // ph-no-capture: contacts never go into session replays.
+        <div className="ph-no-capture grid gap-1 rounded-3xl bg-card p-3 shadow-(--shadow-soft)">
           {rows.map((r) => (
             <div key={r.value} className="flex items-center gap-2.5 px-2 py-1.5">
               <HugeiconsIcon

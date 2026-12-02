@@ -98,7 +98,8 @@ export function CreatorContactsDialog({
 
         {q.data &&
           (rows.length ? (
-            <ul className="grid gap-2">
+            // ph-no-capture: contacts never go into session replays.
+            <ul className="ph-no-capture grid gap-2">
               {rows.map((r) => (
                 <li key={r.label} className="flex items-center gap-3 rounded-2xl bg-muted/60 p-3 pl-4">
                   <HugeiconsIcon
