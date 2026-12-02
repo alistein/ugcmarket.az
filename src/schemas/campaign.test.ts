@@ -38,7 +38,14 @@ describe("CampaignInput", () => {
   });
 
   it("doesn't need an amount for barter", () => {
-    expect(paths({ ...base, compensation_type: "barter", compensation_value: "" })).toEqual([]);
+    expect(
+      paths({ ...base, compensation_type: "barter", compensation_value: "", gift_type: "product" }),
+    ).toEqual([]);
+  });
+
+  it("needs a product or service gift for barter", () => {
+    expect(paths({ ...base, compensation_type: "barter", compensation_value: "" })).toEqual(["gift_type"]);
+    expect(paths({ ...base, compensation_type: "barter", gift_type: "none" })).toEqual(["gift_type"]);
   });
 
   it("doesn't need an amount for bid", () => {

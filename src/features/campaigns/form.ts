@@ -18,6 +18,9 @@ export const MIN_FOLLOWER_OPTIONS = [0, 1_000, 5_000, 10_000, 50_000, 100_000] a
 /** Payment types a brand picks from: paid, barter, bid (offer-based). */
 export { LISTING_COMPENSATION_TYPES as COMPENSATION_TYPES, GIFT_TYPES } from "@/schemas";
 
+/** Barter always gives something: a product or a service ("none" isn't offered). */
+export const BARTER_GIFT_TYPES = ["product", "service"] as const;
+
 export function emptyCampaignForm(): CampaignFormValues {
   return {
     title: "",

@@ -98,6 +98,7 @@
     "date": "That date isn't valid",
     "formatsMin": "Pick at least one format",
     "bidRequired": "Enter your price",
+    "giftRequired": "Choose the gift type",
     "birthYear": "Enter a 4-digit year. You need to be between 16 and 80",
     "dealFormatsMin": "Pick at least one format",
     "portfolioEmpty": "Paste a Reels link",
@@ -977,6 +978,7 @@
       "extraPh": "For example, breakfast for two",
       "networkNote": "Instagram only for now. TikTok and YouTube are coming soon",
       "gift": "Gift on top",
+      "giftBarter": "Gift type",
       "giftDetails": "What's included"
     },
     "card": {

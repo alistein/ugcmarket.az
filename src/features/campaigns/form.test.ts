@@ -63,8 +63,9 @@ describe("campaign form helpers", () => {
   });
 
   it("round-trips a saved listing through the form unchanged", () => {
-    const parsed = CampaignInput.parse(campaignToForm(saved));
-    const { id, slug, brand_id, status, created_at, published_at, archived_at, ...content } = saved;
+    const barter: OwnCampaign = { ...saved, gift_type: "product" };
+    const parsed = CampaignInput.parse(campaignToForm(barter));
+    const { id, slug, brand_id, status, created_at, published_at, archived_at, ...content } = barter;
     void id;
     void slug;
     void brand_id;

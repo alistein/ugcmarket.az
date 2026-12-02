@@ -98,6 +98,7 @@
     "date": "Tarix düzgün deyil",
     "formatsMin": "Ən azı bir format seçin",
     "bidRequired": "Qiymətinizi daxil edin",
+    "giftRequired": "Hədiyyənin növünü seçin",
     "birthYear": "İli 4 rəqəmlə yazın. Yaşınız 16 ilə 80 arasında olmalıdır",
     "dealFormatsMin": "Ən azı bir format seçin",
     "portfolioEmpty": "Reels linkini yapışdırın",
@@ -977,6 +978,7 @@
       "extraPh": "Məsələn, iki nəfərlik səhər yeməyi",
       "networkNote": "Hələlik yalnız Instagram. TikTok və YouTube tezliklə əlavə olunacaq",
       "gift": "Əlavə hədiyyə",
+      "giftBarter": "Hədiyyə növü",
       "giftDetails": "Nə veriləcək"
     },
     "card": {

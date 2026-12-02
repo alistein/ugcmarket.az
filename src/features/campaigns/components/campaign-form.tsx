@@ -38,6 +38,7 @@ import {
 } from "@/schemas";
 import {
   COMPENSATION_TYPES,
+  BARTER_GIFT_TYPES,
   GIFT_TYPES,
   MIN_FOLLOWER_OPTIONS,
   STEP_FIELDS,
@@ -642,6 +643,8 @@ export function PayFields({ form }: { form: CampaignForm }) {
   const errors = formState.errors;
   const type = useWatch({ control, name: "compensation_type" });
   const gift = useWatch({ control, name: "gift_type" });
+  // Barter is always a product or a service, so "none" isn't offered there.
+  const barter = type === "barter";
   // What exactly is given: only when there is a gift (barter has its own field below, D7).
   const extra = gift && gift !== "none" && (
     <Field label={t("giftDetails")} error={errors.compensation_details}>
@@ -672,15 +675,20 @@ export function PayFields({ form }: { form: CampaignForm }) {
         )}
       </Field>
 
-      <Field label={t("gift")} error={errors.gift_type}>
+      <Field
+        required={barter}
+        label={barter ? t("giftBarter") : t("gift")}
+        error={errors.gift_type}
+      >
         {(a) => (
           <Controller
             control={control}
             name="gift_type"
             render={({ field }) => (
               <ChoiceChips
-                ariaLabel={t("gift")}
-                options={GIFT_TYPES}
+                ariaLabel={barter ? t("giftBarter") : t("gift")}
+                options={barter ? BARTER_GIFT_TYPES : GIFT_TYPES}
+                invalid={!!errors.gift_type}
                 value={(field.value ?? "none") as (typeof GIFT_TYPES)[number]}
                 onChange={field.onChange}
                 label={(g) => tt(`gift.${g}`)}
