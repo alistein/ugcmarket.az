@@ -3,6 +3,8 @@ import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import type { ApplicationInput } from "@/schemas";
+import { creatorCompleteness } from "@/lib/creator-completeness";
+import { isEnabledNetwork } from "@/schemas/taxonomy";
 import { errors } from "@/server/http/errors";
 import { bakuToday, getOwnCampaign } from "./campaigns";
 import { getMyCreator } from "./creators";
@@ -43,6 +45,13 @@ export async function apply(
   let applicationId = existing?.id;
   if (!applicationId) {
     if (ended) throw errors.conflict("campaign_ended");
+    // A full profile is needed to apply (Profile completion nudges, D7); the e-mails say so.
+    const live = {
+      ...creator,
+      creator_socials: creator.creator_socials.filter((s) => isEnabledNetwork(s.network)),
+      portfolio_items: creator.portfolio_items.filter((p) => isEnabledNetwork(p.network)),
+    };
+    if (creatorCompleteness(live).total < 100) throw errors.conflict("profile_incomplete");
     // A bid is set once, with the application; showing the contacts again needs no bid.
     if (isBid && !bid_amount)
       throw errors.validation({ formErrors: [], fieldErrors: { bid_amount: ["validation.bidRequired"] } });

@@ -596,6 +596,166 @@ export type Database = {
           },
         ]
       }
+      email_flow_enrollments: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          completed_at: string | null
+          ended_at: string | null
+          entered_at: string
+          exit_reason: string | null
+          flow_key: string
+          id: string
+          last_error: string | null
+          last_progress_at: string | null
+          next_send_at: string | null
+          profile_id: string
+          score_at_entry: number
+          score_now: number
+          series: number
+          state: string
+          step: number
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          completed_at?: string | null
+          ended_at?: string | null
+          entered_at?: string
+          exit_reason?: string | null
+          flow_key: string
+          id?: string
+          last_error?: string | null
+          last_progress_at?: string | null
+          next_send_at?: string | null
+          profile_id: string
+          score_at_entry?: number
+          score_now?: number
+          series?: number
+          state?: string
+          step?: number
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          completed_at?: string | null
+          ended_at?: string | null
+          entered_at?: string
+          exit_reason?: string | null
+          flow_key?: string
+          id?: string
+          last_error?: string | null
+          last_progress_at?: string | null
+          next_send_at?: string | null
+          profile_id?: string
+          score_at_entry?: number
+          score_now?: number
+          series?: number
+          state?: string
+          step?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_flow_enrollments_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_flow_sends: {
+        Row: {
+          created_at: string
+          enrollment_id: string
+          id: string
+          missing_at_send: string[]
+          recipient_id: string | null
+          score_after_72h: number | null
+          score_at_send: number
+          step: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enrollment_id: string
+          id?: string
+          missing_at_send?: string[]
+          recipient_id?: string | null
+          score_after_72h?: number | null
+          score_at_send?: number
+          step: number
+        }
+        Update: {
+          created_at?: string
+          enrollment_id?: string
+          id?: string
+          missing_at_send?: string[]
+          recipient_id?: string | null
+          score_after_72h?: number | null
+          score_at_send?: number
+          step?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_flow_sends_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "email_flow_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_flow_sends_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "email_recipients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_flows: {
+        Row: {
+          enabled: boolean
+          enabled_at: string | null
+          first_wait_minutes: number | null
+          interval_minutes: number | null
+          key: string
+          max_sends: number | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          enabled_at?: string | null
+          first_wait_minutes?: number | null
+          interval_minutes?: number | null
+          key: string
+          max_sends?: number | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          enabled_at?: string | null
+          first_wait_minutes?: number | null
+          interval_minutes?: number | null
+          key?: string
+          max_sends?: number | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_flows_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_messages: {
         Row: {
           audience: NonNullable<Json>

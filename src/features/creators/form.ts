@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { creatorCompleteness, type ProfileSection } from "@/lib/creator-completeness";
 import {
   BirthYear,
   City,
@@ -248,33 +249,14 @@ export function aboutStatus(c: MyCreator) {
 }
 
 /** The five parts of a creator profile: 3 from onboarding, 2 from the enhancer. */
-export const PROFILE_SECTIONS = ["about", "content", "socials", "portfolio", "terms"] as const;
-export type ProfileSection = (typeof PROFILE_SECTIONS)[number];
+export { PROFILE_SECTIONS, type ProfileSection } from "@/lib/creator-completeness";
 /** Sections that open in their own sheet from the completeness card (the rest go to the edit page). */
 export const ENHANCER_SECTIONS = ["portfolio", "terms"] as const satisfies readonly ProfileSection[];
 
-const share = (done: boolean[]) => Math.round((done.filter(Boolean).length / done.length) * 100);
-
 /**
  * Completeness per section and in total (the average, each section counting the same).
- * Spec: "Creator Onboarding & Profile Completeness", Part 2.
+ * Spec: "Creator Onboarding & Profile Completeness", Part 2. Same formula as the apply check on the server.
  */
 export function profileCompleteness(c: MyCreator) {
-  const sections: Record<ProfileSection, number> = {
-    about: share(aboutStatus(c).map((x) => x.done)),
-    content: share([
-      c.categories.length > 0,
-      c.languages.length > 0,
-      c.paid_open || c.barter_open || c.repost_open,
-    ]),
-    socials: share([c.creator_socials.length > 0, !!c.contact_phone]),
-    portfolio: Math.round((Math.min(c.portfolio_items.length, 3) / 3) * 100),
-    terms: (c.creator_prices.length > 0 ? 50 : 0) + (c.shoot_options.length > 0 ? 50 : 0),
-  };
-  const values = Object.values(sections);
-  return {
-    sections,
-    total: Math.round(values.reduce((a, b) => a + b, 0) / values.length),
-    done: values.filter((v) => v === 100).length,
-  };
+  return creatorCompleteness(c);
 }

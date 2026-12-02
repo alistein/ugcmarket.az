@@ -17,6 +17,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatAmount } from "@/features/campaigns/components/listing-card";
+import { profileCompleteness } from "@/features/creators/form";
+import { useMyCreator } from "@/features/creators/hooks";
 import { useMe } from "@/features/me/hooks";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
@@ -35,6 +37,8 @@ export function ApplyBlock({ campaignId, bidCurrency }: { campaignId: string; bi
   const { data: me, isPending } = useMe();
   const isCreator = me?.role === "creator";
   const mine = useMyApplications(isCreator && !!me?.creator);
+  // A full profile is needed to apply (the server checks it too).
+  const profile = useMyCreator(isCreator && !!me?.creator);
   const application = mine.data?.find((a) => a.campaign?.id === campaignId);
   const applied = !!application;
   const [contact, setContact] = useState<ApplyResult["contact"] | undefined>(undefined);
@@ -87,6 +91,17 @@ export function ApplyBlock({ campaignId, bidCurrency }: { campaignId: string; bi
     );
 
   if (contact !== undefined) return <Contacts contact={contact} />;
+
+  const percent = profile.data ? profileCompleteness(profile.data).total : null;
+  if (!applied && percent !== null && percent < 100)
+    return (
+      <Block>
+        <Button size="lg" className="w-full sm:w-auto" nativeButton={false} render={<Link href="/me" />}>
+          {t("finishProfile")}
+        </Button>
+        <Note>{t("incompleteNote", { percent })}</Note>
+      </Block>
+    );
 
   return applied ? (
     <AlreadyApplied

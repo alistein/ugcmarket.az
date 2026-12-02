@@ -68,6 +68,7 @@
     "portfolio_not_video": "That's a photo or carousel post. The portfolio needs video, so add a Reels link",
     "portfolio_not_yours": "This Reel isn't on your Instagram account. Add Reels from your own account or ones you're credited on (Collab)",
     "campaign_ended": "This listing has ended. It no longer takes applications",
+    "profile_incomplete": "Your profile needs to be complete to apply",
     "brand_profile_required": "Create your brand profile first to see contact details"
   },
   "validation": {
@@ -1092,6 +1093,8 @@
       "createProfile": "Create creator profile",
       "noProfileNote": "Create your creator profile first to apply",
       "pendingNote": "You can apply once your profile is approved",
+      "finishProfile": "Complete my profile",
+      "incompleteNote": "Your profile needs to be 100% complete to apply. It is {percent}% now",
       "applyNote": "After applying you'll see the brand's contacts",
       "dialogTitle": "Apply to this listing",
       "dialogBody": "The brand will see your profile and contacts. You'll see theirs too",
