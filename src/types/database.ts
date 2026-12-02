@@ -554,6 +554,238 @@ export type Database = {
           },
         ]
       }
+      email_events: {
+        Row: {
+          created_at: string
+          id: string
+          occurred_at: string
+          payload: NonNullable<Json>
+          recipient_id: string | null
+          resend_id: string
+          type: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          occurred_at: string
+          payload?: NonNullable<Json>
+          recipient_id?: string | null
+          resend_id: string
+          type: string
+          url?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          occurred_at?: string
+          payload?: NonNullable<Json>
+          recipient_id?: string | null
+          resend_id?: string
+          type?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_events_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "email_recipients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_messages: {
+        Row: {
+          audience: NonNullable<Json>
+          body: NonNullable<Json>
+          claimed_at: string | null
+          created_at: string
+          created_by: string | null
+          greeting: boolean
+          id: string
+          lang: string
+          last_error: string | null
+          preheader: string | null
+          recipient_count: number
+          scheduled_at: string | null
+          sent_at: string | null
+          source: string
+          status: string
+          subject: string
+          template: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience?: NonNullable<Json>
+          body?: NonNullable<Json>
+          claimed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          greeting?: boolean
+          id?: string
+          lang?: string
+          last_error?: string | null
+          preheader?: string | null
+          recipient_count?: number
+          scheduled_at?: string | null
+          sent_at?: string | null
+          source?: string
+          status?: string
+          subject?: string
+          template?: string | null
+          updated_at?: string
+        }
+        Update: {
+          audience?: NonNullable<Json>
+          body?: NonNullable<Json>
+          claimed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          greeting?: boolean
+          id?: string
+          lang?: string
+          last_error?: string | null
+          preheader?: string | null
+          recipient_count?: number
+          scheduled_at?: string | null
+          sent_at?: string | null
+          source?: string
+          status?: string
+          subject?: string
+          template?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_messages_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_recipients: {
+        Row: {
+          bounced_at: string | null
+          click_count: number
+          complained_at: string | null
+          created_at: string
+          delivered_at: string | null
+          email: string
+          error: string | null
+          first_clicked_at: string | null
+          first_opened_at: string | null
+          html: string | null
+          id: string
+          message_id: string
+          name: string | null
+          open_count: number
+          profile_id: string | null
+          resend_id: string | null
+          sent_at: string | null
+          status: string
+          subject: string | null
+          unsubscribe_token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bounced_at?: string | null
+          click_count?: number
+          complained_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          email: string
+          error?: string | null
+          first_clicked_at?: string | null
+          first_opened_at?: string | null
+          html?: string | null
+          id?: string
+          message_id: string
+          name?: string | null
+          open_count?: number
+          profile_id?: string | null
+          resend_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string | null
+          unsubscribe_token?: string
+          updated_at?: string
+        }
+        Update: {
+          bounced_at?: string | null
+          click_count?: number
+          complained_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          email?: string
+          error?: string | null
+          first_clicked_at?: string | null
+          first_opened_at?: string | null
+          html?: string | null
+          id?: string
+          message_id?: string
+          name?: string | null
+          open_count?: number
+          profile_id?: string | null
+          resend_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string | null
+          unsubscribe_token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_recipients_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "email_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_recipients_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_suppressions: {
+        Row: {
+          created_at: string
+          email: string
+          reason: string
+          recipient_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          reason: string
+          recipient_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          reason?: string
+          recipient_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_suppressions_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "email_recipients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       portfolio_item_stats: {
         Row: {
           attempted_at: string
@@ -887,7 +1119,46 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      email_link_stats: {
+        Row: {
+          clicks: number | null
+          message_id: string | null
+          url: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "email_recipients_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "email_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_message_stats: {
+        Row: {
+          bounced: number | null
+          clicked: number | null
+          complained: number | null
+          delivered: number | null
+          failed: number | null
+          message_id: string | null
+          opened: number | null
+          sent: number | null
+          total: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "email_recipients_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "email_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       brand_has_published_listing: { Args: { b: string }; Returns: boolean }
