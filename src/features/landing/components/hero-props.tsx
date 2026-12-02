@@ -12,9 +12,23 @@ import { cn } from "@/lib/utils";
  * keyframes, transform/opacity/filter only, timers pause when the tab is hidden, reduced motion
  * stops movement. Rotation lives on an inner element so the entrance transform doesn't fight it.
  */
-function Prop({ className, delay, rotate, children }: { className: string; delay: number; rotate: string; children: React.ReactNode }) {
+function Prop({
+  className,
+  delay,
+  rotate,
+  children,
+}: {
+  className: string;
+  delay: number;
+  rotate: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div aria-hidden className={cn("pointer-events-none absolute animate-enter select-none", className)} style={{ animationDelay: `${delay}ms` }}>
+    <div
+      aria-hidden
+      className={cn("pointer-events-none absolute animate-enter select-none", className)}
+      style={{ animationDelay: `${delay}ms` }}
+    >
       <div style={{ rotate }}>{children}</div>
     </div>
   );
@@ -49,8 +63,26 @@ function usePrefersReducedMotion() {
 
 // ── Name tag: 20 creators, women and men alternating ─────────────────────────
 const HANDLES = [
-  "aysel", "akif", "gunel", "rashad", "nigar", "tural", "leyla", "elvin", "aynur", "orxan",
-  "sabina", "kanan", "narmin", "murad", "lala", "farid", "konul", "ceyhun", "fidan", "nihad",
+  "aysel",
+  "akif",
+  "gunel",
+  "rashad",
+  "nigar",
+  "tural",
+  "leyla",
+  "elvin",
+  "aynur",
+  "orxan",
+  "sabina",
+  "kanan",
+  "narmin",
+  "murad",
+  "lala",
+  "farid",
+  "konul",
+  "ceyhun",
+  "fidan",
+  "nihad",
 ];
 
 function NameTag() {
@@ -133,7 +165,11 @@ function RollingNumber({ value }: { value: number }) {
     <span className="inline-flex text-sm leading-5 font-semibold tabular-nums" aria-label={group(value)}>
       {chars.map((c, i) =>
         // Key from the right so each digit keeps its place when the number grows a digit.
-        /\d/.test(c) ? <Digit key={chars.length - i} d={Number(c)} /> : <span key={"s" + (chars.length - i)} className="w-[0.3em]" />
+        /\d/.test(c) ? (
+          <Digit key={chars.length - i} d={Number(c)} />
+        ) : (
+          <span key={"s" + (chars.length - i)} className="w-[0.3em]" />
+        ),
       )}
     </span>
   );
@@ -145,10 +181,13 @@ function ViewsCounter() {
   useEffect(() => {
     let id: ReturnType<typeof setTimeout>;
     const step = () => {
-      id = setTimeout(() => {
-        if (document.visibilityState === "visible") setViews((v) => v + 3 + Math.floor(Math.random() * 17));
-        step();
-      }, 1000 + Math.random() * 500);
+      id = setTimeout(
+        () => {
+          if (document.visibilityState === "visible") setViews((v) => v + 3 + Math.floor(Math.random() * 17));
+          step();
+        },
+        1000 + Math.random() * 500,
+      );
     };
     step();
     return () => clearTimeout(id);
@@ -165,7 +204,14 @@ function ViewsCounter() {
 }
 
 // ── Reels: a tiny feed that swipes up on its own ─────────────────────────────
-type Reel = { handle: string; caption: "reels1" | "reels2" | "reels3"; likes: string; comments: string; bg: string; scene: React.ReactNode };
+type Reel = {
+  handle: string;
+  caption: "reels1" | "reels2" | "reels3";
+  likes: string;
+  comments: string;
+  bg: string;
+  scene: React.ReactNode;
+};
 
 const REELS: Reel[] = [
   {
@@ -189,7 +235,7 @@ const REELS: Reel[] = [
     bg: "#2a1e16",
     scene: (
       <>
-        <div className="absolute top-14 left-1/2 h-16 w-20 -translate-x-1/2 rounded-b-[2.5rem] rounded-t-md bg-[#d9c7b0]/80" />
+        <div className="absolute top-14 left-1/2 h-16 w-20 -translate-x-1/2 rounded-t-md rounded-b-[2.5rem] bg-[#d9c7b0]/80" />
         <div className="absolute top-[7.6rem] left-1/2 h-3 w-28 -translate-x-1/2 rounded-full bg-[#b9a48b]/60" />
         <div className="absolute top-[4.7rem] left-[calc(50%+2.4rem)] size-6 rounded-full border-4 border-[#d9c7b0]/80" />
       </>
@@ -219,10 +265,14 @@ function ReelsFeed() {
   const [animate, setAnimate] = useState(true);
   const slides = [...REELS, REELS[0]]; // clone of the first: the loop always moves forward, never rewinds
 
-  useTicker(() => {
-    setAnimate(true);
-    setIdx((v) => v + 1);
-  }, REEL_MS, !reduce);
+  useTicker(
+    () => {
+      setAnimate(true);
+      setIdx((v) => v + 1);
+    },
+    REEL_MS,
+    !reduce,
+  );
 
   // Landed on the clone → snap (without transition) to the real first slide.
   const onEnd = () => {
@@ -271,7 +321,7 @@ function ReelsFeed() {
           key={reduce ? "static" : active + "-" + idx}
           className={cn(
             "h-full origin-left rounded-full bg-white",
-            reduce ? "scale-x-40" : "scale-x-100 [transition:scale_3200ms_linear] starting:scale-x-0"
+            reduce ? "scale-x-40" : "scale-x-100 [transition:scale_3200ms_linear] starting:scale-x-0",
           )}
         />
       </div>
@@ -302,7 +352,7 @@ export function HeroProps() {
         <ViewsCounter />
       </Prop>
 
-      <Prop className="bottom-20 right-[9%] hidden lg:block" delay={350} rotate="-7deg">
+      <Prop className="right-[9%] bottom-20 hidden lg:block" delay={350} rotate="-7deg">
         <div className="relative flex w-44 flex-col items-center rounded-xl bg-sky px-4 py-3 text-sky-ink shadow-(--shadow-raised)">
           <span className="absolute top-1/2 -left-2 size-4 -translate-y-1/2 rounded-full bg-background" />
           <span className="absolute top-1/2 -right-2 size-4 -translate-y-1/2 rounded-full bg-background" />
@@ -326,7 +376,10 @@ export function HeroProps() {
  */
 export function HeroPropsMobile() {
   return (
-    <div aria-hidden className="pointer-events-none relative mx-auto mb-4 h-[12rem] w-full max-w-[24rem] select-none md:hidden">
+    <div
+      aria-hidden
+      className="pointer-events-none relative mx-auto mb-4 h-[12rem] w-full max-w-[24rem] select-none md:hidden"
+    >
       <MobileProp className="top-5 left-0" origin="origin-top-left" scale={0.8} rotate="-6deg" delay={100}>
         <NameTag />
       </MobileProp>

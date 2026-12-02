@@ -3,7 +3,11 @@ import type { SessionUser } from "@/server/auth";
 import { createAdminClient } from "@/server/db/supabase";
 
 export type UploadKind = "avatar" | "logo" | "post-screenshot";
-const BUCKET: Record<UploadKind, string> = { avatar: "avatars", logo: "logos", "post-screenshot": "post-screenshots" };
+const BUCKET: Record<UploadKind, string> = {
+  avatar: "avatars",
+  logo: "logos",
+  "post-screenshot": "post-screenshots",
+};
 
 /** Signed upload URL scoped to the user's folder. The browser uploads the file directly to Storage. */
 export async function signUpload(user: SessionUser, kind: UploadKind, ext: string) {

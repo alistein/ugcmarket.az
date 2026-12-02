@@ -61,9 +61,15 @@
 
   /* Depth — layered, soft (Apple-style) instead of hard outlines. */
   --shadow-soft: 0 1px 2px oklch(0.2 0.02 50 / 0.06), 0 1px 1px oklch(0.2 0.02 50 / 0.04);
-  --shadow-raised: 0 1px 2px oklch(0.2 0.02 50 / 0.05), 0 4px 12px -2px oklch(0.2 0.02 50 / 0.08), 0 12px 32px -8px oklch(0.2 0.02 50 / 0.1);
-  --shadow-float: 0 2px 4px oklch(0.2 0.02 50 / 0.06), 0 12px 24px -6px oklch(0.2 0.02 50 / 0.14), 0 32px 64px -16px oklch(0.2 0.02 50 / 0.2);
-  --shadow-press: inset 0 1px 0 oklch(1 0 0 / 0.2), 0 1px 2px oklch(0.35 0.12 35 / 0.25), 0 3px 8px -3px oklch(0.55 0.19 33 / 0.3);
+  --shadow-raised:
+    0 1px 2px oklch(0.2 0.02 50 / 0.05), 0 4px 12px -2px oklch(0.2 0.02 50 / 0.08),
+    0 12px 32px -8px oklch(0.2 0.02 50 / 0.1);
+  --shadow-float:
+    0 2px 4px oklch(0.2 0.02 50 / 0.06), 0 12px 24px -6px oklch(0.2 0.02 50 / 0.14),
+    0 32px 64px -16px oklch(0.2 0.02 50 / 0.2);
+  --shadow-press:
+    inset 0 1px 0 oklch(1 0 0 / 0.2), 0 1px 2px oklch(0.35 0.12 35 / 0.25),
+    0 3px 8px -3px oklch(0.55 0.19 33 / 0.3);
 
   /* Motion — Emil Kowalski's curves (animations.dev). Strict rules in AGENTS.md → Motion.
      Overrides Tailwind's weak built-ins: `ease-out` / `ease-in-out` utilities now use these. */
@@ -275,7 +281,10 @@
     font-feature-settings: "ss01", "cv11";
   }
   /* Apple typography: tighter tracking and leading as size grows. */
-  h1, h2, h3, .font-heading {
+  h1,
+  h2,
+  h3,
+  .font-heading {
     text-wrap: balance;
     letter-spacing: -0.022em;
   }

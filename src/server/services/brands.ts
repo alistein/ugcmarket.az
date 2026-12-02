@@ -2,6 +2,7 @@ import "server-only";
 import { env } from "@/lib/env";
 import type { BrandProfileInput } from "@/schemas";
 import { track } from "@/server/analytics";
+import { notifyNewRegistration } from "@/server/notify";
 import type { SessionUser } from "@/server/auth";
 import { createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
@@ -47,6 +48,7 @@ export async function createMyBrand(user: SessionUser, input: BrandProfileInput)
     .insert({ brand_id: data.id, instagram: contact_instagram, phone: contact_phone, email: contact_email });
   if (contactError) throw contactError;
   await track(user.id, "brand_profile_completed");
+  await notifyNewRegistration({ kind: "brand", id: data.id, name: brand.name });
   return getMyBrand(user);
 }
 

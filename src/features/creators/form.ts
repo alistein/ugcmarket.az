@@ -234,7 +234,15 @@ export function suggestHandle(name: string) {
 }
 
 /** "Özünüz haqqında" fields in display order, and whether each is filled. */
-export const ABOUT_FIELDS = ["avatar_url", "display_name", "handle", "birth_year", "gender", "city", "bio"] as const;
+export const ABOUT_FIELDS = [
+  "avatar_url",
+  "display_name",
+  "handle",
+  "birth_year",
+  "gender",
+  "city",
+  "bio",
+] as const;
 export function aboutStatus(c: MyCreator) {
   return ABOUT_FIELDS.map((f) => ({ field: f, done: !!c[f] }));
 }

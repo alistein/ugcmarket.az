@@ -54,8 +54,14 @@ function TileView({ tile }: { tile: Tile }) {
   const t = useTranslations("landing.final");
   if (tile.kind === "reel") {
     return (
-      <div className="relative aspect-[9/14] overflow-hidden rounded-2xl p-2.5 text-white shadow-(--shadow-raised)" style={{ background: tile.bg }}>
-        <div className="absolute inset-x-[22%] top-[22%] h-[38%] rounded-[45%_45%_14px_14px]" style={{ background: tile.subject, opacity: 0.55 }} />
+      <div
+        className="relative aspect-[9/14] overflow-hidden rounded-2xl p-2.5 text-white shadow-(--shadow-raised)"
+        style={{ background: tile.bg }}
+      >
+        <div
+          className="absolute inset-x-[22%] top-[22%] h-[38%] rounded-[45%_45%_14px_14px]"
+          style={{ background: tile.subject, opacity: 0.55 }}
+        />
         <span className="absolute top-2 left-2.5 text-xs font-semibold">Reels</span>
         <span className="absolute top-1/2 left-1/2 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
           <HugeiconsIcon icon={PlayIcon} strokeWidth={2} className="size-3.5 translate-x-px" />
@@ -80,7 +86,9 @@ function TileView({ tile }: { tile: Tile }) {
   }
   if (tile.kind === "offer") {
     return (
-      <div className="rounded-[1.1rem] rounded-br-md bg-[#0a84ff] px-3.5 py-2 text-[12px] font-medium text-white shadow-(--shadow-raised)">{tile.text}</div>
+      <div className="rounded-[1.1rem] rounded-br-md bg-[#0a84ff] px-3.5 py-2 text-[12px] font-medium text-white shadow-(--shadow-raised)">
+        {tile.text}
+      </div>
     );
   }
   const accepted = tile.kind === "accepted";
@@ -88,7 +96,13 @@ function TileView({ tile }: { tile: Tile }) {
     <div className="flex items-center gap-2 rounded-2xl bg-card px-3 py-2.5 text-[12px] font-medium shadow-(--shadow-raised) ring-1 ring-foreground/5">
       <span className={cn("size-2 shrink-0 rounded-full", accepted ? "bg-mint-ink" : "bg-primary")} />
       <span className="truncate">{t(accepted ? "accepted" : "applied", { handle: tile.handle })}</span>
-      {accepted && <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} className="size-3.5 shrink-0 text-mint-ink" />}
+      {accepted && (
+        <HugeiconsIcon
+          icon={CheckmarkCircle02Icon}
+          strokeWidth={2}
+          className="size-3.5 shrink-0 text-mint-ink"
+        />
+      )}
     </div>
   );
 }

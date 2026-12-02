@@ -40,11 +40,20 @@ function CtaButtons({ className }: { className?: string }) {
   const t = useTranslations("landing.hero");
   return (
     <div className={cn("flex flex-wrap items-center justify-center gap-3", className)}>
-      <Button size="lg" nativeButton={false} render={<Link href={{ pathname: "/signup", query: { role: "brand" } }} />}>
+      <Button
+        size="lg"
+        nativeButton={false}
+        render={<Link href={{ pathname: "/signup", query: { role: "brand" } }} />}
+      >
         {t("ctaBrand")}
         <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} data-icon="inline-end" />
       </Button>
-      <Button size="lg" variant="outline" nativeButton={false} render={<Link href={{ pathname: "/signup", query: { role: "creator" } }} />}>
+      <Button
+        size="lg"
+        variant="outline"
+        nativeButton={false}
+        render={<Link href={{ pathname: "/signup", query: { role: "creator" } }} />}
+      >
         {t("ctaCreator")}
       </Button>
     </div>
@@ -76,14 +85,18 @@ function NavAction({ children }: { children: React.ReactNode }) {
 function Nav() {
   const t = useTranslations("landing.nav");
   return (
-    <header className="sticky top-0 z-40 bg-background/70 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 [mask-image:linear-gradient(to_bottom,black_calc(100%-8px),transparent)]">
+    <header className="sticky top-0 z-40 bg-background/70 [mask-image:linear-gradient(to_bottom,black_calc(100%-8px),transparent)] pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex max-w-6xl items-center gap-2 py-3 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
         <Link href="/" className="group/logo text-lg">
           <Logo animated />
         </Link>
         <nav className="ml-8 hidden gap-1 md:flex">
           {(["how", "brands", "creators", "faq"] as const).map((k) => (
-            <a key={k} href={`#${k}`} className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+            <a
+              key={k}
+              href={`#${k}`}
+              className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
               {t(k)}
             </a>
           ))}
@@ -106,9 +119,15 @@ function Hero() {
   // Stagger (Emil): one shared step so the headline reads as a single gesture, ~60ms per word.
   const STEP = 60;
   const words = [
-    ...t("titleA").split(" ").map((w) => ({ w, accent: false, br: false })),
-    ...t("titleAccent").split(" ").map((w) => ({ w, accent: true, br: false })),
-    ...t("titleB").split(" ").map((w, i) => ({ w, accent: false, br: i === 0 })),
+    ...t("titleA")
+      .split(" ")
+      .map((w) => ({ w, accent: false, br: false })),
+    ...t("titleAccent")
+      .split(" ")
+      .map((w) => ({ w, accent: true, br: false })),
+    ...t("titleB")
+      .split(" ")
+      .map((w, i) => ({ w, accent: false, br: i === 0 })),
   ];
   const at = (i: number) => ({ animationDelay: `${i * STEP}ms` });
   const after = words.length + 2; // slots used by eyebrow, brand ask and the words
@@ -121,7 +140,10 @@ function Hero() {
           <Pill>{t("eyebrow")}</Pill>
         </div>
         <h1 className="mt-6 font-heading text-[clamp(3.25rem,13vw,5.5rem)] leading-[0.98] font-semibold tracking-[-0.045em]">
-          <span className="mb-3 block animate-rise text-[0.3em] leading-snug font-medium tracking-normal text-muted-foreground" style={at(1)}>
+          <span
+            className="mb-3 block animate-rise text-[0.3em] leading-snug font-medium tracking-normal text-muted-foreground"
+            style={at(1)}
+          >
             {t("brandAsk")}
           </span>
           {words.map(({ w, accent, br }, i) => (
@@ -132,11 +154,17 @@ function Hero() {
               </span>
             </React.Fragment>
           ))}
-          <span className="mt-6 block animate-rise text-[0.3em] leading-snug font-medium tracking-normal text-muted-foreground" style={at(after)}>
+          <span
+            className="mt-6 block animate-rise text-[0.3em] leading-snug font-medium tracking-normal text-muted-foreground"
+            style={at(after)}
+          >
             <span className="text-foreground">{t("creatorAsk")}</span> {t("creatorLine")}
           </span>
         </h1>
-        <p className="mt-6 max-w-xl animate-rise text-lg leading-relaxed text-muted-foreground" style={at(after + 1)}>
+        <p
+          className="mt-6 max-w-xl animate-rise text-lg leading-relaxed text-muted-foreground"
+          style={at(after + 1)}
+        >
           {t("sub")}
         </p>
         <div className="mt-8 animate-rise" style={at(after + 2)}>
@@ -225,7 +253,9 @@ function Board() {
     <section className="mx-auto max-w-6xl px-4 py-20">
       <div className="mb-14 space-y-4 text-center">
         <Pill>{t("label")}</Pill>
-        <h2 className="font-heading text-4xl leading-[1.05] font-semibold tracking-[-0.035em] sm:text-5xl">{t("title")}</h2>
+        <h2 className="font-heading text-4xl leading-[1.05] font-semibold tracking-[-0.035em] sm:text-5xl">
+          {t("title")}
+        </h2>
         <p className="mx-auto max-w-sm text-lg text-muted-foreground">{t("sub")}</p>
       </div>
       <BoardPhone />
@@ -236,8 +266,20 @@ function Board() {
 function Audience() {
   const t = useTranslations("landing.audience");
   const cards = [
-    { id: "brands", label: t("brandsLabel"), title: t("brandsTitle"), points: [t("brands1"), t("brands2"), t("brands3")], link: "ugcmarket.az/c/decoliv-reels" },
-    { id: "creators", label: t("creatorsLabel"), title: t("creatorsTitle"), points: [t("creators1"), t("creators2"), t("creators3")], link: "ugcmarket.az/creator/aysel.mmd" },
+    {
+      id: "brands",
+      label: t("brandsLabel"),
+      title: t("brandsTitle"),
+      points: [t("brands1"), t("brands2"), t("brands3")],
+      link: "ugcmarket.az/c/decoliv-reels",
+    },
+    {
+      id: "creators",
+      label: t("creatorsLabel"),
+      title: t("creatorsTitle"),
+      points: [t("creators1"), t("creators2"), t("creators3")],
+      link: "ugcmarket.az/creator/aysel.mmd",
+    },
   ];
   return (
     <section id="brands" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12">
@@ -246,23 +288,29 @@ function Audience() {
         <h2 className="font-heading text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">{t("title")}</h2>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-      {cards.map((c) => (
-        <div key={c.id} id={c.id === "creators" ? "creators" : undefined} className="flex flex-col rounded-[2rem] bg-card p-8 shadow-(--shadow-raised) ring-1 ring-foreground/[0.04] dark:ring-white/[0.07]">
-          <span className="text-sm font-medium text-primary">{c.label}</span>
-          <h3 className="mt-3 font-heading text-3xl leading-[1.08] font-semibold tracking-[-0.03em]">{c.title}</h3>
-          <ul className="mt-6 divide-y divide-border/70 border-y border-border/70">
-            {c.points.map((p) => (
-              <li key={p} className="py-3 text-[15px]">
-                {p}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6 flex items-center gap-2 font-mono text-xs text-muted-foreground">
-            <HugeiconsIcon icon={Link01Icon} strokeWidth={2} className="size-3.5" />
-            {c.link}
+        {cards.map((c) => (
+          <div
+            key={c.id}
+            id={c.id === "creators" ? "creators" : undefined}
+            className="flex flex-col rounded-[2rem] bg-card p-8 shadow-(--shadow-raised) ring-1 ring-foreground/[0.04] dark:ring-white/[0.07]"
+          >
+            <span className="text-sm font-medium text-primary">{c.label}</span>
+            <h3 className="mt-3 font-heading text-3xl leading-[1.08] font-semibold tracking-[-0.03em]">
+              {c.title}
+            </h3>
+            <ul className="mt-6 divide-y divide-border/70 border-y border-border/70">
+              {c.points.map((p) => (
+                <li key={p} className="py-3 text-[15px]">
+                  {p}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              <HugeiconsIcon icon={Link01Icon} strokeWidth={2} className="size-3.5" />
+              {c.link}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
       </div>
     </section>
   );
@@ -295,14 +343,23 @@ function Steps() {
  * Segmented brand/creator switch. The indicator slides with transform only (Emil: ease-out, ~250ms,
  * interruptible transition — not a keyframe), label colours cross-fade.
  */
-function TrackSwitch({ value, onChange }: { value: "brand" | "creator"; onChange: (v: "brand" | "creator") => void }) {
+function TrackSwitch({
+  value,
+  onChange,
+}: {
+  value: "brand" | "creator";
+  onChange: (v: "brand" | "creator") => void;
+}) {
   const t = useTranslations("landing.steps");
   const items = [
     { id: "brand", icon: Store01Icon },
     { id: "creator", icon: Video01Icon },
   ] as const;
   return (
-    <div role="tablist" className="relative grid grid-cols-2 rounded-full bg-card p-1 shadow-(--shadow-soft) ring-1 ring-foreground/[0.05]">
+    <div
+      role="tablist"
+      className="relative grid grid-cols-2 rounded-full bg-card p-1 shadow-(--shadow-soft) ring-1 ring-foreground/[0.05]"
+    >
       <span
         aria-hidden
         className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-foreground shadow-(--shadow-raised) transition-transform duration-250 ease-(--ease-out)"
@@ -318,7 +375,7 @@ function TrackSwitch({ value, onChange }: { value: "brand" | "creator"; onChange
             aria-selected={active}
             onClick={() => onChange(id)}
             className={cn(
-              "relative z-10 flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium [transition:color_150ms_ease,scale_120ms_var(--ease-out)] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
+              "relative z-10 flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium outline-none [transition:color_150ms_ease,scale_120ms_var(--ease-out)] focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
               active ? "text-background" : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -337,7 +394,7 @@ function StepsTrack({ active, children }: { active: boolean; children: React.Rea
       inert={!active}
       aria-hidden={!active}
       className={cn(
-        "[grid-area:1/1] transition-[opacity,transform] duration-250 ease-(--ease-out)",
+        "transition-[opacity,transform] duration-250 ease-(--ease-out) [grid-area:1/1]",
         active ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
       )}
     >
@@ -353,10 +410,16 @@ function BrandSteps() {
       <div className="flex flex-col gap-4">
         <AppWindow className="flex-1">
           <div className="space-y-2.5">
-            <div className="flex h-9 items-center rounded-full bg-muted px-3.5 text-sm">{t("mockCampaign")}</div>
+            <div className="flex h-9 items-center rounded-full bg-muted px-3.5 text-sm">
+              {t("mockCampaign")}
+            </div>
             <div className="flex gap-2">
-              <div className="flex h-9 flex-1 items-center rounded-full bg-muted px-3.5 text-sm tabular-nums">150 AZN</div>
-              <div className="flex h-9 flex-1 items-center rounded-full bg-muted px-3.5 text-sm">{t("mockDeadline")}</div>
+              <div className="flex h-9 flex-1 items-center rounded-full bg-muted px-3.5 text-sm tabular-nums">
+                150 AZN
+              </div>
+              <div className="flex h-9 flex-1 items-center rounded-full bg-muted px-3.5 text-sm">
+                {t("mockDeadline")}
+              </div>
             </div>
             <Button className="w-full">
               <HugeiconsIcon icon={Add01Icon} strokeWidth={2} data-icon="inline-start" />
@@ -375,9 +438,18 @@ function BrandSteps() {
               ["@leyla.home", "31 055", false],
             ].map(([h, f, sel]) => (
               <div key={h as string} className="flex items-center gap-3 py-2.5">
-                <span className={cn("flex-1 truncate text-sm", sel ? "font-semibold" : "text-muted-foreground")}>{h}</span>
+                <span
+                  className={cn("flex-1 truncate text-sm", sel ? "font-semibold" : "text-muted-foreground")}
+                >
+                  {h}
+                </span>
                 <span className="text-xs text-muted-foreground tabular-nums">{f}</span>
-                <span className={cn("size-4 rounded-full border", sel ? "border-[5px] border-primary" : "border-border")} />
+                <span
+                  className={cn(
+                    "size-4 rounded-full border",
+                    sel ? "border-[5px] border-primary" : "border-border",
+                  )}
+                />
               </div>
             ))}
           </div>
@@ -392,7 +464,9 @@ function BrandSteps() {
               instagram.com/reel/…
             </div>
             <div className="flex items-end justify-between px-1">
-              <div className="font-heading text-4xl font-semibold tracking-[-0.03em] tabular-nums">48 213</div>
+              <div className="font-heading text-4xl font-semibold tracking-[-0.03em] tabular-nums">
+                48 213
+              </div>
               <Badge variant="mint" className="size-7 rounded-full p-0">
                 <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} />
               </Badge>
@@ -418,7 +492,10 @@ function CreatorSteps() {
             </div>
             <div className="flex flex-wrap gap-2">
               {[t("cNiche"), "Reels", "TikTok"].map((c) => (
-                <span key={c} className="flex h-8 items-center rounded-full bg-muted px-3 text-xs font-medium">
+                <span
+                  key={c}
+                  className="flex h-8 items-center rounded-full bg-muted px-3 text-xs font-medium"
+                >
                   {c}
                 </span>
               ))}
@@ -436,7 +513,9 @@ function CreatorSteps() {
           <div className="space-y-3">
             <div className="px-1">
               <div className="text-sm font-semibold">Decoliv · {t("cNiche")}</div>
-              <div className="mt-1 text-xs text-muted-foreground tabular-nums">150 AZN · Reels · {t("mockDeadline")}</div>
+              <div className="mt-1 text-xs text-muted-foreground tabular-nums">
+                150 AZN · Reels · {t("mockDeadline")}
+              </div>
             </div>
             <Button className="w-full">
               <HugeiconsIcon icon={SentIcon} strokeWidth={2} data-icon="inline-start" />
@@ -454,7 +533,9 @@ function CreatorSteps() {
               instagram.com/reel/…
             </div>
             <div className="flex items-end justify-between px-1">
-              <div className="font-heading text-4xl font-semibold tracking-[-0.03em] tabular-nums">+150 AZN</div>
+              <div className="font-heading text-4xl font-semibold tracking-[-0.03em] tabular-nums">
+                +150 AZN
+              </div>
               <Badge variant="mint" className="size-7 rounded-full p-0">
                 <HugeiconsIcon icon={Wallet01Icon} strokeWidth={2} />
               </Badge>
@@ -485,7 +566,13 @@ function Marquee() {
   const row = (hidden?: boolean) => (
     <div aria-hidden={hidden} className="flex shrink-0 items-center gap-6 pr-6 sm:gap-10 sm:pr-10">
       {words.map((w, i) => (
-        <span key={w} className={cn("font-heading text-3xl font-semibold tracking-[-0.04em] whitespace-nowrap sm:text-7xl", i % 3 === 1 ? "text-primary" : "text-foreground/90")}>
+        <span
+          key={w}
+          className={cn(
+            "font-heading text-3xl font-semibold tracking-[-0.04em] whitespace-nowrap sm:text-7xl",
+            i % 3 === 1 ? "text-primary" : "text-foreground/90",
+          )}
+        >
           {w}
           <span className="pl-6 text-foreground/20 sm:pl-10">·</span>
         </span>
@@ -493,7 +580,7 @@ function Marquee() {
     </div>
   );
   return (
-    <section className="overflow-hidden py-2 sm:py-4 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+    <section className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] py-2 sm:py-4">
       <div className="flex w-max animate-marquee">
         {row()}
         {row(true)}
@@ -506,14 +593,23 @@ function Faq() {
   const t = useTranslations("landing.faq");
   return (
     <section id="faq" className="mx-auto max-w-2xl scroll-mt-20 px-4 pt-10 pb-20 sm:pt-16">
-      <h2 className="mb-10 text-center font-heading text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">{t("title")}</h2>
+      <h2 className="mb-10 text-center font-heading text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">
+        {t("title")}
+      </h2>
       <div className="space-y-2.5">
         {([1, 2, 3, 4, 5, 6, 7] as const).map((i) => (
-          <details key={i} className="group rounded-3xl bg-card shadow-(--shadow-soft) ring-1 ring-foreground/[0.04] dark:ring-white/[0.07]">
+          <details
+            key={i}
+            className="group rounded-3xl bg-card shadow-(--shadow-soft) ring-1 ring-foreground/[0.04] dark:ring-white/[0.07]"
+          >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-3xl px-6 py-4 text-[15px] font-medium transition-[background-color] duration-100 ease-(--ease-out) active:bg-muted/60 [&::-webkit-details-marker]:hidden">
               {t(`q${i}`)}
               {/* Rare interaction → a small rotation is allowed: 200ms ease-out, transform only (Emil). */}
-              <HugeiconsIcon icon={Add01Icon} strokeWidth={2} className="size-4 shrink-0 text-muted-foreground transition-[rotate] duration-200 ease-out group-open:rotate-45" />
+              <HugeiconsIcon
+                icon={Add01Icon}
+                strokeWidth={2}
+                className="size-4 shrink-0 text-muted-foreground transition-[rotate] duration-200 ease-out group-open:rotate-45"
+              />
             </summary>
             <p className="px-6 pb-5 text-[15px] leading-relaxed text-muted-foreground">{t(`a${i}`)}</p>
           </details>
@@ -534,14 +630,27 @@ function Final() {
 
         <AppWindow className="relative mx-auto max-w-xl shadow-(--shadow-float)">
           <div className="px-2 py-8 text-center sm:px-6 sm:py-10">
-            <h2 className="font-heading text-4xl leading-[1.05] font-semibold tracking-[-0.035em] sm:text-5xl">{t("title")}</h2>
-            <p className="mx-auto mt-4 max-w-sm text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("sub")}</p>
+            <h2 className="font-heading text-4xl leading-[1.05] font-semibold tracking-[-0.035em] sm:text-5xl">
+              {t("title")}
+            </h2>
+            <p className="mx-auto mt-4 max-w-sm text-[15px] leading-relaxed text-muted-foreground sm:text-base">
+              {t("sub")}
+            </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Button size="lg" nativeButton={false} render={<Link href={{ pathname: "/signup", query: { role: "brand" } }} />}>
+              <Button
+                size="lg"
+                nativeButton={false}
+                render={<Link href={{ pathname: "/signup", query: { role: "brand" } }} />}
+              >
                 {th("ctaBrand")}
                 <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} data-icon="inline-end" />
               </Button>
-              <Button size="lg" variant="outline" nativeButton={false} render={<Link href={{ pathname: "/signup", query: { role: "creator" } }} />}>
+              <Button
+                size="lg"
+                variant="outline"
+                nativeButton={false}
+                render={<Link href={{ pathname: "/signup", query: { role: "creator" } }} />}
+              >
                 {th("ctaCreator")}
               </Button>
             </div>

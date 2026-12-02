@@ -22,7 +22,7 @@ function useInViewOnce<T extends Element>(threshold = 0.35) {
           io.disconnect();
         }
       },
-      { threshold }
+      { threshold },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -55,17 +55,19 @@ function Bubble({
       aria-hidden
       className={cn(
         "pointer-events-none absolute z-30 flex-col gap-1 [transition:opacity_300ms_var(--ease-out),scale_300ms_var(--ease-out)]",
-        sent ? "items-end origin-bottom-right" : "items-start origin-bottom-left",
+        sent ? "origin-bottom-right items-end" : "origin-bottom-left items-start",
         !className?.includes("hidden") && "flex",
         shown ? "scale-100 opacity-100" : "scale-90 opacity-0",
-        className
+        className,
       )}
       style={{ transitionDelay: shown ? `${delay}ms` : "0ms" }}
     >
       <div
         className={cn(
           "max-w-[15rem] rounded-[1.3rem] px-4 py-2.5 text-[16px] leading-snug shadow-(--shadow-raised) sm:text-[17px]",
-          sent ? "rounded-br-[0.4rem] bg-[#0a84ff] text-white" : "rounded-bl-[0.4rem] bg-[#e9e9eb] text-[#111] dark:bg-[#3a3a3c] dark:text-white"
+          sent
+            ? "rounded-br-[0.4rem] bg-[#0a84ff] text-white"
+            : "rounded-bl-[0.4rem] bg-[#e9e9eb] text-[#111] dark:bg-[#3a3a3c] dark:text-white",
         )}
       >
         {children}
@@ -88,10 +90,22 @@ export function BoardPhone() {
   return (
     <div ref={ref} className="relative mx-auto w-full max-w-4xl">
       {/* Desktop: bubbles straddle the frame's sides (envite). */}
-      <Bubble side="sent" shown={shown} delay={150} from="Decoliv" className="hidden md:flex md:top-[16%] md:left-[calc(50%+150px)]">
+      <Bubble
+        side="sent"
+        shown={shown}
+        delay={150}
+        from="Decoliv"
+        className="hidden md:top-[16%] md:left-[calc(50%+150px)] md:flex"
+      >
         {t("offer")}
       </Bubble>
-      <Bubble side="received" shown={shown} delay={850} from="@aysel.mmd" className="hidden md:flex md:right-[calc(50%+150px)] md:bottom-[26%]">
+      <Bubble
+        side="received"
+        shown={shown}
+        delay={850}
+        from="@aysel.mmd"
+        className="hidden md:right-[calc(50%+150px)] md:bottom-[26%] md:flex"
+      >
         {t("accept")}
       </Bubble>
 
@@ -126,8 +140,12 @@ export function BoardPhone() {
               ))}
             </div>
             <div className="space-y-1.5 px-1">
-              <div className="text-[12px] font-medium tracking-wide text-muted-foreground uppercase">{t("brief")}</div>
-              <p className="text-[14px] leading-snug">Kolleksiyadan bir məhsulu öz evinizdə göstərin. 15–30 saniyə, təbii işıqda</p>
+              <div className="text-[12px] font-medium tracking-wide text-muted-foreground uppercase">
+                {t("brief")}
+              </div>
+              <p className="text-[14px] leading-snug">
+                Kolleksiyadan bir məhsulu öz evinizdə göstərin. 15–30 saniyə, təbii işıqda
+              </p>
             </div>
           </div>
 

@@ -24,7 +24,8 @@ const eslintConfig = defineConfig([
           patterns: [
             {
               group: ["@/server/*"],
-              message: "Pages/components must call /api (src/lib/api-client). Only API routes import src/server.",
+              message:
+                "Pages/components must call /api (src/lib/api-client). Only API routes import src/server.",
             },
           ],
         },

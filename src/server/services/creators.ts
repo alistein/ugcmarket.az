@@ -9,6 +9,7 @@ import type {
 } from "@/schemas";
 import type { PortfolioItem } from "@/schemas/creator";
 import { track } from "@/server/analytics";
+import { notifyNewRegistration } from "@/server/notify";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createPublicClient, createUserClient } from "@/server/db/supabase";
 import { ApiError, errors } from "@/server/http/errors";
@@ -143,6 +144,7 @@ export async function createMyCreator(user: SessionUser, input: CreatorProfileIn
   // shows them right away. Never throws; a failed lookup can be retried from the profile.
   if (socials?.length) await refreshCreatorSocialStatsQuietly(data.id);
   await track(user.id, "creator_profile_completed");
+  await notifyNewRegistration({ kind: "creator", id: data.id, name: `@${data.handle}` });
   return getMyCreator(user);
 }
 

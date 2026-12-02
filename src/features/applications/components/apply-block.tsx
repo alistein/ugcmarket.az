@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  CheckmarkCircle02Icon,
-  Clock01Icon,
-  Copy01Icon,
-  InstagramIcon,
-} from "@hugeicons/core-free-icons";
+import { CheckmarkCircle02Icon, Clock01Icon, Copy01Icon, InstagramIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";

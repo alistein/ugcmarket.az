@@ -4,14 +4,56 @@
     {
       "name": "dev",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["dev"],
+      "runtimeArgs": [
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "dev-emails",
       "runtimeExecutable": "env",
-      "runtimeArgs": ["NEXT_PUBLIC_AUTH_EMAIL=1", "pnpm", "dev"],
+      "runtimeArgs": [
+        "NEXT_PUBLIC_AUTH_EMAIL=1",
+        "pnpm",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "admin",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "../ugcmarket-admin",
+        "dev"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "admin-preview",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "../ugcmarket-admin",
+        "preview"
+      ],
+      "port": 4174
+    },
+    {
+      "name": "admin-worker",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "../ugcmarket-admin",
+        "exec",
+        "wrangler",
+        "dev",
+        "--local",
+        "--port",
+        "8790",
+        "--infer-origin-from-routes=false"
+      ],
+      "port": 8790
     }
   ]
 }
