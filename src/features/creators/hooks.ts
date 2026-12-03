@@ -1,6 +1,13 @@
 "use client";
 
-import { queryOptions, useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useInfiniteQuery,
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { meKeys } from "@/features/me/hooks";
 import { api } from "@/lib/api-client";
 import { createClient } from "@/lib/supabase/client";
@@ -14,6 +21,10 @@ import {
 export const creatorKeys = {
   /** Prefix: every public profile. */
   publics: ["creators", "public"] as const,
+  /** Landing showcase: public, same for every viewer. */
+  showcase: ["creators", "showcase"] as const,
+  /** The /creators page (public, same for every viewer). */
+  directory: ["creators", "directory"] as const,
   public: (handle: string) => ["creators", "public", handle] as const,
   mine: ["creators", "mine"] as const,
   handle: (handle: string) => ["creators", "handle", handle] as const,
@@ -243,6 +254,38 @@ export function onlyEnabledNetworks<T extends CreatorPublic>(c: T): T {
     creator_social_stats: c.creator_social_stats?.filter((s) => isEnabledNetwork(s.network)),
     portfolio_items: c.portfolio_items.filter((p) => isEnabledNetwork(p.network)),
   };
+}
+
+export type ShowcaseCreator = Pick<
+  CreatorPublic,
+  "id" | "handle" | "display_name" | "avatar_url" | "categories" | "bio" | "paid_open" | "barter_open"
+> & {
+  creator_socials: Pick<
+    CreatorPublic["creator_socials"][number],
+    "network" | "handle" | "followers" | "verified"
+  >[];
+  creator_social_stats?: Pick<SocialStats, "network" | "handle" | "followers" | "fetched_at">[];
+};
+
+export type CreatorPage = { items: ShowcaseCreator[]; total: number; page: number; page_size: number };
+
+/** Approved creators with a photo, newest first, for the landing's "bizimlə işləyən kreatorlar". */
+export function useCreatorShowcase(limit = 6) {
+  return useQuery({
+    queryKey: [...creatorKeys.showcase, limit],
+    queryFn: () => api<CreatorPage>(`/creators?page_size=${limit}`),
+    select: (d) => d.items,
+  });
+}
+
+/** /creators: every approved creator with a photo, 24 at a time ("Daha çox göstər"). */
+export function useCreatorDirectory() {
+  return useInfiniteQuery({
+    queryKey: creatorKeys.directory,
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => api<CreatorPage>(`/creators?page=${pageParam}&page_size=24`),
+    getNextPageParam: (last) => (last.page * last.page_size < last.total ? last.page + 1 : undefined),
+  });
 }
 
 export function usePublicCreator(handle: string) {

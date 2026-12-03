@@ -301,3 +301,11 @@ export const PortfolioItemInput = z
   });
 export type PortfolioItemInput = z.input<typeof PortfolioItemInput>;
 export type PortfolioItem = z.output<typeof PortfolioItemInput>;
+
+/** Landing "bizimlə işləyən kreatorlar": how many approved creators to show. */
+/** Public creator list: the landing's six and the /creators page, 24 at a time. */
+export const CreatorListQuery = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  page_size: z.coerce.number().int().min(1).max(48).default(24),
+});
+export type CreatorListQuery = z.infer<typeof CreatorListQuery>;

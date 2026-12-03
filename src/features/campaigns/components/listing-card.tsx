@@ -54,7 +54,20 @@ const hasGift = (g: GiftType | null | undefined): g is "product" | "service" =>
  * formats, then the pay row under a hairline. Requirements stay off the card: creators read them
  * when they apply.
  */
-export function ListingCard({ data: d, className }: { data: ListingCardData; className?: string }) {
+/** Squircle corners for the landing card; a squircle reads smaller, so the radius grows with it. */
+export const LANDING_CORNERS =
+  "rounded-[1.625rem] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[2.125rem]";
+
+export function ListingCard({
+  data: d,
+  className,
+  compact = false,
+}: {
+  data: ListingCardData;
+  className?: string;
+  /** Smaller type and no pay note on the right: the landing carousel (founders, 2026-12-03). */
+  compact?: boolean;
+}) {
   const t = useTranslations("campaign.card");
   const tt = useTranslations("taxonomy");
 
@@ -66,13 +79,24 @@ export function ListingCard({ data: d, className }: { data: ListingCardData; cla
     <article
       className={cn(
         "flex flex-col rounded-[1.375rem] bg-card p-[1.125rem] shadow-(--shadow-raised) *:shrink-0",
+        // Landing only: iOS-style smooth corners, a little rounder (founders, 2026-12-03).
+        compact && LANDING_CORNERS,
         className,
       )}
     >
       <div className="flex items-start justify-between gap-2.5">
-        <NamedAvatar name={d.brand.name || "?"} src={d.brand.logo_url} className="size-11" />
+        <NamedAvatar
+          name={d.brand.name || "?"}
+          src={d.brand.logo_url}
+          className={compact ? "size-10" : "size-11"}
+        />
         {showDeadline && (
-          <span className="flex items-center gap-1.5 rounded-[0.625rem] bg-muted px-2.5 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap tabular-nums">
+          <span
+            className={cn(
+              "flex items-center gap-1.5 rounded-[0.625rem] bg-muted px-2.5 py-1.5 font-medium whitespace-nowrap tabular-nums",
+              compact ? "text-xs" : "text-[0.8125rem]",
+            )}
+          >
             <HugeiconsIcon
               icon={Clock01Icon}
               strokeWidth={2}
@@ -84,13 +108,15 @@ export function ListingCard({ data: d, className }: { data: ListingCardData; cla
       </div>
 
       <p className="mt-3 flex min-w-0 items-baseline gap-1.5 whitespace-nowrap">
-        <span className="truncate font-semibold tracking-[-0.015em]">{d.brand.name}</span>
+        <span className={cn("truncate font-semibold tracking-[-0.015em]", compact && "text-sm")}>
+          {d.brand.name}
+        </span>
         {known(BRAND_CATEGORIES, d.brand.category) && (
           <>
             <span aria-hidden className="text-muted-foreground">
               ·
             </span>
-            <span className="truncate text-[0.8125rem] text-muted-foreground">
+            <span className={cn("truncate text-muted-foreground", compact ? "text-xs" : "text-[0.8125rem]")}>
               {tt(`brandCategories.${d.brand.category}`)}
             </span>
           </>
@@ -99,18 +125,21 @@ export function ListingCard({ data: d, className }: { data: ListingCardData; cla
 
       <h3
         className={cn(
-          "mt-3.5 line-clamp-2 text-xl leading-tight font-semibold tracking-[-0.025em] break-words",
+          "mt-3.5 line-clamp-2 leading-tight font-semibold tracking-[-0.025em] break-words",
+          compact ? "text-[1.0625rem]" : "text-xl",
           !d.title && "text-muted-foreground",
         )}
       >
         {d.title || t("noTitle")}
       </h3>
 
-      {d.deliverables.length > 0 && <FormatChips deliverables={d.deliverables} className="mt-3.5" />}
+      {d.deliverables.length > 0 && (
+        <FormatChips deliverables={d.deliverables} compact={compact} className="mt-3.5" />
+      )}
 
       {/* Grows in a stretched grid cell, so pay rows line up across a row. */}
       <div className="min-h-4 flex-1" />
-      <PayRow data={d} />
+      <PayRow data={d} compact={compact} />
     </article>
   );
 }
@@ -119,9 +148,11 @@ export function ListingCard({ data: d, className }: { data: ListingCardData; cla
 export function FormatChips({
   deliverables,
   className,
+  compact = false,
 }: {
   deliverables: { format: string; count: number }[];
   className?: string;
+  compact?: boolean;
 }) {
   const tt = useTranslations("taxonomy");
   return (
@@ -129,7 +160,10 @@ export function FormatChips({
       {deliverables.map((x) => (
         <li
           key={x.format}
-          className="flex h-8 items-center gap-1 rounded-full bg-muted px-3.5 text-sm font-medium"
+          className={cn(
+            "flex items-center gap-1 rounded-full bg-muted font-medium",
+            compact ? "h-7 px-3 text-xs" : "h-8 px-3.5 text-sm",
+          )}
         >
           {tt(`formats.${x.format}` as never)}
           {x.count > 1 && <span className="text-muted-foreground tabular-nums">× {x.count}</span>}
@@ -143,7 +177,7 @@ export function FormatChips({
  * The pay is the card's anchor: the figure in coral with any gift under it, and what exactly is
  * given on the right, under a hairline.
  */
-function PayRow({ data: d }: { data: ListingCardData }) {
+function PayRow({ data: d, compact = false }: { data: ListingCardData; compact?: boolean }) {
   const t = useTranslations("campaign.card");
   const tt = useTranslations("taxonomy");
   const locale = useLocale();
@@ -157,14 +191,21 @@ function PayRow({ data: d }: { data: ListingCardData }) {
     <div className="border-t border-border pt-3.5">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0 shrink-0">
-          <p className="truncate text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.035em] text-primary tabular-nums">
+          <p
+            className={cn(
+              "truncate leading-[1.1] font-semibold tracking-[-0.035em] text-primary tabular-nums",
+              compact ? "text-[1.375rem]" : "text-[1.75rem]",
+            )}
+          >
             {value}
           </p>
           {hasGift(d.gift_type) && (
-            <p className="mt-1 text-[0.8125rem] text-muted-foreground">{t(`gift.${d.gift_type}`)}</p>
+            <p className={cn("mt-1 text-muted-foreground", compact ? "text-xs" : "text-[0.8125rem]")}>
+              {t(`gift.${d.gift_type}`)}
+            </p>
           )}
         </div>
-        {d.pay_hidden ? (
+        {compact ? null : d.pay_hidden ? (
           <p className="flex min-w-0 items-center gap-1.5 text-right text-[0.8125rem] text-muted-foreground">
             <HugeiconsIcon icon={LockIcon} strokeWidth={2} className="size-3.5 shrink-0" />
             <span className="line-clamp-2">

@@ -14,8 +14,8 @@ export type Me = {
 
 export const meKeys = { all: ["me"] as const };
 
-export function useMe() {
-  return useQuery({ queryKey: meKeys.all, queryFn: () => api<Me>("/me") });
+export function useMe(enabled = true) {
+  return useQuery({ queryKey: meKeys.all, queryFn: () => api<Me>("/me"), enabled });
 }
 
 export function useSetRole() {

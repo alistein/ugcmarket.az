@@ -5,6 +5,7 @@ import type {
   CreatorProfileInput,
   CreatorProfileUpdate,
   CreatorPriceInput,
+  CreatorListQuery,
   CreatorSocialInput,
 } from "@/schemas";
 import type { PortfolioItem } from "@/schemas/creator";
@@ -42,6 +43,27 @@ export async function getPublicCreator(handle: string) {
     .maybeSingle();
   if (error) throw error;
   return data;
+}
+
+const SHOWCASE_FIELDS =
+  "id, handle, display_name, avatar_url, categories, bio, paid_open, barter_open, creator_socials(network, handle, followers, verified), creator_social_stats(network, handle, followers, fetched_at)";
+
+/**
+ * Approved creators with a photo, newest first: the landing showcase and the /creators page
+ * (founders, 2026-12-03). Public fields only (no contacts), through the cookie-less client like
+ * the public profile.
+ */
+export async function listPublicCreators(q: CreatorListQuery) {
+  const { data, error, count } = await createPublicClient()
+    .from("creators")
+    .select(SHOWCASE_FIELDS, { count: "exact" })
+    .eq("review_status", "approved")
+    .not("avatar_url", "is", null)
+    .order("created_at", { ascending: false })
+    .order("id")
+    .range((q.page - 1) * q.page_size, q.page * q.page_size - 1);
+  if (error) throw error;
+  return { items: data, total: count ?? 0, page: q.page, page_size: q.page_size };
 }
 
 /** Own profile incl. private contacts and review status. null when not created yet. */

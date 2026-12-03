@@ -23,8 +23,11 @@ import { LanguageMenu } from "@/components/shared/language-menu";
 import { Logo } from "@/components/shared/logo";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { useHasSessionCookie } from "../session";
 import { ActivityWall } from "./activity-wall";
+import { CreatorShowcase } from "./creator-showcase";
 import { HeroProps, HeroPropsMobile } from "./hero-props";
+import { ListingsCarousel } from "./listings-carousel";
 import { BoardPhone } from "./phone";
 import { AppWindow } from "./window";
 
@@ -69,16 +72,12 @@ const NavAccount = dynamic(() => import("./nav-account"), {
   loading: () => <NavAccountSkeleton />,
 });
 
-/** True when a Supabase session cookie exists. Read after hydration; the static page says false. */
-const noSubscribe = () => () => {};
-const hasSessionCookie = () => /(?:^|;\s*)sb-[^=;]*-auth-token/.test(document.cookie);
-
 /**
  * "Get started" for visitors; avatar and name for signed-in users. The page stays static and
  * makes no request for signed-out visitors: only a cookie check in the browser decides.
  */
 function NavAction({ children }: { children: React.ReactNode }) {
-  const signedIn = React.useSyncExternalStore(noSubscribe, hasSessionCookie, () => false);
+  const signedIn = useHasSessionCookie();
   return signedIn ? <NavAccount fallback={children} /> : children;
 }
 
@@ -273,7 +272,7 @@ function Board() {
         </h2>
         <p className="mx-auto max-w-sm text-lg text-muted-foreground">{t("sub")}</p>
       </div>
-      <BoardPhone />
+      <ListingsCarousel fallback={<BoardPhone />} />
     </section>
   );
 }
@@ -306,7 +305,6 @@ function Audience() {
         {cards.map((c) => (
           <div
             key={c.id}
-            id={c.id === "creators" ? "creators" : undefined}
             className="flex flex-col rounded-[2rem] bg-card p-8 shadow-(--shadow-raised) ring-1 ring-foreground/[0.04] dark:ring-white/[0.07]"
           >
             <span className="text-sm font-medium text-primary">{c.label}</span>
@@ -713,6 +711,7 @@ export function Landing() {
         <Hero />
         <Partner />
         <Board />
+        <CreatorShowcase />
         <Audience />
         <Steps />
         <Marquee />

@@ -15,6 +15,8 @@ export const campaignKeys = {
   all: ["campaigns"] as const,
   boards: ["campaigns", "board"] as const,
   board: (f: Partial<CampaignFilters>, viewer: string) => ["campaigns", "board", f, viewer] as const,
+  /** The landing's carousel: a short first page of the board, under the same prefix. */
+  landing: (viewer: string) => ["campaigns", "board", "landing", viewer] as const,
   details: ["campaigns", "detail"] as const,
   /** `id` is whatever the URL carries (id or slug), so one listing can sit under two keys. */
   detail: (id: string, viewer: string) => ["campaigns", "detail", id, viewer] as const,
@@ -61,6 +63,16 @@ export function useCampaignBoard(filters: Partial<CampaignFilters>, viewerKey: s
     queryFn: ({ pageParam }) =>
       api<BoardPage>(`/campaigns${toQuery({ ...filters, page: pageParam })}`, { headers: viewHeaders() }),
     getNextPageParam: (last) => (last.page * last.page_size < last.total ? last.page + 1 : undefined),
+  });
+}
+
+/** The newest open listings for the landing carousel. Not counted as a board view (no PostHog id). */
+export function useLandingListings(viewerKey: string, enabled = true) {
+  return useQuery({
+    queryKey: campaignKeys.landing(viewerKey),
+    enabled,
+    queryFn: () => api<BoardPage>(`/campaigns${toQuery({ page_size: 7, source: "landing" })}`),
+    select: (d) => d.items,
   });
 }
 

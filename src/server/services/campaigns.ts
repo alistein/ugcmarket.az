@@ -109,7 +109,7 @@ export async function listBoard(f: CampaignFilters, v: BoardViewer, distinctId: 
 
   const total = count ?? 0;
   const id = v.user?.id ?? distinctId;
-  if (f.page === 1 && id)
+  if (f.page === 1 && id && f.source !== "landing")
     await track(id, "board_viewed", {
       signed_in: !!v.user,
       role: v.user?.role ?? null,

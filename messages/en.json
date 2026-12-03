@@ -144,10 +144,19 @@
       "reels2": "morning coffee ☕",
       "reels3": "autumn fit"
     },
+    "creators": {
+      "label": "creators",
+      "title": "creators who work with us",
+      "all": "all creators"
+    },
     "board": {
       "label": "listing board",
       "title": "every listing in one place",
       "sub": "creators browse and apply to the right one in one tap",
+      "carousel": "latest listings",
+      "prev": "previous listing",
+      "next": "next listing",
+      "all": "all listings",
       "applied": "Aysel applied",
       "view": "view",
       "perCreator": "per creator",
@@ -1165,5 +1174,21 @@
     "pendingNote": "Your profile is being reviewed. You can apply once it's approved",
     "metaTitle": "Listings",
     "metaDescription": "Listings from brands in Azerbaijan for content creators: paid, barter and price offers"
+  },
+  "creatorCard": {
+    "followers": "followers",
+    "profile": "view profile",
+    "instagram": "{handle} on Instagram"
+  },
+  "creatorsPage": {
+    "title": "Creators",
+    "sub": "Approved creators on the platform. Open a profile to see their work and audience",
+    "more": "Show more",
+    "emptyTitle": "No creators yet",
+    "emptyBody": "Approved creators will appear here",
+    "error": "Couldn't load creators",
+    "retry": "Try again",
+    "metaTitle": "Creators",
+    "metaDescription": "Content creators in Azerbaijan who work with brands: Instagram creators, their niches and audience"
   }
 }

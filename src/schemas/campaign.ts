@@ -140,5 +140,7 @@ export const CampaignFilters = Pagination.extend({
   compensation_type: CompensationType.optional(),
   city: City.optional(),
   category: CreatorCategory.optional(),
+  /** "landing": the landing's listings carousel, which is not a board view (H3 funnel). */
+  source: z.literal("landing").optional(),
 });
 export type CampaignFilters = z.infer<typeof CampaignFilters>;

@@ -144,10 +144,19 @@
       "reels2": "səhər qəhvəsi ☕",
       "reels3": "payız kombini"
     },
+    "creators": {
+      "label": "kreatorlar",
+      "title": "bizimlə işləyən kreatorlar",
+      "all": "bütün kreatorlar"
+    },
     "board": {
       "label": "elan lövhəsi",
       "title": "bütün elanlar bir yerdə",
       "sub": "kreatorlar elanlara baxır və uyğun olana bir toxunuşla müraciət edir",
+      "carousel": "son elanlar",
+      "prev": "əvvəlki elan",
+      "next": "növbəti elan",
+      "all": "bütün elanlar",
       "applied": "Aysel müraciət etdi",
       "view": "baxın",
       "perCreator": "kreatora",
@@ -1165,5 +1174,21 @@
     "pendingNote": "Profiliniz yoxlanılır. Təsdiqdən sonra müraciət edə biləcəksiniz",
     "metaTitle": "Elanlar",
     "metaDescription": "Azərbaycan brendlərinin kontent yaradıcıları üçün elanları: ödənişli, barter və qiymət təklifi ilə"
+  },
+  "creatorCard": {
+    "followers": "izləyici",
+    "profile": "profilə baxın",
+    "instagram": "{handle} Instagram-da"
+  },
+  "creatorsPage": {
+    "title": "Kreatorlar",
+    "sub": "Platformada təsdiqlənmiş kreatorlar. Profilə baxın, işlərini və auditoriyasını görün",
+    "more": "Daha çox göstər",
+    "emptyTitle": "Hələ kreator yoxdur",
+    "emptyBody": "Təsdiqlənmiş kreatorlar burada görünəcək",
+    "error": "Kreatorları yükləmək mümkün olmadı",
+    "retry": "Yenidən cəhd edin",
+    "metaTitle": "Kreatorlar",
+    "metaDescription": "Azərbaycanda brendlərlə işləyən kontent yaradıcıları: Instagram kreatorları, istiqamətləri və auditoriyası"
   }
 }
