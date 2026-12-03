@@ -31,7 +31,8 @@ export type AnalyticsEvent =
   | "post_confirmed"
   | "board_viewed"
   | "campaign_viewed"
-  | "profile_prefilled";
+  | "profile_prefilled"
+  | "account_deleted";
 
 type TrackOptions = {
   /** Person properties to set (role, city, ...), for segmenting every funnel. */

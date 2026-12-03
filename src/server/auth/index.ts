@@ -1,5 +1,5 @@
 import "server-only";
-import { createUserClient } from "@/server/db/supabase";
+import { bearerToken, createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
 import type { Role } from "@/schemas/common";
 
@@ -8,7 +8,9 @@ export type SessionUser = { id: string; email: string | null; role: Role | null;
 /** Current user from the verified JWT + their profile row, or null. */
 export async function getUser(): Promise<SessionUser | null> {
   const supabase = await createUserClient();
-  const { data } = await supabase.auth.getClaims();
+  // Mobile sends a Bearer token with no stored session: verify that token explicitly.
+  const token = await bearerToken();
+  const { data } = await supabase.auth.getClaims(token ?? undefined);
   const claims = data?.claims;
   if (!claims?.sub) return null;
 
@@ -22,7 +24,7 @@ export async function getUser(): Promise<SessionUser | null> {
   // its token is still valid (up to an hour). Treat it as signed out and drop the cookie, or the
   // proxy keeps seeing a session and onboarding loops on a role that can never be set.
   if (!profile) {
-    await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+    if (!token) await supabase.auth.signOut({ scope: "local" }).catch(() => {});
     return null;
   }
 

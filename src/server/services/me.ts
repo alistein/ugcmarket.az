@@ -68,3 +68,20 @@ export async function setLocale(user: SessionUser, locale: "az" | "ru" | "en") {
   const { error } = await supabase.from("profiles").update({ locale }).eq("id", user.id);
   if (error) throw error;
 }
+
+/**
+ * Deletes the signed-in account (App Store guideline 5.1.1(v)). Deleting the auth user cascades to
+ * profiles → creators/brands → their listings, applications, contacts and stats. Files in the
+ * user's Storage folders go first, since Storage has no cascade. Admin accounts are refused.
+ */
+export async function deleteAccount(user: SessionUser) {
+  if (user.role === "admin") throw errors.forbidden();
+  const admin = createAdminClient();
+  for (const bucket of ["avatars", "logos", "post-screenshots"]) {
+    const { data: files } = await admin.storage.from(bucket).list(user.id, { limit: 1000 });
+    if (files?.length) await admin.storage.from(bucket).remove(files.map((f) => `${user.id}/${f.name}`));
+  }
+  await track(user.id, "account_deleted", { role: user.role });
+  const { error } = await admin.auth.admin.deleteUser(user.id);
+  if (error) throw error;
+}

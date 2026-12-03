@@ -1,1527 +1,1495 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
-  }
+    PostgrestVersion: "14.18";
+  };
   graphql_public: {
     Tables: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Views: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Functions: {
       graphql: {
         Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
+          extensions?: Json;
+          operationName?: string;
+          query?: string;
+          variables?: Json;
+        };
+        Returns: Json;
+      };
+    };
     Enums: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     CompositeTypes: {
-      [_ in never]: never
-    }
-  }
+      [_ in never]: never;
+    };
+  };
   public: {
     Tables: {
       admin_actions: {
         Row: {
-          action: string
-          admin_id: string
-          created_at: string
-          id: string
-          meta: Json | null
-          reason: string | null
-          target_id: string
-          target_type: string
-        }
-        ComputedFields: never
+          action: string;
+          admin_id: string;
+          created_at: string;
+          id: string;
+          meta: Json | null;
+          reason: string | null;
+          target_id: string;
+          target_type: string;
+        };
+        ComputedFields: never;
         Insert: {
-          action: string
-          admin_id: string
-          created_at?: string
-          id?: string
-          meta?: Json | null
-          reason?: string | null
-          target_id: string
-          target_type: string
-        }
+          action: string;
+          admin_id: string;
+          created_at?: string;
+          id?: string;
+          meta?: Json | null;
+          reason?: string | null;
+          target_id: string;
+          target_type: string;
+        };
         Update: {
-          action?: string
-          admin_id?: string
-          created_at?: string
-          id?: string
-          meta?: Json | null
-          reason?: string | null
-          target_id?: string
-          target_type?: string
-        }
+          action?: string;
+          admin_id?: string;
+          created_at?: string;
+          id?: string;
+          meta?: Json | null;
+          reason?: string | null;
+          target_id?: string;
+          target_type?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "admin_actions_admin_id_fkey"
-            columns: ["admin_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
+            foreignKeyName: "admin_actions_admin_id_fkey";
+            columns: ["admin_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       admin_settings: {
         Row: {
-          key: string
-          updated_at: string
-          updated_by: string | null
-          value: NonNullable<Json>
-        }
-        ComputedFields: never
+          key: string;
+          updated_at: string;
+          updated_by: string | null;
+          value: NonNullable<Json>;
+        };
+        ComputedFields: never;
         Insert: {
-          key: string
-          updated_at?: string
-          updated_by?: string | null
-          value: NonNullable<Json>
-        }
+          key: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          value: NonNullable<Json>;
+        };
         Update: {
-          key?: string
-          updated_at?: string
-          updated_by?: string | null
-          value?: NonNullable<Json>
-        }
-        Relationships: []
-      }
+          key?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          value?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
       applications: {
         Row: {
-          bid_amount: number | null
-          campaign_id: string
-          contact_revealed_at: string | null
-          created_at: string
-          creator_id: string
-          id: string
-          message: string | null
-        }
-        ComputedFields: never
+          bid_amount: number | null;
+          campaign_id: string;
+          contact_revealed_at: string | null;
+          created_at: string;
+          creator_id: string;
+          id: string;
+          message: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          bid_amount?: number | null
-          campaign_id: string
-          contact_revealed_at?: string | null
-          created_at?: string
-          creator_id: string
-          id?: string
-          message?: string | null
-        }
+          bid_amount?: number | null;
+          campaign_id: string;
+          contact_revealed_at?: string | null;
+          created_at?: string;
+          creator_id: string;
+          id?: string;
+          message?: string | null;
+        };
         Update: {
-          bid_amount?: number | null
-          campaign_id?: string
-          contact_revealed_at?: string | null
-          created_at?: string
-          creator_id?: string
-          id?: string
-          message?: string | null
-        }
+          bid_amount?: number | null;
+          campaign_id?: string;
+          contact_revealed_at?: string | null;
+          created_at?: string;
+          creator_id?: string;
+          id?: string;
+          message?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "applications_campaign_id_fkey"
-            columns: ["campaign_id"]
-            isOneToOne: false
-            referencedRelation: "campaigns"
-            referencedColumns: ["id"]
+            foreignKeyName: "applications_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaigns";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "applications_creator_id_fkey"
-            columns: ["creator_id"]
-            isOneToOne: false
-            referencedRelation: "creators"
-            referencedColumns: ["id"]
+            foreignKeyName: "applications_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       brand_contacts: {
         Row: {
-          brand_id: string
-          email: string | null
-          instagram: string | null
-          phone: string | null
-        }
-        ComputedFields: never
+          brand_id: string;
+          email: string | null;
+          instagram: string | null;
+          phone: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          brand_id: string
-          email?: string | null
-          instagram?: string | null
-          phone?: string | null
-        }
+          brand_id: string;
+          email?: string | null;
+          instagram?: string | null;
+          phone?: string | null;
+        };
         Update: {
-          brand_id?: string
-          email?: string | null
-          instagram?: string | null
-          phone?: string | null
-        }
+          brand_id?: string;
+          email?: string | null;
+          instagram?: string | null;
+          phone?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "brand_contacts_brand_id_fkey"
-            columns: ["brand_id"]
-            isOneToOne: true
-            referencedRelation: "brands"
-            referencedColumns: ["id"]
+            foreignKeyName: "brand_contacts_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: true;
+            referencedRelation: "brands";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       brands: {
         Row: {
-          agreed_to_pay: boolean
-          agreed_to_pay_at: string | null
-          category: string
-          created_at: string
-          id: string
-          logo_url: string | null
-          name: string
-          profile_id: string
-          review_status: Database["public"]["Enums"]["review_status"]
-          updated_at: string
-          website: string | null
-        }
-        ComputedFields: never
+          agreed_to_pay: boolean;
+          agreed_to_pay_at: string | null;
+          category: string;
+          created_at: string;
+          id: string;
+          logo_url: string | null;
+          name: string;
+          profile_id: string;
+          review_status: Database["public"]["Enums"]["review_status"];
+          updated_at: string;
+          website: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          agreed_to_pay?: boolean
-          agreed_to_pay_at?: string | null
-          category: string
-          created_at?: string
-          id?: string
-          logo_url?: string | null
-          name: string
-          profile_id: string
-          review_status?: Database["public"]["Enums"]["review_status"]
-          updated_at?: string
-          website?: string | null
-        }
+          agreed_to_pay?: boolean;
+          agreed_to_pay_at?: string | null;
+          category: string;
+          created_at?: string;
+          id?: string;
+          logo_url?: string | null;
+          name: string;
+          profile_id: string;
+          review_status?: Database["public"]["Enums"]["review_status"];
+          updated_at?: string;
+          website?: string | null;
+        };
         Update: {
-          agreed_to_pay?: boolean
-          agreed_to_pay_at?: string | null
-          category?: string
-          created_at?: string
-          id?: string
-          logo_url?: string | null
-          name?: string
-          profile_id?: string
-          review_status?: Database["public"]["Enums"]["review_status"]
-          updated_at?: string
-          website?: string | null
-        }
+          agreed_to_pay?: boolean;
+          agreed_to_pay_at?: string | null;
+          category?: string;
+          created_at?: string;
+          id?: string;
+          logo_url?: string | null;
+          name?: string;
+          profile_id?: string;
+          review_status?: Database["public"]["Enums"]["review_status"];
+          updated_at?: string;
+          website?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "brands_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: true
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
+            foreignKeyName: "brands_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       campaigns: {
         Row: {
-          archived_at: string | null
-          brand_id: string
-          category: string | null
-          city: string | null
-          collaboration_model: Database["public"]["Enums"]["collaboration_model"]
-          compensation_details: string | null
-          compensation_type: Database["public"]["Enums"]["compensation_type"]
-          compensation_value: number | null
-          created_at: string
-          creators_needed: number
-          currency: string
-          deadline: string | null
-          deliverables: NonNullable<Json>
-          description: string | null
-          gift_type: string
-          id: string
-          min_followers: number
-          network: Database["public"]["Enums"]["social_network"]
-          published_at: string | null
-          requirements: string | null
-          slug: string | null
-          status: Database["public"]["Enums"]["campaign_status"]
-          title: string | null
-          updated_at: string
-          usage_rights: string | null
-        }
-        ComputedFields: never
+          archived_at: string | null;
+          brand_id: string;
+          category: string | null;
+          city: string | null;
+          collaboration_model: Database["public"]["Enums"]["collaboration_model"];
+          compensation_details: string | null;
+          compensation_type: Database["public"]["Enums"]["compensation_type"];
+          compensation_value: number | null;
+          created_at: string;
+          creators_needed: number;
+          currency: string;
+          deadline: string | null;
+          deliverables: NonNullable<Json>;
+          description: string | null;
+          gift_type: string;
+          id: string;
+          min_followers: number;
+          network: Database["public"]["Enums"]["social_network"];
+          published_at: string | null;
+          requirements: string | null;
+          slug: string | null;
+          status: Database["public"]["Enums"]["campaign_status"];
+          title: string | null;
+          updated_at: string;
+          usage_rights: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          archived_at?: string | null
-          brand_id: string
-          category?: string | null
-          city?: string | null
-          collaboration_model?: Database["public"]["Enums"]["collaboration_model"]
-          compensation_details?: string | null
-          compensation_type: Database["public"]["Enums"]["compensation_type"]
-          compensation_value?: number | null
-          created_at?: string
-          creators_needed?: number
-          currency?: string
-          deadline?: string | null
-          deliverables?: NonNullable<Json>
-          description?: string | null
-          gift_type?: string
-          id?: string
-          min_followers?: number
-          network: Database["public"]["Enums"]["social_network"]
-          published_at?: string | null
-          requirements?: string | null
-          slug?: string | null
-          status?: Database["public"]["Enums"]["campaign_status"]
-          title?: string | null
-          updated_at?: string
-          usage_rights?: string | null
-        }
+          archived_at?: string | null;
+          brand_id: string;
+          category?: string | null;
+          city?: string | null;
+          collaboration_model?: Database["public"]["Enums"]["collaboration_model"];
+          compensation_details?: string | null;
+          compensation_type: Database["public"]["Enums"]["compensation_type"];
+          compensation_value?: number | null;
+          created_at?: string;
+          creators_needed?: number;
+          currency?: string;
+          deadline?: string | null;
+          deliverables?: NonNullable<Json>;
+          description?: string | null;
+          gift_type?: string;
+          id?: string;
+          min_followers?: number;
+          network: Database["public"]["Enums"]["social_network"];
+          published_at?: string | null;
+          requirements?: string | null;
+          slug?: string | null;
+          status?: Database["public"]["Enums"]["campaign_status"];
+          title?: string | null;
+          updated_at?: string;
+          usage_rights?: string | null;
+        };
         Update: {
-          archived_at?: string | null
-          brand_id?: string
-          category?: string | null
-          city?: string | null
-          collaboration_model?: Database["public"]["Enums"]["collaboration_model"]
-          compensation_details?: string | null
-          compensation_type?: Database["public"]["Enums"]["compensation_type"]
-          compensation_value?: number | null
-          created_at?: string
-          creators_needed?: number
-          currency?: string
-          deadline?: string | null
-          deliverables?: NonNullable<Json>
-          description?: string | null
-          gift_type?: string
-          id?: string
-          min_followers?: number
-          network?: Database["public"]["Enums"]["social_network"]
-          published_at?: string | null
-          requirements?: string | null
-          slug?: string | null
-          status?: Database["public"]["Enums"]["campaign_status"]
-          title?: string | null
-          updated_at?: string
-          usage_rights?: string | null
-        }
+          archived_at?: string | null;
+          brand_id?: string;
+          category?: string | null;
+          city?: string | null;
+          collaboration_model?: Database["public"]["Enums"]["collaboration_model"];
+          compensation_details?: string | null;
+          compensation_type?: Database["public"]["Enums"]["compensation_type"];
+          compensation_value?: number | null;
+          created_at?: string;
+          creators_needed?: number;
+          currency?: string;
+          deadline?: string | null;
+          deliverables?: NonNullable<Json>;
+          description?: string | null;
+          gift_type?: string;
+          id?: string;
+          min_followers?: number;
+          network?: Database["public"]["Enums"]["social_network"];
+          published_at?: string | null;
+          requirements?: string | null;
+          slug?: string | null;
+          status?: Database["public"]["Enums"]["campaign_status"];
+          title?: string | null;
+          updated_at?: string;
+          usage_rights?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "campaigns_brand_id_fkey"
-            columns: ["brand_id"]
-            isOneToOne: false
-            referencedRelation: "brands"
-            referencedColumns: ["id"]
+            foreignKeyName: "campaigns_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       creator_contacts: {
         Row: {
-          creator_id: string
-          instagram: string | null
-          phone: string | null
-        }
-        ComputedFields: never
+          creator_id: string;
+          instagram: string | null;
+          phone: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          creator_id: string
-          instagram?: string | null
-          phone?: string | null
-        }
+          creator_id: string;
+          instagram?: string | null;
+          phone?: string | null;
+        };
         Update: {
-          creator_id?: string
-          instagram?: string | null
-          phone?: string | null
-        }
+          creator_id?: string;
+          instagram?: string | null;
+          phone?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "creator_contacts_creator_id_fkey"
-            columns: ["creator_id"]
-            isOneToOne: true
-            referencedRelation: "creators"
-            referencedColumns: ["id"]
+            foreignKeyName: "creator_contacts_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: true;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       creator_prices: {
         Row: {
-          amount: number
-          creator_id: string
-          currency: string
-          format: Database["public"]["Enums"]["post_format"]
-          id: string
-        }
-        ComputedFields: never
+          amount: number;
+          creator_id: string;
+          currency: string;
+          format: Database["public"]["Enums"]["post_format"];
+          id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          amount: number
-          creator_id: string
-          currency?: string
-          format: Database["public"]["Enums"]["post_format"]
-          id?: string
-        }
+          amount: number;
+          creator_id: string;
+          currency?: string;
+          format: Database["public"]["Enums"]["post_format"];
+          id?: string;
+        };
         Update: {
-          amount?: number
-          creator_id?: string
-          currency?: string
-          format?: Database["public"]["Enums"]["post_format"]
-          id?: string
-        }
+          amount?: number;
+          creator_id?: string;
+          currency?: string;
+          format?: Database["public"]["Enums"]["post_format"];
+          id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "creator_prices_creator_id_fkey"
-            columns: ["creator_id"]
-            isOneToOne: false
-            referencedRelation: "creators"
-            referencedColumns: ["id"]
+            foreignKeyName: "creator_prices_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       creator_social_stats: {
         Row: {
-          attempted_at: string
-          avatar_url: string | null
-          avg_likes: number | null
-          avg_views: number | null
-          bio: string | null
-          creator_id: string
-          error: string | null
-          fetched_at: string | null
-          followers: number | null
-          handle: string
-          network: Database["public"]["Enums"]["social_network"]
-          posts: number | null
-          recent: NonNullable<Json>
-          source: string | null
-        }
-        ComputedFields: never
+          attempted_at: string;
+          avatar_url: string | null;
+          avg_likes: number | null;
+          avg_views: number | null;
+          bio: string | null;
+          creator_id: string;
+          error: string | null;
+          fetched_at: string | null;
+          followers: number | null;
+          handle: string;
+          network: Database["public"]["Enums"]["social_network"];
+          posts: number | null;
+          recent: NonNullable<Json>;
+          source: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          attempted_at?: string
-          avatar_url?: string | null
-          avg_likes?: number | null
-          avg_views?: number | null
-          bio?: string | null
-          creator_id: string
-          error?: string | null
-          fetched_at?: string | null
-          followers?: number | null
-          handle: string
-          network: Database["public"]["Enums"]["social_network"]
-          posts?: number | null
-          recent?: NonNullable<Json>
-          source?: string | null
-        }
+          attempted_at?: string;
+          avatar_url?: string | null;
+          avg_likes?: number | null;
+          avg_views?: number | null;
+          bio?: string | null;
+          creator_id: string;
+          error?: string | null;
+          fetched_at?: string | null;
+          followers?: number | null;
+          handle: string;
+          network: Database["public"]["Enums"]["social_network"];
+          posts?: number | null;
+          recent?: NonNullable<Json>;
+          source?: string | null;
+        };
         Update: {
-          attempted_at?: string
-          avatar_url?: string | null
-          avg_likes?: number | null
-          avg_views?: number | null
-          bio?: string | null
-          creator_id?: string
-          error?: string | null
-          fetched_at?: string | null
-          followers?: number | null
-          handle?: string
-          network?: Database["public"]["Enums"]["social_network"]
-          posts?: number | null
-          recent?: NonNullable<Json>
-          source?: string | null
-        }
+          attempted_at?: string;
+          avatar_url?: string | null;
+          avg_likes?: number | null;
+          avg_views?: number | null;
+          bio?: string | null;
+          creator_id?: string;
+          error?: string | null;
+          fetched_at?: string | null;
+          followers?: number | null;
+          handle?: string;
+          network?: Database["public"]["Enums"]["social_network"];
+          posts?: number | null;
+          recent?: NonNullable<Json>;
+          source?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "creator_social_stats_creator_id_fkey"
-            columns: ["creator_id"]
-            isOneToOne: false
-            referencedRelation: "creators"
-            referencedColumns: ["id"]
+            foreignKeyName: "creator_social_stats_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       creator_socials: {
         Row: {
-          avg_views: number | null
-          creator_id: string
-          followers: number
-          handle: string
-          id: string
-          network: Database["public"]["Enums"]["social_network"]
-          verified: boolean
-        }
-        ComputedFields: never
+          avg_views: number | null;
+          creator_id: string;
+          followers: number;
+          handle: string;
+          id: string;
+          network: Database["public"]["Enums"]["social_network"];
+          verified: boolean;
+        };
+        ComputedFields: never;
         Insert: {
-          avg_views?: number | null
-          creator_id: string
-          followers?: number
-          handle: string
-          id?: string
-          network: Database["public"]["Enums"]["social_network"]
-          verified?: boolean
-        }
+          avg_views?: number | null;
+          creator_id: string;
+          followers?: number;
+          handle: string;
+          id?: string;
+          network: Database["public"]["Enums"]["social_network"];
+          verified?: boolean;
+        };
         Update: {
-          avg_views?: number | null
-          creator_id?: string
-          followers?: number
-          handle?: string
-          id?: string
-          network?: Database["public"]["Enums"]["social_network"]
-          verified?: boolean
-        }
+          avg_views?: number | null;
+          creator_id?: string;
+          followers?: number;
+          handle?: string;
+          id?: string;
+          network?: Database["public"]["Enums"]["social_network"];
+          verified?: boolean;
+        };
         Relationships: [
           {
-            foreignKeyName: "creator_socials_creator_id_fkey"
-            columns: ["creator_id"]
-            isOneToOne: false
-            referencedRelation: "creators"
-            referencedColumns: ["id"]
+            foreignKeyName: "creator_socials_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       creators: {
         Row: {
-          avatar_url: string | null
-          barter_open: boolean
-          bio: string | null
-          birth_year: number | null
-          categories: string[]
-          city: string
-          country: string
-          created_at: string
-          display_name: string
-          gender: string | null
-          handle: string
-          id: string
-          languages: string[]
-          paid_open: boolean
-          prefilled_from: Json | null
-          profile_id: string
-          repost_open: boolean
-          review_status: Database["public"]["Enums"]["review_status"]
-          shoot_options: string[]
-          skills: string[]
-          updated_at: string
-        }
-        ComputedFields: never
+          avatar_url: string | null;
+          barter_open: boolean;
+          bio: string | null;
+          birth_year: number | null;
+          categories: string[];
+          city: string;
+          country: string;
+          created_at: string;
+          display_name: string;
+          gender: string | null;
+          handle: string;
+          id: string;
+          languages: string[];
+          paid_open: boolean;
+          prefilled_from: Json | null;
+          profile_id: string;
+          repost_open: boolean;
+          review_status: Database["public"]["Enums"]["review_status"];
+          shoot_options: string[];
+          skills: string[];
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          avatar_url?: string | null
-          barter_open?: boolean
-          bio?: string | null
-          birth_year?: number | null
-          categories?: string[]
-          city: string
-          country?: string
-          created_at?: string
-          display_name: string
-          gender?: string | null
-          handle: string
-          id?: string
-          languages?: string[]
-          paid_open?: boolean
-          prefilled_from?: Json | null
-          profile_id: string
-          repost_open?: boolean
-          review_status?: Database["public"]["Enums"]["review_status"]
-          shoot_options?: string[]
-          skills?: string[]
-          updated_at?: string
-        }
+          avatar_url?: string | null;
+          barter_open?: boolean;
+          bio?: string | null;
+          birth_year?: number | null;
+          categories?: string[];
+          city: string;
+          country?: string;
+          created_at?: string;
+          display_name: string;
+          gender?: string | null;
+          handle: string;
+          id?: string;
+          languages?: string[];
+          paid_open?: boolean;
+          prefilled_from?: Json | null;
+          profile_id: string;
+          repost_open?: boolean;
+          review_status?: Database["public"]["Enums"]["review_status"];
+          shoot_options?: string[];
+          skills?: string[];
+          updated_at?: string;
+        };
         Update: {
-          avatar_url?: string | null
-          barter_open?: boolean
-          bio?: string | null
-          birth_year?: number | null
-          categories?: string[]
-          city?: string
-          country?: string
-          created_at?: string
-          display_name?: string
-          gender?: string | null
-          handle?: string
-          id?: string
-          languages?: string[]
-          paid_open?: boolean
-          prefilled_from?: Json | null
-          profile_id?: string
-          repost_open?: boolean
-          review_status?: Database["public"]["Enums"]["review_status"]
-          shoot_options?: string[]
-          skills?: string[]
-          updated_at?: string
-        }
+          avatar_url?: string | null;
+          barter_open?: boolean;
+          bio?: string | null;
+          birth_year?: number | null;
+          categories?: string[];
+          city?: string;
+          country?: string;
+          created_at?: string;
+          display_name?: string;
+          gender?: string | null;
+          handle?: string;
+          id?: string;
+          languages?: string[];
+          paid_open?: boolean;
+          prefilled_from?: Json | null;
+          profile_id?: string;
+          repost_open?: boolean;
+          review_status?: Database["public"]["Enums"]["review_status"];
+          shoot_options?: string[];
+          skills?: string[];
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "creators_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: true
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
+            foreignKeyName: "creators_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       email_events: {
         Row: {
-          created_at: string
-          id: string
-          occurred_at: string
-          payload: NonNullable<Json>
-          recipient_id: string | null
-          resend_id: string
-          type: string
-          url: string | null
-        }
-        ComputedFields: never
+          created_at: string;
+          id: string;
+          occurred_at: string;
+          payload: NonNullable<Json>;
+          recipient_id: string | null;
+          resend_id: string;
+          type: string;
+          url: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          id: string
-          occurred_at: string
-          payload?: NonNullable<Json>
-          recipient_id?: string | null
-          resend_id: string
-          type: string
-          url?: string | null
-        }
+          created_at?: string;
+          id: string;
+          occurred_at: string;
+          payload?: NonNullable<Json>;
+          recipient_id?: string | null;
+          resend_id: string;
+          type: string;
+          url?: string | null;
+        };
         Update: {
-          created_at?: string
-          id?: string
-          occurred_at?: string
-          payload?: NonNullable<Json>
-          recipient_id?: string | null
-          resend_id?: string
-          type?: string
-          url?: string | null
-        }
+          created_at?: string;
+          id?: string;
+          occurred_at?: string;
+          payload?: NonNullable<Json>;
+          recipient_id?: string | null;
+          resend_id?: string;
+          type?: string;
+          url?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "email_events_recipient_id_fkey"
-            columns: ["recipient_id"]
-            isOneToOne: false
-            referencedRelation: "email_recipients"
-            referencedColumns: ["id"]
+            foreignKeyName: "email_events_recipient_id_fkey";
+            columns: ["recipient_id"];
+            isOneToOne: false;
+            referencedRelation: "email_recipients";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       email_flow_enrollments: {
         Row: {
-          attempts: number
-          claimed_at: string | null
-          completed_at: string | null
-          ended_at: string | null
-          entered_at: string
-          exit_reason: string | null
-          flow_key: string
-          id: string
-          last_error: string | null
-          last_progress_at: string | null
-          next_send_at: string | null
-          profile_id: string
-          score_at_entry: number
-          score_now: number
-          series: number
-          state: string
-          step: number
-        }
-        ComputedFields: never
+          attempts: number;
+          claimed_at: string | null;
+          completed_at: string | null;
+          ended_at: string | null;
+          entered_at: string;
+          exit_reason: string | null;
+          flow_key: string;
+          id: string;
+          last_error: string | null;
+          last_progress_at: string | null;
+          next_send_at: string | null;
+          profile_id: string;
+          score_at_entry: number;
+          score_now: number;
+          series: number;
+          state: string;
+          step: number;
+        };
+        ComputedFields: never;
         Insert: {
-          attempts?: number
-          claimed_at?: string | null
-          completed_at?: string | null
-          ended_at?: string | null
-          entered_at?: string
-          exit_reason?: string | null
-          flow_key: string
-          id?: string
-          last_error?: string | null
-          last_progress_at?: string | null
-          next_send_at?: string | null
-          profile_id: string
-          score_at_entry?: number
-          score_now?: number
-          series?: number
-          state?: string
-          step?: number
-        }
+          attempts?: number;
+          claimed_at?: string | null;
+          completed_at?: string | null;
+          ended_at?: string | null;
+          entered_at?: string;
+          exit_reason?: string | null;
+          flow_key: string;
+          id?: string;
+          last_error?: string | null;
+          last_progress_at?: string | null;
+          next_send_at?: string | null;
+          profile_id: string;
+          score_at_entry?: number;
+          score_now?: number;
+          series?: number;
+          state?: string;
+          step?: number;
+        };
         Update: {
-          attempts?: number
-          claimed_at?: string | null
-          completed_at?: string | null
-          ended_at?: string | null
-          entered_at?: string
-          exit_reason?: string | null
-          flow_key?: string
-          id?: string
-          last_error?: string | null
-          last_progress_at?: string | null
-          next_send_at?: string | null
-          profile_id?: string
-          score_at_entry?: number
-          score_now?: number
-          series?: number
-          state?: string
-          step?: number
-        }
+          attempts?: number;
+          claimed_at?: string | null;
+          completed_at?: string | null;
+          ended_at?: string | null;
+          entered_at?: string;
+          exit_reason?: string | null;
+          flow_key?: string;
+          id?: string;
+          last_error?: string | null;
+          last_progress_at?: string | null;
+          next_send_at?: string | null;
+          profile_id?: string;
+          score_at_entry?: number;
+          score_now?: number;
+          series?: number;
+          state?: string;
+          step?: number;
+        };
         Relationships: [
           {
-            foreignKeyName: "email_flow_enrollments_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
+            foreignKeyName: "email_flow_enrollments_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       email_flow_sends: {
         Row: {
-          created_at: string
-          enrollment_id: string
-          id: string
-          missing_at_send: string[]
-          recipient_id: string | null
-          score_after_72h: number | null
-          score_at_send: number
-          step: number
-        }
-        ComputedFields: never
+          created_at: string;
+          enrollment_id: string;
+          id: string;
+          missing_at_send: string[];
+          recipient_id: string | null;
+          score_after_72h: number | null;
+          score_at_send: number;
+          step: number;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          enrollment_id: string
-          id?: string
-          missing_at_send?: string[]
-          recipient_id?: string | null
-          score_after_72h?: number | null
-          score_at_send?: number
-          step: number
-        }
+          created_at?: string;
+          enrollment_id: string;
+          id?: string;
+          missing_at_send?: string[];
+          recipient_id?: string | null;
+          score_after_72h?: number | null;
+          score_at_send?: number;
+          step: number;
+        };
         Update: {
-          created_at?: string
-          enrollment_id?: string
-          id?: string
-          missing_at_send?: string[]
-          recipient_id?: string | null
-          score_after_72h?: number | null
-          score_at_send?: number
-          step?: number
-        }
+          created_at?: string;
+          enrollment_id?: string;
+          id?: string;
+          missing_at_send?: string[];
+          recipient_id?: string | null;
+          score_after_72h?: number | null;
+          score_at_send?: number;
+          step?: number;
+        };
         Relationships: [
           {
-            foreignKeyName: "email_flow_sends_enrollment_id_fkey"
-            columns: ["enrollment_id"]
-            isOneToOne: false
-            referencedRelation: "email_flow_enrollments"
-            referencedColumns: ["id"]
+            foreignKeyName: "email_flow_sends_enrollment_id_fkey";
+            columns: ["enrollment_id"];
+            isOneToOne: false;
+            referencedRelation: "email_flow_enrollments";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "email_flow_sends_recipient_id_fkey"
-            columns: ["recipient_id"]
-            isOneToOne: false
-            referencedRelation: "email_recipients"
-            referencedColumns: ["id"]
+            foreignKeyName: "email_flow_sends_recipient_id_fkey";
+            columns: ["recipient_id"];
+            isOneToOne: false;
+            referencedRelation: "email_recipients";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       email_flows: {
         Row: {
-          enabled: boolean
-          enabled_at: string | null
-          first_wait_minutes: number | null
-          interval_minutes: number | null
-          key: string
-          max_sends: number | null
-          updated_at: string
-          updated_by: string | null
-        }
-        ComputedFields: never
+          enabled: boolean;
+          enabled_at: string | null;
+          first_wait_minutes: number | null;
+          interval_minutes: number | null;
+          key: string;
+          max_sends: number | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          enabled?: boolean
-          enabled_at?: string | null
-          first_wait_minutes?: number | null
-          interval_minutes?: number | null
-          key: string
-          max_sends?: number | null
-          updated_at?: string
-          updated_by?: string | null
-        }
+          enabled?: boolean;
+          enabled_at?: string | null;
+          first_wait_minutes?: number | null;
+          interval_minutes?: number | null;
+          key: string;
+          max_sends?: number | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
         Update: {
-          enabled?: boolean
-          enabled_at?: string | null
-          first_wait_minutes?: number | null
-          interval_minutes?: number | null
-          key?: string
-          max_sends?: number | null
-          updated_at?: string
-          updated_by?: string | null
-        }
+          enabled?: boolean;
+          enabled_at?: string | null;
+          first_wait_minutes?: number | null;
+          interval_minutes?: number | null;
+          key?: string;
+          max_sends?: number | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "email_flows_updated_by_fkey"
-            columns: ["updated_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
+            foreignKeyName: "email_flows_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       email_messages: {
         Row: {
-          audience: NonNullable<Json>
-          body: NonNullable<Json>
-          claimed_at: string | null
-          created_at: string
-          created_by: string | null
-          greeting: boolean
-          id: string
-          lang: string
-          last_error: string | null
-          preheader: string | null
-          recipient_count: number
-          scheduled_at: string | null
-          sent_at: string | null
-          source: string
-          status: string
-          subject: string
-          template: string | null
-          updated_at: string
-        }
-        ComputedFields: never
+          audience: NonNullable<Json>;
+          body: NonNullable<Json>;
+          claimed_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          greeting: boolean;
+          id: string;
+          lang: string;
+          last_error: string | null;
+          preheader: string | null;
+          recipient_count: number;
+          scheduled_at: string | null;
+          sent_at: string | null;
+          source: string;
+          status: string;
+          subject: string;
+          template: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          audience?: NonNullable<Json>
-          body?: NonNullable<Json>
-          claimed_at?: string | null
-          created_at?: string
-          created_by?: string | null
-          greeting?: boolean
-          id?: string
-          lang?: string
-          last_error?: string | null
-          preheader?: string | null
-          recipient_count?: number
-          scheduled_at?: string | null
-          sent_at?: string | null
-          source?: string
-          status?: string
-          subject?: string
-          template?: string | null
-          updated_at?: string
-        }
+          audience?: NonNullable<Json>;
+          body?: NonNullable<Json>;
+          claimed_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          greeting?: boolean;
+          id?: string;
+          lang?: string;
+          last_error?: string | null;
+          preheader?: string | null;
+          recipient_count?: number;
+          scheduled_at?: string | null;
+          sent_at?: string | null;
+          source?: string;
+          status?: string;
+          subject?: string;
+          template?: string | null;
+          updated_at?: string;
+        };
         Update: {
-          audience?: NonNullable<Json>
-          body?: NonNullable<Json>
-          claimed_at?: string | null
-          created_at?: string
-          created_by?: string | null
-          greeting?: boolean
-          id?: string
-          lang?: string
-          last_error?: string | null
-          preheader?: string | null
-          recipient_count?: number
-          scheduled_at?: string | null
-          sent_at?: string | null
-          source?: string
-          status?: string
-          subject?: string
-          template?: string | null
-          updated_at?: string
-        }
+          audience?: NonNullable<Json>;
+          body?: NonNullable<Json>;
+          claimed_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          greeting?: boolean;
+          id?: string;
+          lang?: string;
+          last_error?: string | null;
+          preheader?: string | null;
+          recipient_count?: number;
+          scheduled_at?: string | null;
+          sent_at?: string | null;
+          source?: string;
+          status?: string;
+          subject?: string;
+          template?: string | null;
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "email_messages_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
+            foreignKeyName: "email_messages_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       email_recipients: {
         Row: {
-          bounced_at: string | null
-          click_count: number
-          complained_at: string | null
-          created_at: string
-          delivered_at: string | null
-          email: string
-          error: string | null
-          first_clicked_at: string | null
-          first_opened_at: string | null
-          html: string | null
-          id: string
-          message_id: string
-          name: string | null
-          open_count: number
-          profile_id: string | null
-          resend_id: string | null
-          sent_at: string | null
-          status: string
-          subject: string | null
-          unsubscribe_token: string
-          updated_at: string
-        }
-        ComputedFields: never
+          bounced_at: string | null;
+          click_count: number;
+          complained_at: string | null;
+          created_at: string;
+          delivered_at: string | null;
+          email: string;
+          error: string | null;
+          first_clicked_at: string | null;
+          first_opened_at: string | null;
+          html: string | null;
+          id: string;
+          message_id: string;
+          name: string | null;
+          open_count: number;
+          profile_id: string | null;
+          resend_id: string | null;
+          sent_at: string | null;
+          status: string;
+          subject: string | null;
+          unsubscribe_token: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          bounced_at?: string | null
-          click_count?: number
-          complained_at?: string | null
-          created_at?: string
-          delivered_at?: string | null
-          email: string
-          error?: string | null
-          first_clicked_at?: string | null
-          first_opened_at?: string | null
-          html?: string | null
-          id?: string
-          message_id: string
-          name?: string | null
-          open_count?: number
-          profile_id?: string | null
-          resend_id?: string | null
-          sent_at?: string | null
-          status?: string
-          subject?: string | null
-          unsubscribe_token?: string
-          updated_at?: string
-        }
+          bounced_at?: string | null;
+          click_count?: number;
+          complained_at?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          email: string;
+          error?: string | null;
+          first_clicked_at?: string | null;
+          first_opened_at?: string | null;
+          html?: string | null;
+          id?: string;
+          message_id: string;
+          name?: string | null;
+          open_count?: number;
+          profile_id?: string | null;
+          resend_id?: string | null;
+          sent_at?: string | null;
+          status?: string;
+          subject?: string | null;
+          unsubscribe_token?: string;
+          updated_at?: string;
+        };
         Update: {
-          bounced_at?: string | null
-          click_count?: number
-          complained_at?: string | null
-          created_at?: string
-          delivered_at?: string | null
-          email?: string
-          error?: string | null
-          first_clicked_at?: string | null
-          first_opened_at?: string | null
-          html?: string | null
-          id?: string
-          message_id?: string
-          name?: string | null
-          open_count?: number
-          profile_id?: string | null
-          resend_id?: string | null
-          sent_at?: string | null
-          status?: string
-          subject?: string | null
-          unsubscribe_token?: string
-          updated_at?: string
-        }
+          bounced_at?: string | null;
+          click_count?: number;
+          complained_at?: string | null;
+          created_at?: string;
+          delivered_at?: string | null;
+          email?: string;
+          error?: string | null;
+          first_clicked_at?: string | null;
+          first_opened_at?: string | null;
+          html?: string | null;
+          id?: string;
+          message_id?: string;
+          name?: string | null;
+          open_count?: number;
+          profile_id?: string | null;
+          resend_id?: string | null;
+          sent_at?: string | null;
+          status?: string;
+          subject?: string | null;
+          unsubscribe_token?: string;
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "email_recipients_message_id_fkey"
-            columns: ["message_id"]
-            isOneToOne: false
-            referencedRelation: "email_messages"
-            referencedColumns: ["id"]
+            foreignKeyName: "email_recipients_message_id_fkey";
+            columns: ["message_id"];
+            isOneToOne: false;
+            referencedRelation: "email_messages";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "email_recipients_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
+            foreignKeyName: "email_recipients_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       email_suppressions: {
         Row: {
-          created_at: string
-          email: string
-          reason: string
-          recipient_id: string | null
-        }
-        ComputedFields: never
+          created_at: string;
+          email: string;
+          reason: string;
+          recipient_id: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          email: string
-          reason: string
-          recipient_id?: string | null
-        }
+          created_at?: string;
+          email: string;
+          reason: string;
+          recipient_id?: string | null;
+        };
         Update: {
-          created_at?: string
-          email?: string
-          reason?: string
-          recipient_id?: string | null
-        }
+          created_at?: string;
+          email?: string;
+          reason?: string;
+          recipient_id?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "email_suppressions_recipient_id_fkey"
-            columns: ["recipient_id"]
-            isOneToOne: false
-            referencedRelation: "email_recipients"
-            referencedColumns: ["id"]
+            foreignKeyName: "email_suppressions_recipient_id_fkey";
+            columns: ["recipient_id"];
+            isOneToOne: false;
+            referencedRelation: "email_recipients";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       portfolio_item_stats: {
         Row: {
-          attempted_at: string
-          caption: string | null
-          comments: number | null
-          duration_seconds: number | null
-          error: string | null
-          fetched_at: string | null
-          hashtags: string[]
-          likes: number | null
-          mentions: string[]
-          music: string | null
-          owner_handle: string | null
-          paid_partnership: boolean | null
-          portfolio_item_id: string
-          posted_at: string | null
-          source: string | null
-          thumbnail_url: string | null
-          views: number | null
-        }
-        ComputedFields: never
+          attempted_at: string;
+          caption: string | null;
+          comments: number | null;
+          duration_seconds: number | null;
+          error: string | null;
+          fetched_at: string | null;
+          hashtags: string[];
+          likes: number | null;
+          mentions: string[];
+          music: string | null;
+          owner_handle: string | null;
+          paid_partnership: boolean | null;
+          portfolio_item_id: string;
+          posted_at: string | null;
+          source: string | null;
+          thumbnail_url: string | null;
+          views: number | null;
+        };
+        ComputedFields: never;
         Insert: {
-          attempted_at?: string
-          caption?: string | null
-          comments?: number | null
-          duration_seconds?: number | null
-          error?: string | null
-          fetched_at?: string | null
-          hashtags?: string[]
-          likes?: number | null
-          mentions?: string[]
-          music?: string | null
-          owner_handle?: string | null
-          paid_partnership?: boolean | null
-          portfolio_item_id: string
-          posted_at?: string | null
-          source?: string | null
-          thumbnail_url?: string | null
-          views?: number | null
-        }
+          attempted_at?: string;
+          caption?: string | null;
+          comments?: number | null;
+          duration_seconds?: number | null;
+          error?: string | null;
+          fetched_at?: string | null;
+          hashtags?: string[];
+          likes?: number | null;
+          mentions?: string[];
+          music?: string | null;
+          owner_handle?: string | null;
+          paid_partnership?: boolean | null;
+          portfolio_item_id: string;
+          posted_at?: string | null;
+          source?: string | null;
+          thumbnail_url?: string | null;
+          views?: number | null;
+        };
         Update: {
-          attempted_at?: string
-          caption?: string | null
-          comments?: number | null
-          duration_seconds?: number | null
-          error?: string | null
-          fetched_at?: string | null
-          hashtags?: string[]
-          likes?: number | null
-          mentions?: string[]
-          music?: string | null
-          owner_handle?: string | null
-          paid_partnership?: boolean | null
-          portfolio_item_id?: string
-          posted_at?: string | null
-          source?: string | null
-          thumbnail_url?: string | null
-          views?: number | null
-        }
+          attempted_at?: string;
+          caption?: string | null;
+          comments?: number | null;
+          duration_seconds?: number | null;
+          error?: string | null;
+          fetched_at?: string | null;
+          hashtags?: string[];
+          likes?: number | null;
+          mentions?: string[];
+          music?: string | null;
+          owner_handle?: string | null;
+          paid_partnership?: boolean | null;
+          portfolio_item_id?: string;
+          posted_at?: string | null;
+          source?: string | null;
+          thumbnail_url?: string | null;
+          views?: number | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "portfolio_item_stats_portfolio_item_id_fkey"
-            columns: ["portfolio_item_id"]
-            isOneToOne: true
-            referencedRelation: "portfolio_items"
-            referencedColumns: ["id"]
+            foreignKeyName: "portfolio_item_stats_portfolio_item_id_fkey";
+            columns: ["portfolio_item_id"];
+            isOneToOne: true;
+            referencedRelation: "portfolio_items";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       portfolio_items: {
         Row: {
-          created_at: string
-          creator_id: string
-          id: string
-          network: Database["public"]["Enums"]["social_network"]
-          position: number
-          title: string | null
-          url: string
-        }
-        ComputedFields: never
+          created_at: string;
+          creator_id: string;
+          id: string;
+          network: Database["public"]["Enums"]["social_network"];
+          position: number;
+          title: string | null;
+          url: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          creator_id: string
-          id?: string
-          network: Database["public"]["Enums"]["social_network"]
-          position?: number
-          title?: string | null
-          url: string
-        }
+          created_at?: string;
+          creator_id: string;
+          id?: string;
+          network: Database["public"]["Enums"]["social_network"];
+          position?: number;
+          title?: string | null;
+          url: string;
+        };
         Update: {
-          created_at?: string
-          creator_id?: string
-          id?: string
-          network?: Database["public"]["Enums"]["social_network"]
-          position?: number
-          title?: string | null
-          url?: string
-        }
+          created_at?: string;
+          creator_id?: string;
+          id?: string;
+          network?: Database["public"]["Enums"]["social_network"];
+          position?: number;
+          title?: string | null;
+          url?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "portfolio_items_creator_id_fkey"
-            columns: ["creator_id"]
-            isOneToOne: false
-            referencedRelation: "creators"
-            referencedColumns: ["id"]
+            foreignKeyName: "portfolio_items_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       post_submissions: {
         Row: {
-          application_id: string
-          comments: number | null
-          confirmed_by_brand_at: string | null
-          created_at: string
-          id: string
-          likes: number | null
-          posted_at: string | null
-          saves: number | null
-          screenshot_path: string | null
-          self_reported: boolean
-          shares: number | null
-          url: string
-          views: number
-        }
-        ComputedFields: never
+          application_id: string;
+          comments: number | null;
+          confirmed_by_brand_at: string | null;
+          created_at: string;
+          id: string;
+          likes: number | null;
+          posted_at: string | null;
+          saves: number | null;
+          screenshot_path: string | null;
+          self_reported: boolean;
+          shares: number | null;
+          url: string;
+          views: number;
+        };
+        ComputedFields: never;
         Insert: {
-          application_id: string
-          comments?: number | null
-          confirmed_by_brand_at?: string | null
-          created_at?: string
-          id?: string
-          likes?: number | null
-          posted_at?: string | null
-          saves?: number | null
-          screenshot_path?: string | null
-          self_reported?: boolean
-          shares?: number | null
-          url: string
-          views: number
-        }
+          application_id: string;
+          comments?: number | null;
+          confirmed_by_brand_at?: string | null;
+          created_at?: string;
+          id?: string;
+          likes?: number | null;
+          posted_at?: string | null;
+          saves?: number | null;
+          screenshot_path?: string | null;
+          self_reported?: boolean;
+          shares?: number | null;
+          url: string;
+          views: number;
+        };
         Update: {
-          application_id?: string
-          comments?: number | null
-          confirmed_by_brand_at?: string | null
-          created_at?: string
-          id?: string
-          likes?: number | null
-          posted_at?: string | null
-          saves?: number | null
-          screenshot_path?: string | null
-          self_reported?: boolean
-          shares?: number | null
-          url?: string
-          views?: number
-        }
+          application_id?: string;
+          comments?: number | null;
+          confirmed_by_brand_at?: string | null;
+          created_at?: string;
+          id?: string;
+          likes?: number | null;
+          posted_at?: string | null;
+          saves?: number | null;
+          screenshot_path?: string | null;
+          self_reported?: boolean;
+          shares?: number | null;
+          url?: string;
+          views?: number;
+        };
         Relationships: [
           {
-            foreignKeyName: "post_submissions_application_id_fkey"
-            columns: ["application_id"]
-            isOneToOne: false
-            referencedRelation: "applications"
-            referencedColumns: ["id"]
+            foreignKeyName: "post_submissions_application_id_fkey";
+            columns: ["application_id"];
+            isOneToOne: false;
+            referencedRelation: "applications";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       profiles: {
         Row: {
-          created_at: string
-          id: string
-          locale: string
-          role: Database["public"]["Enums"]["user_role"] | null
-          signup_tracked_at: string | null
-          status: Database["public"]["Enums"]["account_status"]
-        }
-        ComputedFields: never
+          created_at: string;
+          id: string;
+          locale: string;
+          role: Database["public"]["Enums"]["user_role"] | null;
+          signup_tracked_at: string | null;
+          status: Database["public"]["Enums"]["account_status"];
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          id: string
-          locale?: string
-          role?: Database["public"]["Enums"]["user_role"] | null
-          signup_tracked_at?: string | null
-          status?: Database["public"]["Enums"]["account_status"]
-        }
+          created_at?: string;
+          id: string;
+          locale?: string;
+          role?: Database["public"]["Enums"]["user_role"] | null;
+          signup_tracked_at?: string | null;
+          status?: Database["public"]["Enums"]["account_status"];
+        };
         Update: {
-          created_at?: string
-          id?: string
-          locale?: string
-          role?: Database["public"]["Enums"]["user_role"] | null
-          signup_tracked_at?: string | null
-          status?: Database["public"]["Enums"]["account_status"]
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          id?: string;
+          locale?: string;
+          role?: Database["public"]["Enums"]["user_role"] | null;
+          signup_tracked_at?: string | null;
+          status?: Database["public"]["Enums"]["account_status"];
+        };
+        Relationships: [];
+      };
       push_events: {
         Row: {
-          attempts: number
-          claimed_at: string | null
-          created_at: string
-          id: string
-          last_error: string | null
-          payload: NonNullable<Json>
-          sent_at: string | null
-          status: string
-          target_id: string | null
-          type: string
-        }
-        ComputedFields: never
+          attempts: number;
+          claimed_at: string | null;
+          created_at: string;
+          id: string;
+          last_error: string | null;
+          payload: NonNullable<Json>;
+          sent_at: string | null;
+          status: string;
+          target_id: string | null;
+          type: string;
+        };
+        ComputedFields: never;
         Insert: {
-          attempts?: number
-          claimed_at?: string | null
-          created_at?: string
-          id?: string
-          last_error?: string | null
-          payload?: NonNullable<Json>
-          sent_at?: string | null
-          status?: string
-          target_id?: string | null
-          type: string
-        }
+          attempts?: number;
+          claimed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          last_error?: string | null;
+          payload?: NonNullable<Json>;
+          sent_at?: string | null;
+          status?: string;
+          target_id?: string | null;
+          type: string;
+        };
         Update: {
-          attempts?: number
-          claimed_at?: string | null
-          created_at?: string
-          id?: string
-          last_error?: string | null
-          payload?: NonNullable<Json>
-          sent_at?: string | null
-          status?: string
-          target_id?: string | null
-          type?: string
-        }
-        Relationships: []
-      }
+          attempts?: number;
+          claimed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          last_error?: string | null;
+          payload?: NonNullable<Json>;
+          sent_at?: string | null;
+          status?: string;
+          target_id?: string | null;
+          type?: string;
+        };
+        Relationships: [];
+      };
       push_subscriptions: {
         Row: {
-          admin_id: string
-          auth: string
-          created_at: string
-          endpoint: string
-          id: string
-          lang: string
-          last_seen_at: string
-          p256dh: string
-          user_agent: string | null
-        }
-        ComputedFields: never
+          admin_id: string;
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          id: string;
+          lang: string;
+          last_seen_at: string;
+          p256dh: string;
+          user_agent: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          admin_id: string
-          auth: string
-          created_at?: string
-          endpoint: string
-          id?: string
-          lang?: string
-          last_seen_at?: string
-          p256dh: string
-          user_agent?: string | null
-        }
+          admin_id: string;
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          id?: string;
+          lang?: string;
+          last_seen_at?: string;
+          p256dh: string;
+          user_agent?: string | null;
+        };
         Update: {
-          admin_id?: string
-          auth?: string
-          created_at?: string
-          endpoint?: string
-          id?: string
-          lang?: string
-          last_seen_at?: string
-          p256dh?: string
-          user_agent?: string | null
-        }
+          admin_id?: string;
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          id?: string;
+          lang?: string;
+          last_seen_at?: string;
+          p256dh?: string;
+          user_agent?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "push_subscriptions_admin_id_fkey"
-            columns: ["admin_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
+            foreignKeyName: "push_subscriptions_admin_id_fkey";
+            columns: ["admin_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       social_cache: {
         Row: {
-          data: NonNullable<Json>
-          fetched_at: string
-          key: string
-          kind: string
-          source: string
-        }
-        ComputedFields: never
+          data: NonNullable<Json>;
+          fetched_at: string;
+          key: string;
+          kind: string;
+          source: string;
+        };
+        ComputedFields: never;
         Insert: {
-          data: NonNullable<Json>
-          fetched_at?: string
-          key: string
-          kind: string
-          source: string
-        }
+          data: NonNullable<Json>;
+          fetched_at?: string;
+          key: string;
+          kind: string;
+          source: string;
+        };
         Update: {
-          data?: NonNullable<Json>
-          fetched_at?: string
-          key?: string
-          kind?: string
-          source?: string
-        }
-        Relationships: []
-      }
+          data?: NonNullable<Json>;
+          fetched_at?: string;
+          key?: string;
+          kind?: string;
+          source?: string;
+        };
+        Relationships: [];
+      };
       social_lookups: {
         Row: {
-          created_at: string
-          handle: string
-          id: number
-          network: Database["public"]["Enums"]["social_network"]
-          ok: boolean
-          source: string | null
-          user_id: string
-        }
-        ComputedFields: never
+          created_at: string;
+          handle: string;
+          id: number;
+          network: Database["public"]["Enums"]["social_network"];
+          ok: boolean;
+          source: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          handle: string
-          id?: never
-          network: Database["public"]["Enums"]["social_network"]
-          ok: boolean
-          source?: string | null
-          user_id: string
-        }
+          created_at?: string;
+          handle: string;
+          id?: never;
+          network: Database["public"]["Enums"]["social_network"];
+          ok: boolean;
+          source?: string | null;
+          user_id: string;
+        };
         Update: {
-          created_at?: string
-          handle?: string
-          id?: never
-          network?: Database["public"]["Enums"]["social_network"]
-          ok?: boolean
-          source?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
-    }
+          created_at?: string;
+          handle?: string;
+          id?: never;
+          network?: Database["public"]["Enums"]["social_network"];
+          ok?: boolean;
+          source?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+    };
     Views: {
       email_link_stats: {
         Row: {
-          clicks: number | null
-          message_id: string | null
-          url: string | null
-        }
-        ComputedFields: never
+          clicks: number | null;
+          message_id: string | null;
+          url: string | null;
+        };
+        ComputedFields: never;
         Relationships: [
           {
-            foreignKeyName: "email_recipients_message_id_fkey"
-            columns: ["message_id"]
-            isOneToOne: false
-            referencedRelation: "email_messages"
-            referencedColumns: ["id"]
+            foreignKeyName: "email_recipients_message_id_fkey";
+            columns: ["message_id"];
+            isOneToOne: false;
+            referencedRelation: "email_messages";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       email_message_stats: {
         Row: {
-          bounced: number | null
-          clicked: number | null
-          complained: number | null
-          delivered: number | null
-          failed: number | null
-          message_id: string | null
-          opened: number | null
-          sent: number | null
-          total: number | null
-        }
-        ComputedFields: never
+          bounced: number | null;
+          clicked: number | null;
+          complained: number | null;
+          delivered: number | null;
+          failed: number | null;
+          message_id: string | null;
+          opened: number | null;
+          sent: number | null;
+          total: number | null;
+        };
+        ComputedFields: never;
         Relationships: [
           {
-            foreignKeyName: "email_recipients_message_id_fkey"
-            columns: ["message_id"]
-            isOneToOne: false
-            referencedRelation: "email_messages"
-            referencedColumns: ["id"]
+            foreignKeyName: "email_recipients_message_id_fkey";
+            columns: ["message_id"];
+            isOneToOne: false;
+            referencedRelation: "email_messages";
+            referencedColumns: ["id"];
           },
-        ]
-      }
-    }
+        ];
+      };
+    };
     Functions: {
-      brand_has_published_listing: { Args: { b: string }; Returns: boolean }
+      brand_has_published_listing: { Args: { b: string }; Returns: boolean };
       claim_push_events: {
-        Args: { max_rows?: number }
+        Args: { max_rows?: number };
         Returns: {
-          attempts: number
-          claimed_at: string | null
-          created_at: string
-          id: string
-          last_error: string | null
-          payload: NonNullable<Json>
-          sent_at: string | null
-          status: string
-          target_id: string | null
-          type: string
-        }[]
+          attempts: number;
+          claimed_at: string | null;
+          created_at: string;
+          id: string;
+          last_error: string | null;
+          payload: NonNullable<Json>;
+          sent_at: string | null;
+          status: string;
+          target_id: string | null;
+          type: string;
+        }[];
         SetofOptions: {
-          from: "*"
-          to: "push_events"
-          isOneToOne: false
-          isSetofReturn: true
-        }
-      }
-      handle_available: { Args: { h: string }; Returns: boolean }
-      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+          from: "*";
+          to: "push_events";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      handle_available: { Args: { h: string }; Returns: boolean };
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       my_role: {
-        Args: Record<PropertyKey, never>
-        Returns: Database["public"]["Enums"]["user_role"]
-      }
+        Args: Record<PropertyKey, never>;
+        Returns: Database["public"]["Enums"]["user_role"];
+      };
       set_my_role: {
-        Args: { new_role: Database["public"]["Enums"]["user_role"] }
-        Returns: undefined
-      }
-      slugify: { Args: { t: string }; Returns: string }
+        Args: { new_role: Database["public"]["Enums"]["user_role"] };
+        Returns: undefined;
+      };
+      slugify: { Args: { t: string }; Returns: string };
       unique_campaign_slug: {
-        Args: { self: string; t: string }
-        Returns: string
-      }
-    }
+        Args: { self: string; t: string };
+        Returns: string;
+      };
+    };
     Enums: {
-      account_status: "active" | "blocked"
-      campaign_status:
-        | "draft"
-        | "pending_review"
-        | "published"
-        | "paused"
-        | "closed"
-        | "rejected"
-      collaboration_model: "post" | "ugc"
-      compensation_type:
-        | "money"
-        | "product"
-        | "service"
-        | "barter"
-        | "unpaid"
-        | "bid"
-      post_format:
-        | "reels"
-        | "stories"
-        | "post"
-        | "tiktok_video"
-        | "youtube_short"
-        | "ugc_video"
-        | "other"
-      review_status: "pending" | "approved" | "rejected"
-      social_network: "instagram" | "tiktok" | "youtube"
-      user_role: "brand" | "creator" | "admin"
-    }
+      account_status: "active" | "blocked";
+      campaign_status: "draft" | "pending_review" | "published" | "paused" | "closed" | "rejected";
+      collaboration_model: "post" | "ugc";
+      compensation_type: "money" | "product" | "service" | "barter" | "unpaid" | "bid";
+      post_format: "reels" | "stories" | "post" | "tiktok_video" | "youtube_short" | "ugc_video" | "other";
+      review_status: "pending" | "approved" | "rejected";
+      social_network: "instagram" | "tiktok" | "youtube";
+      user_role: "brand" | "creator" | "admin";
+    };
     CompositeTypes: {
-      [_ in never]: never
-    }
-  }
-}
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof (DefaultSchema["Tables"] & DefaultSchema["Views"]) | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+      Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
       }
       ? R
       : never
-    : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+      Insert: infer I;
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
+        Insert: infer I;
       }
       ? I
       : never
-    : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+      Update: infer U;
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
+        Update: infer U;
       }
       ? U
       : never
-    : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
+    : never;
 
 export const Constants = {
   graphql_public: {
@@ -1530,35 +1498,13 @@ export const Constants = {
   public: {
     Enums: {
       account_status: ["active", "blocked"],
-      campaign_status: [
-        "draft",
-        "pending_review",
-        "published",
-        "paused",
-        "closed",
-        "rejected",
-      ],
+      campaign_status: ["draft", "pending_review", "published", "paused", "closed", "rejected"],
       collaboration_model: ["post", "ugc"],
-      compensation_type: [
-        "money",
-        "product",
-        "service",
-        "barter",
-        "unpaid",
-        "bid",
-      ],
-      post_format: [
-        "reels",
-        "stories",
-        "post",
-        "tiktok_video",
-        "youtube_short",
-        "ugc_video",
-        "other",
-      ],
+      compensation_type: ["money", "product", "service", "barter", "unpaid", "bid"],
+      post_format: ["reels", "stories", "post", "tiktok_video", "youtube_short", "ugc_video", "other"],
       review_status: ["pending", "approved", "rejected"],
       social_network: ["instagram", "tiktok", "youtube"],
       user_role: ["brand", "creator", "admin"],
     },
   },
-} as const
+} as const;
