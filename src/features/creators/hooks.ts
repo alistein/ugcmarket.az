@@ -183,6 +183,9 @@ export type LookupResult = {
   posts: number | null;
   avg_views: number | null;
   avg_likes: number | null;
+  /** Profile text and photo (our stored copy); null when the account has none. */
+  bio?: string | null;
+  avatar_url?: string | null;
 };
 
 /** "Connect account": fetch public numbers for a username now (server rate-limits; paid). */
@@ -198,7 +201,8 @@ export function useLookupSocial() {
 /**
  * Setup: look the account up as soon as the creator leaves the socials step, while they fill the
  * last one. The server stores the result in the shared cache, so "Profili yarat" finds it there.
- * Nothing on screen reads it; errors (not found, limit) are left for the profile to show.
+ * The last step shows its bio and photo for the Instagram prefill; errors (not found, limit) are
+ * left for the profile to show.
  */
 export const socialLookupQuery = (network: Network, handle: string) =>
   queryOptions({

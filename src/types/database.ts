@@ -386,8 +386,10 @@ export type Database = {
       creator_social_stats: {
         Row: {
           attempted_at: string
+          avatar_url: string | null
           avg_likes: number | null
           avg_views: number | null
+          bio: string | null
           creator_id: string
           error: string | null
           fetched_at: string | null
@@ -401,8 +403,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           attempted_at?: string
+          avatar_url?: string | null
           avg_likes?: number | null
           avg_views?: number | null
+          bio?: string | null
           creator_id: string
           error?: string | null
           fetched_at?: string | null
@@ -415,8 +419,10 @@ export type Database = {
         }
         Update: {
           attempted_at?: string
+          avatar_url?: string | null
           avg_likes?: number | null
           avg_views?: number | null
+          bio?: string | null
           creator_id?: string
           error?: string | null
           fetched_at?: string | null
@@ -492,6 +498,7 @@ export type Database = {
           id: string
           languages: string[]
           paid_open: boolean
+          prefilled_from: Json | null
           profile_id: string
           repost_open: boolean
           review_status: Database["public"]["Enums"]["review_status"]
@@ -515,6 +522,7 @@ export type Database = {
           id?: string
           languages?: string[]
           paid_open?: boolean
+          prefilled_from?: Json | null
           profile_id: string
           repost_open?: boolean
           review_status?: Database["public"]["Enums"]["review_status"]
@@ -537,6 +545,7 @@ export type Database = {
           id?: string
           languages?: string[]
           paid_open?: boolean
+          prefilled_from?: Json | null
           profile_id?: string
           repost_open?: boolean
           review_status?: Database["public"]["Enums"]["review_status"]

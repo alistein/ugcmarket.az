@@ -164,6 +164,8 @@ export const CreatorProfileInput = z.object({
   contact_phone: profileShape.contact_phone.optional(),
   socials: profileShape.socials.optional(),
   prices: profileShape.prices.optional(),
+  /** Sign-up: fill the empty avatar/bio from the creator's Instagram (server-side, its own lookup). */
+  prefill_from_instagram: z.boolean().optional(),
 });
 export type CreatorProfileInput = z.infer<typeof CreatorProfileInput>;
 

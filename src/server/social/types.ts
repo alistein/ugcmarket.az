@@ -17,7 +17,16 @@ export type ProfileStats = {
   avg_views: number | null;
   avg_likes: number | null;
   recent: RecentPost[];
+  /** Profile text as shown on the network. Used to prefill an empty creator bio. */
+  bio?: string | null;
+  /** The provider's profile photo URL (expiring). The service copies it into our storage. */
+  avatar_source?: string | null;
 };
+
+/** Instagram's grey "no photo" picture: not worth copying into a profile. */
+export function isDefaultInstagramAvatar(url: string) {
+  return url.includes("44884218_345707102882519_2446069589734326272_n");
+}
 
 /**
  * A source of public social numbers. Providers are tried in registry order per network:

@@ -499,6 +499,12 @@
         "views": "Baxışlar",
         "likes": "Bəyənmələr",
         "er": "ER"
+      },
+      "instagram": {
+        "title": "Instagram profilinizdən",
+        "hint": "Boş qalan sahələri bu məlumatlarla dolduraq. Sonra profilinizdə dəyişə bilərsiniz",
+        "add": "Profilimə əlavə et",
+        "loading": "Instagram profiliniz yoxlanılır"
       }
     },
     "steps": {

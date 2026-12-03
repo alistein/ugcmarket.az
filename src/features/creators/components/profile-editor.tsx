@@ -38,6 +38,7 @@ import {
 import { FormSection } from "./form-bits";
 import { PortfolioEditor } from "./portfolio-editor";
 import { TermsFields } from "./enhancer-fields";
+import { InstagramPrefill } from "./instagram-prefill";
 import { AboutFields, ContentFields, SocialFields } from "./profile-sections";
 import { SetupWaiting } from "./setup-waiting";
 
@@ -146,7 +147,15 @@ function ProfileSetup() {
   const igRaw = useWatch({ control: form.control, name: "socials.instagram.handle" });
   const ig = SocialUsername.safeParse(igRaw ?? "");
   const prefetchHandle = index > STEPS.indexOf("socials") && ig.success ? ig.data.toLowerCase() : null;
-  useSocialPrefetch("instagram", prefetchHandle);
+  const igLookup = useSocialPrefetch("instagram", prefetchHandle);
+
+  // Instagram prefill: offer the photo/bio only for fields the creator left empty (spec D1, D3).
+  const [prefillOn, setPrefillOn] = useState(true);
+  const formAvatar = useWatch({ control: form.control, name: "avatar_url" });
+  const formBio = useWatch({ control: form.control, name: "bio" });
+  const igAvatar = !formAvatar ? (igLookup.data?.avatar_url ?? null) : null;
+  const igBio = !formBio?.trim() ? (igLookup.data?.bio ?? null) : null;
+  const prefillOffered = !!(igAvatar || igBio);
 
   const next = async () => {
     const ok = await form.trigger(STEP_FIELDS[step] as unknown as (keyof CreatorFormValues)[], {
@@ -181,16 +190,19 @@ function ProfileSetup() {
         router.replace("/campaigns");
         void invalidateMine(fresh);
       };
-      create.mutate(toPayload(v), {
-        onSuccess: (fresh) => void finish(fresh),
-        onError: (e) => {
-          // The profile was saved but the answer got lost (dropped connection): carry on to it.
-          if (e instanceof ApiClientError && e.code === "creator_exists") return void finish();
-          setWaiting(null);
-          if (e instanceof ApiClientError && e.code === "handle_taken") setStep("about");
-          onServerError(e);
+      create.mutate(
+        { ...toPayload(v), prefill_from_instagram: prefillOffered && prefillOn },
+        {
+          onSuccess: (fresh) => void finish(fresh),
+          onError: (e) => {
+            // The profile was saved but the answer got lost (dropped connection): carry on to it.
+            if (e instanceof ApiClientError && e.code === "creator_exists") return void finish();
+            setWaiting(null);
+            if (e instanceof ApiClientError && e.code === "handle_taken") setStep("about");
+            onServerError(e);
+          },
         },
-      });
+      );
     })();
   };
 
@@ -248,7 +260,18 @@ function ProfileSetup() {
         </div>
 
         {step === "about" && <AboutFields form={form} />}
-        {step === "content" && <ContentFields form={form} />}
+        {step === "content" && (
+          <>
+            <InstagramPrefill
+              loading={igLookup.isFetching && (!formAvatar || !formBio?.trim())}
+              avatarUrl={igAvatar}
+              bio={igBio}
+              checked={prefillOn}
+              onCheckedChange={setPrefillOn}
+            />
+            <ContentFields form={form} />
+          </>
+        )}
         {step === "socials" && <SocialFields form={form} connect={false} />}
 
         <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-border/70 pt-6">

@@ -1,6 +1,12 @@
 import "server-only";
 import { serverEnv } from "@/server/env";
-import { average, fetchJson, type ProfileStats, type SocialStatsProvider } from "../types";
+import {
+  average,
+  fetchJson,
+  isDefaultInstagramAvatar,
+  type ProfileStats,
+  type SocialStatsProvider,
+} from "../types";
 
 type ApifyPost = {
   url?: string;
@@ -15,12 +21,15 @@ type ApifyProfile = {
   followersCount?: number;
   postsCount?: number;
   private?: boolean;
+  biography?: string;
+  profilePicUrl?: string;
+  profilePicUrlHD?: string;
   latestPosts?: ApifyPost[];
 };
 
 /**
  * TEMPORARY third-party fallback until our Meta app is reviewed: Apify's Instagram profile
- * scraper (public profiles only). Gives followers, posts and per-post likes/views.
+ * scraper (public profiles only). Gives followers, posts, per-post likes/views, bio and profile photo.
  * Scraping is outside Instagram's terms and can break without notice — keep it behind the
  * official provider in the registry and remove it once Business Discovery is live.
  * Needs: APIFY_TOKEN (and optionally APIFY_INSTAGRAM_ACTOR).
@@ -48,6 +57,7 @@ export const instagramApify: SocialStatsProvider = {
     const p = items.find((i) => i.username?.toLowerCase() === handle.toLowerCase()) ?? items[0];
     if (!p || p.private || p.followersCount == null) return null;
     const posts = p.latestPosts ?? [];
+    const pic = p.profilePicUrlHD || p.profilePicUrl || null;
     return {
       followers: p.followersCount,
       posts: p.postsCount ?? null,
@@ -60,6 +70,8 @@ export const instagramApify: SocialStatsProvider = {
         comments: x.commentsCount ?? null,
         posted_at: x.timestamp ?? null,
       })),
+      bio: p.biography?.trim() || null,
+      avatar_source: pic && !isDefaultInstagramAvatar(pic) ? pic : null,
     };
   },
 };

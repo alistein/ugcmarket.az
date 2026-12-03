@@ -4,8 +4,17 @@ import type { SessionUser } from "@/server/auth";
 import { createAdminClient } from "@/server/db/supabase";
 import { ApiError } from "@/server/http/errors";
 import { postProvidersFor, providersFor } from "@/server/social/registry";
-import { type Network, PostUnavailableError, ProviderError } from "@/server/social/types";
-import { type CachedPost, postKey, readPost, readProfile, writePost, writeProfile } from "./social-cache";
+import { type Network, type ProfileStats, PostUnavailableError, ProviderError } from "@/server/social/types";
+import {
+  type CachedPost,
+  type CachedProfile,
+  postKey,
+  profileKey,
+  readPost,
+  readProfile,
+  writePost,
+  writeProfile,
+} from "./social-cache";
 
 /** Successful numbers are reused for this long before a background refresh fetches again. */
 const FRESH_MS = 12 * 60 * 60 * 1000;
@@ -67,11 +76,7 @@ export async function refreshCreatorSocialStats(creatorId: string, opts: { force
         creator_id: creatorId,
         network: social.network,
         handle: social.handle,
-        followers: cached.value.followers,
-        posts: cached.value.posts,
-        avg_views: cached.value.avg_views,
-        avg_likes: cached.value.avg_likes,
-        recent: cached.value.recent as unknown as NonNullable<Json>,
+        ...statsFields(cached.value),
         source: cached.source,
         fetched_at: cached.fetched_at,
         attempted_at: new Date().toISOString(),
@@ -87,16 +92,12 @@ export async function refreshCreatorSocialStats(creatorId: string, opts: { force
           errors.push(`${provider.id}: not found or private`);
           continue;
         }
-        await writeProfile(social.network, social.handle, provider.id, profile);
+        const stored = await storeProfile(social.network, social.handle, provider.id, profile);
         await db.from("creator_social_stats").upsert({
           creator_id: creatorId,
           network: social.network,
           handle: social.handle,
-          followers: profile.followers,
-          posts: profile.posts,
-          avg_views: profile.avg_views,
-          avg_likes: profile.avg_likes,
-          recent: profile.recent as unknown as NonNullable<Json>,
+          ...statsFields(stored),
           source: provider.id,
           fetched_at: new Date().toISOString(),
           attempted_at: new Date().toISOString(),
@@ -295,10 +296,45 @@ export async function refreshPortfolioItemStatsQuietly(itemId: string) {
 const THUMB_MAX_BYTES = 2 * 1024 * 1024;
 
 /**
+ * Cache a fresh provider result. The profile photo is copied into "social-avatars" first, so the
+ * cache (and everything reading it) only ever holds our URL.
+ */
+async function storeProfile(
+  network: Network,
+  handle: string,
+  source: string,
+  profile: ProfileStats,
+): Promise<CachedProfile> {
+  const { avatar_source, ...rest } = profile;
+  const avatar_url = avatar_source
+    ? await storeImage("social-avatars", profileKey(network, handle), avatar_source)
+    : null;
+  const value: CachedProfile = { ...rest, bio: rest.bio ?? null, avatar_url };
+  await writeProfile(network, handle, source, value);
+  return value;
+}
+
+/** The creator_social_stats columns that come from a provider result. */
+function statsFields(p: CachedProfile) {
+  return {
+    followers: p.followers,
+    posts: p.posts,
+    avg_views: p.avg_views,
+    avg_likes: p.avg_likes,
+    recent: p.recent as unknown as NonNullable<Json>,
+    bio: p.bio ?? null,
+    avatar_url: p.avatar_url ?? null,
+  };
+}
+
+/**
  * Copy a post's cover into our public "portfolio-thumbs" bucket (provider URLs expire).
  * Returns our URL, or null if the image can't be fetched; never throws.
  */
-async function storeThumbnail(key: string, source: string) {
+const storeThumbnail = (key: string, source: string) => storeImage("portfolio-thumbs", key, source);
+
+/** Download an image (JPEG/PNG/WebP, at most 2 MB) into a public bucket. Our URL, or null; never throws. */
+export async function storeImage(bucketId: string, key: string, source: string) {
   try {
     const res = await fetch(source, { signal: AbortSignal.timeout(15_000) });
     const type = res.headers.get("content-type")?.split(";")[0] ?? "";
@@ -306,15 +342,15 @@ async function storeThumbnail(key: string, source: string) {
     const body = await res.arrayBuffer();
     if (body.byteLength > THUMB_MAX_BYTES) return null;
     const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
-    // One file per post (shared by every portfolio item that links to it).
+    // One file per key (a post, an account), shared by everyone who links to it.
     const path = `${key.replace(/[^\w-]/g, "-")}.${ext}`;
-    const bucket = createAdminClient().storage.from("portfolio-thumbs");
+    const bucket = createAdminClient().storage.from(bucketId);
     const { error } = await bucket.upload(path, body, { contentType: type, upsert: true });
     if (error) throw error;
     // Same path on refresh: a version keeps browsers from showing the old cover.
     return `${bucket.getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
   } catch (e) {
-    console.warn(`[social-stats] thumbnail for ${key} failed`, e);
+    console.warn(`[social-stats] image ${bucketId}/${key} failed`, e);
     return null;
   }
 }
@@ -409,11 +445,7 @@ export async function lookupSocial(user: SessionUser, network: Network, handle: 
         creator_id: creator.id,
         network,
         handle,
-        followers: cached.value.followers,
-        posts: cached.value.posts,
-        avg_views: cached.value.avg_views,
-        avg_likes: cached.value.avg_likes,
-        recent: cached.value.recent as unknown as NonNullable<Json>,
+        ...statsFields(cached.value),
         source: cached.source,
         fetched_at: cached.fetched_at,
         attempted_at: new Date().toISOString(),
@@ -427,6 +459,8 @@ export async function lookupSocial(user: SessionUser, network: Network, handle: 
       posts: cached.value.posts,
       avg_views: cached.value.avg_views,
       avg_likes: cached.value.avg_likes,
+      bio: cached.value.bio ?? null,
+      avatar_url: cached.value.avatar_url ?? null,
     };
   }
 
@@ -453,7 +487,7 @@ export async function lookupSocial(user: SessionUser, network: Network, handle: 
         continue;
       }
       await log(true, provider.id);
-      await writeProfile(network, handle, provider.id, profile);
+      const stored = await storeProfile(network, handle, provider.id, profile);
       const { data: creator } = await db
         .from("creators")
         .select("id")
@@ -464,11 +498,7 @@ export async function lookupSocial(user: SessionUser, network: Network, handle: 
           creator_id: creator.id,
           network,
           handle,
-          followers: profile.followers,
-          posts: profile.posts,
-          avg_views: profile.avg_views,
-          avg_likes: profile.avg_likes,
-          recent: profile.recent as unknown as NonNullable<Json>,
+          ...statsFields(stored),
           source: provider.id,
           fetched_at: new Date().toISOString(),
           attempted_at: new Date().toISOString(),
@@ -482,6 +512,8 @@ export async function lookupSocial(user: SessionUser, network: Network, handle: 
         posts: profile.posts,
         avg_views: profile.avg_views,
         avg_likes: profile.avg_likes,
+        bio: stored.bio ?? null,
+        avatar_url: stored.avatar_url ?? null,
       };
     } catch (e) {
       errors.push(e instanceof ProviderError ? e.message : `${provider.id}: ${(e as Error).message}`);

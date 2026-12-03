@@ -101,6 +101,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NamedAvatar } from "@/components/shared/named-avatar";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
@@ -711,6 +712,20 @@ function Forms() {
             />
           </Field>
         </div>
+      </Panel>
+      <Panel label="Switch: the thumb slides 160ms ease-out" className="flex flex-wrap items-center gap-8">
+        <label className="flex items-center gap-3 text-sm font-medium">
+          <Switch defaultChecked />
+          Profilimə əlavə et
+        </label>
+        <label className="flex items-center gap-3 text-sm font-medium">
+          <Switch />
+          Off
+        </label>
+        <label className="flex items-center gap-3 text-sm font-medium">
+          <Switch disabled defaultChecked />
+          Disabled
+        </label>
       </Panel>
       <Panel label="Segmented control (Tabs): the indicator slides" className="grid gap-8 md:grid-cols-2">
         <Tabs defaultValue="all">

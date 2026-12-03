@@ -499,6 +499,12 @@
         "views": "Views",
         "likes": "Likes",
         "er": "ER"
+      },
+      "instagram": {
+        "title": "From your Instagram",
+        "hint": "We'll fill the empty fields with this. You can change it later in your profile",
+        "add": "Add to my profile",
+        "loading": "Checking your Instagram"
       }
     },
     "steps": {

@@ -1,6 +1,13 @@
 import "server-only";
 import { serverEnv } from "@/server/env";
-import { average, fetchJson, type ProfileStats, ProviderError, type SocialStatsProvider } from "../types";
+import {
+  average,
+  fetchJson,
+  isDefaultInstagramAvatar,
+  type ProfileStats,
+  ProviderError,
+  type SocialStatsProvider,
+} from "../types";
 
 type Media = {
   permalink?: string;
@@ -13,6 +20,8 @@ type Response = {
   business_discovery?: {
     followers_count?: number;
     media_count?: number;
+    biography?: string;
+    profile_picture_url?: string;
     media?: { data?: Media[] };
   };
 };
@@ -30,7 +39,7 @@ export const instagramBusinessDiscovery: SocialStatsProvider = {
   isConfigured: () => !!(serverEnv.igBusinessAccountId && serverEnv.igGraphToken),
 
   async fetchProfile(handle): Promise<ProfileStats | null> {
-    const fields = `business_discovery.username(${handle}){followers_count,media_count,media.limit(12){permalink,like_count,comments_count,timestamp,media_product_type}}`;
+    const fields = `business_discovery.username(${handle}){followers_count,media_count,biography,profile_picture_url,media.limit(12){permalink,like_count,comments_count,timestamp,media_product_type}}`;
     const url = new URL(`https://graph.facebook.com/v23.0/${serverEnv.igBusinessAccountId}`);
     url.searchParams.set("fields", fields);
     url.searchParams.set("access_token", serverEnv.igGraphToken);
@@ -51,6 +60,7 @@ export const instagramBusinessDiscovery: SocialStatsProvider = {
     const bd = data.business_discovery;
     if (!bd) return null;
     const media = bd.media?.data ?? [];
+    const pic = bd.profile_picture_url || null;
     return {
       followers: bd.followers_count ?? null,
       posts: bd.media_count ?? null,
@@ -63,6 +73,8 @@ export const instagramBusinessDiscovery: SocialStatsProvider = {
         comments: m.comments_count ?? null,
         posted_at: m.timestamp ?? null,
       })),
+      bio: bd.biography?.trim() || null,
+      avatar_source: pic && !isDefaultInstagramAvatar(pic) ? pic : null,
     };
   },
 };

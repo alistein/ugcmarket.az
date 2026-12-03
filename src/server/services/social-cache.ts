@@ -34,9 +34,14 @@ async function write(kind: Kind, key: string, source: string, value: unknown) {
   return fetched_at;
 }
 
+/**
+ * Cached account: the numbers plus our stored profile photo URL (never the provider's expiring one).
+ * Rows written before bio/avatar were read have neither key.
+ */
+export type CachedProfile = Omit<ProfileStats, "avatar_source"> & { avatar_url?: string | null };
 export const readProfile = (network: Network, handle: string) =>
-  read<ProfileStats>("profile", profileKey(network, handle));
-export const writeProfile = (network: Network, handle: string, source: string, value: ProfileStats) =>
+  read<CachedProfile>("profile", profileKey(network, handle));
+export const writeProfile = (network: Network, handle: string, source: string, value: CachedProfile) =>
   write("profile", profileKey(network, handle), source, value);
 
 /** Cached post: the numbers plus our stored cover URL (never the provider's expiring one). */

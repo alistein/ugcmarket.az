@@ -20,6 +20,7 @@ import {
   refreshPortfolioItemStatsQuietly,
   savePostStats,
 } from "./social-stats";
+import { applyInstagramPrefillQuietly } from "./instagram-prefill";
 
 type Db = Awaited<ReturnType<typeof createUserClient>>;
 
@@ -127,7 +128,7 @@ export async function createMyCreator(user: SessionUser, input: CreatorProfileIn
   if (await findMyCreator(user)) throw errors.conflict("creator_exists");
   assertOwnAvatar(user, input.avatar_url);
   const supabase = await createUserClient();
-  const { contact_instagram, contact_phone, socials, prices, ...profile } = input;
+  const { contact_instagram, contact_phone, socials, prices, prefill_from_instagram, ...profile } = input;
   const { data, error } = await supabase
     .from("creators")
     .insert({ ...profile, profile_id: user.id })
@@ -143,6 +144,10 @@ export async function createMyCreator(user: SessionUser, input: CreatorProfileIn
   // Sign-up doesn't ask to connect the account: look the numbers up now, so the new profile
   // shows them right away. Never throws; a failed lookup can be retried from the profile.
   if (socials?.length) await refreshCreatorSocialStatsQuietly(data.id);
+  // The lookup above (or the one started on the socials step) is cached: fill the empty
+  // avatar/bio from it. Only values the creator left empty; never fails the sign-up.
+  if (prefill_from_instagram && socials?.some((s) => s.network === "instagram"))
+    await applyInstagramPrefillQuietly(data.id);
   await track(
     user.id,
     "creator_profile_completed",
