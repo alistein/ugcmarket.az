@@ -1,14 +1,15 @@
 "use client";
 
-import { CategoryIcon } from "@/components/shared/category-icon";
 import {
-  Copy01Icon,
+  AlertCircleIcon,
+  CheckmarkCircle02Icon,
   InstagramIcon,
   Link01Icon,
   Location01Icon,
   PencilEdit02Icon,
   SmartPhone01Icon,
   UserGroupIcon,
+  ViewIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLocale, useTranslations } from "next-intl";
@@ -27,10 +28,8 @@ import { type CreatorPublic, socialNumbers } from "@/features/creators/hooks";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
-import { CITIES, isEnabledNetwork, normalizeCategories } from "@/schemas";
+import { CITIES, isEnabledNetwork } from "@/schemas";
 import { type Applicant, useApplicants } from "../hooks";
-import { CreatorTags } from "@/features/creators/components/creator-tags";
-import { useCreatorWho } from "@/features/creators/who";
 
 const STATUS_BADGE = {
   draft: "secondary",
@@ -187,7 +186,7 @@ function Applicants({ campaign: c, list }: { campaign: OwnCampaign; list: Applic
           <p className="mt-6 text-sm text-pretty text-muted-foreground">{t("contactNote")}</p>
           <ul className="mt-4 grid gap-4 lg:grid-cols-2">
             {list.map((a) => (
-              <ApplicantCard key={a.id} applicant={a} currency={c.currency} />
+              <ApplicantCard key={a.id} applicant={a} currency={c.currency} minFollowers={c.min_followers} />
             ))}
           </ul>
         </>
@@ -206,13 +205,21 @@ async function copy(text: string, ok: string, failed: string) {
 }
 
 /**
- * One applicant: who they are, their bid (on bid listings), their Instagram numbers, their note,
- * and how to reach them.
+ * One applicant (founders' mockup 6b, 2026-12-03): who they are with their bid on the right, then
+ * their own words, one quiet line of numbers (followers marked against the listing's minimum)
+ * and the two ways to reach them.
  */
-function ApplicantCard({ applicant: a, currency }: { applicant: Applicant; currency: string }) {
+function ApplicantCard({
+  applicant: a,
+  currency,
+  minFollowers,
+}: {
+  applicant: Applicant;
+  currency: string;
+  minFollowers: number;
+}) {
   const t = useTranslations("applicants");
   const tt = useTranslations("taxonomy");
-  const who = useCreatorWho();
   const locale = useLocale();
   const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const c = a.creator;
@@ -225,153 +232,115 @@ function ApplicantCard({ applicant: a, currency }: { applicant: Applicant; curre
         social as CreatorPublic["creator_socials"][number],
       )
     : null;
-  const applied = a.created_at.slice(0, 10).split("-").reverse().join(".");
   const instagram = a.contact?.instagram;
   const phone = a.contact?.phone;
+  const handle = instagram ?? social?.handle;
+  const followers = numbers?.followers ?? null;
+  const fit = minFollowers > 0 && followers != null ? followers >= minFollowers : null;
 
   return (
-    <li className="flex flex-col rounded-3xl bg-card p-5 shadow-(--shadow-soft)">
-      <div className="flex items-start gap-3.5">
-        <NamedAvatar
-          name={c.display_name}
-          src={c.avatar_url}
-          className="size-14"
-          fallbackClassName="text-lg"
-        />
+    <li className="flex flex-col gap-3.5 rounded-[1.375rem] bg-card p-4 shadow-(--shadow-raised) sm:p-5">
+      <div className="flex items-start gap-3">
+        <NamedAvatar name={c.display_name} src={c.avatar_url} className="size-11" />
         <div className="min-w-0 flex-1">
           <Link
             href={`/creator/${c.handle}`}
             target="_blank"
-            className="block truncate font-semibold tracking-[-0.02em] hover:underline"
+            className="block truncate font-semibold tracking-[-0.01em] hover:underline"
           >
             {c.display_name}
           </Link>
-          <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
-            <HugeiconsIcon icon={Location01Icon} strokeWidth={2} className="size-3.5 shrink-0" />
-            {known(CITIES, c.city) ? tt(`cities.${c.city}`) : c.city}
-            {who(c) && <span>· {who(c)}</span>}
+          {handle && <p className="truncate text-sm text-muted-foreground">@{handle}</p>}
+        </div>
+        {a.bid_amount != null && (
+          <p
+            className="shrink-0 text-[1.375rem] leading-[1.1] font-semibold tracking-[-0.03em] tabular-nums"
+            aria-label={`${t("bid")}: ${formatAmount(a.bid_amount, locale)} ${currency}`}
+          >
+            {formatAmount(a.bid_amount, locale)}
+            <span className="ml-1 text-sm font-medium tracking-normal text-muted-foreground">{currency}</span>
           </p>
-        </div>
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{applied}</span>
-      </div>
-
-      {(numbers || a.bid_amount != null) && (
-        <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
-          {a.bid_amount != null && (
-            <div>
-              <p className="text-2xl font-semibold tracking-[-0.03em] tabular-nums">
-                {formatAmount(a.bid_amount, locale)}
-                <span className="ml-1 text-sm font-medium tracking-normal text-muted-foreground">
-                  {currency}
-                </span>
-              </p>
-              <p className="text-xs text-muted-foreground">{t("bid")}</p>
-            </div>
-          )}
-          {numbers && (
-            <>
-              <div>
-                <p className="flex items-center gap-1.5 text-2xl font-semibold tracking-[-0.03em] tabular-nums">
-                  {numbers.followers != null ? compact.format(numbers.followers) : "?"}
-                </p>
-                <p className="text-xs text-muted-foreground">{t("followers")}</p>
-              </div>
-              {numbers.avg_views != null && (
-                <div>
-                  <p className="text-2xl font-semibold tracking-[-0.03em] tabular-nums">
-                    {compact.format(numbers.avg_views)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{t("avgViews")}</p>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      )}
-
-      {c.categories.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {normalizeCategories(c.categories)
-            .slice(0, 3)
-            .map((cat) => (
-              <Badge key={cat} variant="brand">
-                <CategoryIcon category={cat} className="size-3.5" />
-                {tt(`categories.${cat}`)}
-              </Badge>
-            ))}
-        </div>
-      )}
-      <div className="mt-2">
-        <CreatorTags creator={c} limit={4} />
+        )}
       </div>
 
       {a.message && (
-        <p className="mt-4 text-sm text-pretty break-words whitespace-pre-line text-foreground/80">
-          “{a.message}”
+        <p className="text-[0.9375rem] leading-normal text-pretty break-words whitespace-pre-line">
+          {a.message}
         </p>
       )}
 
-      {/* ph-no-capture: contacts never go into session replays. */}
-      <div className="ph-no-capture mt-auto grid gap-1 border-t border-border/70 pt-3 text-sm [&:not(:first-child)]:mt-4">
-        {instagram && (
-          <ContactRow
-            icon={InstagramIcon}
-            href={`https://www.instagram.com/${instagram}/`}
-            value={`@${instagram}`}
-            copyValue={instagram}
-            external
-          />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[0.8125rem] text-muted-foreground tabular-nums">
+        {followers != null && (
+          <span
+            className={cn(
+              "inline-flex items-center gap-1",
+              fit === true && "font-medium text-mint-ink",
+              fit === false && "font-medium text-sun-ink",
+            )}
+            title={fit === null ? undefined : fit ? t("meets") : t("below")}
+          >
+            {fit !== null && (
+              <HugeiconsIcon
+                icon={fit ? CheckmarkCircle02Icon : AlertCircleIcon}
+                strokeWidth={2.2}
+                className="size-3.5"
+              />
+            )}
+            {compact.format(followers)} {t("followers")}
+            {fit !== null && <span className="sr-only">. {fit ? t("meets") : t("below")}</span>}
+          </span>
         )}
-        {phone && (
-          <ContactRow
-            icon={SmartPhone01Icon}
-            href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-            value={phone}
-            copyValue={phone}
-          />
+        {numbers?.avg_views != null && (
+          <span className="inline-flex items-center gap-1">
+            <HugeiconsIcon icon={ViewIcon} strokeWidth={2} className="size-3.5" />
+            {compact.format(numbers.avg_views)} {t("avgViews")}
+          </span>
         )}
-        {!instagram && !phone && <p className="text-muted-foreground">{t("noContacts")}</p>}
+        {c.city && (
+          <span className="inline-flex items-center gap-1">
+            <HugeiconsIcon icon={Location01Icon} strokeWidth={2} className="size-3.5" />
+            {known(CITIES, c.city) ? tt(`cities.${c.city}`) : c.city}
+          </span>
+        )}
       </div>
-    </li>
-  );
-}
 
-function ContactRow({
-  icon,
-  href,
-  value,
-  copyValue,
-  external,
-}: {
-  icon: typeof InstagramIcon;
-  href: string;
-  value: string;
-  copyValue: string;
-  external?: boolean;
-}) {
-  const t = useTranslations("applicants");
-  return (
-    <div className="flex items-center gap-2">
-      <HugeiconsIcon icon={icon} strokeWidth={2} className="size-4 shrink-0 text-muted-foreground" />
-      <a
-        href={href}
-        {...(external ? { target: "_blank", rel: "noopener noreferrer nofollow" } : {})}
-        className="min-w-0 truncate font-medium tabular-nums hover:underline"
-      >
-        {value}
-      </a>
-      <button
-        type="button"
-        aria-label={t("copy")}
-        onClick={() => copy(copyValue, t("copied"), t("copyFailed"))}
-        className={cn(
-          "ml-auto flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none",
-          "[transition:scale_160ms_var(--ease-out),background-color_150ms_ease] hover:bg-muted hover:text-foreground",
-          "focus-visible:ring-4 focus-visible:ring-ring/25 active:scale-[0.97]",
-        )}
-      >
-        <HugeiconsIcon icon={Copy01Icon} strokeWidth={2} className="size-4" />
-      </button>
-    </div>
+      {instagram || phone ? (
+        // ph-no-capture: contacts never go into session replays.
+        <div className="ph-no-capture mt-auto flex gap-2">
+          {instagram && (
+            <Button
+              variant="soft"
+              className="flex-1"
+              nativeButton={false}
+              render={
+                <a
+                  href={`https://www.instagram.com/${instagram}/`}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                />
+              }
+            >
+              <HugeiconsIcon icon={InstagramIcon} strokeWidth={2} data-icon="inline-start" />
+              {t("writeInstagram")}
+            </Button>
+          )}
+          {phone && (
+            <Button
+              variant="outline"
+              className={cn(instagram ? "max-sm:w-11 max-sm:px-0" : "flex-1")}
+              nativeButton={false}
+              aria-label={`${t("call")}: ${phone}`}
+              render={<a href={`tel:${phone.replace(/[^\d+]/g, "")}`} />}
+            >
+              <HugeiconsIcon icon={SmartPhone01Icon} strokeWidth={2} />
+              {/* Phones: icon only next to Instagram. Desktop shows the number (no dialer there). */}
+              <span className={cn("tabular-nums", instagram && "max-sm:sr-only")}>{phone}</span>
+            </Button>
+          )}
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t("noContacts")}</p>
+      )}
+    </li>
   );
 }

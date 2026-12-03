@@ -160,10 +160,12 @@ export async function viewPublicCampaign(idOrSlug: string, v: BoardViewer, disti
   const campaign = await getPublicCampaign(idOrSlug, v);
   if (!campaign) return null;
 
+  // The creator's own followers, so the apply dialog can say "you have 24K" next to the minimum.
+  let my_followers: number | null = null;
   let below_min_followers = false;
   if (v.creatorId && campaign.min_followers > 0) {
-    const followers = await creatorFollowers(v.creatorId, campaign.network);
-    below_min_followers = followers !== null && followers < campaign.min_followers;
+    my_followers = await creatorFollowers(v.creatorId, campaign.network);
+    below_min_followers = isBelowMin(my_followers, campaign.min_followers);
   }
 
   const who = v.user?.id ?? distinctId;
@@ -174,15 +176,19 @@ export async function viewPublicCampaign(idOrSlug: string, v: BoardViewer, disti
       role: v.user?.role ?? null,
     });
 
-  return { ...campaign, below_min_followers };
+  return { ...campaign, my_followers, below_min_followers };
 }
+
+/** Under the listing's minimum (no account on the network counts as under). */
+export const isBelowMin = (followers: number | null, min: number) =>
+  min > 0 && (followers === null || followers < min);
 
 /**
  * A creator's followers on one network: the checked number when it exists for the same handle,
  * otherwise what they entered (same rule as `socialNumbers` in the UI). Largest account wins
  * when they listed several. null = no account on that network.
  */
-async function creatorFollowers(creatorId: string, network: SocialNetwork) {
+export async function creatorFollowers(creatorId: string, network: SocialNetwork) {
   const supabase = await createUserClient();
   const [{ data: socials }, { data: stats }] = await Promise.all([
     supabase

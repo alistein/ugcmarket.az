@@ -1,19 +1,19 @@
 "use client";
 
-import { CheckmarkCircle02Icon, Clock01Icon, Copy01Icon, InstagramIcon } from "@hugeicons/core-free-icons";
+import {
+  AlertCircleIcon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Copy01Icon,
+  InformationCircleIcon,
+  InstagramIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatAmount } from "@/features/campaigns/components/listing-card";
@@ -23,15 +23,24 @@ import { useMe } from "@/features/me/hooks";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { APPLICATION_NOTE_MIN } from "@/schemas";
 import { type ApplyResult, useApply, useMyApplications } from "../hooks";
 
 /**
  * The creator's action on a live listing: apply (with an optional note), then see the brand's
  * contacts. The deal itself happens off-platform. Shown to guests (log in), creators (apply or
  * the steps before it) and nobody else. On a bid listing (`bidCurrency` set) the creator also
- * names their price.
+ * names their price. Not meeting the requirements never blocks: it makes the note required.
  */
-export function ApplyBlock({ campaignId, bidCurrency }: { campaignId: string; bidCurrency?: string }) {
+export function ApplyBlock({
+  campaignId,
+  bidCurrency,
+  requirements,
+}: {
+  campaignId: string;
+  bidCurrency?: string;
+  requirements: ApplyRequirements;
+}) {
   const t = useTranslations("listing.apply");
   const locale = useLocale();
   const { data: me, isPending } = useMe();
@@ -114,7 +123,12 @@ export function ApplyBlock({ campaignId, bidCurrency }: { campaignId: string; bi
       onContact={setContact}
     />
   ) : (
-    <ApplyAction campaignId={campaignId} bidCurrency={bidCurrency} onContact={setContact} />
+    <ApplyAction
+      campaignId={campaignId}
+      bidCurrency={bidCurrency}
+      requirements={requirements}
+      onContact={setContact}
+    />
   );
 }
 
@@ -151,54 +165,77 @@ function useApplyAction(campaignId: string, onContact: (c: ApplyResult["contact"
   return { run, pending: apply.isPending };
 }
 
-/** Apply with an optional short note to the brand (and a price on bid listings), in a dialog. */
+/** What the listing asks for, as the apply dialog shows it. */
+export type ApplyRequirements = {
+  /** Minimum followers (0 = none). */
+  minFollowers: number;
+  /** The creator's own followers on the listing's network (null = no account). */
+  myFollowers: number | null;
+  /** Under the minimum: the note becomes required. */
+  below: boolean;
+  /** The brand's own words, shown as written. */
+  text: string | null;
+};
+
+/**
+ * Apply in a dialog: the requirements (checked minimum + the brand's text), a note to the brand
+ * (optional when they fit, required when they don't) and a price on bid listings.
+ */
 function ApplyAction({
   campaignId,
   bidCurrency,
+  requirements: req,
   onContact,
 }: {
   campaignId: string;
   bidCurrency?: string;
+  requirements: ApplyRequirements;
   onContact: (c: ApplyResult["contact"]) => void;
 }) {
   const t = useTranslations("listing.apply");
   const te = useTranslations();
+  const locale = useLocale();
+  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [bid, setBid] = useState("");
   const [bidError, setBidError] = useState(false);
+  const [noteError, setNoteError] = useState(false);
+  const noteRequired = req.below;
   const bidAmount = Number(bid.replace(",", "."));
-  const send = () => {
-    if (bidCurrency && !(Number.isFinite(bidAmount) && bidAmount > 0 && bidAmount <= 1_000_000)) {
-      setBidError(true);
-      return;
-    }
-    run({ message, bid_amount: bidCurrency ? bidAmount : undefined }, t("sent"));
-  };
   const { run, pending } = useApplyAction(campaignId, (c) => {
     setOpen(false);
     onContact(c);
   });
+  const send = () => {
+    const badBid = !!bidCurrency && !(Number.isFinite(bidAmount) && bidAmount > 0 && bidAmount <= 1_000_000);
+    const badNote = noteRequired && message.trim().length < APPLICATION_NOTE_MIN;
+    setBidError(badBid);
+    setNoteError(badNote);
+    if (badBid || badNote) return;
+    run({ message, bid_amount: bidCurrency ? bidAmount : undefined }, t("sent"));
+  };
+  const hasRequirements = req.minFollowers > 0 || !!req.text?.trim();
 
   return (
     <Block>
       <Button size="lg" className="w-full sm:w-auto" onClick={() => setOpen(true)}>
         {t("apply")}
       </Button>
-      <Note>{t("applyNote")}</Note>
+      <Note icon={InformationCircleIcon}>{t("helper")}</Note>
 
       <Dialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
         <DialogContent className="sm:max-w-md" showCloseButton={!pending}>
           <DialogHeader>
-            <DialogTitle>{t("dialogTitle")}</DialogTitle>
-            <DialogDescription>{t(bidCurrency ? "dialogBodyBid" : "dialogBody")}</DialogDescription>
+            <DialogTitle className="text-[1.1875rem] tracking-[-0.02em]">{t("dialogTitle")}</DialogTitle>
           </DialogHeader>
+
           {bidCurrency && (
             <div className="grid gap-2">
-              <label htmlFor="apply-bid" className="text-sm font-medium">
+              <FieldLabel htmlFor="apply-bid" required>
                 {t("bid")}
-              </label>
-              <div className="relative sm:max-w-56">
+              </FieldLabel>
+              <div className="relative">
                 <Input
                   id="apply-bid"
                   value={bid}
@@ -208,37 +245,89 @@ function ApplyAction({
                   }}
                   inputMode="decimal"
                   placeholder="150"
+                  required
                   aria-invalid={bidError || undefined}
                   aria-describedby={bidError ? "apply-bid-error" : undefined}
-                  className="pr-14 tabular-nums"
+                  className="h-11 pr-14 tabular-nums"
                 />
                 <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground">
                   {bidCurrency}
                 </span>
               </div>
-              {bidError ? (
+              {bidError && (
                 <p id="apply-bid-error" className="text-sm text-destructive">
                   {te("validation.bidRequired")}
                 </p>
-              ) : (
-                <p className="text-sm text-muted-foreground">{t("bidHint")}</p>
               )}
             </div>
           )}
+
+          {hasRequirements && (
+            <div className="grid gap-2.5 text-sm">
+              <p className="font-semibold tracking-[-0.01em]">{t("requirementsTitle")}</p>
+              {req.minFollowers > 0 && (
+                <div className="flex items-center gap-2">
+                  <HugeiconsIcon
+                    icon={req.below ? AlertCircleIcon : CheckmarkCircle02Icon}
+                    strokeWidth={2}
+                    className={cn(
+                      "size-[1.125rem] shrink-0",
+                      req.below ? "text-muted-foreground" : "text-mint-ink",
+                    )}
+                  />
+                  <span className="flex-1 font-medium tabular-nums">
+                    {t("minFollowersReq", { count: compact.format(req.minFollowers) })}
+                  </span>
+                  <span className={cn("tabular-nums", req.below ? "text-muted-foreground" : "text-mint-ink")}>
+                    {req.myFollowers === null
+                      ? t("youHaveNone")
+                      : t("youHave", { count: compact.format(req.myFollowers) })}
+                  </span>
+                </div>
+              )}
+              {/* The brand's own words, as written. A muted box so it reads as their text, not ours. */}
+              {req.text?.trim() && (
+                <p className="mt-1 rounded-2xl bg-muted px-3.5 py-3 leading-[1.45] font-medium text-pretty break-words whitespace-pre-line">
+                  {req.text.trim()}
+                </p>
+              )}
+            </div>
+          )}
+
           <div className="grid gap-2">
-            <label htmlFor="apply-message" className="text-sm font-medium">
-              {t("message")}
-            </label>
+            <FieldLabel htmlFor="apply-message" required={noteRequired}>
+              {noteRequired ? (
+                t("noteRequired")
+              ) : (
+                <>
+                  {t("note")} <span className="font-normal text-muted-foreground">{t("noteOptional")}</span>
+                </>
+              )}
+            </FieldLabel>
             <Textarea
               id="apply-message"
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                setNoteError(false);
+              }}
               rows={4}
               maxLength={500}
-              placeholder={t("messagePh")}
+              required={noteRequired}
+              placeholder={noteRequired ? t("noteRequiredPh") : t("notePh")}
+              aria-invalid={noteError || undefined}
+              aria-describedby={noteError ? "apply-message-error" : undefined}
             />
-            <p className="text-right text-xs text-muted-foreground tabular-nums">{message.length}/500</p>
+            <div className="flex items-start gap-3">
+              {noteError && (
+                <p id="apply-message-error" className="text-sm text-destructive">
+                  {te("validation.noteMin")}
+                </p>
+              )}
+              <p className="ml-auto text-xs text-muted-foreground tabular-nums">{message.length}/500</p>
+            </div>
           </div>
+
           <DialogFooter>
             <Button variant="ghost" disabled={pending} onClick={() => setOpen(false)}>
               {t("cancel")}
@@ -250,6 +339,27 @@ function ApplyAction({
         </DialogContent>
       </Dialog>
     </Block>
+  );
+}
+
+function FieldLabel({
+  htmlFor,
+  required,
+  children,
+}: {
+  htmlFor: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <label htmlFor={htmlFor} className="text-sm font-medium">
+      {children}
+      {required && (
+        <span aria-hidden className="ml-0.5 text-destructive">
+          *
+        </span>
+      )}
+    </label>
   );
 }
 

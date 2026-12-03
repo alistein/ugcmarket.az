@@ -87,12 +87,12 @@ Follow the `ugc-copywriting` skill (`.agents/skills/ugc-copywriting/SKILL.md`) f
   - Tailwind v4: `scale-*`/`translate-*` set the individual `scale`/`translate` properties — transition those names.
   - Reduced motion: fades stay, movement goes (handled globally in globals.css).
 - **Visual language** (`emil-design-eng`, `apple-design` for materials/type, `stageshow` for marketing visuals only):
-  - Coral `--primary` is for the one main action on a screen. Exception: the pay figure and gift line on `ListingCard` (founders' mockup, 2026-11-26). Joy tints (`brand`, `sun`, `mint`, `sky`, `rose` — Badge
+  - Coral `--primary` is for the one main action on a screen. Exception: the pay figure on `ListingCard` (founders' mockup, 2026-12-03). Joy tints (`brand`, `sun`, `mint`, `sky`, `rose` — Badge
     variants and `bg-*/text-*-ink` utilities) label categories, networks and statuses — never buttons.
   - Depth via `--shadow-soft|raised|float|press`, not borders. Filled fields (`bg-muted`) with a soft coral focus ring.
   - **No tinted background boxes** for notes, statuses, hints or results (founders, 2026-11-12). Use plain text,
     `text-muted-foreground` (or `text-destructive` for problems) with a small icon. Backgrounds are for fields and controls.
-    Exception: the `bg-muted` pay panel on `ListingCard` (founders' mockup, 2026-11-26).
+    Exception: the brand's requirements text in the apply dialog sits in a `bg-muted` box, so it reads as their words (founders, 2026-12-03).
   - Buttons press to `scale(0.97)`. Named avatars get a tone from the joy palette; one initial in overlapping groups.
   - Apple type: tighter tracking as size grows (`tracking-[-0.025em]` on titles), body at 0, `tabular-nums` for counts.
   - **Minimum font size is 12px** (`text-xs`) everywhere, landing and mockups included. Never `text-[10px]`/`text-[11px]`.

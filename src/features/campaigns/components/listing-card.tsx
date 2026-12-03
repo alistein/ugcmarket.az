@@ -1,18 +1,12 @@
 "use client";
 
-import {
-  ChartColumnIcon,
-  Clock01Icon,
-  Location01Icon,
-  LockIcon,
-  UserMultiple02Icon,
-} from "@hugeicons/core-free-icons";
+import { Clock01Icon, LockIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { BRAND_CATEGORIES, CITIES, type GiftType } from "@/schemas";
+import { BRAND_CATEGORIES, type GiftType } from "@/schemas";
 
 export type ListingCardData = {
   title: string;
@@ -56,97 +50,100 @@ const hasGift = (g: GiftType | null | undefined): g is "product" | "service" =>
 
 /**
  * A listing as creators see it on the board. Also the live preview in the create form.
- * Layout from the founders' mockup (2026-11-26): brand + one status pill, title, meta row,
- * formats, then the pay panel.
+ * Layout from the founders' mockup (2026-12-03): logo + time left, brand · category, title,
+ * formats, then the pay row under a hairline. Requirements stay off the card: creators read them
+ * when they apply.
  */
 export function ListingCard({ data: d, className }: { data: ListingCardData; className?: string }) {
   const t = useTranslations("campaign.card");
   const tt = useTranslations("taxonomy");
-  const locale = useLocale();
-  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
 
   const left = d.deadline ? daysLeft(d.deadline) : null;
-  // The pill always shows time left (founders, 2026-11-26: no "mine" / "applied" marks here).
+  // The chip always shows time left (founders, 2026-11-26: no "mine" / "applied" marks here).
   const showDeadline = left !== null && left >= 0;
 
   return (
     <article
       className={cn(
-        "flex aspect-square flex-col overflow-hidden rounded-[1.375rem] bg-card p-4 shadow-(--shadow-raised) *:shrink-0",
+        "flex flex-col rounded-[1.375rem] bg-card p-[1.125rem] shadow-(--shadow-raised) *:shrink-0",
         className,
       )}
     >
-      <div className="flex items-center gap-2.5">
-        <NamedAvatar name={d.brand.name || "?"} src={d.brand.logo_url} className="size-9" />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold tracking-[-0.01em]">{d.brand.name}</p>
-          {known(BRAND_CATEGORIES, d.brand.category) && (
-            <p className="truncate text-xs text-muted-foreground">
-              {tt(`brandCategories.${d.brand.category}`)}
-            </p>
-          )}
-        </div>
+      <div className="flex items-start justify-between gap-2.5">
+        <NamedAvatar name={d.brand.name || "?"} src={d.brand.logo_url} className="size-11" />
         {showDeadline && (
-          <span className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium tabular-nums">
-            <HugeiconsIcon icon={Clock01Icon} strokeWidth={2} className="size-3.5 text-muted-foreground" />
+          <span className="flex items-center gap-1.5 rounded-[0.625rem] bg-muted px-2.5 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap tabular-nums">
+            <HugeiconsIcon
+              icon={Clock01Icon}
+              strokeWidth={2}
+              className="size-[0.9375rem] text-muted-foreground"
+            />
             {t("daysLeft", { count: left })}
           </span>
         )}
       </div>
 
+      <p className="mt-3 flex min-w-0 items-baseline gap-1.5 whitespace-nowrap">
+        <span className="truncate font-semibold tracking-[-0.015em]">{d.brand.name}</span>
+        {known(BRAND_CATEGORIES, d.brand.category) && (
+          <>
+            <span aria-hidden className="text-muted-foreground">
+              ·
+            </span>
+            <span className="truncate text-[0.8125rem] text-muted-foreground">
+              {tt(`brandCategories.${d.brand.category}`)}
+            </span>
+          </>
+        )}
+      </p>
+
       <h3
         className={cn(
-          "mt-2.5 truncate text-lg leading-tight font-semibold tracking-[-0.02em]",
+          "mt-3.5 line-clamp-2 text-xl leading-tight font-semibold tracking-[-0.025em] break-words",
           !d.title && "text-muted-foreground",
         )}
       >
         {d.title || t("noTitle")}
       </h3>
 
-      <div className="mt-2 flex items-center gap-x-3 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <HugeiconsIcon icon={Location01Icon} strokeWidth={2} className="size-3.5" />
-          {known(CITIES, d.city) ? tt(`cities.${d.city}`) : t("anyCity")}
-        </span>
-        {d.min_followers > 0 && (
-          <span className="flex items-center gap-1.5 tabular-nums">
-            <HugeiconsIcon icon={ChartColumnIcon} strokeWidth={2} className="size-3.5" />
-            {t("minFollowers", { count: compact.format(d.min_followers) })}
-          </span>
-        )}
-        {d.creators_needed !== undefined && d.creators_needed > 0 && (
-          <span className="flex items-center gap-1.5 tabular-nums">
-            <HugeiconsIcon icon={UserMultiple02Icon} strokeWidth={2} className="size-3.5" />
-            {t("creatorsNeeded", { count: d.creators_needed })}
-          </span>
-        )}
-      </div>
+      {d.deliverables.length > 0 && <FormatChips deliverables={d.deliverables} className="mt-3.5" />}
 
-      {d.deliverables.length > 0 && (
-        <>
-          <p className="mt-2.5 text-xs text-muted-foreground">{t("formatsLabel")}</p>
-          <ul className="mt-1.5 flex gap-1.5 overflow-hidden">
-            {d.deliverables.map((x) => (
-              <li key={x.format} className="shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-medium">
-                {tt(`formats.${x.format}` as never)}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      {/* Grows in a stretched grid cell, so pay panels line up across a row. */}
-      <div className="min-h-2.5 flex-1" />
-      <PayPanel data={d} />
+      {/* Grows in a stretched grid cell, so pay rows line up across a row. */}
+      <div className="min-h-4 flex-1" />
+      <PayRow data={d} />
     </article>
   );
 }
 
+/** Content formats as grey pills (board card and listing page). */
+export function FormatChips({
+  deliverables,
+  className,
+}: {
+  deliverables: { format: string; count: number }[];
+  className?: string;
+}) {
+  const tt = useTranslations("taxonomy");
+  return (
+    <ul className={cn("flex flex-wrap gap-2", className)}>
+      {deliverables.map((x) => (
+        <li
+          key={x.format}
+          className="flex h-8 items-center gap-1 rounded-full bg-muted px-3.5 text-sm font-medium"
+        >
+          {tt(`formats.${x.format}` as never)}
+          {x.count > 1 && <span className="text-muted-foreground tabular-nums">× {x.count}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * The pay is the card's anchor (founders' mockup, D1/D2): a grey panel with the figure in coral,
- * the gift on the right and what exactly is given under a hairline.
+ * The pay is the card's anchor: the figure in coral with any gift under it, and what exactly is
+ * given on the right, under a hairline.
  */
-function PayPanel({ data: d }: { data: ListingCardData }) {
+function PayRow({ data: d }: { data: ListingCardData }) {
   const t = useTranslations("campaign.card");
   const tt = useTranslations("taxonomy");
   const locale = useLocale();
@@ -157,28 +154,31 @@ function PayPanel({ data: d }: { data: ListingCardData }) {
   const details = !d.pay_hidden && d.compensation_details?.trim();
 
   return (
-    <div className="rounded-2xl bg-muted p-3">
-      <p className="text-xs text-muted-foreground">{t("payLabel")}</p>
-      <div className="mt-0.5 flex items-baseline justify-between gap-x-3">
-        <p className="min-w-0 truncate text-2xl leading-7 font-semibold tracking-[-0.03em] text-primary tabular-nums">
-          {value}
-        </p>
-        {hasGift(d.gift_type) && (
-          <p className="shrink-0 text-xs font-medium text-primary">{t(`gift.${d.gift_type}`)}</p>
+    <div className="border-t border-border pt-3.5">
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0 shrink-0">
+          <p className="truncate text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.035em] text-primary tabular-nums">
+            {value}
+          </p>
+          {hasGift(d.gift_type) && (
+            <p className="mt-1 text-[0.8125rem] text-muted-foreground">{t(`gift.${d.gift_type}`)}</p>
+          )}
+        </div>
+        {d.pay_hidden ? (
+          <p className="flex min-w-0 items-center gap-1.5 text-right text-[0.8125rem] text-muted-foreground">
+            <HugeiconsIcon icon={LockIcon} strokeWidth={2} className="size-3.5 shrink-0" />
+            <span className="line-clamp-2">
+              {d.pay_hidden === "brand" ? t("payCreators") : t("payLogin")}
+            </span>
+          </p>
+        ) : (
+          details && (
+            <p className="line-clamp-2 max-w-[11rem] min-w-0 text-right text-[0.8125rem] leading-[1.4] break-words text-muted-foreground">
+              {details}
+            </p>
+          )
         )}
       </div>
-      {d.pay_hidden ? (
-        <p className="mt-2 flex items-center gap-1.5 truncate border-t border-border pt-2 text-xs text-muted-foreground">
-          <HugeiconsIcon icon={LockIcon} strokeWidth={2} className="size-3.5 shrink-0" />
-          {d.pay_hidden === "brand" ? t("payCreators") : t("payLogin")}
-        </p>
-      ) : (
-        details && (
-          <p className="mt-2 line-clamp-1 border-t border-border pt-2 text-xs break-words text-muted-foreground">
-            {details}
-          </p>
-        )
-      )}
     </div>
   );
 }

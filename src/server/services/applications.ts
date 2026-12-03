@@ -2,11 +2,11 @@ import "server-only";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
-import type { ApplicationInput } from "@/schemas";
+import { APPLICATION_NOTE_MIN as NOTE_MIN, type ApplicationInput } from "@/schemas";
 import { creatorCompleteness } from "@/lib/creator-completeness";
 import { isEnabledNetwork } from "@/schemas/taxonomy";
 import { errors } from "@/server/http/errors";
-import { bakuToday, getOwnCampaign } from "./campaigns";
+import { bakuToday, creatorFollowers, getOwnCampaign, isBelowMin } from "./campaigns";
 import { getMyCreator } from "./creators";
 
 /**
@@ -25,7 +25,7 @@ export async function apply(
 
   const { data: campaign } = await supabase
     .from("campaigns")
-    .select("id, brand_id, status, min_followers, compensation_type, deadline")
+    .select("id, brand_id, status, min_followers, network, compensation_type, deadline")
     .eq("id", campaignId)
     .eq("status", "published")
     .maybeSingle();
@@ -55,12 +55,19 @@ export async function apply(
     // A bid is set once, with the application; showing the contacts again needs no bid.
     if (isBid && !bid_amount)
       throw errors.validation({ formErrors: [], fieldErrors: { bid_amount: ["validation.bidRequired"] } });
+    // Under the minimum followers: they may still apply, but must tell the brand why they fit.
+    if (
+      campaign.min_followers > 0 &&
+      (message?.trim().length ?? 0) < NOTE_MIN &&
+      isBelowMin(await creatorFollowers(creator.id, campaign.network), campaign.min_followers)
+    )
+      throw errors.validation({ formErrors: [], fieldErrors: { message: ["validation.noteMin"] } });
     const { data, error } = await supabase
       .from("applications")
       .insert({
         campaign_id: campaignId,
         creator_id: creator.id,
-        message,
+        message: message?.trim() || null,
         bid_amount: isBid ? bid_amount : null,
         contact_revealed_at: new Date().toISOString(),
       })

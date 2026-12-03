@@ -6,7 +6,6 @@ import {
   LockIcon,
   Calendar03Icon,
   Clock01Icon,
-  InstagramIcon,
   Location01Icon,
   PencilEdit02Icon,
   Share08Icon,
@@ -20,7 +19,6 @@ import { useEffect } from "react";
 import { LoadingState } from "@/components/shared/loading-state";
 import { NamedAvatar } from "@/components/shared/named-avatar";
 import { PublicHeader } from "@/components/shared/public-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMyBrand } from "@/features/brands/hooks";
@@ -30,7 +28,8 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { BRAND_CATEGORIES, CITIES, normalizeCategories } from "@/schemas";
 import { type CampaignDetail, useCampaign, useOwnCampaign, viewerKey } from "../hooks";
 import { useShareListing } from "../share";
-import { Pay, TypeBadges } from "./listing-card";
+import { FormatChips, Pay, TypeBadges } from "./listing-card";
+import { cn } from "@/lib/utils";
 
 const known = <T extends string>(list: readonly T[], v: string | null | undefined): v is T =>
   !!v && (list as readonly string[]).includes(v);
@@ -159,13 +158,16 @@ function Listing({
   const t = useTranslations("listing");
   const tt = useTranslations("taxonomy");
   const tm = useTranslations("campaign.mine");
-  const ta = useTranslations("listing.apply");
   const share = useShareListing();
   const locale = useLocale();
   const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const deadline = d.deadline ? d.deadline.split("-").reverse().join(".") : null;
   const category = normalizeCategories(d.category ? [d.category] : [])[0];
   const live = d.status === "published" || d.status === "paused" || d.status === "closed";
+  const { data: me } = useMe();
+  // Creators who can apply read the requirements in the apply dialog; everyone else here.
+  const inDialog =
+    me?.creator?.review_status === "approved" && d.status === "published" && !d.ended && !preview;
 
   const facts = [
     {
@@ -178,12 +180,18 @@ function Listing({
       icon: UserGroupIcon,
       label: t("minFollowers"),
       value: d.min_followers > 0 ? `${compact.format(d.min_followers)}+` : t("anyone"),
+      desktopOnly: true,
     },
     { icon: UserMultiple02Icon, label: t("creatorsNeeded"), value: String(d.creators_needed) },
-  ].filter(Boolean) as { icon: typeof Location01Icon; label: string; value: string }[];
+  ].filter(Boolean) as {
+    icon: typeof Location01Icon;
+    label: string;
+    value: string;
+    desktopOnly?: boolean;
+  }[];
 
   return (
-    <article>
+    <article className="flex flex-col">
       {preview && (
         <p className="mb-6 flex items-start gap-2 text-sm text-muted-foreground">
           <HugeiconsIcon icon={Clock01Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" />
@@ -222,7 +230,7 @@ function Listing({
           {tt(`categories.${category}`)}
         </p>
       )}
-      <TypeBadges data={d} className="mt-3" />
+      <TypeBadges data={d} className="mt-3 max-sm:hidden" />
 
       {d.pay_hidden ? (
         <HiddenPay campaignId={d.slug ?? d.id} reason={d.pay_hidden} currency={d.currency} />
@@ -230,22 +238,13 @@ function Listing({
         <Pay data={d} />
       )}
 
-      {d.deliverables.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {d.deliverables.map((x, i) => (
-            <Badge key={x.format} variant="sky">
-              {i === 0 && <HugeiconsIcon icon={InstagramIcon} strokeWidth={2} />}
-              {tt(`formats.${x.format}` as never)}
-              {x.count > 1 && <span className="tabular-nums">× {x.count}</span>}
-            </Badge>
-          ))}
-        </div>
-      )}
+      {d.deliverables.length > 0 && <FormatChips deliverables={d.deliverables} className="mt-4" />}
 
-      <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-border/70 py-6 sm:grid-cols-4">
+      {/* Phones: one row, first and last fact on the edges. Desktop: four columns. */}
+      <dl className="mt-8 flex justify-between gap-4 border-y border-border/70 py-6 sm:grid sm:grid-cols-4 sm:gap-x-6 sm:gap-y-5">
         {facts.map((f) => (
-          <div key={f.label} className="min-w-0">
-            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div key={f.label} className={cn("min-w-0", f.desktopOnly && "max-sm:hidden")}>
+            <dt className="flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
               <HugeiconsIcon icon={f.icon} strokeWidth={2} className="size-3.5 shrink-0" />
               {f.label}
             </dt>
@@ -254,7 +253,7 @@ function Listing({
         ))}
       </dl>
 
-      {/* Creators act right after the key facts; owners and previews don't apply. */}
+      {/* Creators act right after the key facts on desktop; on phones, after the brief (order). */}
       {d.ended && !preview ? (
         <p className="mt-6 flex items-start gap-2 text-sm text-pretty text-muted-foreground">
           <HugeiconsIcon icon={Clock01Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" />
@@ -263,17 +262,17 @@ function Listing({
       ) : (
         d.status === "published" &&
         !isOwner && (
-          <div className="mt-6 grid gap-3">
-            {/* Under the minimum: a heads-up, not a block. The brand decides (D10). */}
-            {d.below_min_followers && (
-              <p className="flex items-start gap-2 text-sm text-pretty text-muted-foreground">
-                <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" />
-                {ta("belowMin", { count: compact.format(d.min_followers) })}
-              </p>
-            )}
+          <div className="mt-6 max-sm:order-1 max-sm:mt-8">
+            {/* Requirements live in the apply dialog. Not meeting them never blocks (D10). */}
             <ApplyBlock
               campaignId={d.id}
               bidCurrency={d.compensation_type === "bid" ? d.currency : undefined}
+              requirements={{
+                minFollowers: d.min_followers,
+                myFollowers: d.my_followers ?? null,
+                below: !!d.below_min_followers,
+                text: d.requirements,
+              }}
             />
           </div>
         )
@@ -287,7 +286,7 @@ function Listing({
           </p>
         </section>
       )}
-      {d.requirements && (
+      {d.requirements && !inDialog && (
         <section className="mt-8">
           <h2 className="text-lg font-semibold tracking-[-0.02em]">{t("requirements")}</h2>
           <p className="mt-2 text-pretty break-words whitespace-pre-line text-foreground/85">

@@ -252,4 +252,6 @@ export type CampaignDetail = Omit<CampaignCard, "brand" | "applied" | "mine" | "
   ended?: boolean;
   /** Creators under the listing's minimum followers: a warning, they may still apply. */
   below_min_followers?: boolean;
+  /** Creators: their followers on the listing's network (null = no account), when there is a minimum. */
+  my_followers?: number | null;
 };

@@ -108,7 +108,8 @@
     "portfolioNetworkSoon": "TikTok and YouTube are coming soon. For now, add an Instagram Reels link",
     "portfolioProfile": "That's a profile link. Open one specific Reel and copy its link",
     "portfolioStory": "Stories disappear after 24 hours. Add a Reels link instead",
-    "portfolioNotPost": "This link doesn't lead to one post. Open the Reel and use Copy link"
+    "portfolioNotPost": "This link doesn't lead to one post. Open the Reel and use Copy link",
+    "noteMin": "Write at least 20 characters"
   },
   "landing": {
     "nav": {
@@ -1070,7 +1071,11 @@
     "avgViews": "avg views",
     "checked": "Checked automatically",
     "noContacts": "This creator hasn't added contacts",
-    "bid": "their price"
+    "bid": "their price",
+    "writeInstagram": "Message on Instagram",
+    "call": "Call",
+    "below": "Below the requirement",
+    "meets": "Meets the requirement"
   },
   "listing": {
     "city": "City",
@@ -1095,11 +1100,7 @@
       "pendingNote": "You can apply once your profile is approved",
       "finishProfile": "Complete my profile",
       "incompleteNote": "Your profile needs to be 100% complete to apply. It is {percent}% now",
-      "applyNote": "After applying you'll see the brand's contacts",
       "dialogTitle": "Apply to this listing",
-      "dialogBody": "The brand will see your profile and contacts. You'll see theirs too",
-      "message": "A short note to the brand",
-      "messagePh": "For example, your work on this topic and when you could film",
       "cancel": "Cancel",
       "send": "Apply",
       "sent": "Application sent",
@@ -1110,11 +1111,18 @@
       "copy": "Copy",
       "copied": "Copied",
       "copyFailed": "Couldn't copy",
-      "dialogBodyBid": "Only the brand will see your price. They'll also see your profile and contacts. You'll see theirs too",
-      "bid": "Your price",
-      "bidHint": "Total for all content in the listing",
+      "bid": "Your price for this listing",
       "yourBid": "Your price: {amount} {currency}",
-      "belowMin": "This listing is for creators with {count}+ followers. You have fewer, but you can still apply"
+      "helper": "You can still apply even if you don't meet the requirements",
+      "requirementsTitle": "Requirements",
+      "minFollowersReq": "{count}+ followers",
+      "youHave": "You have {count}",
+      "youHaveNone": "No account",
+      "note": "Note to the brand",
+      "noteOptional": "(optional)",
+      "notePh": "Got a question or an idea? Write it here",
+      "noteRequired": "Why are you a good fit for this listing?",
+      "noteRequiredPh": "Tell them about your views, experience or similar work"
     },
     "back": "Back",
     "payLogin": "Log in to see the pay",

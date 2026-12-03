@@ -108,7 +108,8 @@
     "portfolioNetworkSoon": "TikTok və YouTube tezliklə əlavə olunacaq. Hələlik Instagram Reels linkini əlavə edin",
     "portfolioProfile": "Bu, profilin linkidir. Konkret Reels-i açın və onun linkini kopyalayın",
     "portfolioStory": "Story 24 saatdan sonra silinir. Onun yerinə Reels linkini əlavə edin",
-    "portfolioNotPost": "Bu link konkret paylaşıma aparmır. Reels-i açın və «Linki kopyala» ilə linkini götürün"
+    "portfolioNotPost": "Bu link konkret paylaşıma aparmır. Reels-i açın və «Linki kopyala» ilə linkini götürün",
+    "noteMin": "Ən azı 20 simvol yazın"
   },
   "landing": {
     "nav": {
@@ -1070,7 +1071,11 @@
     "avgViews": "orta baxış",
     "checked": "Avtomatik yoxlanılıb",
     "noContacts": "Kreator əlaqə məlumatı qeyd etməyib",
-    "bid": "qiymət təklifi"
+    "bid": "qiymət təklifi",
+    "writeInstagram": "Instagram-da yaz",
+    "call": "Zəng et",
+    "below": "Tələbdən az",
+    "meets": "Tələbə uyğundur"
   },
   "listing": {
     "city": "Şəhər",
@@ -1095,11 +1100,7 @@
       "pendingNote": "Profiliniz təsdiqləndikdən sonra müraciət edə biləcəksiniz",
       "finishProfile": "Profili tamamlayın",
       "incompleteNote": "Müraciət etmək üçün profiliniz 100% doldurulmalıdır. İndi {percent}% hazırdır",
-      "applyNote": "Müraciət etdikdən sonra brendin əlaqə məlumatlarını görəcəksiniz",
       "dialogTitle": "Elana müraciət",
-      "dialogBody": "Brend sizin profilinizi və əlaqə məlumatlarınızı görəcək. Siz də brendin əlaqə məlumatlarını görəcəksiniz",
-      "message": "Brendə qısa qeyd",
-      "messagePh": "Məsələn, bu mövzuda hansı işləriniz var və nə vaxt çəkə bilərsiniz",
       "cancel": "Ləğv et",
       "send": "Müraciət et",
       "sent": "Müraciətiniz göndərildi",
@@ -1110,11 +1111,18 @@
       "copy": "Kopyala",
       "copied": "Kopyalandı",
       "copyFailed": "Kopyalamaq mümkün olmadı",
-      "dialogBodyBid": "Qiymətinizi yalnız brend görəcək. Brend həm də profilinizi və əlaqə məlumatlarınızı görəcək. Siz də brendin əlaqə məlumatlarını görəcəksiniz",
-      "bid": "Sizin qiymətiniz",
-      "bidHint": "Elandakı bütün kontent üçün ümumi məbləğ",
+      "bid": "Bu elan üçün qiymət təklifiniz",
       "yourBid": "Sizin qiymətiniz: {amount} {currency}",
-      "belowMin": "Bu elan {count}+ izləyicisi olan kreatorlar üçündür. Sizin izləyiciniz azdır, amma yenə də müraciət edə bilərsiniz"
+      "helper": "Tələblərə uyğun olmasanız da müraciət edə bilərsiniz",
+      "requirementsTitle": "Tələblər",
+      "minFollowersReq": "{count}+ izləyici",
+      "youHave": "Sizdə {count}",
+      "youHaveNone": "Hesab yoxdur",
+      "note": "Brendə qeyd",
+      "noteOptional": "(məcburi deyil)",
+      "notePh": "Sualınız və ya təklifiniz varsa, buraya yazın",
+      "noteRequired": "Niyə bu elana uyğunsunuz?",
+      "noteRequiredPh": "Baxışlarınız, təcrübəniz və ya oxşar işləriniz haqqında yazın"
     },
     "back": "Geri",
     "payLogin": "Qiyməti görmək üçün daxil olun",
