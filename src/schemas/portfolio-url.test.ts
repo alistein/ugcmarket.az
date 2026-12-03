@@ -60,6 +60,28 @@ describe("portfolio link: mistakes the creator can fix", () => {
   ])("%s", (raw, key) => issue(raw, key));
 });
 
+describe("portfolio link: share links from the app", () => {
+  it.each([
+    ["https://www.instagram.com/share/BAY4IjUeYW", "https://www.instagram.com/share/BAY4IjUeYW/"],
+    ["instagram.com/share/reel/BAY4IjUeYW/?igsh=x", "https://www.instagram.com/share/reel/BAY4IjUeYW/"],
+    ["https://www.instagram.com/share/p/BAY4IjUeYW/", "https://www.instagram.com/share/p/BAY4IjUeYW/"],
+  ])("%s is accepted and left for the server to resolve", (raw, url) =>
+    expect(checkPortfolioUrl(raw)).toEqual({
+      ok: true,
+      network: "instagram",
+      url,
+      account: null,
+      shared: true,
+    }),
+  );
+  it("a bare /share/ is not a post, and not a profile either", () =>
+    issue("https://www.instagram.com/share/", "validation.portfolioNotPost"));
+  it("normal links are not marked as shared", () =>
+    expect(checkPortfolioUrl("https://www.instagram.com/reel/DgBQriHgRoa/")).toMatchObject({
+      shared: false,
+    }));
+});
+
 describe("portfolio link: the account in the path", () => {
   it("is read when the link names it, so someone else's post is refused without a lookup", () => {
     expect(checkPortfolioUrl("https://www.instagram.com/NatGeo/reel/DgBQriHgRoa/")).toMatchObject({
@@ -96,6 +118,7 @@ describe("every portfolio error has copy in az, ru and en", () => {
     "errors.portfolio_not_video",
     "errors.portfolio_duplicate",
     "errors.portfolio_not_yours",
+    "errors.portfolio_share_unresolved",
   ];
   const get = (msgs: Record<string, unknown>, key: string) =>
     key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], msgs);

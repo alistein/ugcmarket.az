@@ -67,6 +67,7 @@
     "portfolio_private": "The account is private, so brands can't see this Reel. Make the account public on Instagram and try again",
     "portfolio_not_video": "That's a photo or carousel post. The portfolio needs video, so add a Reels link",
     "portfolio_not_yours": "This Reel isn't on your Instagram account. Add Reels from your own account or ones you're credited on (Collab)",
+    "portfolio_share_unresolved": "We couldn't open the Reel from this share link. Open it in your browser, copy the address from the address bar and paste it here",
     "campaign_ended": "This listing has ended. It no longer takes applications",
     "profile_incomplete": "Your profile needs to be complete to apply",
     "brand_profile_required": "Create your brand profile first to see contact details"

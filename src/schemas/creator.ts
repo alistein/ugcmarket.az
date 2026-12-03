@@ -220,6 +220,10 @@ export type PortfolioUrlIssue = (typeof PORTFOLIO_URL_ISSUES)[number];
 /** Instagram paths that point at one post: /reel/ID, /p/ID, /tv/ID, also with the account first. */
 const IG_POST = /^\/(?:([\w.]+)\/)?(?:reel|reels|p|tv)\/([\w-]{5,})\/?$/i;
 
+/** Short links from the app's Share sheet: /share/ID or /share/reel/ID. They carry no post id, only
+ * a redirect to the post, so the server follows it before checking or storing anything. */
+const IG_SHARE = /^\/share\/(?:(reel|p)\/)?([\w-]{5,})\/?$/i;
+
 /**
  * Check a pasted link and turn it into the one form we store (so the same Reel shared from the app,
  * the website or with tracking parameters counts as one link).
@@ -232,6 +236,8 @@ export function checkPortfolioUrl(raw: string):
       /** Account named in the link ("/natgeo/reel/…"), when there is one: lets us refuse someone
        * else's post without looking it up. Most links copied from the app don't carry it. */
       account: string | null;
+      /** An app share link (/share/…): `url` is that link, the server resolves it to the post. */
+      shared: boolean;
     }
   | { ok: false; issue: PortfolioUrlIssue } {
   if (!raw.trim()) return { ok: false, issue: "validation.portfolioEmpty" };
@@ -244,6 +250,17 @@ export function checkPortfolioUrl(raw: string):
   // Instagram (the only live network for now).
   const path = url.pathname.replace(/\/{2,}/g, "/");
   if (/^\/stories\//i.test(path)) return { ok: false, issue: "validation.portfolioStory" };
+  const share = path.match(IG_SHARE);
+  if (share) {
+    const kind = share[1] ? `${share[1].toLowerCase()}/` : "";
+    return {
+      ok: true,
+      network,
+      url: `https://www.instagram.com/share/${kind}${share[2]}/`,
+      account: null,
+      shared: true,
+    };
+  }
   const post = path.match(IG_POST);
   if (post) {
     const kind = /\/p\//i.test(path) ? "p" : "reel";
@@ -252,10 +269,11 @@ export function checkPortfolioUrl(raw: string):
       network,
       url: `https://www.instagram.com/${kind}/${post[2]}/`,
       account: post[1]?.toLowerCase() ?? null,
+      shared: false,
     };
   }
   const parts = path.split("/").filter(Boolean);
-  const reserved = ["explore", "reels", "direct", "accounts", "about", "legal", "p", "reel", "tv"];
+  const reserved = ["explore", "reels", "direct", "accounts", "about", "legal", "p", "reel", "tv", "share"];
   // "/natgeo" or "/natgeo/reels" (the profile or its Reels tab), not one post.
   if (parts.length >= 1 && parts.length <= 2 && !reserved.includes(parts[0].toLowerCase()))
     return { ok: false, issue: "validation.portfolioProfile" };
@@ -273,7 +291,13 @@ export const PortfolioItemInput = z
       ctx.addIssue({ code: "custom", path: ["url"], message: checked.issue });
       return z.NEVER;
     }
-    return { ...v, url: checked.url, network: checked.network, account: checked.account };
+    return {
+      ...v,
+      url: checked.url,
+      network: checked.network,
+      account: checked.account,
+      shared: checked.shared,
+    };
   });
 export type PortfolioItemInput = z.input<typeof PortfolioItemInput>;
 export type PortfolioItem = z.output<typeof PortfolioItemInput>;

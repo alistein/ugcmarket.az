@@ -21,6 +21,7 @@ import {
   savePostStats,
 } from "./social-stats";
 import { applyInstagramPrefillQuietly } from "./instagram-prefill";
+import { resolveInstagramShareLink } from "@/server/social/share-link";
 
 type Db = Awaited<ReturnType<typeof createUserClient>>;
 
@@ -178,7 +179,15 @@ export async function updateMyCreator(user: SessionUser, input: CreatorProfileUp
   return getMyCreator(user);
 }
 
-export async function addPortfolioItem(user: SessionUser, input: PortfolioItem) {
+export async function addPortfolioItem(user: SessionUser, item: PortfolioItem) {
+  // A share link from the app (/share/…) only redirects to the post: store the post's own link,
+  // so duplicates, ownership and stats work as for any other link.
+  let input = item;
+  if (item.shared) {
+    const url = await resolveInstagramShareLink(item.url);
+    if (!url) throw new ApiError(422, "portfolio_share_unresolved", "errors.portfolio_share_unresolved");
+    input = { ...item, url, account: null, shared: false };
+  }
   const supabase = await createUserClient();
   const me = await getMyCreator(user);
   if (me.portfolio_items.some((p) => p.url === input.url)) throw errors.conflict("portfolio_duplicate");

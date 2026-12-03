@@ -243,6 +243,7 @@ const LINK_ERRORS = new Set([
   "portfolio_not_video",
   "portfolio_duplicate",
   "portfolio_not_yours",
+  "portfolio_share_unresolved",
 ]);
 
 function AddPortfolioSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
