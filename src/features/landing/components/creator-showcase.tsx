@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { CreatorCard, CreatorCardSkeleton, GRADIENTS } from "@/features/creators/components/creator-card";
+import { CreatorCard, CreatorCardSkeleton } from "@/features/creators/components/creator-card";
 import { useCreatorShowcase } from "@/features/creators/hooks";
 import { Link } from "@/i18n/navigation";
 
@@ -31,14 +31,14 @@ export function CreatorShowcase() {
       </div>
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {q.isPending
-          ? GRADIENTS.map((g) => (
-              <li key={g}>
+          ? Array.from({ length: 6 }, (_, i) => (
+              <li key={i}>
                 <CreatorCardSkeleton />
               </li>
             ))
-          : items.slice(0, 6).map((c, i) => (
+          : items.slice(0, 6).map((c) => (
               <li key={c.id} className="min-w-0">
-                <CreatorCard creator={c} index={i} />
+                <CreatorCard creator={c} />
               </li>
             ))}
       </ul>

@@ -8,6 +8,7 @@ import type {
   CreatorListQuery,
   CreatorSocialInput,
 } from "@/schemas";
+import { isEnabledNetwork } from "@/schemas";
 import type { PortfolioItem } from "@/schemas/creator";
 import { track } from "@/server/analytics";
 import { notifyNewRegistration } from "@/server/notify";
@@ -54,16 +55,50 @@ const SHOWCASE_FIELDS =
  * the public profile.
  */
 export async function listPublicCreators(q: CreatorListQuery) {
-  const { data, error, count } = await createPublicClient()
-    .from("creators")
-    .select(SHOWCASE_FIELDS, { count: "exact" })
-    .eq("review_status", "approved")
-    .not("avatar_url", "is", null)
-    .order("created_at", { ascending: false })
-    .order("id")
-    .range((q.page - 1) * q.page_size, q.page * q.page_size - 1);
+  const base = () =>
+    createPublicClient()
+      .from("creators")
+      .select(SHOWCASE_FIELDS, { count: "exact" })
+      .eq("review_status", "approved")
+      .not("avatar_url", "is", null)
+      .order("created_at", { ascending: false })
+      .order("id");
+
+  if (q.sort === "followers") {
+    // Followers sit in child rows (checked stats, else self-reported), which PostgREST cannot sort
+    // the parent by. Approved creators are a few dozen, so sort them here; revisit with a column
+    // or view when the list grows past a few hundred.
+    const { data, error, count } = await base().limit(1000);
+    if (error) throw error;
+    const sorted = [...data].sort((x, y) => audienceOf(y) - audienceOf(x));
+    const from = (q.page - 1) * q.page_size;
+    return {
+      items: sorted.slice(from, from + q.page_size),
+      total: count ?? 0,
+      page: q.page,
+      page_size: q.page_size,
+    };
+  }
+
+  const { data, error, count } = await base().range((q.page - 1) * q.page_size, q.page * q.page_size - 1);
   if (error) throw error;
   return { items: data, total: count ?? 0, page: q.page, page_size: q.page_size };
+}
+
+type AudienceRow = {
+  creator_socials: { network: string; handle: string; followers: number | null }[];
+  creator_social_stats: { network: string; handle: string; followers: number | null }[] | null;
+};
+
+/** Followers on the first live network: checked numbers when the handle matches, else self-reported. */
+function audienceOf(c: AudienceRow) {
+  const s = c.creator_socials.find((x) => isEnabledNetwork(x.network));
+  if (!s) return 0;
+  const st = c.creator_social_stats?.find(
+    (x) =>
+      x.network === s.network && x.handle.toLowerCase() === s.handle.toLowerCase() && x.followers != null,
+  );
+  return st?.followers ?? s.followers ?? 0;
 }
 
 /** Own profile incl. private contacts and review status. null when not created yet. */

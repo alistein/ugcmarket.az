@@ -307,5 +307,7 @@ export type PortfolioItem = z.output<typeof PortfolioItemInput>;
 export const CreatorListQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
   page_size: z.coerce.number().int().min(1).max(48).default(24),
+  /** newest (default) or followers: biggest audience first (the landing's six, founders 2026-12-03). */
+  sort: z.enum(["newest", "followers"]).default("newest"),
 });
 export type CreatorListQuery = z.infer<typeof CreatorListQuery>;

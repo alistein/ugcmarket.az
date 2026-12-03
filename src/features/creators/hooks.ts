@@ -269,11 +269,11 @@ export type ShowcaseCreator = Pick<
 
 export type CreatorPage = { items: ShowcaseCreator[]; total: number; page: number; page_size: number };
 
-/** Approved creators with a photo, newest first, for the landing's "bizimlə işləyən kreatorlar". */
+/** The approved creators with the biggest audience, for the landing's "bizimlə işləyən kreatorlar". */
 export function useCreatorShowcase(limit = 6) {
   return useQuery({
     queryKey: [...creatorKeys.showcase, limit],
-    queryFn: () => api<CreatorPage>(`/creators?page_size=${limit}`),
+    queryFn: () => api<CreatorPage>(`/creators?page_size=${limit}&sort=followers`),
     select: (d) => d.items,
   });
 }

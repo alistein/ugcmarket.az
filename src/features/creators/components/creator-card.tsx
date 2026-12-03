@@ -11,25 +11,6 @@ import { cn } from "@/lib/utils";
 import { isEnabledNetwork } from "@/schemas";
 import type { ShowcaseCreator } from "../hooks";
 
-/**
- * One soft mesh gradient per card, from the founders' reference (2026-12-03): a warm glow over a
- * cool base, each in a different pair of hues. Decoration behind the white card only.
- */
-export const GRADIENTS = [
-  // sunset: amber glow over blue-pink
-  "radial-gradient(45% 70% at 42% 30%, oklch(0.8 0.17 65) 0%, transparent 70%), radial-gradient(50% 80% at 72% 25%, oklch(0.72 0.15 25) 0%, transparent 75%), linear-gradient(120deg, oklch(0.82 0.04 240), oklch(0.78 0.07 350) 60%, oklch(0.8 0.05 290))",
-  // lagoon: mint over sky
-  "radial-gradient(45% 70% at 35% 30%, oklch(0.85 0.13 165) 0%, transparent 70%), radial-gradient(50% 80% at 75% 25%, oklch(0.72 0.12 220) 0%, transparent 75%), linear-gradient(120deg, oklch(0.88 0.05 120), oklch(0.78 0.07 230) 60%, oklch(0.82 0.05 280))",
-  // orchid: pink over violet
-  "radial-gradient(45% 70% at 40% 30%, oklch(0.78 0.15 350) 0%, transparent 70%), radial-gradient(50% 80% at 72% 25%, oklch(0.66 0.16 300) 0%, transparent 75%), linear-gradient(120deg, oklch(0.85 0.05 20), oklch(0.75 0.08 310) 60%, oklch(0.8 0.05 260))",
-  // citrus: sun over coral
-  "radial-gradient(45% 70% at 38% 30%, oklch(0.9 0.15 100) 0%, transparent 70%), radial-gradient(50% 80% at 74% 25%, oklch(0.74 0.16 40) 0%, transparent 75%), linear-gradient(120deg, oklch(0.88 0.06 80), oklch(0.8 0.09 30) 60%, oklch(0.82 0.05 350))",
-  // dusk: indigo over rose
-  "radial-gradient(45% 70% at 40% 30%, oklch(0.68 0.14 270) 0%, transparent 70%), radial-gradient(50% 80% at 74% 25%, oklch(0.76 0.12 10) 0%, transparent 75%), linear-gradient(120deg, oklch(0.8 0.05 230), oklch(0.74 0.08 290) 60%, oklch(0.82 0.06 20))",
-  // meadow: lime over teal
-  "radial-gradient(45% 70% at 38% 30%, oklch(0.88 0.16 130) 0%, transparent 70%), radial-gradient(50% 80% at 74% 25%, oklch(0.7 0.11 190) 0%, transparent 75%), linear-gradient(120deg, oklch(0.9 0.05 100), oklch(0.78 0.07 180) 60%, oklch(0.8 0.05 240))",
-];
-
 /** Checked followers when the server has them for the same handle, otherwise self-reported. */
 function followersOf(c: ShowcaseCreator) {
   const s = c.creator_socials.find((x) => isEnabledNetwork(x.network));
@@ -61,13 +42,12 @@ export function CreatorCardSkeleton() {
 }
 
 /**
- * A creator as a card (landing showcase and /creators): gradient band, photo over the edge of
- * the white card, name, content direction and followers, bio, then "profilə baxın" and their
- * Instagram. `index` picks the gradient, so neighbours differ.
+ * A creator as a card (landing showcase and /creators): a plain muted band (the founders dropped
+ * the gradients, 2026-12-03), photo over the edge of the white card, name, content direction and followers, bio, then "profilə baxın" and their
+ * Instagram.
  */
-export function CreatorCard({ creator: c, index }: { creator: ShowcaseCreator; index: number }) {
+export function CreatorCard({ creator: c }: { creator: ShowcaseCreator }) {
   const t = useTranslations("creatorCard");
-  const gradient = GRADIENTS[index % GRADIENTS.length];
   const tt = useTranslations("taxonomy");
   const locale = useLocale();
   const f = followersOf(c);
@@ -75,12 +55,11 @@ export function CreatorCard({ creator: c, index }: { creator: ShowcaseCreator; i
 
   return (
     <article
-      className={cn("flex h-full flex-col p-2.5 pt-[5.5rem] shadow-(--shadow-float)", OUTER_CORNERS)}
-      style={{ background: gradient }}
+      className={cn("flex h-full flex-col bg-muted p-2.5 pt-[5.5rem] shadow-(--shadow-float)", OUTER_CORNERS)}
     >
       <div className="flex flex-1 flex-col rounded-[2.125rem] bg-card p-2.5 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[2.875rem]">
         {/* Photo and the name/chips column share one line, bottoms aligned; 30px of the photo
-            rises over the gradient (-mt-10 cancels p-2.5 plus 30px). */}
+            rises over the band (-mt-10 cancels p-2.5 plus 30px). */}
         <div className="flex items-end gap-4 px-3.5">
           {/* eslint-disable-next-line @next/next/no-img-element -- user uploads from Supabase storage */}
           <img

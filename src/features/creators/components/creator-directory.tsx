@@ -51,9 +51,9 @@ export function CreatorDirectoryView() {
         ) : (
           <>
             <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((c, i) => (
+              {items.map((c) => (
                 <li key={c.id} className="min-w-0">
-                  <CreatorCard creator={c} index={i} />
+                  <CreatorCard creator={c} />
                 </li>
               ))}
             </ul>
