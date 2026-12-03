@@ -155,7 +155,6 @@ function ProfileSetup() {
   const formBio = useWatch({ control: form.control, name: "bio" });
   const igAvatar = !formAvatar ? (igLookup.data?.avatar_url ?? null) : null;
   const igBio = !formBio?.trim() ? (igLookup.data?.bio ?? null) : null;
-  const prefillOffered = !!(igAvatar || igBio);
 
   const next = async () => {
     const ok = await form.trigger(STEP_FIELDS[step] as unknown as (keyof CreatorFormValues)[], {
@@ -191,7 +190,9 @@ function ProfileSetup() {
         void invalidateMine(fresh);
       };
       create.mutate(
-        { ...toPayload(v), prefill_from_instagram: prefillOffered && prefillOn },
+        // On unless the creator turned it off: the browser's lookup may still be running or have failed
+        // while the server's succeeded. The server fills only fields that are still empty.
+        { ...toPayload(v), prefill_from_instagram: prefillOn },
         {
           onSuccess: (fresh) => void finish(fresh),
           onError: (e) => {
