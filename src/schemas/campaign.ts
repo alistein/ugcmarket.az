@@ -92,17 +92,18 @@ export const CampaignInput = CampaignFields.refine(
     when: (p) =>
       !p.issues.some((i) => ["compensation_type", "compensation_value"].includes(String(i.path?.[0]))),
   },
-).refine((c) => c.compensation_type !== "barter" || c.gift_type !== "none", {
-  // Barter means the creator gets a product or a service: say which one.
-  path: ["gift_type"],
-  message: "validation.giftRequired",
-  when: (p) =>
-    !p.issues.some((i) => ["compensation_type", "gift_type"].includes(String(i.path?.[0]))),
-}).refine((c) => c.deadline >= today(), {
-  path: ["deadline"],
-  message: "validation.deadlinePast",
-  when: (p) => !p.issues.some((i) => i.path?.[0] === "deadline"),
-});
+)
+  .refine((c) => c.compensation_type !== "barter" || c.gift_type !== "none", {
+    // Barter means the creator gets a product or a service: say which one.
+    path: ["gift_type"],
+    message: "validation.giftRequired",
+    when: (p) => !p.issues.some((i) => ["compensation_type", "gift_type"].includes(String(i.path?.[0]))),
+  })
+  .refine((c) => c.deadline >= today(), {
+    path: ["deadline"],
+    message: "validation.deadlinePast",
+    when: (p) => !p.issues.some((i) => i.path?.[0] === "deadline"),
+  });
 export type CampaignInput = z.infer<typeof CampaignInput>;
 /** Form values before parsing (strings from inputs; "" for empty optional fields). */
 export type CampaignFormValues = z.input<typeof CampaignInput>;

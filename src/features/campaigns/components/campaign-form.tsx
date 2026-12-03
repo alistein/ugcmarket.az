@@ -675,11 +675,7 @@ export function PayFields({ form }: { form: CampaignForm }) {
         )}
       </Field>
 
-      <Field
-        required={barter}
-        label={barter ? t("giftBarter") : t("gift")}
-        error={errors.gift_type}
-      >
+      <Field required={barter} label={barter ? t("giftBarter") : t("gift")} error={errors.gift_type}>
         {(a) => (
           <Controller
             control={control}

@@ -229,15 +229,30 @@ function Partner() {
         <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-8 sm:gap-x-8 sm:gap-y-10">
           {PARTNERS.map((p) => {
             const { w, h } = logoSize(p.width, p.boost);
-            const img = "h-[calc(var(--logo-h)*0.66)] w-[calc(var(--logo-w)*0.66)] object-contain sm:h-(--logo-h) sm:w-(--logo-w)";
+            const img =
+              "h-[calc(var(--logo-h)*0.66)] w-[calc(var(--logo-w)*0.66)] object-contain sm:h-(--logo-h) sm:w-(--logo-w)";
             return (
               <li
                 key={p.slug}
                 style={{ "--logo-w": `${w}px`, "--logo-h": `${h}px` } as React.CSSProperties}
                 className="flex h-10 w-25 items-center justify-center transition-[scale] duration-200 ease-out hover:scale-[1.04] sm:h-14 sm:w-40"
               >
-                <Image src={`/partners/${p.slug}.png`} alt={p.name} width={w} height={h} className={cn(img, p.dark && "dark:hidden")} />
-                {p.dark && <Image src={`/partners/${p.slug}-dark.png`} alt={p.name} width={w} height={h} className={cn(img, "hidden dark:block")} />}
+                <Image
+                  src={`/partners/${p.slug}.png`}
+                  alt={p.name}
+                  width={w}
+                  height={h}
+                  className={cn(img, p.dark && "dark:hidden")}
+                />
+                {p.dark && (
+                  <Image
+                    src={`/partners/${p.slug}-dark.png`}
+                    alt={p.name}
+                    width={w}
+                    height={h}
+                    className={cn(img, "hidden dark:block")}
+                  />
+                )}
               </li>
             );
           })}

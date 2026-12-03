@@ -11,6 +11,7 @@ pnpm install
 cp .env.example .env.local                   # fill in keys (see Database below)
 pnpm dev                                  # http://localhost:3000 → /az
 ```
+
 Admins work in the separate admin app (`ugcmarket-admin`, admin.ugcmarket.az): create one there with `pnpm admin:create <email>`.
 
 **Package manager: pnpm only.** `npm install` is blocked (`devEngines`). Add packages with `pnpm add <pkg>`.
