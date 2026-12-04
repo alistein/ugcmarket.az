@@ -15,7 +15,7 @@ const MIN = 3;
  */
 export function CreatorShowcase() {
   const t = useTranslations("landing.creators");
-  const q = useCreatorShowcase(6);
+  const q = useCreatorShowcase();
   const items = q.data ?? [];
   if (q.isError || (!q.isPending && items.length < MIN)) return null;
 

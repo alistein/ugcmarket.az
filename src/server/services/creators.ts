@@ -5,15 +5,14 @@ import type {
   CreatorProfileInput,
   CreatorProfileUpdate,
   CreatorPriceInput,
-  CreatorListQuery,
   CreatorSocialInput,
 } from "@/schemas";
-import { isEnabledNetwork } from "@/schemas";
+import { CREATOR_SHOWCASE_SIZE, isEnabledNetwork } from "@/schemas";
 import type { PortfolioItem } from "@/schemas/creator";
 import { track } from "@/server/analytics";
 import { notifyNewRegistration } from "@/server/notify";
 import type { SessionUser } from "@/server/auth";
-import { createAdminClient, createPublicClient, createUserClient } from "@/server/db/supabase";
+import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { ApiError, errors } from "@/server/http/errors";
 import {
   checkPost,
@@ -31,11 +30,12 @@ const PUBLIC_FIELDS =
   "id, handle, display_name, avatar_url, gender, birth_year, city, country, categories, languages, bio, paid_open, barter_open, repost_open, shoot_options, skills, review_status, created_at, creator_socials(network, handle, followers, avg_views, verified), creator_social_stats(network, handle, followers, posts, avg_views, avg_likes, source, fetched_at), creator_prices(format, amount, currency), portfolio_items(id, url, network, title, position, portfolio_item_stats(owner_handle, views, likes, comments, posted_at, fetched_at, thumbnail_url, caption, hashtags, mentions, duration_seconds, music, paid_partnership))";
 
 /**
- * Public profile. Uses the cookie-less client so it can also run in generateMetadata.
- * RLS only returns approved creators; contacts are never included.
+ * Public profile, one creator by handle (also used by generateMetadata). Creators are not readable
+ * from the database with the public key (scraping), so this reads with the service role: approved
+ * only, PUBLIC_FIELDS only, never contacts.
  */
 export async function getPublicCreator(handle: string) {
-  const { data, error } = await createPublicClient()
+  const { data, error } = await createAdminClient()
     .from("creators")
     .select(PUBLIC_FIELDS)
     .eq("handle", handle.toLowerCase())
@@ -50,39 +50,24 @@ const SHOWCASE_FIELDS =
   "id, handle, display_name, avatar_url, categories, bio, paid_open, barter_open, creator_socials(network, handle, followers, verified), creator_social_stats(network, handle, followers, fetched_at)";
 
 /**
- * Approved creators with a photo, newest first: the landing showcase and the /creators page
- * (founders, 2026-12-03). Public fields only (no contacts), through the cookie-less client like
- * the public profile.
+ * Landing showcase: the approved creators with a photo and the biggest audience (founders,
+ * 2026-12-03). Fixed size with no paging or total: the only public list of creators, so it must
+ * not let anyone page through all of them. Service role (see getPublicCreator), SHOWCASE_FIELDS only.
  */
-export async function listPublicCreators(q: CreatorListQuery) {
-  const base = () =>
-    createPublicClient()
-      .from("creators")
-      .select(SHOWCASE_FIELDS, { count: "exact" })
-      .eq("review_status", "approved")
-      .not("avatar_url", "is", null)
-      .order("created_at", { ascending: false })
-      .order("id");
-
-  if (q.sort === "followers") {
-    // Followers sit in child rows (checked stats, else self-reported), which PostgREST cannot sort
-    // the parent by. Approved creators are a few dozen, so sort them here; revisit with a column
-    // or view when the list grows past a few hundred.
-    const { data, error, count } = await base().limit(1000);
-    if (error) throw error;
-    const sorted = [...data].sort((x, y) => audienceOf(y) - audienceOf(x));
-    const from = (q.page - 1) * q.page_size;
-    return {
-      items: sorted.slice(from, from + q.page_size),
-      total: count ?? 0,
-      page: q.page,
-      page_size: q.page_size,
-    };
-  }
-
-  const { data, error, count } = await base().range((q.page - 1) * q.page_size, q.page * q.page_size - 1);
+export async function listShowcaseCreators() {
+  // Followers sit in child rows (checked stats, else self-reported), which PostgREST cannot sort
+  // the parent by. Approved creators are a few dozen, so sort them here; revisit with a column
+  // or view when the list grows past a few hundred.
+  const { data, error } = await createAdminClient()
+    .from("creators")
+    .select(SHOWCASE_FIELDS)
+    .eq("review_status", "approved")
+    .not("avatar_url", "is", null)
+    .order("created_at", { ascending: false })
+    .order("id")
+    .limit(1000);
   if (error) throw error;
-  return { items: data, total: count ?? 0, page: q.page, page_size: q.page_size };
+  return [...data].sort((x, y) => audienceOf(y) - audienceOf(x)).slice(0, CREATOR_SHOWCASE_SIZE);
 }
 
 type AudienceRow = {

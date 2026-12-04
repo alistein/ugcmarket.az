@@ -302,12 +302,5 @@ export const PortfolioItemInput = z
 export type PortfolioItemInput = z.input<typeof PortfolioItemInput>;
 export type PortfolioItem = z.output<typeof PortfolioItemInput>;
 
-/** Landing "bizimlə işləyən kreatorlar": how many approved creators to show. */
-/** Public creator list: the landing's six and the /creators page, 24 at a time. */
-export const CreatorListQuery = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  page_size: z.coerce.number().int().min(1).max(48).default(24),
-  /** newest (default) or followers: biggest audience first (the landing's six, founders 2026-12-03). */
-  sort: z.enum(["newest", "followers"]).default("newest"),
-});
-export type CreatorListQuery = z.infer<typeof CreatorListQuery>;
+/** Landing "bizimlə işləyən kreatorlar": the only public list of creators, fixed size (no paging). */
+export const CREATOR_SHOWCASE_SIZE = 6;

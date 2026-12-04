@@ -265,14 +265,12 @@ export type ShowcaseCreator = Pick<
   creator_social_stats?: Pick<SocialStats, "network" | "handle" | "followers" | "fetched_at">[];
 };
 
-export type CreatorPage = { items: ShowcaseCreator[]; total: number; page: number; page_size: number };
 
 /** The approved creators with the biggest audience, for the landing's "bizimlə işləyən kreatorlar". */
-export function useCreatorShowcase(limit = 6) {
+export function useCreatorShowcase() {
   return useQuery({
-    queryKey: [...creatorKeys.showcase, limit],
-    queryFn: () => api<CreatorPage>(`/creators?page_size=${limit}&sort=followers`),
-    select: (d) => d.items,
+    queryKey: creatorKeys.showcase,
+    queryFn: () => api<ShowcaseCreator[]>("/creators"),
   });
 }
 
