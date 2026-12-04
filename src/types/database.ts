@@ -1349,6 +1349,7 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      creator_applied_to_my_brand: { Args: { cr: string }; Returns: boolean };
       handle_available: { Args: { h: string }; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       my_role: {
