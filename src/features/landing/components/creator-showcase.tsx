@@ -1,5 +1,6 @@
 "use client";
 
+import type * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { CreatorCard, CreatorCardSkeleton } from "@/features/creators/components/creator-card";
@@ -29,15 +30,30 @@ export function CreatorShowcase() {
           {t("title")}
         </h2>
       </div>
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Phones: the cards stack as you scroll (founders, 2026-12-04). Each one sticks a little
+          lower than the last, the next slides over it, and the covered one recedes. The stack is
+          sticky positioning; the recede is a scroll-driven animation in globals.css. */}
+      <ul className="creator-stack grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {q.isPending
           ? Array.from({ length: 6 }, (_, i) => (
               <li key={i}>
                 <CreatorCardSkeleton />
               </li>
             ))
-          : items.slice(0, 6).map((c) => (
-              <li key={c.id} className="min-w-0">
+          : items.slice(0, 6).map((c, i, list) => (
+              <li
+                key={c.id}
+                className="min-w-0 max-sm:sticky max-sm:top-[calc(4.5rem+var(--i)*0.75rem)]"
+                style={
+                  {
+                    "--i": i,
+                    // Recede target: one 4% step per card still to come, so the stack tapers.
+                    "--to": 1 - (list.length - 1 - i) * 0.04,
+                    "--self": `--creator-${i}`,
+                    "--next": i < list.length - 1 ? `--creator-${i + 1}` : "none",
+                  } as React.CSSProperties
+                }
+              >
                 <CreatorCard creator={c} />
               </li>
             ))}

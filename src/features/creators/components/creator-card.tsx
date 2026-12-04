@@ -2,10 +2,9 @@
 
 import { InstagramIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatAmount } from "@/features/campaigns/components/listing-card";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { isEnabledNetwork } from "@/schemas";
@@ -34,8 +33,13 @@ const OUTER_CORNERS =
 // values below exist only for this card: the gloss on the black button and the chip highlight.
 const CHIP =
   "h-6 px-2.5 font-normal text-foreground/75 shadow-[0_1px_2px_oklch(0_0_0/0.06),inset_0_1px_0_oklch(1_0_0/0.7)]";
+// Directions on the muted band: a gray a step darker than the band, so they stand out (founders, 2026-12-04).
+const BAND_CHIP = "bg-[color-mix(in_oklch,var(--muted),var(--foreground)_9%)] text-foreground/80";
 const GLOSS =
   "shadow-[inset_0_1px_0_oklch(1_0_0/0.14),inset_0_-3px_8px_oklch(1_0_0/0.16),0_6px_14px_-6px_oklch(0_0_0/0.45)]";
+
+/** 223.140: a dot between thousands in every language (founders, 2026-12-04). */
+const FOLLOWERS = new Intl.NumberFormat("de-DE");
 
 export function CreatorCardSkeleton() {
   return <Skeleton className={cn("h-[19.5rem]", OUTER_CORNERS)} />;
@@ -49,14 +53,37 @@ export function CreatorCardSkeleton() {
 export function CreatorCard({ creator: c }: { creator: ShowcaseCreator }) {
   const t = useTranslations("creatorCard");
   const tt = useTranslations("taxonomy");
-  const locale = useLocale();
   const f = followersOf(c);
-  const category = c.categories[0];
+  // One direction by name, the rest as "+N" (founders, 2026-12-04).
+  const shown = c.categories.slice(0, 1);
+  const rest = c.categories.slice(1);
 
   return (
     <article
-      className={cn("flex h-full flex-col bg-muted p-2.5 pt-[5.5rem] shadow-(--shadow-float)", OUTER_CORNERS)}
+      className={cn(
+        "relative flex h-full flex-col bg-muted p-2.5 pt-[5.5rem] shadow-(--shadow-float)",
+        OUTER_CORNERS,
+      )}
     >
+      {/* Content directions in the band's top-right corner, above where the photo rises. */}
+      {shown.length > 0 && (
+        <div className="absolute inset-x-5 top-5 flex justify-end gap-1.5">
+          {shown.map((cat) => (
+            <Badge key={cat} variant="secondary" className={cn(CHIP, BAND_CHIP, "min-w-0 shrink")}>
+              <span className="truncate">{tt(`categories.${cat}` as never)}</span>
+            </Badge>
+          ))}
+          {rest.length > 0 && (
+            <Badge
+              variant="secondary"
+              className={cn(CHIP, BAND_CHIP, "tabular-nums")}
+              title={rest.map((cat) => tt(`categories.${cat}` as never)).join(", ")}
+            >
+              +{rest.length}
+            </Badge>
+          )}
+        </div>
+      )}
       <div className="flex flex-1 flex-col rounded-[2.125rem] bg-card p-2.5 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[2.875rem]">
         {/* Photo and the name/chips column share one line, bottoms aligned; 30px of the photo
             rises over the band (-mt-10 cancels p-2.5 plus 30px). */}
@@ -71,20 +98,14 @@ export function CreatorCard({ creator: c }: { creator: ShowcaseCreator }) {
             <h3 className="truncate text-[1.375rem] leading-tight font-medium tracking-[-0.025em]">
               {c.display_name}
             </h3>
-            {/* One line, like the reference: a long direction truncates so the chips stay level
-                with the bottom of the photo. */}
-            <div className="mt-1.5 flex gap-1.5">
-              {category && (
-                <Badge variant="sky" className={cn(CHIP, "min-w-0 shrink")}>
-                  <span className="truncate">{tt(`categories.${category}` as never)}</span>
-                </Badge>
-              )}
-              {f && f.followers > 0 && (
-                <Badge variant="sun" className={cn(CHIP, "tabular-nums")}>
-                  {formatAmount(f.followers, locale)} {t("followers")}
-                </Badge>
-              )}
-            </div>
+            {f && f.followers > 0 && (
+              // Plain text, dots between thousands: 223.140 (founders, 2026-12-04).
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
+                {/* Solar has no brand logos, so the Instagram mark comes from Hugeicons like the button's. */}
+                <HugeiconsIcon icon={InstagramIcon} strokeWidth={1.8} className="size-4 shrink-0" />
+                {FOLLOWERS.format(f.followers)} {t("followers")}
+              </p>
+            )}
           </div>
         </div>
 

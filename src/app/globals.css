@@ -293,6 +293,45 @@
   }
 }
 
+/* Landing creator cards on phones: a scroll stack (founders, 2026-12-04). Sticky positioning in
+   creator-showcase.tsx stacks them; here the covered card recedes while the next one slides over
+   it, driven by that next card's view timeline (scroll-driven, off the main thread, nothing in JS).
+   Movement, so only without reduced motion; browsers without scroll timelines keep the plain stack. */
+@media (max-width: 39.99rem) {
+  /* Stacked cards add up their shadows; the float shadow reads too loud here. */
+  .creator-stack > li > article {
+    box-shadow: var(--shadow-raised);
+  }
+}
+@media (max-width: 39.99rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .creator-stack {
+      timeline-scope: --creator-0, --creator-1, --creator-2, --creator-3, --creator-4, --creator-5;
+    }
+    .creator-stack > li {
+      view-timeline-name: var(--self);
+    }
+    .creator-stack > li > article {
+      transform-origin: 50% 0;
+      animation: creator-recede linear both;
+      animation-timeline: var(--next);
+      animation-range: entry 0% cover 60%;
+    }
+    /* Nothing slides over the last card, so it never recedes. */
+    .creator-stack > li:last-child > article {
+      animation: none;
+    }
+  }
+}
+
+/* Each card recedes to its own --to (set per index in creator-showcase.tsx): deeper cards end
+   smaller, so neighbours differ by one small step instead of one big jump at the top. */
+@keyframes creator-recede {
+  to {
+    transform: scale(var(--to, 0.96));
+  }
+}
+
 /* Reduced motion: fewer and gentler, not zero (Emil Kowalski).
    Keep opacity/color; drop movement. Base UI enter/exit states become a plain fade. */
 @media (prefers-reduced-motion: reduce) {
