@@ -58,13 +58,12 @@ export function OneRowChips({
   const wrap = open || fit > fits;
   return (
     <div ref={box} className="relative w-full min-w-0">
-      <div
-        aria-hidden
-        ref={measure}
-        className={cn("invisible absolute flex gap-1.5 whitespace-nowrap", className)}
-      >
-        {items}
-        <span className={moreClassName}>+99</span>
+      {/* The measuring row is as wide as all chips together; clip it so it never widens the page. */}
+      <div aria-hidden className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden">
+        <div ref={measure} className={cn("absolute flex gap-1.5 whitespace-nowrap", className)}>
+          {items}
+          <span className={moreClassName}>+99</span>
+        </div>
       </div>
       <div className={cn("flex gap-1.5 [&>*]:shrink-0", wrap ? "flex-wrap" : "overflow-hidden", className)}>
         {open || hidden <= 0 ? items : items.slice(0, fit)}

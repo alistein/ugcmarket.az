@@ -23,7 +23,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { CITIES, LISTING_COMPENSATION_TYPES } from "@/schemas";
 import { useCampaignBoard, viewerKey } from "../hooks";
-import { ListingCard } from "./listing-card";
+import { LISTING_CORNERS, ListingCard } from "./listing-card";
 
 type PayType = (typeof LISTING_COMPENSATION_TYPES)[number];
 type City = (typeof CITIES)[number];
@@ -133,7 +133,7 @@ export function ListingBoardView() {
                     <li key={c.id} className="min-w-0">
                       <Link
                         href={`/campaigns/${c.slug ?? c.id}`}
-                        className="group/card block h-full rounded-[1.375rem] outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
+                        className={cn("group/card block h-full outline-none focus-visible:ring-4 focus-visible:ring-ring/25", LISTING_CORNERS)}
                       >
                         <ListingCard
                           data={{ ...c, brand: c.brand ?? { name: "", logo_url: null } }}

@@ -224,6 +224,8 @@ export type CampaignCard = {
   /** Readable URL part, set when first published (null on drafts). */
   slug: string | null;
   title: string;
+  /** Board: the start of the description (two lines on the card). */
+  description: string | null;
   category: string;
   network: string;
   /** "post": published on the creator's account ("ugc" was removed, 2026-11-25). */

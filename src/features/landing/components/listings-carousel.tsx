@@ -6,7 +6,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LANDING_CORNERS, ListingCard } from "@/features/campaigns/components/listing-card";
+import { LISTING_CORNERS, ListingCard } from "@/features/campaigns/components/listing-card";
 import { useLandingListings, viewerKey } from "@/features/campaigns/hooks";
 import { useMe } from "@/features/me/hooks";
 import { Link } from "@/i18n/navigation";
@@ -101,7 +101,7 @@ export function ListingsCarousel({ fallback }: { fallback: React.ReactNode }) {
         {loading
           ? [-2, -1, 0, 1, 2].map((d) => (
               <div key={d} className={CARD} style={slot(d)}>
-                <Skeleton className={cn("h-[17rem]", LANDING_CORNERS)} />
+                <Skeleton className={cn("h-[20rem]", LISTING_CORNERS)} />
               </div>
             ))
           : items.map((c, i) => {
@@ -125,13 +125,12 @@ export function ListingsCarousel({ fallback }: { fallback: React.ReactNode }) {
                     CARD,
                     MOVE,
                     "group/card outline-none focus-visible:ring-4 focus-visible:ring-ring/25",
-                    LANDING_CORNERS,
+                    LISTING_CORNERS,
                     Math.abs(d) > 2 && "pointer-events-none",
                   )}
                   style={slot(d)}
                 >
                   <ListingCard
-                    compact
                     data={{ ...c, brand: c.brand ?? { name: "", logo_url: null } }}
                     className={cn(
                       "h-full [transition:box-shadow_200ms_ease]",

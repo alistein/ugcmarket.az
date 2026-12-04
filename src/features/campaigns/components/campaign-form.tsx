@@ -342,6 +342,7 @@ export function Preview({ form, brand }: { form: CampaignForm; brand: MyBrand })
       <ListingCard
         data={{
           title: typeof v.title === "string" ? v.title.trim() : "",
+          description: typeof v.description === "string" ? v.description.trim() || null : null,
           brand: { name: brand.name, logo_url: brand.logo_url, category: brand.category },
           category: v.category as string | undefined,
           deliverables: ((v.deliverables ?? []) as Partial<Deliverable>[]).flatMap((d) =>

@@ -87,7 +87,7 @@ Follow the `ugc-copywriting` skill (`.agents/skills/ugc-copywriting/SKILL.md`) f
   - Tailwind v4: `scale-*`/`translate-*` set the individual `scale`/`translate` properties — transition those names.
   - Reduced motion: fades stay, movement goes (handled globally in globals.css).
 - **Visual language** (`emil-design-eng`, `apple-design` for materials/type, `stageshow` for marketing visuals only):
-  - Coral `--primary` is for the one main action on a screen. Exception: the pay figure on `ListingCard` (founders' mockup, 2026-12-03). Joy tints (`brand`, `sun`, `mint`, `sky`, `rose` — Badge
+  - Coral `--primary` is for the one main action on a screen. Exception: the days-left text on `ListingCard` (founders, 2026-12-04; the pay figure is black). Joy tints (`brand`, `sun`, `mint`, `sky`, `rose` — Badge
     variants and `bg-*/text-*-ink` utilities) label categories, networks and statuses — never buttons.
   - Depth via `--shadow-soft|raised|float|press`, not borders. Filled fields (`bg-muted`) with a soft coral focus ring.
   - **No tinted background boxes** for notes, statuses, hints or results (founders, 2026-11-12). Use plain text,

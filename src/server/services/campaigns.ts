@@ -15,7 +15,7 @@ import { errors } from "@/server/http/errors";
 import { getMyBrand } from "./brands";
 
 const BOARD_FIELDS =
-  "id, slug, brand_id, title, category, network, collaboration_model, deliverables, compensation_type, compensation_value, compensation_details, gift_type, currency, city, min_followers, creators_needed, deadline, published_at, brand:brands(id, name, logo_url, category)";
+  "id, slug, brand_id, title, description, category, network, collaboration_model, deliverables, compensation_type, compensation_value, compensation_details, gift_type, currency, city, min_followers, creators_needed, deadline, published_at, brand:brands(id, name, logo_url, category)";
 
 /** Today in Baku (YYYY-MM-DD): deadlines are calendar days there, not UTC. */
 export function bakuToday(now = new Date()) {
@@ -122,6 +122,8 @@ export async function listBoard(f: CampaignFilters, v: BoardViewer, distinctId: 
   return {
     items: data.map((c) => ({
       ...payFor(c, v),
+      // Cards show two lines of it; the full text is on the listing page.
+      description: excerpt(c.description),
       applied: applied.has(c.id),
       mine: !!v.brandId && c.brand_id === v.brandId,
     })),
@@ -129,6 +131,14 @@ export async function listBoard(f: CampaignFilters, v: BoardViewer, distinctId: 
     page: f.page,
     page_size: f.page_size,
   };
+}
+
+/** The start of a listing's description for the card, cut at a word. */
+function excerpt(text: string | null, max = 220) {
+  const t = text?.replace(/\s+/g, " ").trim();
+  if (!t || t.length <= max) return t || null;
+  const cut = t.slice(0, max);
+  return cut.slice(0, Math.max(cut.lastIndexOf(" "), max - 40)).trimEnd() + "…";
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
