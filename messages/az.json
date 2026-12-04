@@ -1179,16 +1179,5 @@
     "followers": "izləyici",
     "profile": "profilə baxın",
     "instagram": "{handle} Instagram-da"
-  },
-  "creatorsPage": {
-    "title": "Kreatorlar",
-    "sub": "Platformada təsdiqlənmiş kreatorlar. Profilə baxın, işlərini və auditoriyasını görün",
-    "more": "Daha çox göstər",
-    "emptyTitle": "Hələ kreator yoxdur",
-    "emptyBody": "Təsdiqlənmiş kreatorlar burada görünəcək",
-    "error": "Kreatorları yükləmək mümkün olmadı",
-    "retry": "Yenidən cəhd edin",
-    "metaTitle": "Kreatorlar",
-    "metaDescription": "Azərbaycanda brendlərlə işləyən kontent yaradıcıları: Instagram kreatorları, istiqamətləri və auditoriyası"
   }
 }

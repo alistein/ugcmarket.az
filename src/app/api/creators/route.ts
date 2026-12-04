@@ -3,7 +3,7 @@ import { requireRole } from "@/server/auth";
 import { handler, ok, parseBody, parseQuery } from "@/server/http/handler";
 import { createMyCreator, listPublicCreators } from "@/server/services/creators";
 
-/** Landing showcase and /creators: approved creators with a photo (public fields, no contacts). */
+/** Landing showcase: approved creators with a photo (public fields, no contacts). */
 export const GET = handler(async (req) => ok(await listPublicCreators(parseQuery(req, CreatorListQuery))));
 
 // Creating a profile also looks up the Instagram numbers (Business Discovery, then Apify).

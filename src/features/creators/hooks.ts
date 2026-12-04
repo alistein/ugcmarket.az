@@ -2,7 +2,6 @@
 
 import {
   queryOptions,
-  useInfiniteQuery,
   useMutation,
   useMutationState,
   useQuery,
@@ -24,7 +23,6 @@ export const creatorKeys = {
   /** Landing showcase: public, same for every viewer. */
   showcase: ["creators", "showcase"] as const,
   /** The /creators page (public, same for every viewer). */
-  directory: ["creators", "directory"] as const,
   public: (handle: string) => ["creators", "public", handle] as const,
   mine: ["creators", "mine"] as const,
   handle: (handle: string) => ["creators", "handle", handle] as const,
@@ -275,16 +273,6 @@ export function useCreatorShowcase(limit = 6) {
     queryKey: [...creatorKeys.showcase, limit],
     queryFn: () => api<CreatorPage>(`/creators?page_size=${limit}&sort=followers`),
     select: (d) => d.items,
-  });
-}
-
-/** /creators: every approved creator with a photo, 24 at a time ("Daha çox göstər"). */
-export function useCreatorDirectory() {
-  return useInfiniteQuery({
-    queryKey: creatorKeys.directory,
-    initialPageParam: 1,
-    queryFn: ({ pageParam }) => api<CreatorPage>(`/creators?page=${pageParam}&page_size=24`),
-    getNextPageParam: (last) => (last.page * last.page_size < last.total ? last.page + 1 : undefined),
   });
 }
 

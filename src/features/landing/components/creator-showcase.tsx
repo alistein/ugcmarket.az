@@ -11,7 +11,7 @@ const MIN = 3;
 
 /**
  * Landing: "bizimlə işləyən kreatorlar", six approved creators in a 3×2 grid (founders' card
- * reference, 2026-12-03), then "bütün kreatorlar" to /creators.
+ * reference, 2026-12-03), then "bütün kreatorlar" to brand sign-up (no public directory).
  */
 export function CreatorShowcase() {
   const t = useTranslations("landing.creators");
@@ -48,7 +48,7 @@ export function CreatorShowcase() {
           size="lg"
           className="rounded-full px-6"
           nativeButton={false}
-          render={<Link href="/creators" />}
+          render={<Link href={{ pathname: "/signup", query: { role: "brand" } }} />}
         >
           {t("all")}
         </Button>

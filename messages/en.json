@@ -1179,16 +1179,5 @@
     "followers": "followers",
     "profile": "view profile",
     "instagram": "{handle} on Instagram"
-  },
-  "creatorsPage": {
-    "title": "Creators",
-    "sub": "Approved creators on the platform. Open a profile to see their work and audience",
-    "more": "Show more",
-    "emptyTitle": "No creators yet",
-    "emptyBody": "Approved creators will appear here",
-    "error": "Couldn't load creators",
-    "retry": "Try again",
-    "metaTitle": "Creators",
-    "metaDescription": "Content creators in Azerbaijan who work with brands: Instagram creators, their niches and audience"
   }
 }
