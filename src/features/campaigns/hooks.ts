@@ -95,6 +95,8 @@ export type MyCampaign = {
   slug: string | null;
   /** null only on drafts (they can be saved half-filled). */
   title: string | null;
+  /** Start of the description (cut on the server). */
+  description: string | null;
   status: CampaignStatusValue;
   /** What the listing asks for: [{ format: "reels", count: 3 }, …]. */
   deliverables: Deliverable[];

@@ -23,7 +23,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { CITIES, LISTING_COMPENSATION_TYPES } from "@/schemas";
 import { useCampaignBoard, viewerKey } from "../hooks";
-import { LISTING_CORNERS, ListingCard } from "./listing-card";
+import { LISTING_CORNERS, ListingCard, ListingCardSkeleton } from "./listing-card";
 
 type PayType = (typeof LISTING_COMPENSATION_TYPES)[number];
 type City = (typeof CITIES)[number];
@@ -133,7 +133,10 @@ export function ListingBoardView() {
                     <li key={c.id} className="min-w-0">
                       <Link
                         href={`/campaigns/${c.slug ?? c.id}`}
-                        className={cn("group/card block h-full outline-none focus-visible:ring-4 focus-visible:ring-ring/25", LISTING_CORNERS)}
+                        className={cn(
+                          "group/card block h-full outline-none focus-visible:ring-4 focus-visible:ring-ring/25",
+                          LISTING_CORNERS,
+                        )}
                       >
                         <ListingCard
                           data={{ ...c, brand: c.brand ?? { name: "", logo_url: null } }}
@@ -331,27 +334,7 @@ function CardGridSkeleton() {
   return (
     <LoadingState className="mt-6 grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(18.5rem,1fr))]">
       {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-        <div
-          key={i}
-          className="flex aspect-square flex-col rounded-[1.375rem] bg-card p-4 shadow-(--shadow-raised)"
-        >
-          <div className="flex items-center gap-2.5">
-            <Skeleton className="size-9 rounded-full" />
-            <div className="grid flex-1 gap-1">
-              <Skeleton className="h-3.5 w-24" />
-              <Skeleton className="h-3 w-16" />
-            </div>
-            <Skeleton className="h-6 w-20 rounded-full" />
-          </div>
-          <Skeleton className="mt-3.5 h-5 w-4/5" />
-          <Skeleton className="mt-2.5 h-3.5 w-3/5" />
-          <Skeleton className="mt-3.5 h-3 w-24" />
-          <div className="mt-1.5 flex gap-1.5">
-            <Skeleton className="h-6 w-14 rounded-full" />
-            <Skeleton className="h-6 w-14 rounded-full" />
-          </div>
-          <Skeleton className="mt-auto h-24 w-full rounded-2xl" />
-        </div>
+        <ListingCardSkeleton key={i} />
       ))}
     </LoadingState>
   );

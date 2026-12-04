@@ -252,7 +252,8 @@ export async function listMyCampaigns(user: SessionUser) {
     .order("created_at", { referencedTable: "recent_applicants", ascending: false })
     .limit(3, { referencedTable: "recent_applicants" });
   if (error) throw error;
-  return data;
+  // The tiles show two lines of the description, like the board card.
+  return data.map((c) => ({ ...c, description: excerpt(c.description) }));
 }
 
 /** New listings are always drafts, so they may be half-filled. Publishing is a status change. */

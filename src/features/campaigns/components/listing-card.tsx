@@ -1,8 +1,10 @@
 "use client";
 
+import type * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { BRAND_CATEGORIES, type GiftType } from "@/schemas";
 
@@ -64,7 +66,19 @@ const LISTING_INNER =
  * title, two lines of the description) on a grey card, with the pay and time left on the grey
  * below. No apply button: the whole card is the link. Requirements stay off the card.
  */
-export function ListingCard({ data: d, className }: { data: ListingCardData; className?: string }) {
+export function ListingCard({
+  data: d,
+  className,
+  header,
+  aside,
+}: {
+  data: ListingCardData;
+  className?: string;
+  /** Replaces the brand row (the brand's own listings show their status there). */
+  header?: React.ReactNode;
+  /** Replaces the days-left pill at the bottom right. */
+  aside?: React.ReactNode;
+}) {
   const t = useTranslations("campaign.card");
   const tt = useTranslations("taxonomy");
   const locale = useLocale();
@@ -78,19 +92,25 @@ export function ListingCard({ data: d, className }: { data: ListingCardData; cla
       : tt(`compensation.${d.compensation_type}` as never);
 
   return (
-    <article className={cn("flex flex-col bg-muted p-1 shadow-(--shadow-raised)", LISTING_CORNERS, className)}>
+    <article
+      className={cn("flex flex-col bg-muted p-1 shadow-(--shadow-raised)", LISTING_CORNERS, className)}
+    >
       <div className={cn("flex flex-1 flex-col bg-card px-5 pt-5 pb-6", LISTING_INNER)}>
-        <div className="flex min-w-0 items-center gap-3">
-          <NamedAvatar name={d.brand.name || "?"} src={d.brand.logo_url} className="size-12" />
-          <div className="min-w-0">
-            <p className="truncate text-base leading-tight font-medium tracking-[-0.015em]">{d.brand.name}</p>
-            {known(BRAND_CATEGORIES, d.brand.category) && (
-              <p className="mt-0.5 truncate text-sm text-muted-foreground">
-                {tt(`brandCategories.${d.brand.category}`)}
+        {header ?? (
+          <div className="flex min-w-0 items-center gap-3">
+            <NamedAvatar name={d.brand.name || "?"} src={d.brand.logo_url} className="size-12" />
+            <div className="min-w-0">
+              <p className="truncate text-base leading-tight font-medium tracking-[-0.015em]">
+                {d.brand.name}
               </p>
-            )}
+              {known(BRAND_CATEGORIES, d.brand.category) && (
+                <p className="mt-0.5 truncate text-sm text-muted-foreground">
+                  {tt(`brandCategories.${d.brand.category}`)}
+                </p>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         {d.deliverables.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-1.5">
@@ -133,13 +153,44 @@ export function ListingCard({ data: d, className }: { data: ListingCardData; cla
             <p className="mt-1 truncate text-xs text-muted-foreground">{t(`gift.${d.gift_type}`)}</p>
           )}
         </div>
-        {left !== null && left >= 0 && (
-          <span className="flex h-9 shrink-0 items-center rounded-full bg-card px-3.5 text-sm font-medium whitespace-nowrap text-primary tabular-nums shadow-(--shadow-soft)">
-            {t("daysLeft", { count: left })}
-          </span>
-        )}
+        {aside !== undefined
+          ? aside
+          : left !== null &&
+            left >= 0 && (
+              <span className="flex h-9 shrink-0 items-center rounded-full bg-card px-3.5 text-sm font-medium whitespace-nowrap text-primary tabular-nums shadow-(--shadow-soft)">
+                {t("daysLeft", { count: left })}
+              </span>
+            )}
       </div>
     </article>
+  );
+}
+
+/** ListingCard placeholder, piece for piece (wrap a list of them in LoadingState). */
+export function ListingCardSkeleton({ className }: { className?: string }) {
+  return (
+    <div className={cn("flex flex-col bg-muted p-1 shadow-(--shadow-raised)", LISTING_CORNERS, className)}>
+      <div className={cn("flex-1 bg-card px-5 pt-5 pb-6", LISTING_INNER)}>
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-12 rounded-full" />
+          <div className="grid flex-1 gap-1.5">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-3.5 w-20" />
+          </div>
+        </div>
+        <div className="mt-4 flex gap-1.5">
+          <Skeleton className="h-8 w-20 rounded-full" />
+          <Skeleton className="h-8 w-24 rounded-full" />
+        </div>
+        <Skeleton className="mt-4 h-5 w-4/5" />
+        <Skeleton className="mt-3 h-3.5 w-full" />
+        <Skeleton className="mt-2 h-3.5 w-3/5" />
+      </div>
+      <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
+        <Skeleton className="h-7 w-24" />
+        <Skeleton className="h-9 w-28 rounded-full" />
+      </div>
+    </div>
   );
 }
 

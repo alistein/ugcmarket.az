@@ -92,7 +92,7 @@ function Home({ brand: b }: { brand: MyBrand }) {
   return (
     <div className="grid gap-10">
       <header className="grid gap-5">
-        <div className="flex items-center gap-5">
+        <div className="flex min-w-0 items-center gap-5">
           <NamedAvatar
             name={b.name}
             src={b.logo_url}

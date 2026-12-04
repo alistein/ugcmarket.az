@@ -6,8 +6,6 @@ import {
   ArchiveRestoreIcon,
   ArrowDown01Icon,
   Cancel01Icon,
-  Calendar03Icon,
-  Location01Icon,
   Clock01Icon,
   Copy01Icon,
   MoreHorizontalIcon,
@@ -20,7 +18,7 @@ import {
   Megaphone01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -42,11 +40,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
-import { CITIES } from "@/schemas";
 import { localToday } from "../form";
 import {
   type CampaignStatusValue,
@@ -57,6 +53,7 @@ import {
   useSetCampaignStatus,
 } from "../hooks";
 import { useShareListing } from "../share";
+import { daysLeft, LISTING_CORNERS, ListingCard, ListingCardSkeleton } from "./listing-card";
 
 const STATUS_BADGE: Record<CampaignStatusValue, "secondary" | "sun" | "mint" | "sky" | "rose"> = {
   draft: "secondary",
@@ -184,155 +181,77 @@ function EmptyListings() {
   );
 }
 
-const known = <T extends string>(list: readonly T[], v: string | null): v is T =>
-  !!v && (list as readonly string[]).includes(v);
-
-/** One tile placeholder, piece for piece like ListingTile (badge, title, price, extra, formats, footer). */
-function ListingTileSkeleton() {
-  return (
-    <div className="flex min-h-64 flex-col rounded-3xl bg-card p-5 shadow-(--shadow-soft) sm:aspect-square sm:min-h-0">
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-6 w-24 rounded-full" />
-        <Skeleton className="size-6 rounded-full" />
-      </div>
-      <Skeleton className="mt-3 h-5 w-11/12" />
-      <Skeleton className="mt-2 h-5 w-2/3" />
-      <div className="mt-auto grid gap-3 pt-4">
-        <Skeleton className="h-8 w-28" />
-        <Skeleton className="-mt-1 h-4 w-3/4" />
-        <div className="flex gap-1.5">
-          <Skeleton className="h-6 w-16 rounded-full" />
-          <Skeleton className="h-6 w-20 rounded-full" />
-        </div>
-        <div className="flex items-end justify-between gap-3 border-t border-border/70 pt-3">
-          <div className="grid gap-1.5">
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className="h-4 w-24" />
-          </div>
-          <Skeleton className="h-4 w-20" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** Tile grid placeholder (wrap in LoadingState), shared with the brand home skeleton. */
 export function ListingsSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div className={GRID}>
       {Array.from({ length: count }, (_, i) => (
-        <ListingTileSkeleton key={i} />
+        <ListingCardSkeleton key={i} />
       ))}
     </div>
   );
 }
 
-/** Square tiles: one column on phones, two on tablets, three on desktop. */
+/** One column on phones, two on tablets, three on desktop. */
 const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
 
 /**
- * One listing as a square tile: status on top, title, then the pay (the big figure, like the
- * creator-facing card), formats and the deadline / applicants at the bottom. The whole tile opens
- * the listing page; applicants and editing are in the "⋯" menu.
+ * One of the brand's listings: the same card creators see on the board (founders, 2026-12-04),
+ * with the status and time left where the brand row is (it's all their brand) and the applicants
+ * where the days-left pill is. The whole card opens the listing page; actions are in the "⋯" menu.
  */
 function ListingTile({ campaign: c }: { campaign: MyCampaign }) {
   const t = useTranslations("campaign.mine");
-  const tt = useTranslations("taxonomy");
-  const locale = useLocale();
+  const tc = useTranslations("campaign.card");
   const applicants = c.applications[0]?.count ?? 0;
-  const expired =
-    !!c.deadline && c.deadline < localToday() && (c.status === "published" || c.status === "paused");
-  const paid = c.compensation_type === "money" && !!c.compensation_value;
-  // Paid: "+ what's on top"; barter: what's offered. Unpaid offers nothing.
-  const extra =
-    c.compensation_type === "unpaid" || !c.compensation_details
-      ? null
-      : c.compensation_type === "money"
-        ? `+ ${c.compensation_details}`
-        : c.compensation_details;
-  const deadline = c.deadline?.split("-").reverse().join(".");
+  const live = c.status === "published" || c.status === "paused";
+  const expired = !!c.deadline && c.deadline < localToday() && live;
+  const left = live && c.deadline && !expired ? daysLeft(c.deadline) : null;
   // The tile opens the listing page (the public link; the owner sees a preview until it's live).
   const href = `/campaigns/${c.slug ?? c.id}`;
 
   return (
-    <li
-      className={cn(
-        "relative flex min-h-64 flex-col rounded-3xl bg-card p-5 shadow-(--shadow-soft) sm:aspect-square sm:min-h-0",
-        "[transition:box-shadow_200ms_ease] has-[a:hover]:shadow-(--shadow-raised)",
-      )}
-    >
-      <div className="flex items-center gap-2 pr-9">
-        <Badge variant={STATUS_BADGE[c.status]}>
-          {c.status === "pending_review" && <HugeiconsIcon icon={Clock01Icon} strokeWidth={2} />}
-          {t(`status.${c.status}`)}
-        </Badge>
-        {expired && <span className="text-xs text-destructive">{t("expired")}</span>}
-      </div>
-      <div className="absolute top-4 right-4">
-        <ListingMenu campaign={c} />
-      </div>
-
-      <Link
-        href={href}
-        className={cn(
-          "mt-3 line-clamp-3 text-lg leading-snug font-semibold tracking-[-0.02em] break-words outline-none",
-          "after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-4 focus-visible:after:ring-ring/25",
-          !c.title && "text-muted-foreground",
-        )}
-      >
-        {c.title ?? t("untitled")}
-      </Link>
-
-      <div className="mt-auto grid gap-3 pt-4">
-        <p
-          className={cn(
-            "text-2xl font-semibold tracking-[-0.03em] tabular-nums",
-            c.compensation_type === "unpaid" || (c.compensation_type === "money" && !paid)
-              ? "text-muted-foreground"
-              : null,
-          )}
-        >
-          {paid ? (
-            <>
-              {new Intl.NumberFormat(locale === "en" ? "en" : "ru", { maximumFractionDigits: 2 }).format(
-                c.compensation_value as number,
-              )}
-              <span className="ml-1 text-sm font-medium tracking-normal text-muted-foreground">
-                {c.currency}
-              </span>
-            </>
-          ) : (
-            tt(`compensation.${c.compensation_type}` as never)
-          )}
-        </p>
-        {extra && <p className="-mt-2 line-clamp-1 text-sm text-muted-foreground">{extra}</p>}
-        {c.deliverables.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {c.deliverables.map((d) => (
-              <Badge key={d.format} variant="sky">
-                {tt(`formats.${d.format}` as never)}
-                {d.count > 1 && <span className="tabular-nums">× {d.count}</span>}
-              </Badge>
-            ))}
-          </div>
-        )}
-        <div className="flex items-end justify-between gap-3 border-t border-border/70 pt-3 text-sm text-muted-foreground">
-          <div className="grid min-w-0 gap-1">
-            <span className="flex items-center gap-1.5">
-              <HugeiconsIcon icon={Location01Icon} strokeWidth={2} className="size-4 shrink-0" />
-              <span className="truncate">
-                {known(CITIES, c.city) ? tt(`cities.${c.city}`) : t("anyCity")}
-              </span>
-            </span>
-            {deadline && (
-              <span className="flex items-center gap-1.5 tabular-nums">
-                <HugeiconsIcon icon={Calendar03Icon} strokeWidth={2} className="size-4 shrink-0" />
-                {deadline}
-              </span>
+    <li className={cn("group/card relative min-w-0", LISTING_CORNERS)}>
+      <ListingCard
+        className="h-full [transition:scale_160ms_var(--ease-out),box-shadow_200ms_ease] group-has-[a:active]/card:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:group-has-[a:hover]/card:shadow-(--shadow-float)"
+        data={{
+          ...c,
+          title: c.title ?? "",
+          brand: { name: "", logo_url: null },
+          category: null,
+          min_followers: 0,
+          deadline: null,
+        }}
+        header={
+          <div className="flex min-h-9 items-center gap-2 pr-10">
+            <Badge variant={STATUS_BADGE[c.status]}>
+              {c.status === "pending_review" && <HugeiconsIcon icon={Clock01Icon} strokeWidth={2} />}
+              {t(`status.${c.status}`)}
+            </Badge>
+            {expired ? (
+              <span className="truncate text-sm text-destructive">{t("expired")}</span>
+            ) : (
+              left !== null &&
+              left >= 0 && (
+                <span className="truncate text-sm text-muted-foreground tabular-nums">
+                  {tc("daysLeft", { count: left })}
+                </span>
+              )
             )}
           </div>
-          <Applicants count={applicants} people={c.recent_applicants} />
-        </div>
+        }
+        aside={<Applicants count={applicants} people={c.recent_applicants} />}
+      />
+      <Link
+        href={href}
+        aria-label={c.title ?? t("untitled")}
+        className={cn(
+          "absolute inset-0 outline-none focus-visible:ring-4 focus-visible:ring-ring/25",
+          LISTING_CORNERS,
+        )}
+      />
+      <div className="absolute top-7 right-7 z-10">
+        <ListingMenu campaign={c} />
       </div>
     </li>
   );
@@ -343,7 +262,12 @@ function Applicants({ count, people }: { count: number; people: MyCampaign["rece
   const t = useTranslations("campaign.mine");
   const names = (people ?? []).flatMap((p) => (p.creator ? [p.creator] : []));
   return (
-    <span className="flex shrink-0 items-center gap-2">
+    <span
+      className={cn(
+        "flex h-9 shrink-0 items-center gap-2 rounded-full bg-card pr-3.5 text-sm whitespace-nowrap text-muted-foreground shadow-(--shadow-soft)",
+        names.length > 0 ? "pl-1.5" : "pl-3.5",
+      )}
+    >
       {names.length > 0 && (
         <span className="flex -space-x-2" aria-hidden>
           {names.map((p, i) => (
