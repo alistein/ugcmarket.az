@@ -184,7 +184,8 @@ function Hero() {
  * Ordered for rows of 6 on desktop.
  */
 const PARTNERS: { name: string; slug: string; width: number; dark?: boolean; boost?: number }[] = [
-  { name: "Rossmann", slug: "rossmann", width: 1099 },
+  // Hidden (founders, 2026-12-04). The file stays in public/partners; uncomment to bring it back.
+  // { name: "Rossmann", slug: "rossmann", width: 1099 },
   { name: "Lynk & Co", slug: "lynk-co", width: 1076, dark: true },
   { name: "Decoliv", slug: "decoliv", width: 743 },
   { name: "189 Taxi", slug: "189-taxi", width: 188, dark: true, boost: 1.3 },
