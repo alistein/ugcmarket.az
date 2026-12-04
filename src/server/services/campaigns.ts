@@ -83,14 +83,19 @@ export async function listBoard(f: CampaignFilters, v: BoardViewer, distinctId: 
     .eq("status", "published")
     .gte("deadline", bakuToday())
     .order("published_at", { ascending: false })
-    .range((f.page - 1) * f.page_size, f.page * f.page_size - 1);
+    // The landing picks from the newest 100 (see landingPick); the board pages.
+    .range(
+      f.source === "landing" ? 0 : (f.page - 1) * f.page_size,
+      f.source === "landing" ? 99 : f.page * f.page_size - 1,
+    );
   if (f.network) q = q.eq("network", f.network);
   if (f.compensation_type) q = q.eq("compensation_type", f.compensation_type);
   // Both are closed lists (schema), so they're safe inside the filter string.
   if (f.city) q = q.or(`city.eq.${f.city},city.is.null`);
   if (f.category) q = q.eq("category", f.category);
-  const { data, count, error } = await q;
+  const { data: rows, count, error } = await q;
   if (error) throw error;
+  const data = f.source === "landing" ? landingPick(rows, f.page_size) : rows;
 
   const applied = new Set<string>();
   if (v.creatorId && data.length) {
@@ -134,6 +139,37 @@ export async function listBoard(f: CampaignFilters, v: BoardViewer, distinctId: 
 }
 
 /** The start of a listing's description for the card, cut at a word. */
+/** Landing carousel order: paid first, then bid, then barter, then unpaid (founders, 2026-12-04). */
+const LANDING_ORDER = ["money", "bid", "barter", "unpaid"];
+
+/**
+ * The landing shows a spread, not one brand's latest batch: newest listing per brand within each
+ * pay type, types in LANDING_ORDER. A brand may come back in a later type, but never twice in a row
+ * when another brand can go between.
+ */
+export function landingPick<T extends { brand_id: string; compensation_type: string }>(
+  rows: T[],
+  max: number,
+) {
+  const out: T[] = [];
+  for (const type of LANDING_ORDER) {
+    const seen = new Set<string>();
+    const group = rows.filter(
+      (r) => r.compensation_type === type && !seen.has(r.brand_id) && seen.add(r.brand_id),
+    );
+    // Rows come newest first, so each brand's newest listing of this type is kept.
+    while (group.length) {
+      const prev = out.at(-1)?.brand_id;
+      const i = Math.max(
+        group.findIndex((r) => r.brand_id !== prev),
+        0,
+      );
+      out.push(...group.splice(i, 1));
+    }
+  }
+  return out.slice(0, max);
+}
+
 function excerpt(text: string | null, max = 220) {
   const t = text?.replace(/\s+/g, " ").trim();
   if (!t || t.length <= max) return t || null;
