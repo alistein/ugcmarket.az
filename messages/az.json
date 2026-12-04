@@ -1005,6 +1005,7 @@
       "anyCity": "İstənilən şəhər",
       "minFollowers": "{count}+ izləyici",
       "deadline": "Son tarix: {date}",
+      "bid": "Razılaşma",
       "daysLeft": "{count, plural, =0 {Son gün} other {# gün qalıb}}",
       "applied": "Müraciət etmisiniz",
       "mine": "Sizin elan",

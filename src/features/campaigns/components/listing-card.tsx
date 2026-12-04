@@ -1,7 +1,5 @@
 "use client";
 
-import { LockIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -51,14 +49,14 @@ const hasGift = (g: GiftType | null | undefined): g is "product" | "service" =>
   g === "product" || g === "service";
 
 /**
- * Squircle corners for listing cards, the same as the creator cards (founders, 2026-12-04);
- * a squircle reads smaller, so the radius grows with it.
+ * Squircle corners for listing cards, the same as the creator cards (founders, 2026-12-04),
+ * a little tighter on phones; a squircle reads smaller, so the radius grows with it.
  */
 export const LISTING_CORNERS =
-  "rounded-[2.75rem] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[3.5rem]";
+  "[corner-shape:squircle] rounded-[2.25rem] supports-[corner-shape:squircle]:rounded-[3rem] sm:rounded-[2.75rem] sm:supports-[corner-shape:squircle]:rounded-[3.5rem]";
 /** The white panel sits 4px inside the card, so its radius is the outer one minus 4px. */
 const LISTING_INNER =
-  "rounded-[2.5rem] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[3.25rem]";
+  "[corner-shape:squircle] rounded-[2rem] supports-[corner-shape:squircle]:rounded-[2.75rem] sm:rounded-[2.5rem] sm:supports-[corner-shape:squircle]:rounded-[3.25rem]";
 
 /**
  * A listing as creators see it: the board, the landing carousel and the live preview in the
@@ -72,9 +70,12 @@ export function ListingCard({ data: d, className }: { data: ListingCardData; cla
   const locale = useLocale();
   const left = d.deadline ? daysLeft(d.deadline) : null;
   const amount = d.compensation_type === "money" && !d.pay_hidden && d.compensation_value;
+  // "bid" gets a one-word label here: the long one overflows next to the days-left pill.
   const value = amount
     ? formatAmount(d.compensation_value as number, locale)
-    : tt(`compensation.${d.compensation_type}` as never);
+    : d.compensation_type === "bid"
+      ? t("bid")
+      : tt(`compensation.${d.compensation_type}` as never);
 
   return (
     <article className={cn("flex flex-col bg-muted p-1 shadow-(--shadow-raised)", LISTING_CORNERS, className)}>
@@ -130,13 +131,6 @@ export function ListingCard({ data: d, className }: { data: ListingCardData; cla
           </p>
           {hasGift(d.gift_type) && (
             <p className="mt-1 truncate text-xs text-muted-foreground">{t(`gift.${d.gift_type}`)}</p>
-          )}
-          {/* Paid listing with the amount left out (signed out, or another brand's listing). */}
-          {d.compensation_type === "money" && d.pay_hidden && (
-            <p className="mt-1 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
-              <HugeiconsIcon icon={LockIcon} strokeWidth={2} className="size-3.5 shrink-0" />
-              <span className="truncate">{d.pay_hidden === "brand" ? t("payCreators") : t("payLogin")}</span>
-            </p>
           )}
         </div>
         {left !== null && left >= 0 && (
