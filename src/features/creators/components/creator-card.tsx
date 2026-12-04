@@ -100,7 +100,7 @@ export function CreatorCard({ creator: c }: { creator: ShowcaseCreator }) {
             </h3>
             {f && f.followers > 0 && (
               // Plain text, dots between thousands: 223.140 (founders, 2026-12-04).
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-primary tabular-nums">
                 {/* Solar has no brand logos, so the Instagram mark comes from Hugeicons like the button's. */}
                 <HugeiconsIcon icon={InstagramIcon} strokeWidth={1.8} className="size-4 shrink-0" />
                 {FOLLOWERS.format(f.followers)} {t("followers")}
