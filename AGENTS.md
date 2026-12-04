@@ -14,8 +14,12 @@ Next.js 16 (App Router, Turbopack, Cache Components) · TypeScript · Tailwind v
 1. **All data goes through `/api` route handlers.** Pages/components are client components that call `/api` via
    `src/lib/api-client.ts` + TanStack Query hooks in `src/features/<domain>/hooks.ts`. No Server Actions, no data fetching in Server Components.
 2. **Only `src/app/api/**` and `src/server/**` may import `@/server/*`** (enforced by ESLint).
-   Agreed exception: `generateMetadata` in `(public)/creator/[handle]/page.tsx` and `(public)/campaigns/[id]/page.tsx`
-   (link previews). It must call the same service function and return only public fields; missing/unpublished → generic title + `noindex`.
+   Agreed exceptions (wiki `decisions/seo`): pages in `(public)/` may call services for `generateMetadata` (link previews,
+   search) and, **for signed-out visitors only**, prefetch their body with the same service the `/api` route uses
+   (`src/server/seo/prefetch.tsx`: `isSignedOut()` + `<Seeded>` under the domain's query keys, so bots get real HTML; the
+   browser refetches through `/api`). Public fields only; missing/unpublished → generic title + `noindex`. The blog reads
+   Markdown from `content/blog` (`src/server/blog.ts`); `sitemap.ts` reads via `src/server/seo`. Query keys a server page
+   seeds live in `features/<domain>/keys.ts` (not a `"use client"` module).
 3. **Route handler shape:** `handler(async (req, { params }) => { parse (zod) → requireRole() → service → ok(data) })`.
    No business logic or DB queries in `route.ts`.
 4. **Services** (`src/server/services/*`) hold all business logic. Use `createUserClient()` (RLS applies) by default;
@@ -138,6 +142,14 @@ temporary fallback until Meta/TikTok review. Results go to `creator_social_stats
 over self-reported numbers when the handle matches. Priority: Instagram, then TikTok, then YouTube.
 **Live networks:** `ENABLED_NETWORKS` in `src/schemas/taxonomy.ts` (Instagram only for now). Forms, validation, screens and
 providers all read it; launching TikTok/YouTube = add it there (+ `ENABLED_PRICE_FORMATS`).
+
+## SEO (wiki `decisions/seo`)
+
+Public pages: landing, `/campaigns` (+ `/campaigns/category/<c>`, `/campaigns/city/<c>`), listings, `/brands/<slug>`, `/blog`.
+Each sets `alternates(locale, path)` from `src/lib/seo.ts` and JSON-LD via `<JsonLd>`. **Creator pages are `noindex` and never
+in the sitemap** (scraping, founders 2026-12-04). New public page → add it to `src/app/sitemap.ts`. Listings going live or
+off the board are sent to IndexNow (`src/server/seo/indexnow.ts`, plus the daily cron). Blog articles: `content/blog/<id>/<locale>.md`,
+written natively per language, same copy rules (no em dash; body sentences keep their period).
 
 ## Scope guard (MVP)
 

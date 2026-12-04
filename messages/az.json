@@ -1174,11 +1174,103 @@
     "createProfileCta": "Profil yarat",
     "pendingNote": "Profiliniz yoxlanılır. Təsdiqdən sonra müraciət edə biləcəksiniz",
     "metaTitle": "Elanlar",
-    "metaDescription": "Azərbaycan brendlərinin kontent yaradıcıları üçün elanları: ödənişli, barter və qiymət təklifi ilə"
+    "metaDescription": "Azərbaycan brendlərinin kontent yaradıcıları üçün elanları: ödənişli, barter və qiymət təklifi ilə",
+    "related": "Bunlara da baxın"
   },
   "creatorCard": {
     "followers": "izləyici",
     "profile": "kreatorla işlə",
     "instagram": "{handle} Instagram-da"
+  },
+  "seo": {
+    "categories": {
+      "beauty": {
+        "title": "Gözəllik və kosmetika elanları",
+        "intro": "Kosmetika, dəriyə qulluq və gözəllik salonlarının bloger və kreatorlar üçün elanları. Ödənişli, barter və qiymət təklifi ilə əməkdaşlıqlar"
+      },
+      "fashion": {
+        "title": "Moda və geyim elanları",
+        "intro": "Geyim, ayaqqabı və aksesuar brendləri Instagram üçün kontent sifariş edir. Uyğun elanı seçin və müraciət edin"
+      },
+      "food": {
+        "title": "Qida və içki elanları",
+        "intro": "Qida məhsulları, şirniyyat və içki brendlərinin kreatorlar üçün reklam elanları. Reels, story və post formatında"
+      },
+      "restaurants": {
+        "title": "Restoran və kafe elanları",
+        "intro": "Bakı və digər şəhərlərdəki restoran, kafe və çatdırılma xidmətlərinin blogerlər üçün elanları"
+      },
+      "home": {
+        "title": "Ev və interyer elanları",
+        "intro": "Mebel, ev əşyaları və interyer brendləri kreator axtarır. Evinizdə çəkiliş edə bilirsinizsə, bu elanlar sizin üçündür"
+      },
+      "family": {
+        "title": "Ailə və uşaq elanları",
+        "intro": "Uşaq məhsulları, ailə xidmətləri və valideynlərə yönəlik brendlərin kontent yaradıcıları üçün elanları"
+      },
+      "fitness": {
+        "title": "İdman və fitnes elanları",
+        "intro": "İdman zalları, idman geyimi və sağlam həyat tərzi brendlərinin bloger və kreatorlar üçün elanları"
+      },
+      "tech": {
+        "title": "Texnologiya elanları",
+        "intro": "Smartfon, qadcet və tətbiq brendləri rəy və təqdimat videoları üçün kreator axtarır"
+      },
+      "travel": {
+        "title": "Səyahət və turizm elanları",
+        "intro": "Otel, tur şirkəti və istirahət mərkəzlərinin səyahət blogerləri üçün elanları"
+      },
+      "education": {
+        "title": "Təhsil elanları",
+        "intro": "Kurslar, dil mərkəzləri və onlayn təhsil platformalarının kontent yaradıcıları üçün elanları"
+      },
+      "auto": {
+        "title": "Avtomobil elanları",
+        "intro": "Avtosalonlar, avtoservislər və avtomobil məhsulları brendlərinin blogerlər üçün reklam elanları"
+      },
+      "lifestyle": {
+        "title": "Lifestyle elanları",
+        "intro": "Gündəlik həyat, alış-veriş və şəhər həyatı haqqında kontent çəkən kreatorlar üçün brend elanları"
+      }
+    },
+    "cities": {
+      "baku": {
+        "title": "Bakıda bloger və kreatorlar üçün elanlar",
+        "intro": "Bakı brendlərinin Instagram reklamı və kontent üçün elanları. Ödənişli və barter əməkdaşlıqlar bir yerdə"
+      },
+      "ganja": {
+        "title": "Gəncədə bloger və kreatorlar üçün elanlar",
+        "intro": "Gəncədəki brend və bizneslərin yerli kontent yaradıcıları üçün elanları"
+      },
+      "sumgait": {
+        "title": "Sumqayıtda bloger və kreatorlar üçün elanlar",
+        "intro": "Sumqayıtdakı brend və bizneslərin yerli kontent yaradıcıları üçün elanları"
+      }
+    },
+    "brand": {
+      "listings": "Açıq elanlar",
+      "empty": "Hazırda açıq elan yoxdur",
+      "emptyBody": "Digər brendlərin elanlarına baxın",
+      "allListings": "Bütün elanlar",
+      "metaDescription": "{brand} brendinin bloger və kreatorlar üçün elanları. UGCMarket-də uyğun elanı seçin və müraciət edin",
+      "notFound": "Brend tapılmadı"
+    },
+    "blog": {
+      "title": "Bloq",
+      "metaTitle": "UGC və bloger reklamı haqqında bloq",
+      "metaDescription": "UGC kontent, bloger reklamı, qiymətlər və brif haqqında praktik məqalələr. Azərbaycan brendləri və kontent yaradıcıları üçün",
+      "heading": "UGC və bloger reklamı haqqında",
+      "sub": "Brendlər və kontent yaradıcıları üçün praktik məqalələr",
+      "readingTime": "{minutes} dəq oxu",
+      "all": "Bütün məqalələr",
+      "more": "Digər məqalələr",
+      "ctaTitle": "Kreator axtarırsınız?",
+      "ctaBody": "Elan yerləşdirin, uyğun bloger və kreatorlar özləri müraciət etsin",
+      "ctaButton": "Elan yerləşdir"
+    },
+    "footer": {
+      "listings": "Elanlar",
+      "blog": "Bloq"
+    }
   }
 }

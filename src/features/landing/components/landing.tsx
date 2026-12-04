@@ -678,6 +678,7 @@ function Final() {
 function Footer() {
   const t = useTranslations("landing.footer");
   const tAuth = useTranslations("auth");
+  const ts = useTranslations("seo.footer");
   return (
     <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pt-10 pb-[calc(2.5rem+env(safe-area-inset-bottom))] text-sm text-muted-foreground">
       <Logo className="text-base text-foreground" />
@@ -692,7 +693,13 @@ function Footer() {
       >
         {t("icons")}
       </a>
-      <nav className="flex gap-4">
+      <nav className="flex flex-wrap gap-x-4 gap-y-2">
+        <Link href="/campaigns" className="underline-offset-4 hover:text-foreground hover:underline">
+          {ts("listings")}
+        </Link>
+        <Link href="/blog" className="underline-offset-4 hover:text-foreground hover:underline">
+          {ts("blog")}
+        </Link>
         <Link href="/terms" className="underline-offset-4 hover:text-foreground hover:underline">
           {tAuth("terms")}
         </Link>

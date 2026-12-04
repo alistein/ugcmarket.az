@@ -6,23 +6,9 @@ import posthog from "posthog-js";
 import type { z } from "zod";
 import { ApiClientError, api } from "@/lib/api-client";
 import type { CampaignDraft, CampaignFilters, CampaignStatusChange, Deliverable } from "@/schemas";
+import { campaignKeys } from "./keys";
 
-/**
- * `all`, `boards` and `details` are prefixes for invalidation; the rest are full keys.
- * Board and detail answers depend on who is looking, so the viewer is part of their key.
- */
-export const campaignKeys = {
-  all: ["campaigns"] as const,
-  boards: ["campaigns", "board"] as const,
-  board: (f: Partial<CampaignFilters>, viewer: string) => ["campaigns", "board", f, viewer] as const,
-  /** The landing's carousel: a short first page of the board, under the same prefix. */
-  landing: (viewer: string) => ["campaigns", "board", "landing", viewer] as const,
-  details: ["campaigns", "detail"] as const,
-  /** `id` is whatever the URL carries (id or slug), so one listing can sit under two keys. */
-  detail: (id: string, viewer: string) => ["campaigns", "detail", id, viewer] as const,
-  mine: ["campaigns", "mine"] as const,
-  own: (id: string) => ["campaigns", "own", id] as const,
-};
+export { campaignKeys, viewerKey } from "./keys";
 
 function toQuery(f: Partial<CampaignFilters>) {
   const p = new URLSearchParams();
@@ -42,14 +28,6 @@ function viewHeaders(): Record<string, string> {
   } catch {
     return {};
   }
-}
-
-/**
- * Cache key part for data that depends on who is looking (pay, "Applied", "Yours"): the user id,
- * so two accounts never share an entry.
- */
-export function viewerKey(me: { id: string } | null | undefined) {
-  return me?.id ?? "out";
 }
 
 export type BoardPage = { items: CampaignCard[]; total: number; page: number; page_size: number };
@@ -243,7 +221,13 @@ export type CampaignCard = {
   min_followers: number;
   creators_needed: number;
   published_at: string | null;
-  brand: { id: string; name: string; logo_url: string | null; category: string | null } | null;
+  brand: {
+    id: string;
+    slug?: string | null;
+    name: string;
+    logo_url: string | null;
+    category: string | null;
+  } | null;
   /** Why pay was left out by the server: signed out, or another brand's listing. null = shown. */
   pay_hidden: PayHidden;
   /** Creators: already applied. */
@@ -263,7 +247,7 @@ export type CampaignDetail = Omit<CampaignCard, "brand" | "applied" | "mine" | "
   requirements: string | null;
   min_followers: number;
   creators_needed: number;
-  brand: { id: string; name: string; logo_url: string | null; category: string } | null;
+  brand: { id: string; slug?: string | null; name: string; logo_url: string | null; category: string } | null;
   /** Deadline passed: still opens from a link, but takes no applications. */
   ended?: boolean;
   /** Creators under the listing's minimum followers: a warning, they may still apply. */
@@ -271,3 +255,18 @@ export type CampaignDetail = Omit<CampaignCard, "brand" | "applied" | "mine" | "
   /** Creators: their followers on the listing's network (null = no account), when there is a minimum. */
   my_followers?: number | null;
 };
+
+export type BrandPage = {
+  brand: { id: string; slug: string; name: string; logo_url: string | null; category: string };
+  listings: CampaignCard[];
+};
+
+/** A brand's public page and its open listings (pay depends on the viewer, so it's in the key). */
+export function useBrandPage(slug: string, viewerKey: string, enabled = true) {
+  return useQuery({
+    queryKey: campaignKeys.brandPage(slug, viewerKey),
+    enabled,
+    queryFn: () => api<BrandPage>(`/brands/${slug}`),
+    retry: (n, e) => !(e instanceof ApiClientError && e.status === 404) && n < 2,
+  });
+}

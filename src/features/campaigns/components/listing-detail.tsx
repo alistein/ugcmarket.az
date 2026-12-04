@@ -211,7 +211,17 @@ function Listing({
           </Link>
           <NamedAvatar name={d.brand.name} src={d.brand.logo_url} square className="size-12" />
           <div className="min-w-0">
-            <p className="truncate font-semibold tracking-[-0.02em]">{d.brand.name}</p>
+            {/* The brand's public page (its other open listings), when it has one. */}
+            {d.brand.slug && !preview ? (
+              <Link
+                href={`/brands/${d.brand.slug}`}
+                className="block truncate font-semibold tracking-[-0.02em] underline-offset-4 outline-none hover:underline focus-visible:underline"
+              >
+                {d.brand.name}
+              </Link>
+            ) : (
+              <p className="truncate font-semibold tracking-[-0.02em]">{d.brand.name}</p>
+            )}
             <p className="truncate text-sm text-muted-foreground">
               {known(BRAND_CATEGORIES, d.brand.category)
                 ? tt(`brandCategories.${d.brand.category}`)

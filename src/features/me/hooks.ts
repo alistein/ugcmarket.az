@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
+import { meKeys } from "./keys";
 
 export type Me = {
   id: string;
@@ -12,7 +13,7 @@ export type Me = {
   brand: { id: string; name: string; review_status: string } | null;
 } | null;
 
-export const meKeys = { all: ["me"] as const };
+export { meKeys };
 
 export function useMe(enabled = true) {
   return useQuery({ queryKey: meKeys.all, queryFn: () => api<Me>("/me"), enabled });

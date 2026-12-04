@@ -8,15 +8,11 @@ const eslintConfig = defineConfig([
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".agents/**", ".claude/**"]),
 
   // Architecture rule: all data goes through /api. Only API routes and the server layer
-  // may import src/server/*. Agreed exception: generateMetadata on the two public pages.
+  // may import src/server/*. Agreed exceptions: the public pages' metadata and SEO prefetch for
+  // signed-out visitors (wiki decisions/seo D1), the blog, and sitemap/robots.
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: [
-      "src/server/**",
-      "src/app/api/**",
-      "src/app/[[]locale]/(public)/creator/[[]handle]/page.tsx",
-      "src/app/[[]locale]/(public)/campaigns/[[]id]/page.tsx",
-    ],
+    ignores: ["src/server/**", "src/app/api/**", "src/app/[[]locale]/(public)/**", "src/app/sitemap.ts"],
     rules: {
       "no-restricted-imports": [
         "error",

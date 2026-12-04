@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { DynamicMarker } from "@/components/shared/dynamic-marker";
-import { routing, toLocale } from "@/i18n/routing";
+import { toLocale } from "@/i18n/routing";
 import { getPublicCreator } from "@/server/services/creators";
 import { CreatorProfileView } from "./view";
 
@@ -25,10 +25,9 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: {
-      canonical: `/${locale}/creator/${creator.handle}`,
-      languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}/creator/${creator.handle}`])),
-    },
+    // Creators stay out of search engines (scraping, wiki decisions/seo D2). Link previews on
+    // Instagram/Telegram still work: they read the tags, not the index.
+    robots: { index: false, follow: false },
     openGraph: {
       title,
       description,

@@ -21,8 +21,8 @@ import { useMyCreator } from "@/features/creators/hooks";
 import { useMe } from "@/features/me/hooks";
 import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { CITIES, LISTING_COMPENSATION_TYPES } from "@/schemas";
-import { useCampaignBoard, viewerKey } from "../hooks";
+import { CITIES, type CreatorCategory, LISTING_COMPENSATION_TYPES } from "@/schemas";
+import { type CampaignCard, useCampaignBoard, viewerKey } from "../hooks";
 import { LISTING_CORNERS, ListingCard, ListingCardSkeleton } from "./listing-card";
 
 type PayType = (typeof LISTING_COMPENSATION_TYPES)[number];
@@ -37,7 +37,20 @@ const isCity = (v: string | null): v is City => !!v && (CITIES as readonly strin
  * "Yours") comes from the server. Filters live in the URL so a filtered board can be shared.
  * Decisions: wiki campaign-board, "Public board decisions (2026-11-24)".
  */
-export function ListingBoardView() {
+/**
+ * A landing page for one category or city (wiki decisions/seo D4): the same board, filtered, with
+ * its own heading and intro, under its own URL (`path`) so search engines index it separately.
+ */
+export type BoardScope = {
+  path: string;
+  filter: { category: CreatorCategory } | { city: City };
+  title: string;
+  intro: string;
+  /** Links to the sibling pages (other categories or cities). */
+  related?: { href: string; label: string }[];
+};
+
+export function ListingBoardView({ scope }: { scope?: BoardScope }) {
   const t = useTranslations("board");
   const params = useSearchParams();
   const router = useRouter();
@@ -45,11 +58,15 @@ export function ListingBoardView() {
 
   const pay = params.get("compensation_type");
   const city = params.get("city");
+  const cityFixed = !!scope && "city" in scope.filter;
   const filters = {
+    ...scope?.filter,
     ...(isPay(pay) && { compensation_type: pay }),
-    ...(isCity(city) && { city }),
+    ...(!cityFixed && isCity(city) && { city }),
   };
-  const filtered = Object.keys(filters).length > 0;
+  // Filters the visitor chose (the page's own scope doesn't count).
+  const filtered = isPay(pay) || (!cityFixed && isCity(city));
+  const basePath = scope?.path ?? "/campaigns";
 
   // Wait for `me`: fetching before it is known would run the same request twice.
   const board = useCampaignBoard(filters, viewerKey(me), !meLoading);
@@ -59,9 +76,9 @@ export function ListingBoardView() {
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value);
     else next.delete(key);
-    router.replace({ pathname: "/campaigns", query: Object.fromEntries(next) }, { scroll: false });
+    router.replace({ pathname: basePath, query: Object.fromEntries(next) }, { scroll: false });
   };
-  const clear = () => router.replace("/campaigns", { scroll: false });
+  const clear = () => router.replace(basePath, { scroll: false });
 
   const isBrand = me?.role === "brand";
   // For now only brands (and admins) see the board; creators and guests get a blurred teaser.
@@ -77,8 +94,9 @@ export function ListingBoardView() {
         <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
           <div className="min-w-0 flex-1">
             <h1 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-              {t("title")}
+              {scope?.title ?? t("title")}
             </h1>
+            {scope && <p className="mt-2 max-w-2xl text-pretty text-muted-foreground">{scope.intro}</p>}
           </div>
           {isBrand && me.brand && (
             <Button nativeButton={false} render={<Link href="/brand/campaigns/new" />}>
@@ -96,7 +114,12 @@ export function ListingBoardView() {
             aria-hidden={locked || undefined}
             className={cn(locked && "pointer-events-none blur-md select-none")}
           >
-            <Filters pay={isPay(pay) ? pay : null} city={isCity(city) ? city : null} onChange={setFilter} />
+            <Filters
+              pay={isPay(pay) ? pay : null}
+              city={!cityFixed && isCity(city) ? city : null}
+              showCity={!cityFixed}
+              onChange={setFilter}
+            />
 
             {loading ? (
               <CardGridSkeleton />
@@ -128,24 +151,7 @@ export function ListingBoardView() {
               )
             ) : (
               <>
-                <ul className="mt-6 grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(18.5rem,1fr))]">
-                  {items.map((c) => (
-                    <li key={c.id} className="min-w-0">
-                      <Link
-                        href={`/campaigns/${c.slug ?? c.id}`}
-                        className={cn(
-                          "group/card block h-full outline-none focus-visible:ring-4 focus-visible:ring-ring/25",
-                          LISTING_CORNERS,
-                        )}
-                      >
-                        <ListingCard
-                          data={{ ...c, brand: c.brand ?? { name: "", logo_url: null } }}
-                          className="h-full [transition:scale_160ms_var(--ease-out),box-shadow_200ms_ease] group-active/card:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:group-hover/card:shadow-(--shadow-float)"
-                        />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <ListingGrid items={items} />
                 {board.hasNextPage && !locked && (
                   <div className="mt-8 flex justify-center">
                     <Button
@@ -165,6 +171,24 @@ export function ListingBoardView() {
         </div>
 
         {!meLoading && !me && <GuestPrompt />}
+
+        {scope?.related && scope.related.length > 0 && (
+          <nav aria-label={t("related")} className="mt-12">
+            <h2 className="text-sm font-medium text-muted-foreground">{t("related")}</h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {scope.related.map((r) => (
+                <li key={r.href}>
+                  <Link
+                    href={r.href}
+                    className="inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-sm outline-none [transition:scale_160ms_var(--ease-out)] focus-visible:ring-4 focus-visible:ring-ring/25 active:scale-[0.97]"
+                  >
+                    {r.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </main>
     </div>
   );
@@ -174,10 +198,12 @@ export function ListingBoardView() {
 function Filters({
   pay,
   city,
+  showCity,
   onChange,
 }: {
   pay: PayType | null;
   city: City | null;
+  showCity: boolean;
   onChange: (key: "compensation_type" | "city", value: string | null) => void;
 }) {
   const t = useTranslations("board");
@@ -218,26 +244,28 @@ function Filters({
           );
         })}
       </div>
-      <Select
-        items={[
-          { value: "any", label: t("anyCity") },
-          ...CITIES.map((c) => ({ value: c, label: tt(`cities.${c}`) })),
-        ]}
-        value={city ?? "any"}
-        onValueChange={(v) => onChange("city", !v || v === "any" ? null : v)}
-      >
-        <SelectTrigger aria-label={t("city")} className="w-full sm:w-48">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="any">{t("anyCity")}</SelectItem>
-          {CITIES.map((c) => (
-            <SelectItem key={c} value={c}>
-              {tt(`cities.${c}`)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      {showCity && (
+        <Select
+          items={[
+            { value: "any", label: t("anyCity") },
+            ...CITIES.map((c) => ({ value: c, label: tt(`cities.${c}`) })),
+          ]}
+          value={city ?? "any"}
+          onValueChange={(v) => onChange("city", !v || v === "any" ? null : v)}
+        >
+          <SelectTrigger aria-label={t("city")} className="w-full sm:w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="any">{t("anyCity")}</SelectItem>
+            {CITIES.map((c) => (
+              <SelectItem key={c} value={c}>
+                {tt(`cities.${c}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
     </div>
   );
 }
@@ -279,7 +307,39 @@ function CreatorNote({ slot }: { slot: "top" | "below" }) {
   return null;
 }
 
-function Empty({ title, body, children }: { title: string; body: string; children?: React.ReactNode }) {
+/** Listing cards in a responsive grid, each linking to its page. */
+export function ListingGrid({ items }: { items: CampaignCard[] }) {
+  return (
+    <ul className="mt-6 grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(18.5rem,1fr))]">
+      {items.map((c) => (
+        <li key={c.id} className="min-w-0">
+          <Link
+            href={`/campaigns/${c.slug ?? c.id}`}
+            className={cn(
+              "group/card block h-full outline-none focus-visible:ring-4 focus-visible:ring-ring/25",
+              LISTING_CORNERS,
+            )}
+          >
+            <ListingCard
+              data={{ ...c, brand: c.brand ?? { name: "", logo_url: null } }}
+              className="h-full [transition:scale_160ms_var(--ease-out),box-shadow_200ms_ease] group-active/card:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:group-hover/card:shadow-(--shadow-float)"
+            />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Empty({
+  title,
+  body,
+  children,
+}: {
+  title: string;
+  body: string;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="mx-auto max-w-sm py-16 text-center">
       <p className="text-lg font-semibold tracking-[-0.02em]">{title}</p>
@@ -330,7 +390,7 @@ function GuestPrompt() {
 }
 
 /** Two rows of cards in the card's shape: brand + pill, title, meta, formats, pay panel. */
-function CardGridSkeleton() {
+export function CardGridSkeleton() {
   return (
     <LoadingState className="mt-6 grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(18.5rem,1fr))]">
       {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (

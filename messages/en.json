@@ -1174,11 +1174,103 @@
     "createProfileCta": "Create profile",
     "pendingNote": "Your profile is being reviewed. You can apply once it's approved",
     "metaTitle": "Listings",
-    "metaDescription": "Listings from brands in Azerbaijan for content creators: paid, barter and price offers"
+    "metaDescription": "Listings from brands in Azerbaijan for content creators: paid, barter and price offers",
+    "related": "See also"
   },
   "creatorCard": {
     "followers": "followers",
     "profile": "work with this creator",
     "instagram": "{handle} on Instagram"
+  },
+  "seo": {
+    "categories": {
+      "beauty": {
+        "title": "Beauty and cosmetics listings",
+        "intro": "Listings from cosmetics, skincare and beauty salon brands for creators and influencers. Paid, barter or your own price"
+      },
+      "fashion": {
+        "title": "Fashion and clothing listings",
+        "intro": "Clothing, shoe and accessory brands ordering Instagram content. Pick a listing that fits and apply"
+      },
+      "food": {
+        "title": "Food and drink listings",
+        "intro": "Ad listings from food, sweets and drink brands for creators. Reels, stories and posts"
+      },
+      "restaurants": {
+        "title": "Restaurant and cafe listings",
+        "intro": "Listings from restaurants, cafes and delivery services in Baku and other cities for influencers"
+      },
+      "home": {
+        "title": "Home and interior listings",
+        "intro": "Furniture, homeware and interior brands looking for creators who can shoot at home"
+      },
+      "family": {
+        "title": "Family and kids listings",
+        "intro": "Listings from kids' products and family services brands for content creators"
+      },
+      "fitness": {
+        "title": "Sports and fitness listings",
+        "intro": "Listings from gyms, sportswear and healthy lifestyle brands for creators and influencers"
+      },
+      "tech": {
+        "title": "Tech listings",
+        "intro": "Smartphone, gadget and app brands looking for creators for reviews and demos"
+      },
+      "travel": {
+        "title": "Travel listings",
+        "intro": "Listings from hotels, tour operators and resorts for travel creators"
+      },
+      "education": {
+        "title": "Education listings",
+        "intro": "Listings from courses, language centres and online schools for content creators"
+      },
+      "auto": {
+        "title": "Car and auto listings",
+        "intro": "Ad listings from car dealers, car services and auto product brands for influencers"
+      },
+      "lifestyle": {
+        "title": "Lifestyle listings",
+        "intro": "Brand listings for creators who film everyday life, shopping and the city"
+      }
+    },
+    "cities": {
+      "baku": {
+        "title": "Influencer listings in Baku",
+        "intro": "Listings from Baku brands for influencers and creators: Instagram ads and content. Paid and barter deals in one place"
+      },
+      "ganja": {
+        "title": "Influencer listings in Ganja",
+        "intro": "Listings from brands and businesses in Ganja for local content creators"
+      },
+      "sumgait": {
+        "title": "Influencer listings in Sumgait",
+        "intro": "Listings from brands and businesses in Sumgait for local content creators"
+      }
+    },
+    "brand": {
+      "listings": "Open listings",
+      "empty": "No open listings right now",
+      "emptyBody": "Browse listings from other brands",
+      "allListings": "All listings",
+      "metaDescription": "{brand} listings for creators and influencers. Pick one on UGCMarket and apply",
+      "notFound": "Brand not found"
+    },
+    "blog": {
+      "title": "Blog",
+      "metaTitle": "Blog on UGC and influencer marketing",
+      "metaDescription": "Practical articles on UGC content, influencer ads, pricing and briefs. For brands and content creators in Azerbaijan",
+      "heading": "On UGC and influencer marketing",
+      "sub": "Practical articles for brands and content creators",
+      "readingTime": "{minutes} min read",
+      "all": "All articles",
+      "more": "More articles",
+      "ctaTitle": "Looking for creators?",
+      "ctaBody": "Post a listing and the right creators will apply",
+      "ctaButton": "Post a listing"
+    },
+    "footer": {
+      "listings": "Listings",
+      "blog": "Blog"
+    }
   }
 }

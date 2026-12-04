@@ -4,7 +4,7 @@ import type { BrandProfileInput } from "@/schemas";
 import { track } from "@/server/analytics";
 import { notifyNewRegistration } from "@/server/notify";
 import type { SessionUser } from "@/server/auth";
-import { createUserClient } from "@/server/db/supabase";
+import { createPublicClient, createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
 
 /** Own brand, or null before setup. Contacts are the owner's own (RLS). */
@@ -69,4 +69,18 @@ export async function updateMyBrand(user: SessionUser, input: BrandProfileInput)
     .upsert({ brand_id: me.id, instagram: contact_instagram, phone: contact_phone, email: contact_email });
   if (contactError) throw contactError;
   return getMyBrand(user);
+}
+
+/**
+ * A brand's public page (/brands/<slug>, wiki decisions/seo D3): public fields only. Brands are
+ * visible once approved or with a published listing (RLS on the public client). No contacts.
+ */
+export async function getPublicBrand(slug: string) {
+  const { data, error } = await createPublicClient()
+    .from("brands")
+    .select("id, slug, name, logo_url, category")
+    .eq("slug", slug.toLowerCase())
+    .maybeSingle();
+  if (error) throw error;
+  return data;
 }

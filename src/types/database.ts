@@ -184,6 +184,7 @@ export type Database = {
           name: string;
           profile_id: string;
           review_status: Database["public"]["Enums"]["review_status"];
+          slug: string | null;
           updated_at: string;
           website: string | null;
         };
@@ -198,6 +199,7 @@ export type Database = {
           name: string;
           profile_id: string;
           review_status?: Database["public"]["Enums"]["review_status"];
+          slug?: string | null;
           updated_at?: string;
           website?: string | null;
         };
@@ -211,6 +213,7 @@ export type Database = {
           name?: string;
           profile_id?: string;
           review_status?: Database["public"]["Enums"]["review_status"];
+          slug?: string | null;
           updated_at?: string;
           website?: string | null;
         };
@@ -1361,6 +1364,7 @@ export type Database = {
         Returns: undefined;
       };
       slugify: { Args: { t: string }; Returns: string };
+      unique_brand_slug: { Args: { self: string; t: string }; Returns: string };
       unique_campaign_slug: {
         Args: { self: string; t: string };
         Returns: string;

@@ -8,14 +8,17 @@ import {
   type CampaignStatusChange,
   type SocialNetwork,
 } from "@/schemas";
+import { after } from "next/server";
+import { isSeoCategory } from "@/lib/seo";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createPublicClient, createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
-import { getMyBrand } from "./brands";
+import { inAllLocales, submitToIndexNow } from "@/server/seo/indexnow";
+import { getMyBrand, getPublicBrand } from "./brands";
 
 const BOARD_FIELDS =
-  "id, slug, brand_id, title, description, category, network, collaboration_model, deliverables, compensation_type, compensation_value, compensation_details, gift_type, currency, city, min_followers, creators_needed, deadline, published_at, brand:brands(id, name, logo_url, category)";
+  "id, slug, brand_id, title, description, category, network, collaboration_model, deliverables, compensation_type, compensation_value, compensation_details, gift_type, currency, city, min_followers, creators_needed, deadline, published_at, brand:brands(id, slug, name, logo_url, category)";
 
 /** Today in Baku (YYYY-MM-DD): deadlines are calendar days there, not UTC. */
 export function bakuToday(now = new Date()) {
@@ -138,7 +141,6 @@ export async function listBoard(f: CampaignFilters, v: BoardViewer, distinctId: 
   };
 }
 
-/** The start of a listing's description for the card, cut at a word. */
 /** Landing carousel order: paid first, then bid, then barter, then unpaid (founders, 2026-12-04). */
 const LANDING_ORDER = ["money", "bid", "barter", "unpaid"];
 
@@ -170,11 +172,55 @@ export function landingPick<T extends { brand_id: string; compensation_type: str
   return out.slice(0, max);
 }
 
+/** The start of a listing's description for the card, cut at a word. */
 function excerpt(text: string | null, max = 220) {
   const t = text?.replace(/\s+/g, " ").trim();
   if (!t || t.length <= max) return t || null;
   const cut = t.slice(0, max);
   return cut.slice(0, Math.max(cut.lastIndexOf(" "), max - 40)).trimEnd() + "…";
+}
+
+/**
+ * A brand's public page: the brand and its open listings (published, deadline ahead), newest
+ * first. Pay and the "Applied" / "Yours" marks follow the same rules as the board. null when
+ * the brand isn't public.
+ */
+export async function viewBrandPage(slug: string, v: BoardViewer) {
+  const brand = await getPublicBrand(slug);
+  if (!brand) return null;
+  const { data, error } = await createPublicClient()
+    .from("campaigns")
+    .select(BOARD_FIELDS)
+    .eq("brand_id", brand.id)
+    .eq("status", "published")
+    .gte("deadline", bakuToday())
+    .order("published_at", { ascending: false })
+    .limit(50);
+  if (error) throw error;
+
+  const applied = new Set<string>();
+  if (v.creatorId && data.length) {
+    const { data: apps } = await (
+      await createUserClient()
+    )
+      .from("applications")
+      .select("campaign_id")
+      .eq("creator_id", v.creatorId)
+      .in(
+        "campaign_id",
+        data.map((c) => c.id),
+      );
+    apps?.forEach((a) => applied.add(a.campaign_id));
+  }
+  return {
+    brand,
+    listings: data.map((c) => ({
+      ...payFor(c, v),
+      description: excerpt(c.description),
+      applied: applied.has(c.id),
+      mine: !!v.brandId && c.brand_id === v.brandId,
+    })),
+  };
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -189,7 +235,7 @@ export async function getPublicCampaign(
 ) {
   const { data, error } = await createPublicClient()
     .from("campaigns")
-    .select("*, brand:brands(id, name, logo_url, category)")
+    .select("*, brand:brands(id, slug, name, logo_url, category)")
     .eq(UUID.test(idOrSlug) ? "id" : "slug", idOrSlug.toLowerCase())
     .eq("status", "published")
     .maybeSingle();
@@ -380,6 +426,13 @@ export async function changeCampaignStatus(
   }
   if (next !== campaign.status)
     await track(user.id, "campaign_status_changed", { ...listing, from: campaign.status, to: next });
+  // Went live or came off the board: tell search engines now (after the response).
+  if (next !== campaign.status && (next === "published" || campaign.status === "published") && data.slug) {
+    const paths = [`/campaigns/${data.slug}`, "/campaigns"];
+    if (data.category && isSeoCategory(data.category)) paths.push(`/campaigns/category/${data.category}`);
+    if (brand.slug) paths.push(`/brands/${brand.slug}`);
+    after(() => submitToIndexNow(inAllLocales(paths)));
+  }
   return data;
 }
 

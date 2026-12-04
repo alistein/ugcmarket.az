@@ -1,11 +1,11 @@
 // Copy guard (see .agents/skills/ugc-copywriting): no em dashes in any user-facing text.
-// Scans messages, email templates and string literals in src/. Run: pnpm copy:check
+// Scans messages, email templates, string literals in src/ and blog articles (content/). Run: pnpm copy:check
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const EM_DASH = "—";
-const roots = ["messages", "supabase/templates", "src"];
-const exts = /\.(json|html|tsx?|mjs)$/;
+const roots = ["messages", "supabase/templates", "src", "content"];
+const exts = /\.(json|html|tsx?|mjs|md)$/;
 const problems = [];
 
 function walk(dir) {

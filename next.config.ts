@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Blog articles are read from content/blog (src/server/blog.ts); ship them with the sitemap.
+  outputFileTracingIncludes: { "/**": ["./content/blog/**/*"] },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
   },
