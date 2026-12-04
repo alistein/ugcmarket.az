@@ -1266,7 +1266,24 @@
       "more": "Digər məqalələr",
       "ctaTitle": "Kreator axtarırsınız?",
       "ctaBody": "Elan yerləşdirin, uyğun bloger və kreatorlar özləri müraciət etsin",
-      "ctaButton": "Elan yerləşdir"
+      "ctaButton": "Elan yerləşdirin",
+      "topics": {
+        "all": "Hamısı",
+        "basics": "Əsaslar",
+        "brands": "Brendlər üçün",
+        "creators": "Kreatorlar üçün"
+      },
+      "search": "Məqalə axtarın",
+      "noResults": "Heç nə tapılmadı",
+      "noResultsBody": "Başqa söz yazın və ya bütün məqalələrə baxın",
+      "clear": "Hamısını göstər",
+      "topicLabel": "Mövzu",
+      "ctaKicker": "Brendlər üçün",
+      "creatorKicker": "Kreatorlar üçün",
+      "creatorTitle": "Kontent yaradırsınız?",
+      "creatorBody": "Brendlərin elanlarına müraciət edin, ödənişli və barter əməkdaşlıqlar tapın",
+      "creatorButton": "Kreator kimi qoşulun",
+      "allArticles": "Bütün məqalələr"
     },
     "footer": {
       "listings": "Elanlar",

@@ -3,12 +3,16 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/shared/json-ld";
 import { PublicHeader } from "@/components/shared/public-header";
-import { Button } from "@/components/ui/button";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@/i18n/navigation";
 import { routing, toLocale } from "@/i18n/routing";
 import { abs, breadcrumbs, organization, SITE_NAME } from "@/lib/seo";
 import { allPosts, getPost, listPosts, translatedSlug, translationsOf } from "@/server/blog";
-import { PostList } from "../post-list";
+import { PostGrid } from "@/features/blog/components/blog-index";
+import { PostCover } from "@/features/blog/components/post-cover";
+import { BlogCta } from "@/features/blog/components/blog-cta";
+import { byPostOrder, topicOf } from "@/features/blog/covers";
 
 type Props = PageProps<"/[locale]/blog/[slug]">;
 
@@ -78,7 +82,9 @@ export default async function Page({ params }: Props) {
   }
   const t = await getTranslations({ locale, namespace: "seo.blog" });
   const path = `/${locale}/blog/${post.slug}`;
-  const more = listPosts(locale).filter((p) => p.id !== post.id);
+  const more = listPosts(locale)
+    .filter((p) => p.id !== post.id)
+    .sort(byPostOrder);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Asia/Baku" }).format(
     new Date(post.date),
   );
@@ -119,7 +125,7 @@ export default async function Page({ params }: Props) {
     <div className="flex min-h-dvh flex-col bg-background">
       <JsonLd data={ld} />
       <PublicHeader className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-4" />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-24">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-20">
         <nav className="text-sm text-muted-foreground">
           <Link href="/blog" className="underline-offset-4 hover:text-foreground hover:underline">
             {t("title")}
@@ -132,29 +138,28 @@ export default async function Page({ params }: Props) {
           <p className="mt-3 text-sm text-muted-foreground tabular-nums">
             <time dateTime={post.date}>{date}</time> · {t("readingTime", { minutes: post.minutes })}
           </p>
-          <div className={`mt-8 ${prose}`} dangerouslySetInnerHTML={{ __html: post.html }} />
+          <PostCover id={post.id} className="-mx-4 mt-8 sm:mx-0 sm:rounded-[1.375rem]" />
+          <div className={`mt-10 ${prose}`} dangerouslySetInnerHTML={{ __html: post.html }} />
         </article>
-
-        <section className="mt-16 border-t border-border/70 pt-10">
-          <h2 className="text-2xl font-semibold tracking-[-0.025em]">{t("ctaTitle")}</h2>
-          <p className="mt-2 text-pretty text-muted-foreground">{t("ctaBody")}</p>
-          <Button
-            className="mt-5"
-            size="lg"
-            nativeButton={false}
-            render={<Link href={{ pathname: "/signup", query: { role: "brand" } }} />}
-          >
-            {t("ctaButton")}
-          </Button>
-        </section>
-
+      </main>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-24">
+        <BlogCta lead={topicOf(post.id) === "creators" ? "creator" : "brand"} />
         {more.length > 0 && (
           <section className="mt-16">
-            <h2 className="text-xl font-semibold tracking-[-0.02em]">{t("more")}</h2>
-            <PostList posts={more.slice(0, 4)} minutesLabel={(m) => t("readingTime", { minutes: m })} />
+            <div className="mb-5 flex items-baseline justify-between gap-4">
+              <h2 className="text-2xl font-semibold tracking-[-0.025em]">{t("more")}</h2>
+              <Link
+                href="/blog"
+                className="flex shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                {t("allArticles")}
+                <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />
+              </Link>
+            </div>
+            <PostGrid posts={more.slice(0, 3)} />
           </section>
         )}
-      </main>
+      </div>
     </div>
   );
 }

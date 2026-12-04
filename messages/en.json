@@ -1266,7 +1266,24 @@
       "more": "More articles",
       "ctaTitle": "Looking for creators?",
       "ctaBody": "Post a listing and the right creators will apply",
-      "ctaButton": "Post a listing"
+      "ctaButton": "Post a listing",
+      "topics": {
+        "all": "All",
+        "basics": "Basics",
+        "brands": "For brands",
+        "creators": "For creators"
+      },
+      "search": "Search articles",
+      "noResults": "Nothing found",
+      "noResultsBody": "Try another word or browse all articles",
+      "clear": "Show all",
+      "topicLabel": "Topic",
+      "ctaKicker": "For brands",
+      "creatorKicker": "For creators",
+      "creatorTitle": "Do you create content?",
+      "creatorBody": "Apply to brand listings and find paid and barter collaborations",
+      "creatorButton": "Join as a creator",
+      "allArticles": "All articles"
     },
     "footer": {
       "listings": "Listings",
