@@ -1,72 +1,28 @@
 "use client";
 
-import {
-  Alert02Icon,
-  CheckmarkBadge01Icon,
-  Clock01Icon,
-  InstagramIcon,
-  Location01Icon,
-  PencilEdit02Icon,
-} from "@hugeicons/core-free-icons";
+import { InstagramIcon, Location01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
-import { LoadingState } from "@/components/shared/loading-state";
 import { NamedAvatar } from "@/components/shared/named-avatar";
 import { SetupIntro } from "@/components/shared/setup-intro";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
-import { BRAND_CATEGORIES, type BrandCategory } from "@/schemas";
-import { ListingsSkeleton, MyListings } from "@/features/campaigns/components/my-listings";
-import { useMyCampaigns } from "@/features/campaigns/hooks";
-import { useMe } from "@/features/me/hooks";
-import { type MyBrand, useMyBrand } from "../hooks";
+import { useMyBrand } from "../hooks";
+import { HomePage } from "./dashboard/home-page";
 
 const STEPS = ["about", "contacts"] as const;
 
-/** /brand — the brand's home: setup intro before the brand exists, listings after. */
+/** /brand: the setup intro before the brand exists, the dashboard home (Əsas) after. */
 export function BrandHome() {
   const t = useTranslations("common");
   const { data, isPending, isError } = useMyBrand();
-  // Load the listings together with the brand, so the page shows one skeleton, not two in a row.
-  const { data: me } = useMe();
-  const listings = useMyCampaigns(!!me?.brand);
-  if (isPending || (data && listings.isPending)) return <HomeSkeleton />;
+  if (isPending) return <HomePage ready={false} />;
   if (isError)
     return (
       <p role="alert" className="text-sm text-destructive">
         {t("loadFailed")}
       </p>
     );
-  return data ? <Home brand={data} /> : <BrandSetupPrompt />;
-}
-
-/** Mirrors Home: logo + name/badge + field, edit button, review note, "Elanlarınız" + tile grid. */
-function HomeSkeleton() {
-  return (
-    <LoadingState className="grid gap-10">
-      <div className="grid gap-5">
-        <div className="flex items-center gap-5">
-          <Skeleton className="size-20 shrink-0 rounded-[28%]" />
-          <div className="grid min-w-0 flex-1 gap-2.5">
-            <div className="flex items-center gap-2">
-              <Skeleton className="h-9 w-72 max-w-full sm:h-10" />
-              <Skeleton className="h-5 w-20 shrink-0 rounded-full" />
-            </div>
-            <Skeleton className="h-5 w-40" />
-          </div>
-          <Skeleton className="ml-auto hidden h-9 w-40 rounded-full sm:block" />
-        </div>
-        <Skeleton className="h-4 w-full max-w-2xl" />
-      </div>
-      <div className="grid gap-4">
-        <Skeleton className="h-7 w-40" />
-        <ListingsSkeleton />
-      </div>
-    </LoadingState>
-  );
+  return data ? <HomePage /> : <BrandSetupPrompt />;
 }
 
 function BrandSetupPrompt() {
@@ -83,97 +39,6 @@ function BrandSetupPrompt() {
       cta={{ label: t("setupCta"), href: "/brand/profile" }}
       visual={<SetupVisual />}
     />
-  );
-}
-
-function Home({ brand: b }: { brand: MyBrand }) {
-  const t = useTranslations("brand.dashboard");
-  const tc = useTranslations("taxonomy.brandCategories");
-  return (
-    <div className="grid gap-10">
-      <header className="grid gap-5">
-        <div className="flex min-w-0 items-center gap-5">
-          <NamedAvatar
-            name={b.name}
-            src={b.logo_url}
-            square
-            className="size-20"
-            fallbackClassName="text-2xl"
-          />
-          <div className="min-w-0">
-            <h1 className="flex items-center gap-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-              <span className="truncate">{b.name}</span>
-              <StatusMark status={b.review_status} />
-            </h1>
-            <p className="mt-1 text-muted-foreground">
-              {(BRAND_CATEGORIES as readonly string[]).includes(b.category)
-                ? tc(b.category as BrandCategory)
-                : b.category}
-            </p>
-          </div>
-          <Button
-            variant="ghost"
-            className="ml-auto hidden sm:inline-flex"
-            nativeButton={false}
-            render={<Link href="/brand/profile" />}
-          >
-            <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={2} data-icon="inline-start" />
-            {t("editProfile")}
-          </Button>
-        </div>
-        {b.review_status !== "approved" && <StatusNote status={b.review_status} />}
-      </header>
-
-      <MyListings />
-    </div>
-  );
-}
-
-function StatusMark({ status }: { status: MyBrand["review_status"] }) {
-  const t = useTranslations("brand.dashboard.status");
-  if (status === "approved") {
-    return (
-      <span title={t("approved.title")} className="shrink-0 text-mint-ink">
-        <HugeiconsIcon icon={CheckmarkBadge01Icon} strokeWidth={2} className="size-6" />
-        <span className="sr-only">{t("approved.title")}</span>
-      </span>
-    );
-  }
-  return (
-    <Badge variant={status === "pending" ? "sun" : "rose"} className="shrink-0">
-      {status === "pending" && <HugeiconsIcon icon={Clock01Icon} strokeWidth={2} />}
-      {t(`${status}.badge`)}
-    </Badge>
-  );
-}
-
-function StatusNote({ status }: { status: "pending" | "rejected" }) {
-  const t = useTranslations("brand.dashboard.status");
-  return (
-    <p
-      role="status"
-      className={cn(
-        "flex items-start gap-2 text-sm",
-        status === "pending" ? "text-muted-foreground" : "text-destructive",
-      )}
-    >
-      <HugeiconsIcon
-        icon={status === "pending" ? Clock01Icon : Alert02Icon}
-        strokeWidth={2}
-        className="mt-0.5 size-4 shrink-0"
-      />
-      <span>
-        {t(`${status}.body`)}
-        {status === "rejected" && (
-          <>
-            {" "}
-            <Link href="/brand/profile" className="font-medium underline underline-offset-4">
-              {t("rejected.cta")}
-            </Link>
-          </>
-        )}
-      </span>
-    </p>
   );
 }
 

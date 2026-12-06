@@ -14,7 +14,9 @@
     "loadFailed": "Məlumatları yükləmək mümkün olmadı. Səhifəni yeniləyin",
     "back": "Geri",
     "showMore": "Daha çox",
-    "showLess": "Daha az"
+    "showLess": "Daha az",
+    "saving": "Yadda saxlanılır",
+    "saved": "Yadda saxlanıldı"
   },
   "pages": {
     "landing": "Ana səhifə",
@@ -49,7 +51,10 @@
       "creator": "Kreator tapılmadı",
       "brand": "Brend tapılmadı",
       "campaign": "Elan tapılmadı",
-      "post": "Paylaşım tapılmadı"
+      "post": "Paylaşım tapılmadı",
+      "application": "Müraciət tapılmadı",
+      "invite": "Dəvət tapılmadı",
+      "member": "Üzv tapılmadı"
     },
     "creator_exists": "Sizin artıq kreator profiliniz var",
     "portfolio_duplicate": "Bu link artıq portfolionuzda var",
@@ -70,7 +75,18 @@
     "portfolio_share_unresolved": "Bu paylaşım linkindən Reels-i tapmaq mümkün olmadı. Linki brauzerdə açın, ünvan sətrindəki linki kopyalayıb bura yapışdırın",
     "campaign_ended": "Bu elanın müddəti bitib. Müraciət qəbul olunmur",
     "profile_incomplete": "Müraciət etmək üçün profiliniz tam doldurulmalıdır",
-    "brand_profile_required": "Əlaqə məlumatlarını görmək üçün əvvəlcə brend profilinizi yaradın"
+    "brand_profile_required": "Əlaqə məlumatlarını görmək üçün əvvəlcə brend profilinizi yaradın",
+    "contacts_applicants_only": "Əlaqə məlumatları yalnız elanınıza müraciət etmiş kreatorlar üçün açıqdır",
+    "team_already_member": "Bu şəxs artıq komandadadır",
+    "team_full": "Komandada ən çox 10 nəfər ola bilər",
+    "team_last_owner": "Komandada ən azı bir admin qalmalıdır. Əvvəlcə başqa üzvü admin edin",
+    "team_owner_delete": "Hesabı silməzdən əvvəl başqa üzvü admin edin və ya üzvləri komandadan çıxarın",
+    "invite_closed": "Bu dəvət artıq bağlanıb",
+    "invite_not_found": "Dəvət linki etibarsızdır",
+    "invite_expired": "Dəvətin vaxtı bitib və ya ləğv edilib. Yeni dəvət istəyin",
+    "invite_wrong_email": "Dəvət başqa e-poçt ünvanına göndərilib. Həmin ünvanla daxil olun",
+    "invite_other_role": "Bu hesab kreator hesabıdır. Komandaya qoşulmaq üçün başqa e-poçt ilə qeydiyyatdan keçin",
+    "invite_has_brand": "Bu hesab artıq bir brendə bağlıdır. Bir hesab yalnız bir brenddə ola bilər"
   },
   "validation": {
     "handle": "Yalnız kiçik hərflər, rəqəmlər, nöqtə və alt xətt (3–30 simvol)",
@@ -929,7 +945,13 @@
       "contactsHint": "Bu məlumatları yalnız elanınıza müraciət edən kreatorlar görür",
       "instagram": "Instagram",
       "phone": "Telefon",
-      "email": "E-poçt"
+      "email": "E-poçt",
+      "about": "Brend haqqında",
+      "aboutPh": "Brendinizi bir neçə cümlə ilə təqdim edin",
+      "personTitle": "Siz",
+      "personSubtitle": "Komandanız sizi bu adla görəcək",
+      "fullName": "Adınız və soyadınız",
+      "fullNamePh": "Məsələn, Aysel Məmmədova"
     }
   },
   "campaign": {
@@ -1288,6 +1310,260 @@
     "footer": {
       "listings": "Elanlar",
       "blog": "Bloq"
+    }
+  },
+  "dashboard": {
+    "common": {
+      "all": "Hamısı",
+      "clear": "Təmizlə",
+      "search": "Axtar",
+      "close": "Bağla",
+      "closeSheet": "Pəncərəni bağla",
+      "cancel": "Ləğv et",
+      "loadMore": "Daha çox",
+      "loading": "Yüklənir",
+      "noResults": "Heç nə tapılmadı",
+      "filters": "Filtrlər",
+      "previous": "Əvvəlki",
+      "next": "Növbəti",
+      "range": "{from}–{to} / {total}",
+      "pages": "Səhifələr",
+      "selection": "Seçilənlər",
+      "selected": "{n} seçilib",
+      "selectAll": "Hamısını seç",
+      "selectRow": "Sətri seç",
+      "back": "Geri",
+      "done": "Hazır",
+      "filtersCount": "Filtrlər · {n}",
+      "sort": "Sıralama",
+      "sortAsc": "artan",
+      "sortDesc": "azalan",
+      "moreActions": "Digər əməliyyatlar",
+      "typeToConfirm": "Təsdiq üçün {value} yazın",
+      "language": "Dil",
+      "loadFailed": "Məlumatları yükləmək mümkün olmadı. Səhifəni yeniləyin"
+    },
+    "nav": {
+      "home": "Əsas",
+      "profile": "Brend profili",
+      "board": "Elan lövhəsi",
+      "sections": "Bölmələr",
+      "other": "Digər",
+      "sidebar": "Yan panel",
+      "toggleSidebar": "Yan paneli yığın və ya açın",
+      "signOut": "Çıxış",
+      "more": "Daha çox",
+      "tabs": "Əsas bölmələr",
+      "listings": "Elanlar",
+      "settings": "Parametrlər",
+      "applications": "Müraciətlər",
+      "newApplications": "{count} yeni müraciət",
+      "team": "Komanda",
+      "notifications": "Bildirişlər",
+      "unreadNotifications": "{count} oxunmamış bildiriş"
+    },
+    "listings": {
+      "new": "Yeni elan",
+      "searchLabel": "Elan adı ilə axtarın",
+      "archived": "Arxivdə",
+      "ended": "Bitib",
+      "lastDay": "Son gün",
+      "daysLeft": "{n} gün",
+      "filter": {
+        "status": "Status",
+        "pay": "Ödəniş",
+        "category": "İstiqamət"
+      },
+      "col": {
+        "listing": "Elan",
+        "status": "Status",
+        "pay": "Ödəniş",
+        "applications": "Müraciətlər",
+        "deadline": "Son tarix",
+        "created": "Yaradılıb",
+        "views": "Baxışlar, 14 gün"
+      },
+      "tab": {
+        "overview": "Ümumi",
+        "applications": "Müraciətlər"
+      },
+      "copyLink": "Linki kopyalayın",
+      "linkCopied": "Link kopyalandı",
+      "openPublic": "Elan səhifəsini açın",
+      "formats": "Kontent formatları",
+      "payDetails": "Ödəniş təfərrüatı",
+      "usageRights": "Kontentdən istifadə hüququ",
+      "dates": "Tarixlər",
+      "published": "Dərc olunub",
+      "archivedAt": "Arxivə köçürülüb",
+      "noApplications": "Hələ müraciət yoxdur",
+      "allApplications": "Bütün müraciətlər ({n})",
+      "newCount": "{n} yeni",
+      "newApplications": "Yeni müraciətlər"
+    },
+    "profile": {
+      "brand": "Brend",
+      "approved": "Təsdiqlənib",
+      "contacts": "Əlaqə",
+      "contactsInfo": "Kreatorlar yalnız Instagram hesabınızı görür. Telefon və e-poçt onlara göstərilmir",
+      "publicPage": "Açıq səhifə",
+      "copy": "Kopyala",
+      "open": "Aç",
+      "deleteBrand": "Brendi sil",
+      "deleteBrandConfirm": "Brend həmişəlik silinsin?",
+      "deleteBrandWhat": "Brend, bütün elanlar, gələn müraciətlər və komanda silinəcək. Komanda üzvlərinin hesabları qalır. Bunu geri qaytarmaq mümkün deyil"
+    },
+    "settings": {
+      "account": "Hesab",
+      "email": "E-poçt",
+      "deleteTitle": "Hesabı sil",
+      "deleteAction": "Hesabı sil",
+      "deleteConfirm": "Hesab həmişəlik silinsin?",
+      "deleteWhat": "Hesabınız silinəcək. Komandada başqa kimsə olmadığı üçün brend, bütün elanlar və gələn müraciətlər də silinəcək. Bunu geri qaytarmaq mümkün deyil",
+      "team": "Komanda",
+      "deleteWhatMember": "Hesabınız silinəcək. Brend və onun elanları komandada qalacaq",
+      "notifications": "E-poçt bildirişləri",
+      "notifyNewApplication": "Yeni müraciət",
+      "notifyDeadlineSoon": "Elanın bitməsinə 3 gün qalıb",
+      "name": "Ad",
+      "namePh": "Adınız və soyadınız",
+      "notifyAll": "Hamısı",
+      "notifyPostSubmitted": "Kreator videonun linkini göndərdi",
+      "notifyTeamJoined": "Komandaya yeni üzv qoşuldu",
+      "notifyOncePerDay": "Hər elan üçün gündə ən çox bir məktub",
+      "notifyGroupApplications": "Müraciətlər",
+      "notifyGroupListings": "Elanlar",
+      "notifyGroupTeam": "Komanda"
+    },
+    "applications": {
+      "col": {
+        "creator": "Kreator",
+        "listing": "Elan",
+        "followers": "İzləyici",
+        "avgViews": "Orta baxış",
+        "city": "Şəhər",
+        "bid": "Təklif",
+        "status": "Status",
+        "date": "Tarix"
+      },
+      "status": {
+        "new": "Yeni",
+        "shortlisted": "Seçilmiş",
+        "contacted": "Əlaqə saxlanılıb",
+        "declined": "İmtina"
+      },
+      "unseen": "Hələ baxılmayıb",
+      "searchLabel": "Kreatorun adı və ya istifadəçi adı ilə axtarın",
+      "action": {
+        "decline": "İmtina",
+        "shortlist": "Seç",
+        "contacted": "Əlaqə saxlanıldı",
+        "backToNew": "Yenilərə qaytarın"
+      },
+      "engagement": "ER",
+      "message": "Kreatorun mesajı",
+      "noContacts": "Əlaqə məlumatı yoxdur",
+      "categories": "İstiqamətlər",
+      "shoot": "Çəkiliş imkanları",
+      "viewProfile": "Profilə baxın",
+      "note": "Komanda üçün qeyd",
+      "noteSaved": "Qeyd yadda saxlanıldı",
+      "copied": "Kopyalandı"
+    },
+    "home": {
+      "stats": "Göstəricilər",
+      "stat": {
+        "open": "Açıq elanlar",
+        "new": "Yeni müraciətlər",
+        "views": "Baxışlar"
+      },
+      "attention": {
+        "title": "Diqqət tələb edir",
+        "first": "İlk elanınızı yaradın",
+        "create": "Yaradın",
+        "view": "Baxın",
+        "fix": "Düzəldin",
+        "finish": "Tamamlayın",
+        "ending": "elanın bitməsinə 3 gün və ya az qalıb",
+        "rejected": "elan rədd edilib",
+        "review": "elan yoxlanılır",
+        "quiet": "elana 7 gündən çoxdur müraciət gəlmir",
+        "drafts": "qaralama dərc olunmayıb",
+        "brandRejected": "Brend profili rədd edilib",
+        "brandReview": "Brend profili yoxlanılır"
+      },
+      "recent": "Son müraciətlər",
+      "open": "Açıq elanlar",
+      "period": "Dövr",
+      "periods": {
+        "7d": "7 gün",
+        "30d": "30 gün",
+        "90d": "90 gün",
+        "all": "Hamısı"
+      }
+    },
+    "team": {
+      "col": {
+        "member": "Üzv",
+        "role": "Rol",
+        "joined": "Qoşulub",
+        "lastSeen": "Son giriş"
+      },
+      "role": {
+        "owner": "Admin",
+        "member": "Marketoloq"
+      },
+      "you": "siz",
+      "invited": "Dəvət göndərilib",
+      "until": "{date} tarixinədək",
+      "invite": "Dəvət et",
+      "inviteTitle": "Komandaya dəvət",
+      "email": "E-poçt",
+      "can": {
+        "owner": "Elanları, müraciətləri, brend profilini və komandanı idarə edir",
+        "member": "Elanları və müraciətləri idarə edir"
+      },
+      "send": "Göndər",
+      "inviteSent": "Dəvət {email} ünvanına göndərildi",
+      "resend": "Yenidən göndər",
+      "cancelInvite": "Dəvəti ləğv et",
+      "remove": "Komandadan çıxar",
+      "leave": "Komandadan çıx",
+      "removeConfirm": "{email} komandadan çıxarılsın?",
+      "leaveConfirm": "Komandadan çıxmaq istəyirsiniz?",
+      "sentAt": "Göndərilib",
+      "validUntil": "Etibarlıdır"
+    },
+    "invite": {
+      "title": "{brand} sizi komandasına dəvət edir",
+      "for": "{email} üçün dəvət",
+      "join": "Komandaya qoşulun",
+      "signUp": "Qeydiyyatdan keçin",
+      "signIn": "Daxil olun",
+      "notFound": "Dəvət linki etibarsızdır",
+      "expired": "Dəvətin vaxtı bitib",
+      "revoked": "Dəvət ləğv edilib",
+      "accepted": "Bu dəvət artıq qəbul edilib",
+      "home": "Ana səhifəyə keçin",
+      "name": "Adınız və soyadınız",
+      "namePh": "Məsələn, Aysel Məmmədova"
+    },
+    "notifications": {
+      "markAll": "Hamısını oxunmuş et",
+      "empty": "Hələ bildiriş yoxdur",
+      "unread": "Oxunmayıb",
+      "someCreator": "Kreator",
+      "someMember": "Yeni üzv",
+      "kind": {
+        "new_application": "<b>{name}</b> «{title}» elanınıza müraciət etdi",
+        "post_submitted": "<b>{name}</b> «{title}» üçün paylaşdığı videonun linkini göndərdi",
+        "team_joined": "<b>{name}</b> komandaya qoşuldu",
+        "deadline_soon": "«{title}» elanının bitməsinə 3 gün qalıb",
+        "listing_approved": "«{title}» elanı təsdiqləndi və lövhədədir",
+        "listing_rejected": "«{title}» elanı geri qaytarıldı. Səbəbə elanda baxın",
+        "brand_approved": "Brend profiliniz təsdiqləndi",
+        "brand_rejected": "Brend profiliniz geri qaytarıldı. Səbəbə profildə baxın"
+      }
     }
   }
 }

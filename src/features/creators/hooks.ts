@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  queryOptions,
-  useMutation,
-  useMutationState,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { queryOptions, useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { meKeys } from "@/features/me/hooks";
 import { api } from "@/lib/api-client";
 import { createClient } from "@/lib/supabase/client";
@@ -264,7 +258,6 @@ export type ShowcaseCreator = Pick<
   >[];
   creator_social_stats?: Pick<SocialStats, "network" | "handle" | "followers" | "fetched_at">[];
 };
-
 
 /** The approved creators with the biggest audience, for the landing's "bizimlə işləyən kreatorlar". */
 export function useCreatorShowcase() {

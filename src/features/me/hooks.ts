@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
+import type { BrandRole } from "@/schemas";
 import { meKeys } from "./keys";
 
 export type Me = {
@@ -9,8 +10,11 @@ export type Me = {
   email: string | null;
   role: "brand" | "creator" | "admin" | null;
   status: string;
+  /** The person's own name (not the brand's); null until they add it. */
+  full_name: string | null;
   creator: { id: string; handle: string; review_status: string } | null;
-  brand: { id: string; name: string; review_status: string } | null;
+  /** The brand the account works in, with its role there (owner or member). */
+  brand: { id: string; slug: string | null; name: string; review_status: string; role: BrandRole } | null;
 } | null;
 
 export { meKeys };
@@ -24,5 +28,14 @@ export function useSetRole() {
   return useMutation({
     mutationFn: (role: "brand" | "creator") => api<void>("/me/role", { method: "POST", json: { role } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: meKeys.all }),
+  });
+}
+
+/** The person's own name (Parametrlər, invite page). Updates `me` in place: the sidebar shows it. */
+export function useUpdateMyName() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (full_name: string) => api<void>("/me", { method: "PATCH", json: { full_name } }),
+    onSuccess: (_, full_name) => qc.setQueryData<Me>(meKeys.all, (me) => (me ? { ...me, full_name } : me)),
   });
 }

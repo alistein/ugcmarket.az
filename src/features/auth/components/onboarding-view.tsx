@@ -62,6 +62,7 @@ export function OnboardingView() {
   // Where the user was heading before auth (e.g. a listing). Every sign-in passes through here
   // first, so nobody reaches it without a role.
   const next = safeNext(params.get("next"), "");
+  const toInvite = !!next && stripLocale(next).startsWith("/invite/");
 
   useEffect(() => {
     if (isPending) return;
@@ -70,16 +71,18 @@ export function OnboardingView() {
         pathname: "/login",
         query: { next: `${window.location.pathname}${window.location.search}` },
       });
+    // An invited coworker gets the role from the invite: no role pick, straight back to the invite page.
+    else if (!me.role && me.status !== "blocked" && toInvite) router.replace(stripLocale(next));
     else if (me.role && me.status !== "blocked") {
       if (next) router.replace(stripLocale(next));
       // Everyone lands on their own home. For creators that is /me: the profile with the
       // "finish your profile" card, or the setup form when there is no profile yet (founder, 2026-11-25).
       else router.replace(homeFor(me.role));
     }
-  }, [me, isPending, router, next]);
+  }, [me, isPending, router, next, toInvite]);
 
   if (me?.status === "blocked") return <AccountBlocked />;
-  if (isPending || !me || me.role) return <OnboardingSkeleton />;
+  if (isPending || !me || me.role || toInvite) return <OnboardingSkeleton />;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();

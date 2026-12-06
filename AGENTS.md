@@ -24,6 +24,11 @@ Next.js 16 (App Router, Turbopack, Cache Components) · TypeScript · Tailwind v
    No business logic or DB queries in `route.ts`.
 4. **Services** (`src/server/services/*`) hold all business logic. Use `createUserClient()` (RLS applies) by default;
    `createPublicClient()` for public reads; `createAdminClient()` (bypasses RLS) only for admin actions and contact reveal.
+   **A brand is a team** (`brand_members`, roles owner and member; wiki `decisions/brand-dashboard`). Never check
+   `brands.profile_id = user.id`: use `findMembership` / `getMyBrand` / `getMyBrandAsOwner` (`services/brands.ts`) and
+   `is_brand_member()` in RLS. `brands.profile_id` is only the brand's account for the admin panel (always an owner).
+   People are not the brand: a person's own name is `profiles.full_name` (`services/people.ts`); the brand is deleted
+   on its own (`deleteMyBrand`, owners), an account deletion removes only the person.
 5. **API contract:** snake_case JSON matching DB columns. Success `{ data }`; error `{ error: { code, message, details? } }`
    with correct HTTP status. `message` is an i18n key (`errors.*`), translated on the client.
 6. **Schemas** in `src/schemas/*` are shared by forms (react-hook-form + zodResolver) and API validation. Change both together.
@@ -78,6 +83,7 @@ Follow the `ugc-copywriting` skill (`.agents/skills/ugc-copywriting/SKILL.md`) f
 - Icons: **Hugeicons** (`@hugeicons/react` + `@hugeicons/core-free-icons`). Don't add another icon library.
   One exception: content-direction icons are **Solar** (`@solar-icons/react`, linear, imported per icon), only in
   `src/components/shared/category-icon.tsx` (founders, 2026-11-26). The artwork is CC BY 4.0: keep the credit in the landing footer.
+  Second exception: the **brand dashboard** (`src/components/dashboard/*` and pages under `/brand`) uses Solar like the admin panel (founders, 2026-12-07).
 - **Motion — strictly Emil Kowalski** (`emil-design-eng`, `animate` + `animate/RECIPES.md`, `review-animations` +
   `STANDARDS.md`, `choreograph`, `animation-performance`). These are the ONLY authority for animation. Do not take motion
   advice from `apple-design` or `stageshow`. Build with `animate`, then self-review with `review-animations` before merge.
@@ -104,6 +110,13 @@ Follow the `ugc-copywriting` skill (`.agents/skills/ugc-copywriting/SKILL.md`) f
 - Design tokens live in `src/app/globals.css` (`:root` / `.dark` CSS variables + `@theme inline`). Change tokens, not one-off colors.
 - **Showcase:** `/ui-kit` (`src/app/[locale]/(dev)/ui-kit`) renders every kit component in all variants + product patterns.
   Update it when you add or change a kit component. Dev-only; in production only with `NEXT_PUBLIC_SHOW_UI_KIT=1`.
+- **Brand dashboard** (`/brand/*`, wiki `decisions/brand-dashboard`): a one-to-one copy of the admin panel's design.
+  Shell and components live in `src/components/dashboard/*` (ported from `ugcmarket-admin/src/components/shared`; keep
+  them in step by hand). Its look (canvas, near-flat shadows, 14px body) is scoped to `.dashboard` and
+  `<html data-dashboard>` in globals.css and must not leak to public or creator pages. Light only. Buttons `size="dash"`
+  (36px desktop, 44px phones). Texts under `dashboard.*` via `useT()` from `components/dashboard/i18n`. View state in the
+  URL through `useUrlState` (`src/lib/use-url-state.ts`). Admin motion rules apply: nothing animates on navigation, tabs,
+  sort, filter or paging. Preview without signing in: `/ui-kit/dashboard` (dev only).
 - Product-level components (e.g. `CampaignCard`, `CreatorBadge`) go in `src/features/<domain>/components`; shared composites in `src/components/shared`.
 
 ## Folder map
@@ -113,6 +126,7 @@ src/app/[locale]/(marketing|auth|public|creator|brand)/  pages (client); the adm
 src/app/api/                                                   route handlers
 src/features/<domain>/{hooks.ts,components/}                   UI by domain
 src/components/{ui,shared}/                                    shadcn primitives, shared UI
+src/components/dashboard/                                      brand dashboard shell + components (admin panel port)
 src/server/{services,db,auth,http}/                            server-only
 src/schemas/  src/lib/  src/i18n/  src/types/  messages/  supabase/
 ```

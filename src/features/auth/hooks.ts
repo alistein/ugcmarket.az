@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { useCallback } from "react";
 import type { Locale } from "@/i18n/routing";
+import { api } from "@/lib/api-client";
 import { safeNext, viaOnboarding } from "@/lib/auth-routes";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/client";
@@ -195,5 +196,22 @@ export function useSignOut() {
     mutationFn: () => run(() => supabase().auth.signOut({ scope: "local" })),
     // Full page load: drops every cached query, kept page and cached route of the previous user.
     onSettled: () => window.location.replace(`/${locale}/login`),
+  });
+}
+
+/**
+ * Deletes the signed-in account and everything it owns (DELETE /api/me), then leaves with a full page
+ * load like sign-out. The local session is dropped first, so no kept page can act as the deleted user.
+ */
+export function useDeleteAccount() {
+  const locale = useLocale();
+  return useMutation({
+    mutationFn: async () => {
+      await api<void>("/me", { method: "DELETE" });
+      await supabase()
+        .auth.signOut({ scope: "local" })
+        .catch(() => {});
+    },
+    onSuccess: () => window.location.replace(`/${locale}`),
   });
 }

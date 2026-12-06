@@ -3,15 +3,27 @@ import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
+import { findMembership } from "./brands";
+import { leaveBrandBeforeDelete } from "./brand-team";
+import { ownName } from "./people";
 
 export async function getMe(user: SessionUser) {
   await trackSignupOnce(user);
   const supabase = await createUserClient();
-  const [{ data: creator }, { data: brand }] = await Promise.all([
+  const [{ data: creator }, membership] = await Promise.all([
     supabase.from("creators").select("id, handle, review_status").eq("profile_id", user.id).maybeSingle(),
-    supabase.from("brands").select("id, name, review_status").eq("profile_id", user.id).maybeSingle(),
+    findMembership(user),
   ]);
-  return { ...user, creator, brand };
+  // The brand the user works in (their own or one they were invited to), with their role in it.
+  const { data: found } = membership
+    ? await supabase
+        .from("brands")
+        .select("id, slug, name, review_status")
+        .eq("id", membership.brand_id)
+        .maybeSingle()
+    : { data: null };
+  const brand = found && membership ? { ...found, role: membership.role } : null;
+  return { ...user, full_name: await ownName(user.id), creator, brand };
 }
 
 /**
@@ -63,12 +75,6 @@ async function trackSignupOnce(user: SessionUser) {
   );
 }
 
-export async function setLocale(user: SessionUser, locale: "az" | "ru" | "en") {
-  const supabase = await createUserClient();
-  const { error } = await supabase.from("profiles").update({ locale }).eq("id", user.id);
-  if (error) throw error;
-}
-
 /**
  * Deletes the signed-in account (App Store guideline 5.1.1(v)). Deleting the auth user cascades to
  * profiles → creators/brands → their listings, applications, contacts and stats. Files in the
@@ -76,8 +82,11 @@ export async function setLocale(user: SessionUser, locale: "az" | "ru" | "en") {
  */
 export async function deleteAccount(user: SessionUser) {
   if (user.role === "admin") throw errors.forbidden();
+  // With coworkers the brand outlives the account (D6): hand it over first and keep its logo.
+  const brandGoesToo = user.role === "brand" ? await leaveBrandBeforeDelete(user) : true;
   const admin = createAdminClient();
   for (const bucket of ["avatars", "logos", "post-screenshots"]) {
+    if (bucket === "logos" && !brandGoesToo) continue;
     const { data: files } = await admin.storage.from(bucket).list(user.id, { limit: 1000 });
     if (files?.length) await admin.storage.from(bucket).remove(files.map((f) => `${user.id}/${f.name}`));
   }

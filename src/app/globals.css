@@ -71,6 +71,15 @@
     inset 0 1px 0 oklch(1 0 0 / 0.2), 0 1px 2px oklch(0.35 0.12 35 / 0.25),
     0 3px 8px -3px oklch(0.55 0.19 33 / 0.3);
 
+  /* Brand dashboard (a copy of the admin panel's look, founders 2026-12-07): grey canvas under white cards,
+     near-flat depth. New names only; the lighter soft/raised/float values are scoped to the dashboard below. */
+  --color-canvas: var(--canvas);
+  --shadow-hairline: 0 0 0 1px oklch(0.2 0.012 50 / 0.04);
+  --shadow-card: 0 1px 2px oklch(0.2 0.02 50 / 0.04), 0 0 0 1px oklch(0.2 0.012 50 / 0.04);
+  --shadow-control: 0 1px 1px oklch(0.2 0.02 50 / 0.04), 0 0 0 1px oklch(0.2 0.012 50 / 0.08);
+  --shadow-popover: 0 2px 8px oklch(0.2 0.02 50 / 0.08), 0 0 0 1px oklch(0.2 0.012 50 / 0.08);
+  --radius-card: 22px;
+
   /* Motion — Emil Kowalski's curves (animations.dev). Strict rules in AGENTS.md → Motion.
      Overrides Tailwind's weak built-ins: `ease-out` / `ease-in-out` utilities now use these. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* enter/exit, press, popovers */
@@ -183,6 +192,10 @@
   --sky-ink: oklch(0.48 0.13 245);
   --rose: oklch(0.95 0.035 10);
   --rose-ink: oklch(0.5 0.18 0);
+
+  /* Brand dashboard: page canvas, and the phone tab bar's height (49px plus the home indicator). */
+  --canvas: oklch(0.975 0.005 70);
+  --tab-bar-h: 49px;
 
   --sidebar: oklch(0.98 0.004 75);
   --sidebar-foreground: oklch(0.2 0.012 50);
@@ -329,6 +342,397 @@
 @keyframes creator-recede {
   to {
     transform: scale(var(--to, 0.96));
+  }
+}
+
+/* ───────────────────────── Brand dashboard (/brand/*) ─────────────────────────
+   A one-to-one copy of the admin panel's look (wiki `decisions/brand-dashboard`, D1): it applies only
+   inside `.dashboard` (DashboardShell) and, for sheets, menus and dialogs that render in a portal, on
+   <html data-dashboard>, which the shell sets while it is on screen. Everything else keeps the main look.
+   Light only (D14). Source: ugcmarket-admin/src/styles/globals.css; keep the two in step by hand. */
+.dashboard,
+:root[data-dashboard] {
+  /* Shadows: almost none. Cards 1-2px at 4% + hairline ring; sheets and popovers slightly more. */
+  --shadow-soft: 0 1px 1px oklch(0.2 0.02 50 / 0.04);
+  --shadow-raised: 0 1px 2px oklch(0.2 0.02 50 / 0.04);
+  --shadow-float: 0 2px 8px oklch(0.2 0.02 50 / 0.08);
+  --shadow-press: 0 1px 2px oklch(0.35 0.12 35 / 0.18);
+  --hairline: 0 0 0 1px oklch(0.2 0.012 50 / 0.04);
+  --control-ring: 0 0 0 1px oklch(0.2 0.012 50 / 0.08);
+}
+.dashboard,
+:root[data-dashboard] body {
+  font-size: 14px;
+  line-height: 1.45;
+}
+:root[data-dashboard],
+:root[data-dashboard] body {
+  background: var(--canvas);
+  /* mobile-native: an app, not a document. No pull-to-refresh or page bounce behind the sidebar and sheets. */
+  overscroll-behavior: none;
+}
+
+/* Press feedback: scale 0.97, 160ms (the only motion on plain buttons). */
+@utility press {
+  transition:
+    scale 160ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease;
+  &:active {
+    scale: 0.97;
+  }
+}
+
+/* Live feed dot ("Canlı"): a slow pulse, off with reduced motion. */
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+@utility live-dot {
+  animation: live-pulse 1.6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Live feed row entrance (the one list animation allowed). Re-triggered by a new key, so a keyframe is fine. */
+@keyframes feed-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@utility feed-in {
+  animation: feed-in 300ms var(--ease-out);
+  /* Reduced motion: the row still fades in, it just does not move. */
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: content-in;
+  }
+}
+
+/* Page load: content that replaces a skeleton fades in once. Opacity only, because these screens are
+   opened many times a day (no movement, so reduced motion needs nothing extra). Put it on the element that
+   mounts when the first data arrives, never on something that re-mounts on sort, filter, page or refetch. */
+@keyframes content-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Overview dots (stat cards, "Hədəflər"): the coloured dots fill once each time the page opens, in step with
+   the CountUp numbers (900ms). clip-path only; off with reduced motion. Founders, 2026-12-02. */
+@keyframes dots-fill-x {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes dots-fill-y {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@utility dots-fill-x {
+  animation: dots-fill-x 900ms var(--ease-out) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility dots-fill-y {
+  animation: dots-fill-y 900ms var(--ease-out) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility content-in {
+  animation: content-in 200ms var(--ease-out) both;
+}
+
+/* ───────────────────────── Sidebar (prototype: Main.dc.html) ─────────────────────────
+   Open: plain icons and labels, no glass, no background (sits on the canvas).
+   Collapsed (data-collapsed): 64px rail, each icon in a round "liquid glass" circle, the active one dark,
+   the label becomes a tooltip on hover/focus. */
+.sb {
+  width: 216px;
+  padding: 16px;
+  /* Installed app: the logo clears the status bar (black-translucent, iPad) and the bottom items (settings,
+     sign out) stay above the home indicator. env() is 0 in a browser tab, so desktop is unchanged. */
+  padding-top: max(16px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+}
+/* Nav items: colour on hover, press feedback on click (same values as the `press` utility; this rule is
+   unlayered, so it must carry the scale itself). The page swap after the click never animates. */
+.sb-nav {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    scale 160ms var(--ease-out);
+}
+.sb-nav:active {
+  scale: 0.97;
+}
+/* Hover only where a real pointer hovers: on touch a tap would leave the colour stuck. */
+@media (hover: hover) and (pointer: fine) {
+  .sb-nav:hover {
+    background: var(--sidebar-accent);
+    color: var(--foreground);
+  }
+}
+.sb-ico {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sb-ico > svg {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+.sb-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    scale 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sb-btn:hover {
+    color: var(--foreground);
+    background: var(--muted);
+  }
+}
+.sb-btn:active {
+  scale: 0.97;
+}
+
+.sb[data-collapsed] {
+  width: 64px;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 17px max(16px, env(safe-area-inset-bottom, 0px));
+}
+.sb[data-collapsed] .sb-hide {
+  display: none !important;
+}
+.sb[data-collapsed] .sb-nav {
+  position: relative;
+  padding: 0 !important;
+  gap: 0 !important;
+  justify-content: center;
+  background: transparent !important;
+}
+.sb[data-collapsed] .sb-head {
+  flex-direction: column;
+  gap: 12px;
+}
+.sb[data-collapsed] .sb-head a {
+  padding: 0 !important;
+}
+.sb[data-collapsed] .sb-user {
+  justify-content: center;
+  padding: 0 !important;
+}
+.sb[data-collapsed] .sb-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: linear-gradient(160deg, oklch(1 0 0 / 0.62), oklch(1 0 0 / 0.18) 55%, oklch(1 0 0 / 0.34));
+  box-shadow:
+    inset 0 1px 0.5px oklch(1 0 0 / 0.95),
+    inset 0 -1px 1px oklch(0.2 0.012 50 / 0.1),
+    inset 0 0 0 1px oklch(1 0 0 / 0.5),
+    0 0 0 1px oklch(0.2 0.012 50 / 0.07),
+    0 2px 5px -1px oklch(0.2 0.02 50 / 0.14);
+  -webkit-backdrop-filter: blur(8px) saturate(1.9);
+  backdrop-filter: blur(8px) saturate(1.9);
+}
+.sb[data-collapsed] .sb-ico > svg {
+  width: 18px;
+  height: 18px;
+}
+.sb[data-collapsed] .sb-ico::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: radial-gradient(60% 45% at 32% 14%, oklch(1 0 0 / 0.85), transparent 70%);
+  pointer-events: none;
+}
+.sb[data-collapsed] .sb-nav[aria-current="page"] .sb-ico {
+  background: linear-gradient(160deg, oklch(0.36 0.012 50 / 0.92), oklch(0.2 0.012 50 / 0.88));
+  color: var(--background);
+  box-shadow:
+    inset 0 1px 0.5px oklch(1 0 0 / 0.35),
+    inset 0 -1px 1px oklch(0 0 0 / 0.3),
+    0 2px 5px -1px oklch(0.2 0.02 50 / 0.3);
+}
+.sb[data-collapsed] .sb-nav[aria-current="page"] .sb-ico::before {
+  background: radial-gradient(60% 45% at 32% 14%, oklch(1 0 0 / 0.3), transparent 70%);
+}
+/* Collapsed: the label turns into a tooltip to the right of the circle. */
+.sb[data-collapsed] .sb-nav > .sb-label {
+  display: block !important;
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 20;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  /* Tooltip recipe: grows out of the circle it labels (left edge), 125ms in, 100ms out, ease-out. */
+  transform-origin: left center;
+  opacity: 0;
+  scale: 0.97;
+  visibility: hidden;
+  transition:
+    opacity 100ms var(--ease-out),
+    scale 100ms var(--ease-out),
+    visibility 100ms;
+}
+.sb[data-collapsed] .sb-nav:focus-visible > .sb-label {
+  opacity: 1;
+  scale: 1;
+  visibility: visible;
+  transition-duration: 125ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sb[data-collapsed] .sb-nav:hover > .sb-label {
+    opacity: 1;
+    scale: 1;
+    visibility: visible;
+    transition-duration: 125ms;
+  }
+}
+/* Pressing a circle must not shrink its label with it. */
+.sb[data-collapsed] .sb-nav:active {
+  scale: 1;
+}
+.sb[data-collapsed] .sb-nav:active > .sb-ico {
+  scale: 0.97;
+}
+.sb[data-collapsed] .sb-ico {
+  transition:
+    scale 160ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+/* ───────────────────────── Phone tab bar (below 768px; app-shell → TabBar) ─────────────────────────
+   Card material with a hairline top edge, no shadow. Sits over the home indicator and the landscape notch.
+   z-30 in the markup: the full-screen DetailSheet covers it. */
+.tab-bar {
+  background: var(--card);
+  box-shadow: inset 0 1px 0 oklch(0.2 0.012 50 / 0.08);
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  /* A drag that starts on the bar never scrolls or bounces the page behind it. */
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+/* Native feel inside the dashboard (mobile-native). Base layer on purpose: these only fill gaps, so a
+   utility on the element still wins. */
+@layer base {
+  .tab-bar,
+  .tap-list a,
+  .sb-nav {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* Touch: 44px minimum hit area on coarse pointers only; desktop sizes do not change. */
+  @media (pointer: coarse) {
+    .dashboard [data-slot="button"],
+    .sb-btn {
+      position: relative;
+    }
+    .dashboard [data-slot="button"]::after,
+    .sb-btn::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
+    :root[data-dashboard] [data-slot="dropdown-menu-item"],
+    :root[data-dashboard] [data-slot="dropdown-menu-checkbox-item"],
+    :root[data-dashboard] [data-slot="dropdown-menu-radio-item"],
+    :root[data-dashboard] [data-slot="select-item"],
+    :root[data-dashboard] [data-slot="combobox-item"],
+    .sb-nav {
+      min-height: 44px;
+    }
+  }
+}
+
+/* Tables refreshing after a search, filter, sort or page change (old rows stay, keepPreviousData): the rows
+   dim and a thin bar runs under the header. Both wait 150ms so a fast answer shows nothing, and leave at
+   once. Opacity and transform only; reduced motion keeps the dim and a still bar. Founders, 2026-12-02. */
+.table-busy {
+  transition: opacity 200ms ease;
+}
+.table-busy[data-busy] {
+  opacity: 0.45;
+  transition-delay: 150ms;
+}
+.table-progress {
+  position: relative;
+  height: 2px;
+  margin-top: -2px;
+  overflow: hidden;
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+.table-progress[data-busy] {
+  opacity: 1;
+  transition-delay: 150ms;
+}
+.table-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  border-radius: inherit;
+  background: color-mix(in oklch, var(--foreground) 40%, transparent);
+  translate: -100% 0;
+}
+.table-progress[data-busy]::after {
+  animation: table-progress 1100ms var(--ease-in-out) infinite;
+}
+@keyframes table-progress {
+  to {
+    translate: 300% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .table-progress[data-busy]::after {
+    animation: none;
+    width: 100%;
+    translate: 0 0;
+    opacity: 0.4;
   }
 }
 

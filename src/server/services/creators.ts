@@ -21,6 +21,7 @@ import {
   refreshPortfolioItemStatsQuietly,
   savePostStats,
 } from "./social-stats";
+import { findMembership } from "./brands";
 import { applyInstagramPrefillQuietly } from "./instagram-prefill";
 import { resolveInstagramShareLink } from "@/server/social/share-link";
 
@@ -279,12 +280,12 @@ export async function removePortfolioItem(user: SessionUser, id: string) {
 /**
  * A creator's contacts for a brand that wants to work with them (founders, 2026-11-25: brands
  * see phone, email and Instagram from the profile). Approved creators only; the caller must be
- * a brand with a brand profile. Contacts are read with the service role (never public) and every
+ * a brand with a brand profile, and the creator must have applied to one of its listings. Contacts are read with the service role (never public) and every
  * reveal is tracked.
  */
 export async function getCreatorContactsForBrand(user: SessionUser, handle: string) {
   const supabase = await createUserClient();
-  const { data: brand } = await supabase.from("brands").select("id").eq("profile_id", user.id).maybeSingle();
+  const brand = await findMembership(user);
   if (!brand) throw new ApiError(403, "brand_profile_required", "errors.brand_profile_required");
 
   const db = createAdminClient();
@@ -296,6 +297,14 @@ export async function getCreatorContactsForBrand(user: SessionUser, handle: stri
     .maybeSingle();
   if (error) throw error;
   if (!creator) throw errors.notFound("creator");
+
+  // Only for creators who applied to one of this brand's listings (wiki decisions/brand-dashboard, D9):
+  // contacts are not a catalogue any brand account can read through.
+  const { data: applied, error: appliedError } = await supabase.rpc("creator_applied_to_my_brand", {
+    cr: creator.id,
+  });
+  if (appliedError) throw appliedError;
+  if (!applied) throw new ApiError(403, "contacts_applicants_only", "errors.contacts_applicants_only");
 
   const contacts = Array.isArray(creator.creator_contacts)
     ? creator.creator_contacts[0]

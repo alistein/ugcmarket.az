@@ -6,3 +6,6 @@ export * from "./application";
 export * from "./post";
 export * from "./auth";
 export * from "./taxonomy";
+export * from "./team";
+export * from "./notifications";
+export * from "./person";

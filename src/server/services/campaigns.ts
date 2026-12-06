@@ -15,7 +15,9 @@ import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createPublicClient, createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
 import { inAllLocales, submitToIndexNow } from "@/server/seo/indexnow";
-import { getMyBrand, getPublicBrand } from "./brands";
+import { findMembership, getMyBrand, getPublicBrand } from "./brands";
+import { countCampaignView, listingExtras } from "./brand-inbox";
+import { rejectReasons } from "./review-reasons";
 
 const BOARD_FIELDS =
   "id, slug, brand_id, title, description, category, network, collaboration_model, deliverables, compensation_type, compensation_value, compensation_details, gift_type, currency, city, min_followers, creators_needed, deadline, published_at, brand:brands(id, slug, name, logo_url, category)";
@@ -37,14 +39,11 @@ export type BoardViewer = {
 export async function boardViewer(user: SessionUser | null): Promise<BoardViewer> {
   if (!user || (user.role !== "brand" && user.role !== "creator"))
     return { user, brandId: null, creatorId: null };
+  if (user.role === "brand")
+    return { user, brandId: (await findMembership(user))?.brand_id ?? null, creatorId: null };
   const supabase = await createUserClient();
-  const table = user.role === "brand" ? "brands" : "creators";
-  const { data } = await supabase.from(table).select("id").eq("profile_id", user.id).maybeSingle();
-  return {
-    user,
-    brandId: user.role === "brand" ? (data?.id ?? null) : null,
-    creatorId: user.role === "creator" ? (data?.id ?? null) : null,
-  };
+  const { data } = await supabase.from("creators").select("id").eq("profile_id", user.id).maybeSingle();
+  return { user, brandId: null, creatorId: data?.id ?? null };
 }
 
 export type PayHidden = "signed_out" | "brand" | null;
@@ -261,12 +260,16 @@ export async function viewPublicCampaign(idOrSlug: string, v: BoardViewer, disti
   }
 
   const who = v.user?.id ?? distinctId;
-  if (who)
+  if (who) {
     await track(who, "campaign_viewed", {
       campaign_id: campaign.id,
       signed_in: !!v.user,
       role: v.user?.role ?? null,
     });
+    // The brand's own view counter (dashboard). The owner looking at their listing does not count, and
+    // a visitor without an id (a bot, a prerender) never gets here.
+    if (!v.brandId || v.brandId !== campaign.brand_id) await countCampaignView(campaign.id);
+  }
 
   return { ...campaign, my_followers, below_min_followers };
 }
@@ -334,8 +337,20 @@ export async function listMyCampaigns(user: SessionUser) {
     .order("created_at", { referencedTable: "recent_applicants", ascending: false })
     .limit(3, { referencedTable: "recent_applicants" });
   if (error) throw error;
-  // The tiles show two lines of the description, like the board card.
-  return data.map((c) => ({ ...c, description: excerpt(c.description) }));
+  // Rejected listings carry the admin's reason (shown in the dashboard's listing sheet).
+  const reasons = await rejectReasons(
+    "campaign",
+    data.filter((c) => c.status === "rejected").map((c) => c.id),
+  );
+  // The description is cut to two lines, like the board card.
+  const extras = await listingExtras(data.map((c) => c.id));
+  return data.map((c) => ({
+    ...c,
+    description: excerpt(c.description),
+    review_reason: reasons.get(c.id) ?? null,
+    views_14d: extras.views.get(c.id) ?? 0,
+    new_applications: extras.unseen.get(c.id) ?? 0,
+  }));
 }
 
 /** New listings are always drafts, so they may be half-filled. Publishing is a status change. */

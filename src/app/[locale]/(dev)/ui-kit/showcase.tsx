@@ -104,6 +104,7 @@ import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { DashboardKit } from "./dashboard-kit";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -129,6 +130,7 @@ const SECTIONS = [
   ["overlays", "Overlays"],
   ["feedback", "Feedback"],
   ["patterns", "Patterns"],
+  ["dashboard", "Dashboard"],
 ] as const;
 
 function Section({
@@ -1347,6 +1349,14 @@ export function UiKitShowcase() {
         <Overlays />
         <Feedback />
         <Patterns />
+        <Section
+          id="dashboard"
+          eyebrow="Brand dashboard"
+          title="Dashboard components"
+          description="Ported one to one from the admin panel for /brand: canvas and cards, stat cards, charts, filters, the condensed table, the detail sheet. Solar icons, light only. Click a row to open the sheet; tick rows for the selection bar."
+        >
+          <DashboardKit />
+        </Section>
       </main>
     </div>
   );

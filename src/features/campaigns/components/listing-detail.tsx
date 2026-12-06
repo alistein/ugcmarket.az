@@ -308,7 +308,7 @@ function Listing({
       {isOwner && (
         <div className="mt-10 flex flex-wrap gap-3 border-t border-border/70 pt-6">
           {live && (
-            <Button nativeButton={false} render={<Link href={`/brand/campaigns/${d.id}/applicants`} />}>
+            <Button nativeButton={false} render={<Link href={`/brand/applications?campaign=${d.id}`} />}>
               <HugeiconsIcon icon={UserMultiple02Icon} strokeWidth={2} data-icon="inline-start" />
               {t("applicants")}
             </Button>

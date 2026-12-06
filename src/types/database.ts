@@ -97,6 +97,49 @@ export type Database = {
         };
         Relationships: [];
       };
+      application_reviews: {
+        Row: {
+          application_id: string;
+          note: string | null;
+          seen_at: string | null;
+          status: string;
+          status_by: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          application_id: string;
+          note?: string | null;
+          seen_at?: string | null;
+          status?: string;
+          status_by?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          application_id?: string;
+          note?: string | null;
+          seen_at?: string | null;
+          status?: string;
+          status_by?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "application_reviews_application_id_fkey";
+            columns: ["application_id"];
+            isOneToOne: true;
+            referencedRelation: "applications";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "application_reviews_status_by_fkey";
+            columns: ["status_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       applications: {
         Row: {
           bid_amount: number | null;
@@ -173,8 +216,243 @@ export type Database = {
           },
         ];
       };
+      brand_invites: {
+        Row: {
+          accepted_at: string | null;
+          brand_id: string;
+          created_at: string;
+          email: string;
+          expires_at: string;
+          id: string;
+          invited_by: string | null;
+          revoked_at: string | null;
+          role: string;
+          token_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          brand_id: string;
+          created_at?: string;
+          email: string;
+          expires_at: string;
+          id?: string;
+          invited_by?: string | null;
+          revoked_at?: string | null;
+          role?: string;
+          token_hash: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          brand_id?: string;
+          created_at?: string;
+          email?: string;
+          expires_at?: string;
+          id?: string;
+          invited_by?: string | null;
+          revoked_at?: string | null;
+          role?: string;
+          token_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "brand_invites_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "brand_invites_invited_by_fkey";
+            columns: ["invited_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      brand_members: {
+        Row: {
+          brand_id: string;
+          created_at: string;
+          invited_by: string | null;
+          profile_id: string;
+          role: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          brand_id: string;
+          created_at?: string;
+          invited_by?: string | null;
+          profile_id: string;
+          role?: string;
+        };
+        Update: {
+          brand_id?: string;
+          created_at?: string;
+          invited_by?: string | null;
+          profile_id?: string;
+          role?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "brand_members_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "brand_members_invited_by_fkey";
+            columns: ["invited_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "brand_members_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      brand_notification_log: {
+        Row: {
+          campaign_id: string;
+          day: string;
+          kind: string;
+          sent_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          campaign_id: string;
+          day: string;
+          kind: string;
+          sent_at?: string;
+        };
+        Update: {
+          campaign_id?: string;
+          day?: string;
+          kind?: string;
+          sent_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "brand_notification_log_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaigns";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      brand_notification_prefs: {
+        Row: {
+          deadline_soon: boolean;
+          new_application: boolean;
+          post_submitted: boolean;
+          profile_id: string;
+          team_joined: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          deadline_soon?: boolean;
+          new_application?: boolean;
+          post_submitted?: boolean;
+          profile_id: string;
+          team_joined?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          deadline_soon?: boolean;
+          new_application?: boolean;
+          post_submitted?: boolean;
+          profile_id?: string;
+          team_joined?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "brand_notification_prefs_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      brand_notifications: {
+        Row: {
+          application_id: string | null;
+          brand_id: string;
+          campaign_id: string | null;
+          created_at: string;
+          data: NonNullable<Json>;
+          id: string;
+          kind: string;
+          profile_id: string;
+          read_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          application_id?: string | null;
+          brand_id: string;
+          campaign_id?: string | null;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          id?: string;
+          kind: string;
+          profile_id: string;
+          read_at?: string | null;
+        };
+        Update: {
+          application_id?: string | null;
+          brand_id?: string;
+          campaign_id?: string | null;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          id?: string;
+          kind?: string;
+          profile_id?: string;
+          read_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "brand_notifications_application_id_fkey";
+            columns: ["application_id"];
+            isOneToOne: false;
+            referencedRelation: "applications";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "brand_notifications_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "brand_notifications_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaigns";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "brand_notifications_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       brands: {
         Row: {
+          about: string | null;
           agreed_to_pay: boolean;
           agreed_to_pay_at: string | null;
           category: string;
@@ -190,6 +468,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          about?: string | null;
           agreed_to_pay?: boolean;
           agreed_to_pay_at?: string | null;
           category: string;
@@ -204,6 +483,7 @@ export type Database = {
           website?: string | null;
         };
         Update: {
+          about?: string | null;
           agreed_to_pay?: boolean;
           agreed_to_pay_at?: string | null;
           category?: string;
@@ -223,6 +503,33 @@ export type Database = {
             columns: ["profile_id"];
             isOneToOne: true;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      campaign_daily_views: {
+        Row: {
+          campaign_id: string;
+          day: string;
+          views: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          campaign_id: string;
+          day: string;
+          views?: number;
+        };
+        Update: {
+          campaign_id?: string;
+          day?: string;
+          views?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campaign_daily_views_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaigns";
             referencedColumns: ["id"];
           },
         ];
@@ -1120,6 +1427,7 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string;
+          full_name: string | null;
           id: string;
           locale: string;
           role: Database["public"]["Enums"]["user_role"] | null;
@@ -1129,6 +1437,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          full_name?: string | null;
           id: string;
           locale?: string;
           role?: Database["public"]["Enums"]["user_role"] | null;
@@ -1137,6 +1446,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          full_name?: string | null;
           id?: string;
           locale?: string;
           role?: Database["public"]["Enums"]["user_role"] | null;
@@ -1330,7 +1640,24 @@ export type Database = {
       };
     };
     Functions: {
+      accept_brand_invite: { Args: { h: string }; Returns: string };
+      application_is_my_brands: { Args: { app: string }; Returns: boolean };
       brand_has_published_listing: { Args: { b: string }; Returns: boolean };
+      brand_invite_preview: {
+        Args: { h: string };
+        Returns: {
+          brand_name: string;
+          email: string;
+          logo_url: string;
+          role: string;
+          state: string;
+        }[];
+      };
+      brand_notify_members: {
+        Args: { b: string; c: string; d: Json; k: string };
+        Returns: undefined;
+      };
+      bump_campaign_view: { Args: { c: string; d: string }; Returns: undefined };
       claim_push_events: {
         Args: { max_rows?: number };
         Returns: {
@@ -1355,6 +1682,10 @@ export type Database = {
       creator_applied_to_my_brand: { Args: { cr: string }; Returns: boolean };
       handle_available: { Args: { h: string }; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_brand_member: {
+        Args: { b: string; min_role?: string };
+        Returns: boolean;
+      };
       my_role: {
         Args: Record<PropertyKey, never>;
         Returns: Database["public"]["Enums"]["user_role"];

@@ -1,0 +1,310 @@
+import "server-only";
+import type { ApplicationReviewInput, BrandApplicationStatus } from "@/schemas";
+import { track } from "@/server/analytics";
+import type { SessionUser } from "@/server/auth";
+import { createAdminClient, createUserClient } from "@/server/db/supabase";
+import { errors } from "@/server/http/errors";
+import { missing } from "@/server/db/missing";
+import { getMyBrand } from "./brands";
+import { bakuToday } from "./campaigns";
+import type { BrandPeriod } from "@/schemas";
+
+/**
+ * The brand dashboard's inbox and home (wiki decisions/brand-dashboard, phase 3).
+ * `application_reviews` holds the team's private status, note and "seen" mark per application; a missing
+ * row means new and not opened. `campaign_daily_views` holds listing views per Baku day.
+ */
+
+const CREATOR =
+  "id, handle, display_name, avatar_url, gender, birth_year, city, categories, skills, shoot_options, creator_socials(network, handle, followers, avg_views), creator_social_stats(network, handle, followers, avg_views, avg_likes, fetched_at)";
+
+type Review = { status: string; note: string | null; seen_at: string | null } | null;
+const reviewFields = (r: Review | Review[] | undefined) => {
+  const one = Array.isArray(r) ? (r[0] ?? null) : (r ?? null);
+  return {
+    brand_status: (one?.status ?? "new") as BrandApplicationStatus,
+    brand_note: one?.note ?? null,
+    brand_seen_at: one?.seen_at ?? null,
+  };
+};
+
+/**
+ * Every application to the brand's listings, newest first, with the creator, their contacts (the brand
+ * may reach its applicants: off-platform deal model) and the team's review. The dashboard filters, sorts
+ * and pages this list in the browser: a brand has tens of applications, not thousands.
+ */
+export async function listBrandApplications(user: SessionUser) {
+  const supabase = await createUserClient();
+  const brand = await getMyBrand(user);
+  const FIELDS =
+    `id, message, bid_amount, created_at, campaign:campaigns!inner(id, title, compensation_type, brand_id), creator:creators(${CREATOR})` as const;
+  const WITH_REVIEW = `${FIELDS}, review:application_reviews(status, note, seen_at)` as const;
+  const mine = <
+    Q extends {
+      eq: (c: string, v: string) => Q;
+      order: (c: string, o: { ascending: boolean }) => Q;
+      limit: (n: number) => Q;
+    },
+  >(
+    q: Q,
+  ) => q.eq("campaign.brand_id", brand.id).order("created_at", { ascending: false }).limit(1000);
+  const full = await mine(supabase.from("applications").select(WITH_REVIEW));
+  let rows: (Omit<NonNullable<typeof full.data>[number], "review"> & { review?: Review | Review[] })[];
+  if (missing(full.error)) {
+    // Before the migration lands every application simply reads as new.
+    const plain = await mine(supabase.from("applications").select(FIELDS));
+    if (plain.error) throw plain.error;
+    rows = plain.data;
+  } else {
+    if (full.error) throw full.error;
+    rows = full.data;
+  }
+
+  const creatorIds = [...new Set(rows.map((a) => a.creator?.id).filter((x): x is string => Boolean(x)))];
+  const { data: contacts } = creatorIds.length
+    ? await createAdminClient()
+        .from("creator_contacts")
+        .select("creator_id, instagram, phone")
+        .in("creator_id", creatorIds)
+    : { data: [] };
+  const byId = new Map((contacts ?? []).map((c) => [c.creator_id, c]));
+
+  return rows.map(({ review, campaign, ...a }) => ({
+    ...a,
+    campaign: { id: campaign.id, title: campaign.title, compensation_type: campaign.compensation_type },
+    contact: a.creator
+      ? {
+          instagram: byId.get(a.creator.id)?.instagram ?? null,
+          phone: byId.get(a.creator.id)?.phone ?? null,
+        }
+      : null,
+    ...reviewFields(review),
+  }));
+}
+
+/** The application, if it belongs to one of the brand's listings (RLS + the brand filter). */
+async function ownApplicationIds(user: SessionUser, ids: string[]) {
+  const supabase = await createUserClient();
+  const brand = await getMyBrand(user);
+  const { data, error } = await supabase
+    .from("applications")
+    .select("id, campaign:campaigns!inner(brand_id)")
+    .in("id", ids)
+    .eq("campaign.brand_id", brand.id);
+  if (error) throw error;
+  return data.map((a) => a.id);
+}
+
+/** Status and note. Changing either also marks the application as seen. The creator is never told. */
+export async function updateApplicationReview(user: SessionUser, id: string, input: ApplicationReviewInput) {
+  const [own] = await ownApplicationIds(user, [id]);
+  if (!own) throw errors.notFound("application");
+  const supabase = await createUserClient();
+  const { data: before } = await supabase
+    .from("application_reviews")
+    .select("status, seen_at")
+    .eq("application_id", id)
+    .maybeSingle();
+  const { data, error } = await supabase
+    .from("application_reviews")
+    .upsert({
+      application_id: id,
+      seen_at: before?.seen_at ?? new Date().toISOString(),
+      ...(input.brand_status !== undefined && { status: input.brand_status, status_by: user.id }),
+      ...(input.brand_note !== undefined && { note: input.brand_note }),
+    })
+    .select("status, note, seen_at")
+    .single();
+  if (error) throw error;
+  if (input.brand_status !== undefined && input.brand_status !== (before?.status ?? "new"))
+    await track(user.id, "application_status_changed", {
+      application_id: id,
+      from: before?.status ?? "new",
+      to: input.brand_status,
+    });
+  return { id, ...reviewFields(data) };
+}
+
+/** Opening an application marks it as seen (once, for the whole brand). */
+export async function markApplicationsSeen(user: SessionUser, ids: string[]) {
+  const own = await ownApplicationIds(user, ids);
+  if (own.length === 0) return { ids: [] };
+  const seen_at = new Date().toISOString();
+  const supabase = await createUserClient();
+  // Rows that exist were seen already (they are created by this call or by a status change).
+  const { data, error } = await supabase
+    .from("application_reviews")
+    .upsert(
+      own.map((application_id) => ({ application_id, seen_at })),
+      { onConflict: "application_id", ignoreDuplicates: true },
+    )
+    .select("application_id");
+  if (error) throw error;
+  if (data.length) await track(user.id, "applicants_viewed", { applicants: data.length, from: "inbox" });
+  return { ids: own, seen_at };
+}
+
+const DAY = 86_400_000;
+/** The last `n` Baku days as YYYY-MM-DD, oldest first, today last. */
+function lastDays(n: number) {
+  const now = Date.now();
+  return Array.from({ length: n }, (_, i) => bakuToday(new Date(now - (n - 1 - i) * DAY)));
+}
+
+/** Views per listing over the last 14 days, and applications nobody opened yet (for Elanlar). */
+export async function listingExtras(campaignIds: string[]) {
+  const views = new Map<string, number>();
+  const unseen = new Map<string, number>();
+  if (campaignIds.length === 0) return { views, unseen };
+  const supabase = await createUserClient();
+  const [v, a] = await Promise.all([
+    supabase
+      .from("campaign_daily_views")
+      .select("campaign_id, views")
+      .in("campaign_id", campaignIds)
+      .gte("day", lastDays(14)[0]!),
+    supabase
+      .from("applications")
+      .select("campaign_id, review:application_reviews(seen_at)")
+      .in("campaign_id", campaignIds),
+  ]);
+  if (v.error && !missing(v.error)) throw v.error;
+  for (const r of v.data ?? []) views.set(r.campaign_id, (views.get(r.campaign_id) ?? 0) + r.views);
+  if (a.error && !missing(a.error)) throw a.error;
+  for (const r of a.data ?? []) {
+    if (!reviewFields(r.review as Review | Review[]).brand_seen_at)
+      unseen.set(r.campaign_id, (unseen.get(r.campaign_id) ?? 0) + 1);
+  }
+  return { views, unseen };
+}
+
+/**
+ * Each period's dots: how many columns and how many days each covers (up to 15 columns fit the chart).
+ * `days`: the period's length; "all" counts everything and draws the last 12 thirty-day stretches.
+ */
+const PERIOD_SHAPE: Record<BrandPeriod, { count: number; size: number; days: number | null }> = {
+  "7d": { count: 7, size: 1, days: 7 },
+  "30d": { count: 15, size: 2, days: 30 },
+  "90d": { count: 13, size: 7, days: 91 },
+  all: { count: 12, size: 30, days: null },
+};
+
+/**
+ * The home page in one read: four numbers with their series, what needs attention, and the live
+ * listings against the creators they need. The newest applications come from the inbox list.
+ */
+export async function getBrandOverview(user: SessionUser, period: BrandPeriod = "all") {
+  const supabase = await createUserClient();
+  const brand = await getMyBrand(user);
+  const today = bakuToday(new Date());
+
+  const campaigns = await supabase
+    .from("campaigns")
+    .select("id, title, status, deadline, creators_needed, published_at, archived_at, applications(count)")
+    .eq("brand_id", brand.id);
+  if (campaigns.error) throw campaigns.error;
+  const listings = campaigns.data.map((c) => ({ ...c, applications: c.applications[0]?.count ?? 0 }));
+  const ids = listings.map((c) => c.id);
+
+  const [apps, views] = await Promise.all([
+    ids.length
+      ? supabase
+          .from("applications")
+          .select("created_at, review:application_reviews(seen_at)")
+          .in("campaign_id", ids)
+      : { data: [], error: null },
+    ids.length
+      ? supabase.from("campaign_daily_views").select("day, views").in("campaign_id", ids)
+      : { data: [], error: null },
+  ]);
+  let applications: { created_at: string; review?: unknown }[] = apps.data ?? [];
+  if (missing(apps.error)) {
+    const plain = await supabase.from("applications").select("created_at").in("campaign_id", ids);
+    if (plain.error) throw plain.error;
+    applications = plain.data;
+  } else if (apps.error) throw apps.error;
+  if (views.error && !missing(views.error)) throw views.error;
+
+  // Applications and views are counted inside the period; open listings and the dots' columns follow
+  // it too. Every column ends on a Baku day, the last one today.
+  const now = Date.now();
+  const shape = PERIOD_SHAPE[period];
+  const dayBack = (n: number) => bakuToday(new Date(now - n * DAY));
+  const from = shape.days ? dayBack(shape.days - 1) : null;
+  const inPeriod = (d: string) => !from || d >= from;
+  const buckets = Array.from({ length: shape.count }, (_, i) => {
+    const back = (shape.count - 1 - i) * shape.size;
+    return { start: dayBack(back + shape.size - 1), end: dayBack(back) };
+  });
+  const series = <T>(rows: T[], day: (r: T) => string, amount: (r: T) => number = () => 1) =>
+    buckets.map((b) =>
+      rows.reduce((sum, r) => {
+        const d = day(r);
+        return d >= b.start && d <= b.end ? sum + amount(r) : sum;
+      }, 0),
+    );
+  const viewRows = views.data ?? [];
+  const viewsIn = viewRows.filter((v) => inPeriod(v.day));
+
+  const live = listings.filter((c) => c.status === "published" && !c.archived_at);
+  const open = live.filter((c) => !c.deadline || c.deadline >= today);
+  const inDays = (d: string | null, n: number) =>
+    !!d && d >= today && d <= bakuToday(new Date(now + n * DAY));
+  const active = listings.filter((c) => !c.archived_at);
+  // Listings open at some point in each column (live now, published by its end, deadline not before its start).
+  const openSeries = buckets.map(
+    (b) =>
+      live.filter(
+        (c) =>
+          !!c.published_at &&
+          bakuToday(new Date(c.published_at)) <= b.end &&
+          (!c.deadline || c.deadline >= b.start),
+      ).length,
+  );
+  const appDay = (a: { created_at: string }) => bakuToday(new Date(a.created_at));
+  const appsIn = applications.filter((a) => inPeriod(appDay(a)));
+  const unseenIn = appsIn.filter((a) => !reviewFields(a.review as Review | Review[]).brand_seen_at);
+
+  return {
+    stats: {
+      open_listings: { total: open.length, series: openSeries },
+      applications: { total: appsIn.length, series: series(appsIn, appDay) },
+      new_applications: { total: unseenIn.length, series: series(unseenIn, appDay) },
+      views: {
+        total: viewsIn.reduce((sum, v) => sum + v.views, 0),
+        series: series(
+          viewsIn,
+          (v) => v.day,
+          (v) => v.views,
+        ),
+      },
+    },
+    // Counts only: the page writes the sentence and knows where each row leads. Zero rows are hidden.
+    attention: {
+      ending_soon: open.filter((c) => inDays(c.deadline, 3)).length,
+      rejected: active.filter((c) => c.status === "rejected").length,
+      in_review: active.filter((c) => c.status === "pending_review").length,
+      no_applications: open.filter(
+        (c) => c.applications === 0 && !!c.published_at && now - new Date(c.published_at).getTime() > 7 * DAY,
+      ).length,
+      drafts: active.filter((c) => c.status === "draft").length,
+      brand: brand.review_status === "approved" ? null : brand.review_status,
+      first_listing: listings.length === 0,
+    },
+    open_listings: open
+      .map((c) => ({
+        id: c.id,
+        title: c.title,
+        applications: c.applications,
+        creators_needed: c.creators_needed,
+        deadline: c.deadline,
+      }))
+      .sort((a, b) => (a.deadline ?? "9").localeCompare(b.deadline ?? "9")),
+  };
+}
+
+/** One view of a public listing page, on today's Baku day. Never breaks the page. */
+export async function countCampaignView(campaignId: string) {
+  const { error } = await createAdminClient().rpc("bump_campaign_view", { c: campaignId, d: bakuToday() });
+  if (error && !missing(error)) console.error("listing view:", error.message);
+}

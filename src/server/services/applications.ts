@@ -1,4 +1,5 @@
 import "server-only";
+import { after } from "next/server";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
@@ -6,6 +7,7 @@ import { APPLICATION_NOTE_MIN as NOTE_MIN, type ApplicationInput } from "@/schem
 import { creatorCompleteness } from "@/lib/creator-completeness";
 import { isEnabledNetwork } from "@/schemas/taxonomy";
 import { errors } from "@/server/http/errors";
+import { notifyNewApplication } from "./brand-notifications";
 import { bakuToday, creatorFollowers, getOwnCampaign, isBelowMin } from "./campaigns";
 import { getMyCreator } from "./creators";
 
@@ -81,6 +83,10 @@ export async function apply(
       compensation_type: campaign.compensation_type,
       ...(isBid && { bid_amount }),
     });
+    // The brand's team sees it in "Bildirişlər" and gets an e-mail (at most one per listing per day),
+    // after the response is sent.
+    const created = data.id;
+    after(() => notifyNewApplication(campaignId, created, creator.id));
   }
 
   // Contacts are private (RLS); read with service role only after the application exists.

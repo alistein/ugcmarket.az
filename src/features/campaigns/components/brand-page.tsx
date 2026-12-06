@@ -63,10 +63,14 @@ export function BrandPageView() {
                 {category && <p className="mt-1 text-muted-foreground">{category}</p>}
               </div>
             </div>
+            {brand.about && (
+              <p className="mt-5 max-w-2xl text-pretty [overflow-wrap:anywhere] whitespace-pre-line text-foreground/80">
+                {brand.about}
+              </p>
+            )}
 
             <h2 className="mt-10 text-xl font-semibold tracking-[-0.02em]">
-              {t("listings")}{" "}
-              <span className="text-muted-foreground tabular-nums">{listings.length}</span>
+              {t("listings")} <span className="text-muted-foreground tabular-nums">{listings.length}</span>
             </h2>
             {listings.length > 0 ? (
               <ListingGrid items={listings} />

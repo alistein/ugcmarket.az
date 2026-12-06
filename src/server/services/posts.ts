@@ -1,10 +1,12 @@
 import "server-only";
+import { after } from "next/server";
 import type { z } from "zod";
 import type { PostSubmissionInput } from "@/schemas";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
+import { notifyPostSubmitted } from "./brand-notifications";
 
 /** Creator submits the published post link + stats (self-reported). */
 export async function submitPost(user: SessionUser, input: z.infer<typeof PostSubmissionInput>) {
@@ -18,6 +20,8 @@ export async function submitPost(user: SessionUser, input: z.infer<typeof PostSu
   if (error?.code === "42501") throw errors.forbidden();
   if (error) throw error;
   await track(user.id, "post_submitted", { application_id: input.application_id, views: input.views });
+  // The brand's team: in "Bildirişlər" and by e-mail (at most one per listing per day).
+  after(() => notifyPostSubmitted(input.application_id));
   return data;
 }
 

@@ -14,7 +14,9 @@
     "loadFailed": "Couldn’t load. Refresh the page",
     "back": "Back",
     "showMore": "Show more",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "saving": "Saving",
+    "saved": "Saved"
   },
   "pages": {
     "landing": "Home",
@@ -49,7 +51,10 @@
       "creator": "Creator not found",
       "brand": "Brand not found",
       "campaign": "Listing not found",
-      "post": "Post not found"
+      "post": "Post not found",
+      "application": "Application not found",
+      "invite": "Invite not found",
+      "member": "Member not found"
     },
     "creator_exists": "You already have a profile",
     "portfolio_duplicate": "That link is already in your portfolio",
@@ -70,7 +75,18 @@
     "portfolio_share_unresolved": "We couldn't open the Reel from this share link. Open it in your browser, copy the address from the address bar and paste it here",
     "campaign_ended": "This listing has ended. It no longer takes applications",
     "profile_incomplete": "Your profile needs to be complete to apply",
-    "brand_profile_required": "Create your brand profile first to see contact details"
+    "brand_profile_required": "Create your brand profile first to see contact details",
+    "contacts_applicants_only": "Contact details are available only for creators who applied to your listing",
+    "team_already_member": "This person is already on the team",
+    "team_full": "A team can have up to 10 people",
+    "team_last_owner": "The team needs at least one admin. Make another member an admin first",
+    "team_owner_delete": "Before deleting your account, make another member an admin or remove the members",
+    "invite_closed": "This invite is already closed",
+    "invite_not_found": "This invite link is not valid",
+    "invite_expired": "This invite has expired or was cancelled. Ask for a new one",
+    "invite_wrong_email": "The invite was sent to another email address. Log in with that address",
+    "invite_other_role": "This is a creator account. To join the team, sign up with another email",
+    "invite_has_brand": "This account already belongs to a brand. One account can be in one brand only"
   },
   "validation": {
     "handle": "Lowercase letters, numbers, dots and underscores only (3–30 characters)",
@@ -929,7 +945,13 @@
       "contactsHint": "Only creators who apply to your listing see these",
       "instagram": "Instagram",
       "phone": "Phone",
-      "email": "Email"
+      "email": "Email",
+      "about": "About the brand",
+      "aboutPh": "Introduce your brand in a few sentences",
+      "personTitle": "You",
+      "personSubtitle": "Your team will see you by this name",
+      "fullName": "Your full name",
+      "fullNamePh": "For example, Aysel Mammadova"
     }
   },
   "campaign": {
@@ -1288,6 +1310,260 @@
     "footer": {
       "listings": "Listings",
       "blog": "Blog"
+    }
+  },
+  "dashboard": {
+    "common": {
+      "all": "All",
+      "clear": "Clear",
+      "search": "Search",
+      "close": "Close",
+      "closeSheet": "Close panel",
+      "cancel": "Cancel",
+      "loadMore": "Load more",
+      "loading": "Loading",
+      "noResults": "Nothing found",
+      "filters": "Filters",
+      "previous": "Previous",
+      "next": "Next",
+      "range": "{from}–{to} / {total}",
+      "pages": "Pages",
+      "selection": "Selection",
+      "selected": "{n} selected",
+      "selectAll": "Select all",
+      "selectRow": "Select row",
+      "back": "Back",
+      "done": "Done",
+      "filtersCount": "Filters · {n}",
+      "sort": "Sort",
+      "sortAsc": "ascending",
+      "sortDesc": "descending",
+      "moreActions": "More actions",
+      "typeToConfirm": "Type {value} to confirm",
+      "language": "Language",
+      "loadFailed": "Couldn’t load the data. Refresh the page"
+    },
+    "nav": {
+      "home": "Home",
+      "profile": "Brand profile",
+      "board": "Listing board",
+      "sections": "Sections",
+      "other": "Other",
+      "sidebar": "Sidebar",
+      "toggleSidebar": "Collapse or expand the sidebar",
+      "signOut": "Sign out",
+      "more": "More",
+      "tabs": "Main sections",
+      "listings": "Listings",
+      "settings": "Settings",
+      "applications": "Applications",
+      "newApplications": "{count, plural, one {# new application} other {# new applications}}",
+      "team": "Team",
+      "notifications": "Notifications",
+      "unreadNotifications": "{count, plural, one {# unread notification} other {# unread notifications}}"
+    },
+    "listings": {
+      "new": "New listing",
+      "searchLabel": "Search by listing title",
+      "archived": "Archived",
+      "ended": "Ended",
+      "lastDay": "Last day",
+      "daysLeft": "{n, plural, one {# day} other {# days}}",
+      "filter": {
+        "status": "Status",
+        "pay": "Payment",
+        "category": "Direction"
+      },
+      "col": {
+        "listing": "Listing",
+        "status": "Status",
+        "pay": "Payment",
+        "applications": "Applications",
+        "deadline": "Deadline",
+        "created": "Created",
+        "views": "Views, 14 days"
+      },
+      "tab": {
+        "overview": "Overview",
+        "applications": "Applications"
+      },
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "openPublic": "Open the listing page",
+      "formats": "Content formats",
+      "payDetails": "Payment details",
+      "usageRights": "Content usage rights",
+      "dates": "Dates",
+      "published": "Published",
+      "archivedAt": "Archived",
+      "noApplications": "No applications yet",
+      "allApplications": "All applications ({n})",
+      "newCount": "{n} new",
+      "newApplications": "New applications"
+    },
+    "profile": {
+      "brand": "Brand",
+      "approved": "Approved",
+      "contacts": "Contacts",
+      "contactsInfo": "Creators see only your Instagram. Your phone and email are not shown to them",
+      "publicPage": "Public page",
+      "copy": "Copy",
+      "open": "Open",
+      "deleteBrand": "Delete brand",
+      "deleteBrandConfirm": "Delete the brand for good?",
+      "deleteBrandWhat": "The brand, every listing, the applications you received and the team will be deleted. Members keep their accounts. This can’t be undone"
+    },
+    "settings": {
+      "account": "Account",
+      "email": "Email",
+      "deleteTitle": "Delete account",
+      "deleteAction": "Delete account",
+      "deleteConfirm": "Delete the account for good?",
+      "deleteWhat": "Your account will be deleted. No one else is on the team, so the brand, every listing and the applications you received go too. This can’t be undone",
+      "team": "Team",
+      "deleteWhatMember": "Your account will be deleted. The brand and its listings stay with the team",
+      "notifications": "Email notifications",
+      "notifyNewApplication": "New application",
+      "notifyDeadlineSoon": "A listing ends in 3 days",
+      "name": "Name",
+      "namePh": "Your full name",
+      "notifyAll": "All",
+      "notifyPostSubmitted": "A creator sent their video link",
+      "notifyTeamJoined": "Someone joined the team",
+      "notifyOncePerDay": "At most one email a day per listing",
+      "notifyGroupApplications": "Applications",
+      "notifyGroupListings": "Listings",
+      "notifyGroupTeam": "Team"
+    },
+    "applications": {
+      "col": {
+        "creator": "Creator",
+        "listing": "Listing",
+        "followers": "Followers",
+        "avgViews": "Avg. views",
+        "city": "City",
+        "bid": "Bid",
+        "status": "Status",
+        "date": "Date"
+      },
+      "status": {
+        "new": "New",
+        "shortlisted": "Shortlisted",
+        "contacted": "Contacted",
+        "declined": "Declined"
+      },
+      "unseen": "Not opened yet",
+      "searchLabel": "Search by creator name or handle",
+      "action": {
+        "decline": "Decline",
+        "shortlist": "Shortlist",
+        "contacted": "Mark contacted",
+        "backToNew": "Move back to New"
+      },
+      "engagement": "ER",
+      "message": "Creator's message",
+      "noContacts": "No contact details",
+      "categories": "Content areas",
+      "shoot": "Shoot options",
+      "viewProfile": "View profile",
+      "note": "Team note",
+      "noteSaved": "Note saved",
+      "copied": "Copied"
+    },
+    "home": {
+      "stats": "Key numbers",
+      "stat": {
+        "open": "Open listings",
+        "new": "New applications",
+        "views": "Views"
+      },
+      "attention": {
+        "title": "Needs attention",
+        "first": "Create your first listing",
+        "create": "Create",
+        "view": "View",
+        "fix": "Fix",
+        "finish": "Finish",
+        "ending": "{n, plural, one {listing ends} other {listings end}} within 3 days",
+        "rejected": "{n, plural, one {listing was} other {listings were}} rejected",
+        "review": "{n, plural, one {listing is} other {listings are}} in review",
+        "quiet": "{n, plural, one {listing has} other {listings have}} had no applications for over 7 days",
+        "drafts": "{n, plural, one {draft is} other {drafts are}} not published",
+        "brandRejected": "Brand profile was rejected",
+        "brandReview": "Brand profile is in review"
+      },
+      "recent": "Latest applications",
+      "open": "Open listings",
+      "period": "Period",
+      "periods": {
+        "7d": "7 days",
+        "30d": "30 days",
+        "90d": "90 days",
+        "all": "All time"
+      }
+    },
+    "team": {
+      "col": {
+        "member": "Member",
+        "role": "Role",
+        "joined": "Joined",
+        "lastSeen": "Last sign-in"
+      },
+      "role": {
+        "owner": "Admin",
+        "member": "Marketer"
+      },
+      "you": "you",
+      "invited": "Invite sent",
+      "until": "until {date}",
+      "invite": "Invite",
+      "inviteTitle": "Invite to the team",
+      "email": "Email",
+      "can": {
+        "owner": "Manages listings, applications, the brand profile and the team",
+        "member": "Manages listings and applications"
+      },
+      "send": "Send",
+      "inviteSent": "Invite sent to {email}",
+      "resend": "Send again",
+      "cancelInvite": "Cancel invite",
+      "remove": "Remove from team",
+      "leave": "Leave team",
+      "removeConfirm": "Remove {email} from the team?",
+      "leaveConfirm": "Leave the team?",
+      "sentAt": "Sent",
+      "validUntil": "Valid until"
+    },
+    "invite": {
+      "title": "{brand} invites you to their team",
+      "for": "Invite for {email}",
+      "join": "Join the team",
+      "signUp": "Sign up",
+      "signIn": "Log in",
+      "notFound": "This invite link is not valid",
+      "expired": "This invite has expired",
+      "revoked": "This invite was cancelled",
+      "accepted": "This invite was already accepted",
+      "home": "Go to the home page",
+      "name": "Your full name",
+      "namePh": "For example, Aysel Mammadova"
+    },
+    "notifications": {
+      "markAll": "Mark all as read",
+      "empty": "No notifications yet",
+      "unread": "Unread",
+      "someCreator": "A creator",
+      "someMember": "A new member",
+      "kind": {
+        "new_application": "<b>{name}</b> applied to “{title}”",
+        "post_submitted": "<b>{name}</b> sent the link to their video for “{title}”",
+        "team_joined": "<b>{name}</b> joined the team",
+        "deadline_soon": "“{title}” ends in 3 days",
+        "listing_approved": "“{title}” was approved and is on the board",
+        "listing_rejected": "“{title}” was sent back. The reason is on the listing",
+        "brand_approved": "Your brand profile was approved",
+        "brand_rejected": "Your brand profile was sent back. The reason is on the profile"
+      }
     }
   }
 }

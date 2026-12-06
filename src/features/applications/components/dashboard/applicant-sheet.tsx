@@ -1,0 +1,305 @@
+"use client";
+
+import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
+import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
+import { CopyIcon } from "@solar-icons/react/linear/copy";
+import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
+import { LinkIcon } from "@solar-icons/react/linear/link";
+import { PhoneIcon } from "@solar-icons/react/linear/phone";
+import { SquareArrowRightUpIcon } from "@solar-icons/react/linear/square-arrow-right-up";
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { toast } from "sonner";
+import { Avatar } from "@/components/dashboard/avatar";
+import {
+  DetailSheet,
+  type SheetMenuAction,
+  SheetSection,
+  SheetStat,
+} from "@/components/dashboard/detail-sheet";
+import { formatDate, formatMoney, formatNumber, formatPercent } from "@/components/dashboard/format";
+import { useT } from "@/components/dashboard/i18n";
+import { ContactLine, IconLine, SheetBody } from "@/components/dashboard/sheet-parts";
+import { StatusPill } from "@/components/dashboard/status-pill";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Link } from "@/i18n/navigation";
+import { ApiClientError } from "@/lib/api-client";
+import { useIsPhone } from "@/lib/use-is-phone";
+import { BRAND_NOTE_MAX, type BrandApplicationStatus } from "@/schemas";
+import { type BrandApplication, useUpdateApplicationReview } from "../../hooks";
+import { applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
+
+/**
+ * One application in the inbox: who applied, their numbers and contacts, and the team's own status and
+ * note. Nothing here reaches the creator: the status is the brand's bookkeeping (D3).
+ */
+export function ApplicantSheet({
+  id,
+  application: a,
+  loading,
+  position,
+  onStep,
+  onClose,
+}: {
+  id: string | undefined;
+  /** The row from the inbox list; undefined while it loads or when the id is not the brand's. */
+  application: BrandApplication | undefined;
+  loading: boolean;
+  /** Where the open row stands in the filtered list (phones: previous / next). */
+  position?: { index: number; total: number };
+  onStep: (delta: 1 | -1) => void;
+  onClose: () => void;
+}) {
+  const { t } = useT();
+  const te = useTranslations();
+  const tm = useTranslations("campaign.mine");
+  const tt = useTranslations("taxonomy");
+  const phone = useIsPhone();
+  const review = useUpdateApplicationReview();
+  const c = a?.creator;
+  const numbers = a ? applicantNumbers(a) : null;
+
+  const onError = (e: unknown) => {
+    const key = e instanceof ApiClientError ? e.message : "errors.unknown";
+    toast.error(te.has(key as never) ? te(key as never) : te("errors.unknown"));
+  };
+  const setStatus = (brand_status: BrandApplicationStatus) =>
+    a && review.mutate({ id: a.id, brand_status }, { onError });
+  const label = (group: "categories" | "cities" | "shootOptions", v: string) =>
+    tt.has(`${group}.${v}` as never) ? tt(`${group}.${v}` as never) : v;
+
+  const moreActions: SheetMenuAction[] =
+    a && a.brand_status !== "new"
+      ? [{ label: t("applications.action.backToNew"), onClick: () => setStatus("new") }]
+      : [];
+
+  const stepButton =
+    "inline-flex size-11 touch-manipulation items-center justify-center rounded-full text-foreground select-none active:bg-muted disabled:opacity-40";
+
+  return (
+    <DetailSheet
+      open={!!id}
+      onClose={onClose}
+      loading={loading}
+      title={a ? <span className="content-in">{c?.display_name || "–"}</span> : loading ? null : "–"}
+      meta={
+        a && (
+          <>
+            <span className="inline-flex min-w-0 content-in items-center gap-2">
+              <Avatar name={c?.display_name || "?"} src={c?.avatar_url} />
+              <span className="min-w-0 truncate text-muted-foreground">
+                {[c?.handle && `@${c.handle}`, c?.city && label("cities", c.city)]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </span>
+            <StatusPill tone={BRAND_STATUS_TONE[a.brand_status]} className="content-in">
+              {t(`applications.status.${a.brand_status}`)}
+            </StatusPill>
+          </>
+        )
+      }
+      headerEnd={
+        phone && position ? (
+          <>
+            <button
+              type="button"
+              aria-label={t("common.previous")}
+              disabled={position.index === 0}
+              onClick={() => onStep(-1)}
+              className={stepButton}
+            >
+              <AltArrowLeftIcon className="size-5" />
+            </button>
+            <span className="text-[13px] text-muted-foreground tabular-nums">
+              {position.index + 1} / {position.total}
+            </span>
+            <button
+              type="button"
+              aria-label={t("common.next")}
+              disabled={position.index >= position.total - 1}
+              onClick={() => onStep(1)}
+              className={stepButton}
+            >
+              <AltArrowRightIcon className="size-5" />
+            </button>
+          </>
+        ) : undefined
+      }
+      moreActions={moreActions}
+      actions={
+        a && a.brand_status !== "declined" ? (
+          <>
+            <Button
+              variant="outline"
+              size="dash"
+              disabled={review.isPending}
+              onClick={() => setStatus("declined")}
+            >
+              {t("applications.action.decline")}
+            </Button>
+            {a.brand_status === "new" && (
+              <Button size="dash" disabled={review.isPending} onClick={() => setStatus("shortlisted")}>
+                {t("applications.action.shortlist")}
+              </Button>
+            )}
+            {a.brand_status === "shortlisted" && (
+              <Button size="dash" disabled={review.isPending} onClick={() => setStatus("contacted")}>
+                {t("applications.action.contacted")}
+              </Button>
+            )}
+          </>
+        ) : undefined
+      }
+    >
+      {a && numbers && (
+        // Keyed by the application: moving to another row starts the body (and the note field) afresh.
+        <SheetBody key={a.id}>
+          <div className="grid grid-cols-3 gap-3 max-md:gap-2 max-md:[&>div>span:first-child]:text-2xl">
+            <SheetStat value={formatNumber(numbers.followers)} label={t("applications.col.followers")} />
+            <SheetStat value={formatNumber(numbers.avg_views)} label={t("applications.col.avgViews")} />
+            <SheetStat
+              value={numbers.engagement === null ? "–" : formatPercent(numbers.engagement, 1)}
+              label={t("applications.engagement")}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            <IconLine icon={<DocumentTextIcon />}>
+              <Link href={`/brand/campaigns?open=${a.campaign.id}`} className="font-medium hover:underline">
+                {a.campaign.title ?? tm("untitled")}
+              </Link>
+              <span className="text-muted-foreground"> · {formatDate(a.created_at)}</span>
+            </IconLine>
+            {a.bid_amount !== null && (
+              <p className="m-0">
+                <span className="font-medium">{t("applications.col.bid")}:</span>{" "}
+                <span className="tabular-nums">{formatMoney(a.bid_amount)}</span>
+              </p>
+            )}
+          </div>
+
+          {a.message?.trim() && (
+            <SheetSection title={t("applications.message")}>
+              <p className="m-0 leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">{a.message}</p>
+            </SheetSection>
+          )}
+
+          {/* ph-no-capture: contacts never go into session replays. */}
+          <SheetSection title={t("profile.contacts")} className="ph-no-capture gap-1.5">
+            {a.contact?.instagram && (
+              <Copyable value={`@${a.contact.instagram}`}>
+                <ContactLine
+                  icon={<LinkIcon />}
+                  external
+                  href={`https://www.instagram.com/${a.contact.instagram}/`}
+                >
+                  @{a.contact.instagram}
+                </ContactLine>
+              </Copyable>
+            )}
+            {a.contact?.phone && (
+              <Copyable value={a.contact.phone}>
+                <ContactLine icon={<PhoneIcon />} href={`tel:${a.contact.phone.replace(/[^\d+]/g, "")}`}>
+                  <span className="tabular-nums">{a.contact.phone}</span>
+                </ContactLine>
+              </Copyable>
+            )}
+            {!a.contact?.instagram && !a.contact?.phone && (
+              <p className="m-0 text-muted-foreground">{t("applications.noContacts")}</p>
+            )}
+          </SheetSection>
+
+          {!!c?.categories.length && (
+            <Chips
+              title={t("applications.categories")}
+              items={c.categories.map((v) => label("categories", v))}
+            />
+          )}
+          {!!c?.shoot_options.length && (
+            <Chips
+              title={t("applications.shoot")}
+              items={c.shoot_options.map((v) => label("shootOptions", v))}
+            />
+          )}
+
+          {c?.handle && (
+            <Link
+              href={`/creator/${c.handle}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 self-start font-medium hover:underline max-md:min-h-11"
+            >
+              <SquareArrowRightUpIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+              {t("applications.viewProfile")}
+            </Link>
+          )}
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="applicant-note">{t("applications.note")}</Label>
+            <Textarea
+              id="applicant-note"
+              rows={3}
+              maxLength={BRAND_NOTE_MAX}
+              defaultValue={a.brand_note ?? ""}
+              onBlur={(e) => {
+                const next = e.target.value.trim();
+                if (next === (a.brand_note ?? "")) return;
+                review.mutate(
+                  { id: a.id, brand_note: next },
+                  { onSuccess: () => toast.success(t("applications.noteSaved")), onError },
+                );
+              }}
+            />
+          </div>
+        </SheetBody>
+      )}
+    </DetailSheet>
+  );
+}
+
+/** A contact line with a copy button on its right. */
+function Copyable({ value, children }: { value: string; children: ReactNode }) {
+  const { t } = useT();
+  const te = useTranslations("errors");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(t("applications.copied"));
+    } catch {
+      toast.error(te("unknown"));
+    }
+  };
+  return (
+    <div className="flex items-center justify-between gap-2">
+      {children}
+      <button
+        type="button"
+        aria-label={t("profile.copy")}
+        title={t("profile.copy")}
+        onClick={copy}
+        className="relative z-10 inline-flex size-8 shrink-0 press items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground max-md:size-11"
+      >
+        <CopyIcon className="size-4" />
+      </button>
+    </div>
+  );
+}
+
+function Chips({ title, items }: { title: string; items: string[] }) {
+  return (
+    <SheetSection title={title}>
+      <div className="flex flex-wrap gap-1.5">
+        {items.map((v) => (
+          <span
+            key={v}
+            className="inline-flex h-6 items-center rounded-full bg-secondary px-2.5 text-xs font-medium whitespace-nowrap text-secondary-foreground"
+          >
+            {v}
+          </span>
+        ))}
+      </div>
+    </SheetSection>
+  );
+}

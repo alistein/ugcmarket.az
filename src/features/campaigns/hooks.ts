@@ -76,6 +76,14 @@ export type MyCampaign = {
   /** Start of the description (cut on the server). */
   description: string | null;
   status: CampaignStatusValue;
+  /** Content direction (taxonomy key); null on a half-filled draft. */
+  category: string | null;
+  /** Rejected only: what the admin wrote when sending it back. */
+  review_reason: string | null;
+  /** Public page views over the last 14 days (the owner's own views are not counted). */
+  views_14d: number;
+  /** Applications nobody on the brand's side has opened yet. */
+  new_applications: number;
   /** What the listing asks for: [{ format: "reels", count: 3 }, …]. */
   deliverables: Deliverable[];
   compensation_type: string;
@@ -149,7 +157,10 @@ export function useArchiveCampaign() {
 }
 
 /** Every column of an own listing (owner view, any status). */
-export type OwnCampaign = Omit<MyCampaign, "applications" | "recent_applicants"> & {
+export type OwnCampaign = Omit<
+  MyCampaign,
+  "applications" | "recent_applicants" | "review_reason" | "views_14d" | "new_applications"
+> & {
   brand_id: string;
   description: string | null;
   category: string | null;
@@ -257,7 +268,14 @@ export type CampaignDetail = Omit<CampaignCard, "brand" | "applied" | "mine" | "
 };
 
 export type BrandPage = {
-  brand: { id: string; slug: string; name: string; logo_url: string | null; category: string };
+  brand: {
+    id: string;
+    slug: string;
+    name: string;
+    logo_url: string | null;
+    category: string;
+    about: string | null;
+  };
   listings: CampaignCard[];
 };
 

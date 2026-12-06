@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { blankToNull } from "./common";
 import { Phone, SocialUsername } from "./creator";
+import { PersonName } from "./person";
 import { BrandCategory } from "./taxonomy";
 
 /** "nur.az" or "https://nur.az" → "https://nur.az". */
@@ -32,10 +33,21 @@ export const BrandProfileInput = z.object({
   logo_url: z.url().nullable(),
   category: BrandCategory,
   website: Website,
+  /** Public, optional: a few lines about the brand on /brands/<slug>. */
+  about: z.preprocess(blankToNull, z.string().trim().max(300, "validation.tooLong").nullable()),
   contact_instagram: Required(SocialUsername),
   contact_phone: Required(Phone),
   contact_email: Required(z.email("validation.email").toLowerCase().max(254, "validation.tooLong")),
 });
 export type BrandProfileInput = z.infer<typeof BrandProfileInput>;
+/** POST /api/brands: the brand, plus the name of the person creating it (saved on their profile). */
+export const BrandCreateInput = BrandProfileInput.extend({ full_name: PersonName.optional() });
+export type BrandCreateInput = z.infer<typeof BrandCreateInput>;
 /** Form values before parsing (plain strings; "" for empty fields). */
 export type BrandProfileFormValues = z.input<typeof BrandProfileInput>;
+
+/** The brand home's period switch (dashboard Əsas). "all" is the default and stays out of the URL. */
+export const BRAND_PERIODS = ["7d", "30d", "90d", "all"] as const;
+export const BrandPeriod = z.enum(BRAND_PERIODS);
+export type BrandPeriod = z.infer<typeof BrandPeriod>;
+export const BrandOverviewQuery = z.object({ period: BrandPeriod.catch("all") });
