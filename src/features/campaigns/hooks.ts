@@ -97,16 +97,20 @@ export type MyCampaign = {
   compensation_details: string | null;
   gift_type?: GiftType | null;
   city: string | null;
+  /** How many creators the brand will pick (anyone may apply; this is not a cap). */
+  creators_needed?: number;
   applications: { count: number }[];
   /** Newest three applicants (for the avatar stack). */
   recent_applicants: { creator: { display_name: string; avatar_url: string | null } | null }[];
 };
 
-export function useMyCampaigns(enabled = true) {
+/** `poll`: the dashboard home follows its listings live (every minute). */
+export function useMyCampaigns(enabled = true, poll = false) {
   return useQuery({
     queryKey: campaignKeys.mine,
     queryFn: () => api<MyCampaign[]>("/campaigns/mine"),
     enabled,
+    refetchInterval: poll ? 60_000 : false,
   });
 }
 

@@ -960,15 +960,18 @@
       "steps": {
         "what": {
           "title": "Nə lazımdır?",
-          "subtitle": "Elanı təsvir edin: nə çəkilməlidir və hansı qaydalarla"
+          "subtitle": "Elanı təsvir edin: nə çəkilməlidir və hansı qaydalarla",
+          "short": "Tapşırıq"
         },
         "who": {
           "title": "Kim lazımdır?",
-          "subtitle": "Neçə kreator və hansı auditoriya ilə"
+          "subtitle": "Neçə kreator və hansı auditoriya ilə",
+          "short": "Kreatorlar"
         },
         "pay": {
           "title": "Ödəniş və müddət",
-          "subtitle": "Nə təklif edirsiniz və kontent nə vaxta hazır olmalıdır?"
+          "subtitle": "Nə təklif edirsiniz və kontent nə vaxta hazır olmalıdır?",
+          "short": "Ödəniş"
         }
       },
       "title": "Elanın adı",
@@ -1013,13 +1016,21 @@
       "needsBrandBody": "Kreatorlar elanı brendinizin adı və loqosu ilə görür. Bu, təxminən 2 dəqiqə çəkir",
       "needsBrandCta": "Profili yarat",
       "formatHint": "Bir neçə format seçə bilərsiniz",
-      "countsLabel": "Hər formatdan neçə paylaşım lazımdır?",
+      "countsLabel": "Paylaşım sayı",
       "extra": "Əlavə olaraq",
       "extraPh": "Məsələn, iki nəfərlik səhər yeməyi",
       "networkNote": "Hələlik yalnız Instagram. TikTok və YouTube tezliklə əlavə olunacaq",
       "gift": "Əlavə hədiyyə",
       "giftBarter": "Hədiyyə növü",
-      "giftDetails": "Nə veriləcək"
+      "giftDetails": "Nə veriləcək",
+      "groups": {
+        "basics": "Əsas məlumat",
+        "brief": "Tapşırıq",
+        "format": "Format",
+        "creators": "Kreatorlar",
+        "pay": "Ödəniş",
+        "deadline": "Müddət"
+      }
     },
     "card": {
       "noTitle": "Elanın adı",
@@ -1492,14 +1503,35 @@
         "brandRejected": "Brend profili rədd edilib",
         "brandReview": "Brend profili yoxlanılır"
       },
-      "recent": "Son müraciətlər",
-      "open": "Açıq elanlar",
       "period": "Dövr",
       "periods": {
         "7d": "7 gün",
         "30d": "30 gün",
         "90d": "90 gün",
         "all": "Hamısı"
+      },
+      "latest": "Son elanlar",
+      "live": "Canlı",
+      "waiting": "Gözləyənlər",
+      "waitingNone": "Hazırda sizi gözləyən yoxdur",
+      "col": {
+        "name": "Ad",
+        "type": "Növ",
+        "age": "Gözləyir",
+        "open": "Açın"
+      },
+      "type": {
+        "application": "Müraciət",
+        "video": "Video"
+      },
+      "listing": {
+        "left": "{n} gün qalıb",
+        "noDeadline": "Müddətsiz",
+        "needed": "{n} kreator seçiləcək",
+        "views": "{n} baxış",
+        "applications": "{n} müraciət",
+        "new": "{n} yeni",
+        "none": "Hələ müraciət yoxdur"
       }
     },
     "team": {

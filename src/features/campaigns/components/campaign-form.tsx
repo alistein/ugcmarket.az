@@ -2,13 +2,21 @@
 
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft01Icon, ArrowRight01Icon, Clock01Icon, InstagramIcon } from "@hugeicons/core-free-icons";
+import {
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  Clock01Icon,
+  InstagramIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { startTransition, useId, useState } from "react";
 import { Controller, type FieldError, type UseFormReturn, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { Card } from "@/components/dashboard/card";
 import { Field } from "@/components/shared/form-field";
+import { InfoTip } from "@/components/shared/info-tip";
 import { LoadingState } from "@/components/shared/loading-state";
 import { SkeletonBack, SkeletonChips, SkeletonField } from "@/components/shared/skeletons";
 import { Button } from "@/components/ui/button";
@@ -244,39 +252,29 @@ function CreateCampaign({ brand, onDone }: { brand: MyBrand; onDone: () => void 
   }, jumpToFirstError);
 
   return (
-    <div className="grid grid-cols-1 gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,48rem)_20rem]">
       <div className="min-w-0">
         <BackToBrand />
-        <p className="text-sm font-medium text-primary tabular-nums">
-          {t("step", { current: index + 1, total: STEPS.length })}
-        </p>
-        <div className="mt-3 flex gap-1.5" aria-hidden>
-          {STEPS.map((s, i) => (
-            <span key={s} className={cn("h-1.5 flex-1 rounded-full bg-muted", i <= index && "bg-primary")} />
-          ))}
-        </div>
+        <Stepper current={index} onBack={(i) => goTo(STEPS[i])} />
 
         <form
           noValidate
-          className="mt-6 grid grid-cols-1 content-start gap-6"
+          className="mt-8 grid grid-cols-1 content-start gap-5"
           onSubmit={(e) => {
             e.preventDefault();
             if (last) void publish();
             else void next();
           }}
         >
-          <div>
-            <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-              {t(`steps.${step}.title`)}
-            </h1>
-            <p className="mt-1.5 text-pretty text-muted-foreground">{t(`steps.${step}.subtitle`)}</p>
-          </div>
+          <h1 className="m-0 text-[30px] leading-tight font-semibold tracking-[-0.025em] max-md:text-2xl">
+            {t(`steps.${step}.title`)}
+          </h1>
 
           {step === "what" && <WhatFields form={form} />}
           {step === "who" && <WhoFields form={form} />}
           {step === "pay" && <PayFields form={form} />}
 
-          <div className="mt-2 grid gap-4 border-t border-border/70 pt-6">
+          <div className="mt-1 grid gap-4">
             {last && !approved && (
               <p className="flex items-start gap-2 text-sm text-muted-foreground">
                 <HugeiconsIcon icon={Clock01Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" />
@@ -317,6 +315,80 @@ function CreateCampaign({ brand, onDone }: { brand: MyBrand; onDone: () => void 
 }
 
 /**
+ * The three steps by name: done ones carry a tick and can be reopened, the current one is dark,
+ * the rest wait in grey. Going forward is only through "Next" (it checks the step).
+ */
+function Stepper({ current, onBack }: { current: number; onBack: (index: number) => void }) {
+  const t = useTranslations("campaign.form");
+  return (
+    <nav aria-label={t("step", { current: current + 1, total: STEPS.length })}>
+      <ol className="m-0 flex list-none items-center gap-2 p-0">
+        {STEPS.map((s, i) => {
+          const done = i < current;
+          const here = i === current;
+          const label = t(`steps.${s}.short`);
+          const dot = (
+            <span
+              className={cn(
+                "inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums",
+                here && "bg-foreground text-background",
+                done && "bg-mint text-mint-ink",
+                !here && !done && "bg-muted text-muted-foreground",
+              )}
+            >
+              {done ? <HugeiconsIcon icon={Tick02Icon} strokeWidth={2.5} className="size-3.5" /> : i + 1}
+            </span>
+          );
+          return (
+            <li key={s} className="flex min-w-0 items-center gap-2">
+              {i > 0 && <span aria-hidden className="h-px w-6 shrink-0 bg-border max-sm:w-3" />}
+              {done ? (
+                <button
+                  type="button"
+                  onClick={() => onBack(i)}
+                  className="flex min-h-11 min-w-0 press items-center gap-2 rounded-full text-sm font-medium text-foreground"
+                >
+                  {dot}
+                  <span className="truncate max-sm:sr-only">{label}</span>
+                </button>
+              ) : (
+                <span
+                  aria-current={here ? "step" : undefined}
+                  className={cn(
+                    "flex min-h-11 min-w-0 items-center gap-2 text-sm font-medium",
+                    !here && "text-muted-foreground",
+                  )}
+                >
+                  {dot}
+                  <span className={cn("truncate", !here && "max-sm:sr-only")}>{label}</span>
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+/** One group of fields: a dashboard card with a heading. */
+function Group({
+  title,
+  actions,
+  children,
+}: {
+  title: string;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card title={title} actions={actions}>
+      <div className="grid gap-5 pt-1">{children}</div>
+    </Card>
+  );
+}
+
+/**
  * Checks the form against the draft rules (types and limits, nothing required), shows any
  * problems on the fields, and returns the draft payload, or null when something is wrong.
  */
@@ -337,7 +409,7 @@ export function Preview({ form, brand }: { form: CampaignForm; brand: MyBrand })
   const v = useWatch({ control: form.control });
   const value = Number(v.compensation_value);
   return (
-    <aside className="hidden lg:sticky lg:top-8 lg:block lg:self-start lg:pt-24">
+    <aside className="hidden lg:sticky lg:top-8 lg:block lg:self-start lg:pt-[7.5rem]">
       <p className="mb-3 text-sm text-muted-foreground">{t("previewLabel")}</p>
       <ListingCard
         data={{
@@ -378,99 +450,113 @@ export function WhatFields({ form }: { form: CampaignForm }) {
   const descLength = typeof description === "string" ? description.length : 0;
 
   return (
-    <div className="grid gap-6">
-      <Field required label={t("title")} error={errors.title} hint={t("titleHint")}>
-        {(a) => <Input {...a} {...register("title")} maxLength={120} placeholder={t("titlePh")} />}
-      </Field>
-      <div className="grid gap-5 sm:max-w-sm">
-        <Field required label={t("category")} error={errors.category}>
+    <>
+      <Group title={t("groups.basics")}>
+        <Field required label={t("title")} error={errors.title}>
+          {(a) => <Input {...a} {...register("title")} maxLength={120} placeholder={t("titlePh")} />}
+        </Field>
+        <div className="grid gap-5 sm:max-w-sm">
+          <Field required label={t("category")} error={errors.category}>
+            {(a) => (
+              <Controller
+                control={control}
+                name="category"
+                render={({ field }) => (
+                  // 20+ directions: searchable (founders, 2026-11-26).
+                  <Combobox
+                    items={CREATOR_CATEGORIES}
+                    autoHighlight
+                    itemToStringLabel={(c: string) => tt(`categories.${c}` as never)}
+                    locale={locale}
+                    value={(field.value as string | undefined) || null}
+                    onValueChange={(v) => field.onChange(v ?? undefined)}
+                    // Focus moves into the search field on open, so "touched" is when the popup closes.
+                    onOpenChange={(open) => {
+                      if (!open) field.onBlur();
+                    }}
+                  >
+                    <ComboboxTrigger
+                      id={a.id}
+                      aria-invalid={a["aria-invalid"]}
+                      aria-describedby={a["aria-describedby"]}
+                      className="w-full"
+                    >
+                      <ComboboxValue placeholder={t("categoryPh")}>
+                        {(c: string) => tt(`categories.${c}` as never)}
+                      </ComboboxValue>
+                    </ComboboxTrigger>
+                    <ComboboxContent searchPlaceholder={t("categorySearch")} empty={t("categoryEmpty")}>
+                      {(c: (typeof CREATOR_CATEGORIES)[number]) => (
+                        <ComboboxItem key={c} value={c}>
+                          <CategoryIcon category={c} className="text-muted-foreground" />
+                          {tt(`categories.${c}`)}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxContent>
+                  </Combobox>
+                )}
+              />
+            )}
+          </Field>
+        </div>
+      </Group>
+      <Group title={t("groups.brief")}>
+        <Field
+          required
+          label={t("description")}
+          error={errors.description}
+          aside={<span className="text-xs text-muted-foreground tabular-nums">{descLength}/4000</span>}
+        >
+          {(a) => (
+            <Textarea
+              {...a}
+              {...register("description")}
+              rows={6}
+              maxLength={4000}
+              placeholder={t("descriptionPh")}
+            />
+          )}
+        </Field>
+        <Field required label={t("requirements")} error={errors.requirements}>
+          {(a) => (
+            <Textarea
+              {...a}
+              {...register("requirements")}
+              rows={3}
+              maxLength={2000}
+              placeholder={t("requirementsPh")}
+            />
+          )}
+        </Field>
+      </Group>
+      <Group
+        title={t("groups.format")}
+        actions={
+          <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+            <HugeiconsIcon icon={InstagramIcon} strokeWidth={2} className="size-4" />
+            Instagram
+            <InfoTip text={t("networkNote")} label={t("networkNote")} />
+          </span>
+        }
+      >
+        <Field required label={t("format")} error={errors.deliverables as FieldError | undefined}>
           {(a) => (
             <Controller
               control={control}
-              name="category"
+              name="deliverables"
               render={({ field }) => (
-                // 20+ directions: searchable (founders, 2026-11-26).
-                <Combobox
-                  items={CREATOR_CATEGORIES}
-                  autoHighlight
-                  itemToStringLabel={(c: string) => tt(`categories.${c}` as never)}
-                  locale={locale}
-                  value={(field.value as string | undefined) || null}
-                  onValueChange={(v) => field.onChange(v ?? undefined)}
-                  // Focus moves into the search field on open, so "touched" is when the popup closes.
-                  onOpenChange={(open) => {
-                    if (!open) field.onBlur();
-                  }}
-                >
-                  <ComboboxTrigger
-                    id={a.id}
-                    aria-invalid={a["aria-invalid"]}
-                    aria-describedby={a["aria-describedby"]}
-                    className="w-full"
-                  >
-                    <ComboboxValue placeholder={t("categoryPh")}>
-                      {(c: string) => tt(`categories.${c}` as never)}
-                    </ComboboxValue>
-                  </ComboboxTrigger>
-                  <ComboboxContent searchPlaceholder={t("categorySearch")} empty={t("categoryEmpty")}>
-                    {(c: (typeof CREATOR_CATEGORIES)[number]) => (
-                      <ComboboxItem key={c} value={c}>
-                        <CategoryIcon category={c} className="text-muted-foreground" />
-                        {tt(`categories.${c}`)}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxContent>
-                </Combobox>
+                <DeliverablesInput
+                  value={(field.value ?? []) as Deliverable[]}
+                  onChange={field.onChange}
+                  invalid={a["aria-invalid"]}
+                  describedBy={a["aria-describedby"]}
+                />
               )}
             />
           )}
         </Field>
-      </div>
-      <Field
-        required
-        label={t("description")}
-        error={errors.description}
-        hint={t("descriptionHint")}
-        aside={<span className="text-xs text-muted-foreground tabular-nums">{descLength}/4000</span>}
-      >
-        {(a) => (
-          <Textarea
-            {...a}
-            {...register("description")}
-            rows={6}
-            maxLength={4000}
-            placeholder={t("descriptionPh")}
-          />
-        )}
-      </Field>
-      <Field required label={t("format")} error={errors.deliverables as FieldError | undefined}>
-        {(a) => (
-          <Controller
-            control={control}
-            name="deliverables"
-            render={({ field }) => (
-              <DeliverablesInput
-                value={(field.value ?? []) as Deliverable[]}
-                onChange={field.onChange}
-                invalid={a["aria-invalid"]}
-                describedBy={a["aria-describedby"]}
-              />
-            )}
-          />
-        )}
-      </Field>
-      <Field required label={t("requirements")} error={errors.requirements}>
-        {(a) => (
-          <Textarea
-            {...a}
-            {...register("requirements")}
-            rows={3}
-            maxLength={2000}
-            placeholder={t("requirementsPh")}
-          />
-        )}
-      </Field>
-    </div>
+      </Group>
+    </>
   );
 }
 
@@ -485,7 +571,7 @@ export function WhoFields({ form }: { form: CampaignForm }) {
   const creatorsId = useId();
 
   return (
-    <div className="grid gap-6">
+    <Group title={t("groups.creators")}>
       <div className="grid gap-2">
         <label htmlFor={creatorsId} className="text-sm font-medium">
           {t("creatorsNeeded")}
@@ -506,7 +592,7 @@ export function WhoFields({ form }: { form: CampaignForm }) {
           )}
         />
       </div>
-      <Field label={t("minFollowers")} error={errors.min_followers} hint={t("minFollowersHint")}>
+      <Field label={t("minFollowers")} error={errors.min_followers}>
         {(a) => (
           <Controller
             control={control}
@@ -559,7 +645,7 @@ export function WhoFields({ form }: { form: CampaignForm }) {
           />
         )}
       </Field>
-    </div>
+    </Group>
   );
 }
 
@@ -602,13 +688,6 @@ function DeliverablesInput({
         invalid={invalid}
         describedBy={describedBy}
       />
-      <div className="-mt-2 grid gap-1 text-xs text-muted-foreground">
-        <p>{t("formatHint")}</p>
-        <p className="flex items-center gap-1.5">
-          <HugeiconsIcon icon={InstagramIcon} strokeWidth={2} className="size-3.5 shrink-0" />
-          {t("networkNote")}
-        </p>
-      </div>
       {value.length > 0 && (
         <div className="grid gap-1">
           <p className="text-sm text-muted-foreground">{t("countsLabel")}</p>
@@ -616,7 +695,7 @@ function DeliverablesInput({
             {value.map((d) => {
               const name = tt(`formats.${d.format}` as never);
               return (
-                <li key={d.format} className="flex items-center justify-between gap-4 py-1.5 sm:max-w-sm">
+                <li key={d.format} className="flex items-center justify-between gap-4 py-1 sm:max-w-sm">
                   <span className="font-medium">{name}</span>
                   <NumberStepper
                     value={d.count}
@@ -656,87 +735,89 @@ export function PayFields({ form }: { form: CampaignForm }) {
   );
 
   return (
-    <div className="grid gap-6">
-      <Field label={t("compensation")} error={errors.compensation_type}>
-        {(a) => (
-          <Controller
-            control={control}
-            name="compensation_type"
-            render={({ field }) => (
-              <ChoiceChips
-                ariaLabel={t("compensation")}
-                options={COMPENSATION_TYPES}
-                value={field.value as (typeof COMPENSATION_TYPES)[number]}
-                onChange={field.onChange}
-                label={(c) => tt(`compensation.${c}`)}
-                describedBy={a["aria-describedby"]}
-              />
-            )}
-          />
-        )}
-      </Field>
-
-      <Field required={barter} label={barter ? t("giftBarter") : t("gift")} error={errors.gift_type}>
-        {(a) => (
-          <Controller
-            control={control}
-            name="gift_type"
-            render={({ field }) => (
-              <ChoiceChips
-                ariaLabel={barter ? t("giftBarter") : t("gift")}
-                options={barter ? BARTER_GIFT_TYPES : GIFT_TYPES}
-                invalid={!!errors.gift_type}
-                value={(field.value ?? "none") as (typeof GIFT_TYPES)[number]}
-                onChange={field.onChange}
-                label={(g) => tt(`gift.${g}`)}
-                describedBy={a["aria-describedby"]}
-              />
-            )}
-          />
-        )}
-      </Field>
-
-      {type === "money" && (
-        // Paid: the amount, plus what exactly the gift is when there is one.
-        <div className="grid gap-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
-          <Field required label={t("amount")} error={errors.compensation_value}>
-            {(a) => (
-              <div className="relative">
-                <Input
-                  {...a}
-                  {...register("compensation_value")}
-                  inputMode="decimal"
-                  placeholder="150"
-                  className="pr-14 tabular-nums"
-                />
-                <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground">
-                  AZN
-                </span>
-              </div>
-            )}
-          </Field>
-          {extra}
-        </div>
-      )}
-      {/* Bid: creators name their price when applying (no budget ceiling, 2026-11-26). */}
-      {type === "bid" && extra}
-      {type === "barter" && (
-        <Field label={t("offer")} error={errors.compensation_details} hint={t("offerHint")}>
+    <>
+      <Group title={t("groups.pay")}>
+        <Field label={t("compensation")} error={errors.compensation_type}>
           {(a) => (
-            <Input {...a} {...register("compensation_details")} maxLength={300} placeholder={t("offerPh")} />
+            <Controller
+              control={control}
+              name="compensation_type"
+              render={({ field }) => (
+                <ChoiceChips
+                  ariaLabel={t("compensation")}
+                  options={COMPENSATION_TYPES}
+                  value={field.value as (typeof COMPENSATION_TYPES)[number]}
+                  onChange={field.onChange}
+                  label={(c) => tt(`compensation.${c}`)}
+                  describedBy={a["aria-describedby"]}
+                />
+              )}
+            />
           )}
         </Field>
-      )}
 
-      <Field
-        required
-        label={t("deadline")}
-        error={errors.deadline}
-        hint={t("deadlineHint")}
-        className="sm:max-w-xs"
-      >
-        {(a) => <Input {...a} {...register("deadline")} type="date" min={localToday()} />}
-      </Field>
-    </div>
+        <Field required={barter} label={barter ? t("giftBarter") : t("gift")} error={errors.gift_type}>
+          {(a) => (
+            <Controller
+              control={control}
+              name="gift_type"
+              render={({ field }) => (
+                <ChoiceChips
+                  ariaLabel={barter ? t("giftBarter") : t("gift")}
+                  options={barter ? BARTER_GIFT_TYPES : GIFT_TYPES}
+                  invalid={!!errors.gift_type}
+                  value={(field.value ?? "none") as (typeof GIFT_TYPES)[number]}
+                  onChange={field.onChange}
+                  label={(g) => tt(`gift.${g}`)}
+                  describedBy={a["aria-describedby"]}
+                />
+              )}
+            />
+          )}
+        </Field>
+
+        {type === "money" && (
+          // Paid: the amount, plus what exactly the gift is when there is one.
+          <div className="grid gap-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+            <Field required label={t("amount")} error={errors.compensation_value}>
+              {(a) => (
+                <div className="relative">
+                  <Input
+                    {...a}
+                    {...register("compensation_value")}
+                    inputMode="decimal"
+                    placeholder="150"
+                    className="pr-14 tabular-nums"
+                  />
+                  <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground">
+                    AZN
+                  </span>
+                </div>
+              )}
+            </Field>
+            {extra}
+          </div>
+        )}
+        {/* Bid: creators name their price when applying (no budget ceiling, 2026-11-26). */}
+        {type === "bid" && extra}
+        {type === "barter" && (
+          <Field label={t("offer")} error={errors.compensation_details}>
+            {(a) => (
+              <Input
+                {...a}
+                {...register("compensation_details")}
+                maxLength={300}
+                placeholder={t("offerPh")}
+              />
+            )}
+          </Field>
+        )}
+      </Group>
+      <Group title={t("groups.deadline")}>
+        <Field required label={t("deadline")} error={errors.deadline} className="sm:max-w-xs">
+          {(a) => <Input {...a} {...register("deadline")} type="date" min={localToday()} />}
+        </Field>
+      </Group>
+    </>
   );
 }

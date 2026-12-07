@@ -37,7 +37,7 @@ export async function listBrandApplications(user: SessionUser) {
   const supabase = await createUserClient();
   const brand = await getMyBrand(user);
   const FIELDS =
-    `id, message, bid_amount, created_at, campaign:campaigns!inner(id, title, compensation_type, brand_id), creator:creators(${CREATOR})` as const;
+    `id, message, bid_amount, created_at, campaign:campaigns!inner(id, title, compensation_type, brand_id), creator:creators(${CREATOR}), posts:post_submissions(id, url, created_at, confirmed_by_brand_at)` as const;
   const WITH_REVIEW = `${FIELDS}, review:application_reviews(status, note, seen_at)` as const;
   const mine = <
     Q extends {
@@ -298,8 +298,10 @@ export async function getBrandOverview(user: SessionUser, period: BrandPeriod = 
         applications: c.applications,
         creators_needed: c.creators_needed,
         deadline: c.deadline,
+        published_at: c.published_at,
       }))
-      .sort((a, b) => (a.deadline ?? "9").localeCompare(b.deadline ?? "9")),
+      // Newest first: the home page follows the latest listings live.
+      .sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? "")),
   };
 }
 

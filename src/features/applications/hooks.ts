@@ -98,6 +98,8 @@ export type BrandApplication = Omit<Applicant, "creator"> & {
   brand_note: string | null;
   /** null until someone on the brand's side opened it. */
   brand_seen_at: string | null;
+  /** Links to the published video the creator sent; confirmed by the brand or not yet. */
+  posts?: { id: string; url: string; created_at: string; confirmed_by_brand_at: string | null }[];
 };
 
 /** The brand's inbox. `poll`: the dashboard keeps it fresh every minute (sidebar badge, home). */
@@ -171,6 +173,7 @@ export type BrandOverview = {
     applications: number;
     creators_needed: number;
     deadline: string | null;
+    published_at: string | null;
   }[];
 };
 

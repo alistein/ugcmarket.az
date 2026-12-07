@@ -17,6 +17,7 @@ import { HomePage } from "@/features/brands/components/dashboard/home-page";
 import { DashboardProfile } from "@/features/brands/components/dashboard/profile-page";
 import { brandKeys, type MyBrand } from "@/features/brands/hooks";
 import { type Feed, notificationKeys } from "@/features/brands/notification-hooks";
+import { NewCampaignPage } from "@/features/campaigns/components/campaign-form";
 import { ListingsPage } from "@/features/campaigns/components/dashboard/listings-page";
 import type { MyCampaign } from "@/features/campaigns/hooks";
 import { campaignKeys } from "@/features/campaigns/keys";
@@ -29,7 +30,7 @@ import { meKeys } from "@/features/me/keys";
 
 /**
  * The real brand dashboard pages (Əsas, Elanlar, Müraciətlər, Brend profili, Parametrlər) on sample data, without signing
- * in: `/ui-kit/dashboard/pages?page=home|listings|applications|notifications|team|invite|profile|settings`. Dev only, same rule as /ui-kit. The
+ * in: `/ui-kit/dashboard/pages?page=home|listings|new|applications|notifications|team|invite|profile|settings`. Dev only, same rule as /ui-kit. The
  * data sits in its own query client and never refetches, so nothing here reaches /api until a button
  * that writes is pressed (those fail with 401: nobody is signed in).
  */
@@ -67,6 +68,8 @@ function Preview() {
           <DashboardProfile brand={BRAND} />
         ) : page === "settings" ? (
           <SettingsPage />
+        ) : page === "new" ? (
+          <NewCampaignPage />
         ) : page === "notifications" ? (
           <NotificationsPage />
         ) : page === "team" ? (
@@ -130,7 +133,18 @@ function listing(i: number, p: Partial<MyCampaign>): MyCampaign {
 }
 
 const LISTINGS: MyCampaign[] = [
-  listing(1, { applications: [{ count: 14 }], deadline: date(2), views_14d: 912, new_applications: 3 }),
+  listing(1, {
+    applications: [{ count: 14 }],
+    deadline: date(2),
+    views_14d: 912,
+    new_applications: 3,
+    creators_needed: 3,
+    recent_applicants: [
+      { creator: { display_name: "Aysel Məmmədova", avatar_url: null } },
+      { creator: { display_name: "Murad Həsənov", avatar_url: null } },
+      { creator: { display_name: "Leyla Quliyeva", avatar_url: null } },
+    ],
+  }),
   listing(2, {
     title: "Qış kolleksiyası: stories seriyası və bir post, uzun başlıqlı elan necə görünür deyə yoxlayırıq",
     category: "fashion",
@@ -277,6 +291,17 @@ const APPLICATIONS = Array.from({ length: 17 }, (_, i): BrandApplication => {
     brand_status: status,
     brand_note: status === "shortlisted" ? "Keçən ay bizimlə işləyib, video yaxşı alınmışdı" : null,
     brand_seen_at: status === "new" && i < 6 ? null : day(-i * 0.5),
+    posts:
+      status === "contacted" && i % 2 === 0
+        ? [
+            {
+              id: `p${i}`,
+              url: "https://instagram.com/reel/demo",
+              created_at: day(-i * 0.3),
+              confirmed_by_brand_at: null,
+            },
+          ]
+        : [],
   } as BrandApplication;
 });
 
@@ -297,8 +322,22 @@ const OVERVIEW: BrandOverview = {
     first_listing: false,
   },
   open_listings: [
-    { id: "c1", title: LISTINGS[0]!.title, applications: 14, creators_needed: 10, deadline: date(2) },
-    { id: "c2", title: LISTINGS[1]!.title, applications: 3, creators_needed: 8, deadline: date(12) },
+    {
+      id: "c1",
+      title: LISTINGS[0]!.title,
+      applications: 14,
+      creators_needed: 10,
+      deadline: date(2),
+      published_at: day(-3),
+    },
+    {
+      id: "c2",
+      title: LISTINGS[1]!.title,
+      applications: 3,
+      creators_needed: 8,
+      deadline: date(12),
+      published_at: day(-9),
+    },
   ],
 };
 

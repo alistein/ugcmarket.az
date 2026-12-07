@@ -183,7 +183,7 @@ function EditForm({ campaign, brand }: { campaign: OwnCampaign; brand: MyBrand }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-5 border-t border-border/70 py-10 first:border-t-0 first:pt-0">
+    <section className="grid gap-4 pt-6 first:pt-0">
       <h2 className="text-xl font-semibold tracking-[-0.02em]">{title}</h2>
       {children}
     </section>

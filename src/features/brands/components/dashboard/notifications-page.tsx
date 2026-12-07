@@ -52,7 +52,7 @@ export function NotificationsPage() {
         ) : !feed.data ? (
           <ul aria-busy className="m-0 list-none p-0">
             {[0, 1, 2, 3].map((i) => (
-              <li key={i} className={`${ROW} ${LI}`}>
+              <li key={i} className={`${ROW} ${FEED_LI}`}>
                 <Skeleton className="size-9 shrink-0 rounded-full" />
                 <Skeleton className="h-4 w-2/3 rounded-full" />
               </li>
@@ -65,8 +65,8 @@ export function NotificationsPage() {
         ) : (
           <ul className="m-0 content-in list-none p-0">
             {feed.data.items.map((n) => (
-              <li key={n.id} className={LI}>
-                <Row item={n} onOpen={() => !n.read_at && markRead.mutate([n.id])} />
+              <li key={n.id} className={FEED_LI}>
+                <FeedRow item={n} onOpen={() => !n.read_at && markRead.mutate([n.id])} />
               </li>
             ))}
           </ul>
@@ -78,10 +78,10 @@ export function NotificationsPage() {
 
 const ROW = "flex min-h-16 items-center gap-3 px-6 py-3 max-md:px-4";
 /** Hairline between rows, not above the first. */
-const LI = "[&+&]:shadow-[inset_0_1px_0_var(--border)]";
+export const FEED_LI = "[&+&]:shadow-[inset_0_1px_0_var(--border)]";
 
 type Look = { icon: ComponentType<IconProps>; tone: string };
-const LOOK: Record<BrandFeedKind, Look> = {
+export const LOOK: Record<BrandFeedKind, Look> = {
   new_application: { icon: InboxLineIcon, tone: "bg-sky text-sky-ink" },
   post_submitted: { icon: VideoFramePlayVerticalIcon, tone: "bg-brand text-brand-ink" },
   team_joined: { icon: UsersGroupRoundedIcon, tone: "bg-sun text-sun-ink" },
@@ -93,7 +93,7 @@ const LOOK: Record<BrandFeedKind, Look> = {
 };
 
 /** Where a notification leads, inside the dashboard. */
-function hrefFor(n: FeedItem): string {
+export function hrefFor(n: FeedItem): string {
   switch (n.kind) {
     case "new_application":
     case "post_submitted":
@@ -108,7 +108,7 @@ function hrefFor(n: FeedItem): string {
   }
 }
 
-function Row({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
+export function FeedRow({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
   const { t, lang } = useT();
   const { icon: Icon, tone } = LOOK[item.kind];
   const unread = !item.read_at;

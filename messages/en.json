@@ -960,15 +960,18 @@
       "steps": {
         "what": {
           "title": "What do you need?",
-          "subtitle": "Describe the listing: what to film and the rules for it"
+          "subtitle": "Describe the listing: what to film and the rules for it",
+          "short": "Brief"
         },
         "who": {
           "title": "Who do you need?",
-          "subtitle": "How many creators, and with what audience"
+          "subtitle": "How many creators, and with what audience",
+          "short": "Creators"
         },
         "pay": {
           "title": "Pay and deadline",
-          "subtitle": "What do you offer, and when should the content be ready?"
+          "subtitle": "What do you offer, and when should the content be ready?",
+          "short": "Pay"
         }
       },
       "title": "Listing title",
@@ -1013,13 +1016,21 @@
       "needsBrandBody": "Creators see listings with your brand name and logo. It takes about 2 minutes",
       "needsBrandCta": "Create profile",
       "formatHint": "You can pick more than one",
-      "countsLabel": "How many of each?",
+      "countsLabel": "Number of posts",
       "extra": "On top of that",
       "extraPh": "For example, breakfast for two",
       "networkNote": "Instagram only for now. TikTok and YouTube are coming soon",
       "gift": "Gift on top",
       "giftBarter": "Gift type",
-      "giftDetails": "What's included"
+      "giftDetails": "What's included",
+      "groups": {
+        "basics": "Basics",
+        "brief": "Brief",
+        "format": "Format",
+        "creators": "Creators",
+        "pay": "Pay",
+        "deadline": "Deadline"
+      }
     },
     "card": {
       "noTitle": "Listing title",
@@ -1492,14 +1503,35 @@
         "brandRejected": "Brand profile was rejected",
         "brandReview": "Brand profile is in review"
       },
-      "recent": "Latest applications",
-      "open": "Open listings",
       "period": "Period",
       "periods": {
         "7d": "7 days",
         "30d": "30 days",
         "90d": "90 days",
         "all": "All time"
+      },
+      "latest": "Latest listings",
+      "live": "Live",
+      "waiting": "Waiting",
+      "waitingNone": "Nobody is waiting on you right now",
+      "col": {
+        "name": "Name",
+        "type": "Type",
+        "age": "Waiting",
+        "open": "Open"
+      },
+      "type": {
+        "application": "Application",
+        "video": "Video"
+      },
+      "listing": {
+        "left": "{n, plural, one {# day left} other {# days left}}",
+        "noDeadline": "No deadline",
+        "needed": "{n, plural, one {# creator to pick} other {# creators to pick}}",
+        "views": "{n, plural, one {# view} other {# views}}",
+        "applications": "{n, plural, one {# application} other {# applications}}",
+        "new": "{n} new",
+        "none": "No applications yet"
       }
     },
     "team": {
