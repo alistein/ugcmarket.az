@@ -1,0 +1,36 @@
+# Sends new and changed blog articles to search engines once Vercel has deployed them:
+# IndexNow (Bing, Yandex) and a sitemap resubmit to Google Search Console.
+# Script and setup: scripts/submit-blog.mjs. Run it by hand from the Actions tab to resend every article.
+name: Blog indexing
+
+on:
+  push:
+    branches: [main]
+    paths: ["content/blog/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: blog-indexing
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Submit articles
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_SITE_URL: ${{ vars.GSC_SITE_URL }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            node scripts/submit-blog.mjs --all
+          else
+            node scripts/submit-blog.mjs --range "${{ github.event.before }}..${{ github.sha }}"
+          fi

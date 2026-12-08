@@ -162,7 +162,9 @@ providers all read it; launching TikTok/YouTube = add it there (+ `ENABLED_PRICE
 Public pages: landing, `/campaigns` (+ `/campaigns/category/<c>`, `/campaigns/city/<c>`), listings, `/brands/<slug>`, `/blog`.
 Each sets `alternates(locale, path)` from `src/lib/seo.ts` and JSON-LD via `<JsonLd>`. **Creator pages are `noindex` and never
 in the sitemap** (scraping, founders 2026-12-04). New public page → add it to `src/app/sitemap.ts`. Listings going live or
-off the board are sent to IndexNow (`src/server/seo/indexnow.ts`, plus the daily cron). Blog articles: `content/blog/<id>/<locale>.md`,
+off the board are sent to IndexNow (`src/server/seo/indexnow.ts`, plus the daily cron). Blog articles pushed to main are sent to
+IndexNow and the sitemap resubmitted to Google Search Console by `.github/workflows/blog-indexing.yml` (`scripts/submit-blog.mjs`;
+Google needs the `GSC_SERVICE_ACCOUNT_JSON` repo secret). New article: add its banner in `src/features/blog/covers.ts`. Blog articles: `content/blog/<id>/<locale>.md`,
 written natively per language, same copy rules (no em dash; body sentences keep their period).
 
 ## Scope guard (MVP)
