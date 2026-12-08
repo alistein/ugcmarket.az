@@ -1,14 +1,8 @@
 import {
-  Agreement01Icon,
-  Analytics01Icon,
   ArrowDataTransferHorizontalIcon,
   Camera01Icon,
   CheckListIcon,
-  FolderLibraryIcon,
-  GitCompareIcon,
-  Megaphone01Icon,
   PlayCircleIcon,
-  Restaurant01Icon,
   Tag01Icon,
   UserGroupIcon,
   UserSearch01Icon,
@@ -36,30 +30,18 @@ export const POST_COVERS: Record<
   barter: { topic: "creators", tone: "brand", icon: ArrowDataTransferHorizontalIcon, chips: ["🎁", "Reels"] },
   "creator-brief": { topic: "brands", tone: "rose", icon: CheckListIcon, chips: ["✓ 15s", "✓ #ad"] },
   "micro-influencers": { topic: "basics", tone: "mint", icon: UserGroupIcon, chips: ["5K", "12K"] },
-  "ugc-vs-influencer": { topic: "basics", tone: "rose", icon: GitCompareIcon, chips: ["UGC", "24K"] },
-  "ugc-ads": { topic: "brands", tone: "brand", icon: Megaphone01Icon, chips: ["9:16", "Ads"] },
-  "measure-results": { topic: "brands", tone: "mint", icon: Analytics01Icon, chips: ["UTM", "BAKU10"] },
-  "restaurant-creators": { topic: "brands", tone: "sun", icon: Restaurant01Icon, chips: ["📍 Bakı", "Reels"] },
-  "creator-portfolio": { topic: "creators", tone: "mint", icon: FolderLibraryIcon, chips: ["Media kit", "× 6"] },
-  "first-brand-deal": { topic: "creators", tone: "sun", icon: Agreement01Icon, chips: ["DM", "✓"] },
 };
 
 export const DEFAULT_COVER = POST_COVERS["what-is-ugc"];
 
-/** Reading order on /blog: the basics first, then brand guides, then creator guides. */
+/** Reading order on /blog: the intro first, then brand guides, then creator guides. */
 export const POST_ORDER = [
   "what-is-ugc",
-  "ugc-vs-influencer",
   "find-creators",
   "influencer-prices",
   "creator-brief",
   "micro-influencers",
-  "ugc-ads",
-  "measure-results",
-  "restaurant-creators",
   "become-creator",
-  "creator-portfolio",
-  "first-brand-deal",
   "barter",
 ];
 export const byPostOrder = (a: { id: string }, b: { id: string }) =>
