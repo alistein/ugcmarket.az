@@ -28,7 +28,7 @@ With influencer advertising, a brand pays for access to a person's **audience**.
 
 With UGC, the value is the **content itself**. Follower count matters less. What matters is that the video is believable, natural and effective. The brand can then use it on its own profile, in paid ads or on its website (as long as this is agreed with the creator in advance).
 
-In practice the line is blurry. Many small and mid-sized creators do both: they post on their own account and make natural-looking content for the brand. That is why in Azerbaijan "UGC" often means any content from real people that doesn't look like an ad.
+In practice the line is blurry. Many small and mid-sized creators do both: they post on their own account and make natural-looking content for the brand. That is why in Azerbaijan "UGC" often means any content from real people that doesn't look like an ad. For who to hire in which case, see our comparison of a [UGC creator vs an influencer](/en/blog/ugc-creator-vs-influencer).
 
 ## Why brands in Azerbaijan use UGC
 

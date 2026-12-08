@@ -80,7 +80,7 @@ Knowing how creators set their rates makes negotiation much easier. We cover tha
 
 ### Start with a small test
 
-Putting the whole budget on one creator is risky. A safer approach is to start small with a few creators, give each one their own promo code or link, and compare results. Next time, go bigger with whoever brought real leads. You protect your budget and learn which audience actually buys from you.
+Putting the whole budget on one creator is risky. A safer approach is to start small with a few creators, give each one their own promo code or link, and compare results. Next time, go bigger with whoever brought real leads. We explain how to collect and compare the numbers in a separate guide: [how to measure influencer campaign results](/en/blog/measure-influencer-campaign-results). You protect your budget and learn which audience actually buys from you.
 
 ## Post a listing and let creators come to you
 

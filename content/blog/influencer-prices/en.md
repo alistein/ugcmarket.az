@@ -32,7 +32,7 @@ Bundles, such as one Reel plus a few stories, often cost less than buying each p
 
 ### Usage rights for ads
 
-If a brand wants to repost the video on its own account or run it as a paid ad, that's a separate agreement. The content is now working for the brand's ad budget and reaching far more people than the creator's audience. Agree the duration (one month, three months and so on) and the channels in writing, and price them in.
+If a brand wants to repost the video on its own account or run it as a paid ad, that's a separate agreement. The content is now working for the brand's ad budget and reaching far more people than the creator's audience. Agree the duration (one month, three months and so on) and the channels in writing, and price them in. Our guide to [UGC video ads](/en/blog/ugc-video-ads) covers how to order and test these videos.
 
 ### Number of revisions
 

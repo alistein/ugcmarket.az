@@ -49,7 +49,7 @@ Brend sizi işə götürməzdən əvvəl nümunə görmək istəyir. Hələ heç
 - Hər video bir məqsəd göstərsin: məhsulun açılışı, istifadə qaydası, "əvvəl və sonra", qısa rəy.
 - Videoları açıq Instagram hesabınızda paylaşın ki, brendlər onları görə bilsin.
 
-UGCMarket-də portfolio Instagram Reels linkləri ilə yığılır. Profildə 3 və daha çox iş olanda brendə sizi qiymətləndirmək xeyli asan olur.
+UGCMarket-də portfolio Instagram Reels linkləri ilə yığılır. Profildə 3 və daha çox iş olanda brendə sizi qiymətləndirmək xeyli asan olur. Hansı videoları seçmək və özünüz haqqında nə yazmaq barədə ayrıca yazımız var: [UGC portfolio necə hazırlanır](/az/blog/ugc-portfolio-nece-hazirlanir).
 
 ## Güclü kreator profili yaradın
 

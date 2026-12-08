@@ -27,7 +27,7 @@ Mikro bloger izləyiciləri ilə daha yaxın ünsiyyətdə olur: şərhlərə ca
 
 ### Yerli auditoriya
 
-Bakıda çatdırılma edən mağaza üçün Türkiyədə və ya Rusiyada yaşayan izləyicilər faydasızdır. Kiçik yerli bloqerlərin auditoriyası çox vaxt eyni şəhərdə, hətta eyni rayonda olur. Kafe, salon və ya xidmət biznesi üçün bu, birbaşa müştəri deməkdir.
+Bakıda çatdırılma edən mağaza üçün Türkiyədə və ya Rusiyada yaşayan izləyicilər faydasızdır. Kiçik yerli bloqerlərin auditoriyası çox vaxt eyni şəhərdə, hətta eyni rayonda olur. Kafe, salon və ya xidmət biznesi üçün bu, birbaşa müştəri deməkdir. Məkanlar üçün bunu ayrıca yazıda izah etmişik: [restoran üçün bloger reklamı](/az/blog/restoran-ucun-bloger-reklami).
 
 ### Büdcə
 

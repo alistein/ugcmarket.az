@@ -39,7 +39,7 @@ Kreator üçün bloger ilə barter yalnız bu suallara "bəli" cavabı varsa mə
 3. **Dəyəri işə uyğundurmu?** Bir Reels çəkmək, montaj etmək və paylaşmaq bir neçə saat aparır. Bunu hesablayın.
 4. **Portfolio üçün faydalıdırmı?** Tanınmış brendlə ilk əməkdaşlıq sonrakı ödənişli təkliflər üçün yaxşı nümunə ola bilər.
 
-Kreator karyerasına yeni başlayırsınızsa, barter portfolio toplamağın normal yoludur. Amma bunu daimi model etməyin. Necə başlamaq barədə: [UGC kreator necə olmaq](/az/blog/ugc-kreator-nece-olmaq).
+Kreator karyerasına yeni başlayırsınızsa, barter portfolio toplamağın normal yoludur. Amma bunu daimi model etməyin. İlk brendi necə tapmaq və ona nə yazmaq barədə ayrıca yazımız var: [brendlərlə əməkdaşlıq necə başlamaq](/az/blog/brendlerle-emekdasliq-nece-baslamaq). Necə başlamaq barədə: [UGC kreator necə olmaq](/az/blog/ugc-kreator-nece-olmaq).
 
 ## Barter reklamda nəyi yazılı razılaşdırmalı
 

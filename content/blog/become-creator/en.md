@@ -49,7 +49,7 @@ Before a brand works with you, it wants to see examples. No past collaborations 
 - Give each one a clear job: an unboxing, a how-to, a before and after, a short review.
 - Post them on a public Instagram account so brands can actually see them.
 
-On UGCMarket, your portfolio is built from Instagram Reels links. With three or more pieces on your profile, brands find it much easier to judge your work.
+On UGCMarket, your portfolio is built from Instagram Reels links. With three or more pieces on your profile, brands find it much easier to judge your work. For which videos to pick and what to write about yourself, see our guide to building a [UGC creator portfolio](/en/blog/ugc-creator-portfolio).
 
 ## Create a strong creator profile
 

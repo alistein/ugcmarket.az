@@ -27,7 +27,7 @@ Micro creators stay close to their audience. They reply to comments, and their s
 
 ### A local audience
 
-A shop that delivers only in Baku gets nothing from followers in Istanbul or Moscow. Smaller local creators usually have audiences in the same city, sometimes the same neighbourhood. For a café, salon or local service, those followers are potential customers.
+A shop that delivers only in Baku gets nothing from followers in Istanbul or Moscow. Smaller local creators usually have audiences in the same city, sometimes the same neighbourhood. For a café, salon or local service, those followers are potential customers. For venues, we cover this in a separate guide: [influencer marketing for restaurants in Baku](/en/blog/influencer-marketing-for-restaurants-baku).
 
 ### Cost
 

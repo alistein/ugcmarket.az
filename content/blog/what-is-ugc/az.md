@@ -28,7 +28,7 @@ Influenser reklamında brend bir insanın **auditoriyasına** pul ödəyir. Blog
 
 UGC-də isə əsas dəyər **kontentin özüdür**. Kreatorun neçə izləyicisi olması ikinci plandadır. Önəmli olan videonun inandırıcı, təbii və işlək olmasıdır. Belə kontenti sonra brend öz səhifəsində, reklam kabinetində və ya saytında istifadə edə bilər (bunu kreatorla əvvəlcədən razılaşdırmaq şərtilə).
 
-Praktikada bu sərhəd çox vaxt silinir. Kiçik və orta ölçülü bloger həm öz hesabında paylaşım edir, həm də brend üçün təbii görünən kontent yaradır. Ona görə də Azərbaycanda "UGC" sözü çox vaxt real insanların çəkdiyi, reklam kimi görünməyən istənilən kontent mənasında işlədilir.
+Praktikada bu sərhəd çox vaxt silinir. Kiçik və orta ölçülü bloger həm öz hesabında paylaşım edir, həm də brend üçün təbii görünən kontent yaradır. Ona görə də Azərbaycanda "UGC" sözü çox vaxt real insanların çəkdiyi, reklam kimi görünməyən istənilən kontent mənasında işlədilir. Brendin hansı halda kimi seçməli olduğunu [UGC kreator və influenser fərqi](/az/blog/ugc-kreator-ve-influenser-ferqi) yazısında müqayisə etmişik.
 
 ## Brendlər Azərbaycanda niyə UGC kontentə üstünlük verir?
 

@@ -80,7 +80,7 @@ Qiymətin necə formalaşdığını bilmək danışıqda çox kömək edir. Bunu
 
 ### Kiçik testlə başlayın
 
-Bütün büdcəni bir blogerə vermək risklidir. Daha etibarlı yol: əvvəlcə bir neçə blogerlə kiçik həcmdə işləyin, hər birinə ayrıca promokod və ya link verin, sonra nəticələri müqayisə edin. Hansı bloger real müraciət gətirdisə, növbəti dəfə onunla daha böyük həcmdə razılaşın. Belə yanaşma həm pulu qoruyur, həm də hansı auditoriyanın sizə uyğun olduğunu göstərir.
+Bütün büdcəni bir blogerə vermək risklidir. Daha etibarlı yol: əvvəlcə bir neçə blogerlə kiçik həcmdə işləyin, hər birinə ayrıca promokod və ya link verin, sonra nəticələri müqayisə edin. Hansı bloger real müraciət gətirdisə, növbəti dəfə onunla daha böyük həcmdə razılaşın. Rəqəmləri necə toplamaq və müqayisə etmək barədə ayrıca yazımız var: [bloger reklamının nəticəsi](/az/blog/bloger-reklaminin-neticesi). Belə yanaşma həm pulu qoruyur, həm də hansı auditoriyanın sizə uyğun olduğunu göstərir.
 
 ## Elan yerləşdirin, blogerlər sizə gəlsin
 

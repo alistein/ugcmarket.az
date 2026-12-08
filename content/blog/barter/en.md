@@ -39,7 +39,7 @@ As a creator, say yes to a gifting deal only if you can answer yes to all of the
 3. **Is the value fair for the work?** Filming, editing and posting a Reel takes hours. Do the math.
 4. **Does it help my portfolio?** A known brand on your profile can lead to paid offers.
 
-If you are just starting, barter is a normal way to build a portfolio. Just don't let it become your default. See [how to become a UGC creator](/en/blog/how-to-become-a-ugc-creator) for the bigger picture.
+If you are just starting, barter is a normal way to build a portfolio. Just don't let it become your default. For where to find that first brand and what to write to it, read [how to get brand deals](/en/blog/how-to-get-brand-deals). See [how to become a UGC creator](/en/blog/how-to-become-a-ugc-creator) for the bigger picture.
 
 ## What to agree in writing
 

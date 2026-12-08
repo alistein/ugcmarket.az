@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "agricidaniel-blog": {
+      "source": {
+        "source": "github",
+        "repo": "AgriciDaniel/claude-blog",
+        "ref": "cb1e6b6006a902424e72820e25b5a5b37ab25825"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "claude-blog@agricidaniel-blog": true
+  }
+}

@@ -32,7 +32,7 @@ Paket təkliflər (məsələn, bir Reels və bir neçə stories) tez-tez ayrı-a
 
 ### Reklam üçün istifadə hüququ
 
-Kreatorun videosunu brend öz hesabında paylaşmaq və ya ondan ödənişli reklamda (targetdə) istifadə etmək istəyirsə, bu ayrıca razılaşmadır. Video artıq kreatorun auditoriyası üçün deyil, brendin reklam büdcəsi ilə daha geniş kütləyə göstərilir. Buna görə istifadə müddəti (1 ay, 3 ay və s.) və kanallar əvvəlcədən yazılı şəkildə razılaşdırılmalı, qiymətə əlavə olunmalıdır.
+Kreatorun videosunu brend öz hesabında paylaşmaq və ya ondan ödənişli reklamda (targetdə) istifadə etmək istəyirsə, bu ayrıca razılaşmadır. Video artıq kreatorun auditoriyası üçün deyil, brendin reklam büdcəsi ilə daha geniş kütləyə göstərilir. Buna görə istifadə müddəti (1 ay, 3 ay və s.) və kanallar əvvəlcədən yazılı şəkildə razılaşdırılmalı, qiymətə əlavə olunmalıdır. Belə videoların necə sifariş edildiyini və sınandığını [UGC video reklam](/az/blog/ugc-video-reklam) yazısında izah edirik.
 
 ### Düzəlişlərin sayı
 
