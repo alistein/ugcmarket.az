@@ -65,8 +65,37 @@ export const BrandNotificationPrefsInput = BrandNotificationPrefs.partial().refi
 );
 export type BrandNotificationPrefsInput = z.infer<typeof BrandNotificationPrefsInput>;
 
+/**
+ * A creator's e-mail settings (spec "Application results for creators", D10): one switch for the e-mails
+ * a brand's decision sends. No saved row = the defaults.
+ */
+export const CreatorNotificationPrefs = z.object({
+  /** A brand accepted or declined the creator's application. On by default. */
+  application_results: z.boolean(),
+});
+export type CreatorNotificationPrefs = z.infer<typeof CreatorNotificationPrefs>;
+export const CREATOR_NOTIFICATION_DEFAULTS: CreatorNotificationPrefs = { application_results: true };
+
+export const CreatorNotificationPrefsInput = CreatorNotificationPrefs.partial().refine(
+  (v) => Object.keys(v).length > 0,
+  "validation.required",
+);
+export type CreatorNotificationPrefsInput = z.infer<typeof CreatorNotificationPrefsInput>;
+
 /** The e-mail settings page (`/email-settings/<token>`): whose settings, and the settings. */
-export type EmailSettingsView = { email: string; prefs: BrandNotificationPrefs };
+export type EmailSettingsView =
+  | { audience: "brand"; email: string; prefs: BrandNotificationPrefs }
+  | { audience: "creator"; email: string; prefs: CreatorNotificationPrefs };
+
+/** PATCH /api/email-settings/<token>: brand or creator fields; the server keeps the token's own. */
+export const EmailSettingsInput = BrandNotificationPrefs.partial()
+  .extend(CreatorNotificationPrefs.partial().shape)
+  .refine((v) => Object.keys(v).length > 0, "validation.required");
+export type EmailSettingsInput = z.infer<typeof EmailSettingsInput>;
+
+/** Every kind one-click unsubscribe can turn off: the brand's and the creator's. */
+export const EMAIL_SETTINGS_KINDS = [...BRAND_EMAIL_KINDS, "application_results"] as const;
+export type EmailSettingsKind = (typeof EMAIL_SETTINGS_KINDS)[number];
 
 /** Everything that shows up in the dashboard's "Bildirişlər" (in-app; some kinds also e-mail). */
 export const BRAND_FEED_KINDS = [

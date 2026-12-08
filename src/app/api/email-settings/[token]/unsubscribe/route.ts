@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BRAND_EMAIL_KINDS } from "@/schemas";
+import { EMAIL_SETTINGS_KINDS } from "@/schemas";
 import { handler, ok } from "@/server/http/handler";
 import { unsubscribeByToken } from "@/server/services/email-settings";
 
@@ -9,7 +9,7 @@ import { unsubscribeByToken } from "@/server/services/email-settings";
  */
 export const POST = handler<{ token: string }>(async (req, { params }) => {
   const token = z.uuid().parse((await params).token);
-  const kind = z.enum(BRAND_EMAIL_KINDS).parse(new URL(req.url).searchParams.get("kind"));
+  const kind = z.enum(EMAIL_SETTINGS_KINDS).parse(new URL(req.url).searchParams.get("kind"));
   await unsubscribeByToken(token, kind);
   return ok({ unsubscribed: kind });
 });

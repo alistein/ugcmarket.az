@@ -1,5 +1,5 @@
 import "server-only";
-import type { BrandEmailKind, BrandNotificationPrefsInput, EmailSettingsView } from "@/schemas";
+import type { EmailSettingsInput, EmailSettingsKind, EmailSettingsView } from "@/schemas";
 import { BRAND_SWITCHES } from "@/schemas";
 import { track } from "@/server/analytics";
 import { missing } from "@/server/db/missing";
@@ -9,23 +9,37 @@ import { toPrefs } from "./brand-notifications";
 
 /**
  * The e-mail settings page opened from the link in every brand e-mail (spec "Brand e-mail preferences",
- * D10–D13). No sign-in: the random token in `brand_notification_prefs.email_token` is the key, and it
- * opens only that person's e-mail settings. Nothing about the brand, its listings or applicants is read
+ * D10–D13) and every creator result e-mail (spec "Application results for creators", D10). No sign-in:
+ * the random `email_token` in the person's prefs row (brand or creator) is the key, and it opens only
+ * that person's e-mail settings. Nothing about the brand, its listings or applicants is read
  * here. Service role, because the visitor has no session.
  */
 
 type Via = "link" | "one_click";
 
-async function rowByToken(token: string) {
-  const { data, error } = await createAdminClient()
+/** Whose token it is: a brand member's (brand e-mails) or a creator's (application results). */
+type Found =
+  | { audience: "brand"; profileId: string; row: Record<string, unknown> }
+  | { audience: "creator"; profileId: string; row: { application_results: boolean } };
+
+async function rowByToken(token: string): Promise<Found | null> {
+  const admin = createAdminClient();
+  const brand = await admin
     .from("brand_notification_prefs")
     .select("*")
     .eq("email_token", token)
     .maybeSingle();
-  // Before the migration there are no tokens: every link is unknown.
-  if (missing(error)) return null;
-  if (error) throw error;
-  return data;
+  if (brand.error && !missing(brand.error)) throw brand.error;
+  if (brand.data) return { audience: "brand", profileId: brand.data.profile_id, row: brand.data };
+  const creator = await admin
+    .from("creator_notification_prefs")
+    .select("profile_id, application_results")
+    .eq("email_token", token)
+    .maybeSingle();
+  // Before the migrations there are no tokens: every link is unknown.
+  if (creator.error && !missing(creator.error)) throw creator.error;
+  if (creator.data) return { audience: "creator", profileId: creator.data.profile_id, row: creator.data };
+  return null;
 }
 
 async function requireRow(token: string) {
@@ -34,6 +48,9 @@ async function requireRow(token: string) {
   return row;
 }
 
+const table = (f: Found) =>
+  f.audience === "brand" ? ("brand_notification_prefs" as const) : ("creator_notification_prefs" as const);
+
 /** "aysel@example.com" → "a***@example.com": the reader sees whose settings these are, a finder little. */
 export function maskEmail(email: string): string {
   const at = email.lastIndexOf("@");
@@ -41,40 +58,61 @@ export function maskEmail(email: string): string {
   return `${email[0]}***${email.slice(at)}`;
 }
 
-export async function getEmailSettings(token: string): Promise<EmailSettingsView> {
-  const row = await requireRow(token);
-  const { data } = await createAdminClient().auth.admin.getUserById(row.profile_id);
-  return { email: data.user?.email ? maskEmail(data.user.email) : "***", prefs: toPrefs(row) };
+function view(f: Found, email: string): EmailSettingsView {
+  return f.audience === "brand"
+    ? { audience: "brand", email, prefs: toPrefs(f.row) }
+    : { audience: "creator", email, prefs: { application_results: f.row.application_results } };
 }
 
-async function save(token: string, change: BrandNotificationPrefsInput, via: Via) {
-  const row = await requireRow(token);
+export async function getEmailSettings(token: string): Promise<EmailSettingsView> {
+  const found = await requireRow(token);
+  const { data } = await createAdminClient().auth.admin.getUserById(found.profileId);
+  return view(found, data.user?.email ? maskEmail(data.user.email) : "***");
+}
+
+/** Only the fields this token's settings have. Nothing left: nothing to save. */
+function own(f: Found, input: EmailSettingsInput) {
+  const change: Record<string, unknown> = {};
+  if (f.audience === "creator") {
+    if (input.application_results !== undefined) change.application_results = input.application_results;
+  } else {
+    if (input.new_application_mode !== undefined) change.new_application_mode = input.new_application_mode;
+    for (const k of BRAND_SWITCHES) if (input[k] !== undefined) change[k] = input[k];
+  }
+  return change;
+}
+
+async function save(f: Found, change: Record<string, unknown>, via: Via) {
+  if (Object.keys(change).length === 0) return view(f, "").prefs;
   const { data, error } = await createAdminClient()
-    .from("brand_notification_prefs")
-    .update(change)
-    .eq("profile_id", row.profile_id)
+    .from(table(f))
+    // Only the token's own columns (`own`), checked by the schema.
+    .update(change as never)
+    .eq("profile_id", f.profileId)
     .select("*")
     .single();
   if (error) throw error;
-  await track(row.profile_id, "brand_email_prefs_changed", { via, ...change });
-  return toPrefs(data);
+  await track(
+    f.profileId,
+    f.audience === "brand" ? "brand_email_prefs_changed" : "creator_email_prefs_changed",
+    { via, ...change },
+  );
+  return view({ ...f, row: data } as Found, "").prefs;
 }
 
-/** Changes one or more settings, the same fields as the dashboard's Settings. */
-export async function updateEmailSettings(token: string, input: BrandNotificationPrefsInput) {
-  const change: BrandNotificationPrefsInput = {};
-  if (input.new_application_mode !== undefined) change.new_application_mode = input.new_application_mode;
-  for (const k of BRAND_SWITCHES) if (input[k] !== undefined) change[k] = input[k];
-  return save(token, change, "link");
+/** Changes one or more settings, the same fields as the person's own Settings. */
+export async function updateEmailSettings(token: string, input: EmailSettingsInput) {
+  const found = await requireRow(token);
+  return save(found, own(found, input), "link");
 }
 
 /** A new token (D11): the old link, and every e-mail that carries it, stop working. */
 export async function rotateEmailToken(token: string): Promise<{ token: string }> {
-  const row = await requireRow(token);
+  const found = await requireRow(token);
   const { data, error } = await createAdminClient()
-    .from("brand_notification_prefs")
+    .from(table(found))
     .update({ email_token: crypto.randomUUID() })
-    .eq("profile_id", row.profile_id)
+    .eq("profile_id", found.profileId)
     .select("email_token")
     .single();
   if (error) throw error;
@@ -82,8 +120,9 @@ export async function rotateEmailToken(token: string): Promise<{ token: string }
 }
 
 /** RFC 8058 one-click from the mail app: turns off this kind of e-mail only (D13). */
-export async function unsubscribeByToken(token: string, kind: BrandEmailKind) {
-  const change: BrandNotificationPrefsInput =
+export async function unsubscribeByToken(token: string, kind: EmailSettingsKind) {
+  const found = await requireRow(token);
+  const change: EmailSettingsInput =
     kind === "new_application" ? { new_application_mode: "off" } : { [kind]: false };
-  return save(token, change, "one_click");
+  return save(found, own(found, change), "one_click");
 }

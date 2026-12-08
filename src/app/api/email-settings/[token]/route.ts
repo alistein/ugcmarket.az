@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BrandNotificationPrefsInput } from "@/schemas";
+import { EmailSettingsInput } from "@/schemas";
 import { errors } from "@/server/http/errors";
 import { handler, ok, parseBody } from "@/server/http/handler";
 import { getEmailSettings, updateEmailSettings } from "@/server/services/email-settings";
@@ -21,6 +21,6 @@ export const GET = handler<{ token: string }>(async (_req, { params }) =>
 
 export const PATCH = handler<{ token: string }>(async (req, { params }) => {
   const t = await token(params);
-  const input = await parseBody(req, BrandNotificationPrefsInput);
+  const input = await parseBody(req, EmailSettingsInput);
   return ok(await updateEmailSettings(t, input));
 });

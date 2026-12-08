@@ -5,6 +5,7 @@ import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
 import { missing } from "@/server/db/missing";
+import { applyResultChange } from "./application-results";
 import { getMyBrand } from "./brands";
 import { bakuToday } from "./campaigns";
 import type { BrandPeriod } from "@/schemas";
@@ -95,10 +96,14 @@ async function ownApplicationIds(user: SessionUser, ids: string[]) {
   return data.map((a) => a.id);
 }
 
-/** Status and note. Changing either also marks the application as seen. The creator is never told. */
+/**
+ * Status and note. Changing either also marks the application as seen. The note and the private
+ * statuses stay with the team; accepted and declined reach the creator (spec "Application results").
+ */
 export async function updateApplicationReview(user: SessionUser, id: string, input: ApplicationReviewInput) {
   const [own] = await ownApplicationIds(user, [id]);
   if (!own) throw errors.notFound("application");
+  const brand = await getMyBrand(user);
   const supabase = await createUserClient();
   const { data: before } = await supabase
     .from("application_reviews")
@@ -116,12 +121,19 @@ export async function updateApplicationReview(user: SessionUser, id: string, inp
     .select("status, note, seen_at")
     .single();
   if (error) throw error;
-  if (input.brand_status !== undefined && input.brand_status !== (before?.status ?? "new"))
-    await track(user.id, "application_status_changed", {
-      application_id: id,
-      from: before?.status ?? "new",
+  const from = (before?.status ?? "new") as BrandApplicationStatus;
+  if (input.brand_status !== undefined && input.brand_status !== from) {
+    await track(user.id, "application_status_changed", { application_id: id, from, to: input.brand_status });
+    await applyResultChange({
+      applicationId: id,
+      from,
       to: input.brand_status,
+      reason: input.decline_reason,
+      note: input.decline_note,
+      brandApproved: brand.review_status === "approved",
+      by: user.id,
     });
+  }
   return { id, ...reviewFields(data) };
 }
 

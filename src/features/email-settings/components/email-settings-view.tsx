@@ -7,6 +7,7 @@ import { LanguageSwitch } from "@/components/dashboard/language-switch";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { EmailPrefsFields } from "@/features/brands/components/email-prefs-fields";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
@@ -14,7 +15,7 @@ import { useEmailSettings, useRotateEmailToken, useUpdateEmailSettings } from ".
 
 /**
  * /email-settings/<token> (spec "Brand e-mail preferences", D10–D12): one person's e-mail settings,
- * opened from the link in a brand e-mail, without signing in. Shows the masked e-mail and the settings,
+ * opened from the link in a brand e-mail or a creator's result e-mail, without signing in. Shows the masked e-mail and the settings,
  * nothing about the brand. Outside the dashboard shell, with its look (like the invite screen).
  */
 export function EmailSettingsView({ token }: { token: string }) {
@@ -24,6 +25,7 @@ export function EmailSettingsView({ token }: { token: string }) {
   const view = useEmailSettings(token);
   const save = useUpdateEmailSettings(token);
   const rotate = useRotateEmailToken(token);
+  const creator = view.data?.audience === "creator";
   const notify = (e: unknown) => {
     const key = e instanceof ApiClientError ? e.message : "errors.unknown";
     toast.error(te.has(key as never) ? te(key as never) : te("errors.unknown"));
@@ -69,19 +71,36 @@ export function EmailSettingsView({ token }: { token: string }) {
                     <Skeleton className="h-4 w-40 rounded-full" aria-hidden="true" />
                   )}
                 </div>
-                <EmailPrefsFields
-                  prefs={view.data?.prefs}
-                  onChange={(change) => save.mutate(change, { onError: notify })}
-                />
+                {view.data?.audience === "creator" ? (
+                  <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 py-1.5">
+                    <span className="flex min-w-0 flex-col">
+                      <span id="notify-application_results">{t("settings.notifyApplicationResults")}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {t("settings.notifyApplicationResultsHint")}
+                      </span>
+                    </span>
+                    <Switch
+                      aria-labelledby="notify-application_results"
+                      className="data-checked:bg-foreground"
+                      checked={view.data.prefs.application_results}
+                      onCheckedChange={(on) => save.mutate({ application_results: on }, { onError: notify })}
+                    />
+                  </label>
+                ) : (
+                  <EmailPrefsFields
+                    prefs={view.data?.prefs}
+                    onChange={(change) => save.mutate(change, { onError: notify })}
+                  />
+                )}
                 <div className="flex flex-col gap-2.5">
                   <Button
                     size="lg"
                     variant="outline"
                     className="w-full max-md:h-11"
                     nativeButton={false}
-                    render={<Link href="/brand/settings" />}
+                    render={<Link href={creator ? "/me/applications" : "/brand/settings"} />}
                   >
-                    {t("emailSettings.toPanel")}
+                    {creator ? t("emailSettings.toApplications") : t("emailSettings.toPanel")}
                   </Button>
                   <Button
                     variant="ghost"

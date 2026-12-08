@@ -38,6 +38,16 @@ export const row = (inner: string, gap = 20) => `<tr><td style="padding-bottom:$
 export const button = (label: string, url: string) =>
   `<a href="${escapeHtml(url)}" style="display:inline-block;padding:10px 22px;border-radius:999px;background:${LINK_COLOR};color:#ffffff;font-weight:bold;text-decoration:none;">${escapeHtml(label)}</a>`;
 
+/** The brand's logo (when it has one) and name, in place of the UGCMarket chip. */
+function senderHeader(sender: { name: string; logoUrl: string | null }) {
+  const logo = sender.logoUrl
+    ? `<td style="padding-right:12px;"><img src="${escapeHtml(sender.logoUrl)}" alt="" width="40" height="40" style="display:block;width:40px;height:40px;border:0;border-radius:10px;object-fit:cover;" /></td>`
+    : "";
+  return `        <tr><td style="padding-bottom:24px;">
+          <table cellpadding="0" cellspacing="0" border="0"><tr>${logo}<td style="font-size:17px;font-weight:bold;">${escapeHtml(sender.name)}</td></tr></table>
+        </td></tr>`;
+}
+
 export function shell(opts: {
   lang: EmailLang;
   subject: string;
@@ -47,8 +57,14 @@ export function shell(opts: {
   bodyHtml: string;
   /** Plain-text body. */
   bodyText: string;
+  /**
+   * An e-mail sent in a brand's name (application results): the brand's logo and name replace the
+   * UGCMarket chip, and `signature` replaces the team signature. Main app only, not in the admin copy.
+   */
+  sender?: { name: string; logoUrl: string | null; signature: string };
 }): BuiltEmail {
-  const { lang, subject, preheader, bodyHtml, bodyText } = opts;
+  const { lang, subject, preheader, bodyHtml, bodyText, sender } = opts;
+  const signature = sender ? escapeHtml(sender.signature) : SIGNATURE[lang];
   const html = `<!DOCTYPE html>
 <html lang="${lang}">
 <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>${escapeHtml(subject)}</title>
@@ -58,25 +74,29 @@ export function shell(opts: {
 ${preheader ? `  <div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#ffffff;">${escapeHtml(preheader)}</div>\n` : ""}  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="padding:32px 16px;">
     <tr><td align="center">
       <table width="560" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;font-size:15px;line-height:1.7;">
-        <tr><td style="padding-bottom:24px;">
+${
+  sender
+    ? senderHeader(sender)
+    : `        <tr><td style="padding-bottom:24px;">
           <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
             <tr><td bgcolor="#ffffff" style="padding:8px 12px;border:1px solid #e6e6e6;border-radius:10px;background-color:#ffffff;background-image:linear-gradient(#ffffff,#ffffff);">
               <img src="${LOGO_URL}" alt="UGCMarket" width="110" height="23" style="display:block;width:110px;height:23px;border:0;" />
             </td></tr>
           </table>
-        </td></tr>
+        </td></tr>`
+}
 ${bodyHtml
   .split("\n")
   .filter(Boolean)
   .map((l) => `        ${l}`)
   .join("\n")}
-        <tr><td style="padding-top:4px;padding-bottom:4px;">${SIGNATURE[lang]}</td></tr>
+        <tr><td style="padding-top:4px;padding-bottom:4px;">${signature}</td></tr>
         <tr><td style="font-size:13px;color:#888888;">ugcmarket.az</td></tr>
       </table>
     </td></tr>
   </table>
 </body>
 </html>`;
-  const text = [bodyText.trim(), "", SIGNATURE[lang], "ugcmarket.az"].join("\n").trim();
+  const text = [bodyText.trim(), "", sender?.signature ?? SIGNATURE[lang], "ugcmarket.az"].join("\n").trim();
   return { subject, html, text };
 }

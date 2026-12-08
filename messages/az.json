@@ -1453,7 +1453,9 @@
         "off": "Göndərməyin"
       },
       "notifyDailySummary": "Gündəlik xülasə",
-      "notifyDailySummaryHint": "Hər gün saat 19:00-da"
+      "notifyDailySummaryHint": "Hər gün saat 19:00-da",
+      "notifyApplicationResults": "Müraciət cavabları",
+      "notifyApplicationResultsHint": "Brend müraciətinizi qəbul etdikdə və ya imtina etdikdə"
     },
     "applications": {
       "col": {
@@ -1470,6 +1472,7 @@
         "new": "Yeni",
         "shortlisted": "Seçilmiş",
         "contacted": "Əlaqə saxlanılıb",
+        "accepted": "Qəbul edildi",
         "declined": "İmtina"
       },
       "unseen": "Hələ baxılmayıb",
@@ -1478,7 +1481,8 @@
         "decline": "İmtina",
         "shortlist": "Seç",
         "contacted": "Əlaqə saxlanıldı",
-        "backToNew": "Yenilərə qaytarın"
+        "backToNew": "Yenilərə qaytarın",
+        "accept": "Qəbul edin"
       },
       "engagement": "ER",
       "message": "Kreatorun mesajı",
@@ -1488,7 +1492,27 @@
       "viewProfile": "Profilə baxın",
       "note": "Komanda üçün qeyd",
       "noteSaved": "Qeyd yadda saxlanıldı",
-      "copied": "Kopyalandı"
+      "copied": "Kopyalandı",
+      "result": {
+        "acceptTitle": "Müraciəti qəbul edin",
+        "acceptBody": "Kreatora e-poçtla bildiriş gedəcək. Məktubda brendin Instagram səhifəsi olacaq",
+        "declineTitle": "Müraciətdən imtina edin",
+        "declineTitleMany": "{count} müraciətdən imtina edin",
+        "declineBody": "Kreatora e-poçtla bildiriş gedəcək",
+        "declineBodyMany": "Hər kreatora e-poçtla bildiriş gedəcək",
+        "reason": "Səbəb",
+        "reasonPh": "Səbəbi seçin",
+        "reasons": {
+          "not_fit": "Profil elana uyğun deyil",
+          "filled": "Kreatorlar artıq seçilib",
+          "price": "Qiymət büdcəyə uyğun deyil",
+          "other": "Başqa səbəb"
+        },
+        "note": "Kreatora qeyd (istəyə görə)",
+        "confirmDecline": "İmtina edin",
+        "confirmAccept": "Qəbul edin",
+        "sent": "Kreatora bildiriş göndərildi"
+      }
     },
     "home": {
       "stats": "Göstəricilər",
@@ -1611,7 +1635,24 @@
       "newLink": "Yeni link",
       "newLinkDone": "Köhnə link artıq işləmir",
       "toPanel": "Panelə keçin",
-      "notFound": "Link etibarsızdır"
+      "notFound": "Link etibarsızdır",
+      "toApplications": "Müraciətlərimə keçin"
+    }
+  },
+  "myApplications": {
+    "empty": "Hələ müraciətiniz yoxdur",
+    "browse": "Elanlara baxın",
+    "accepted": "Qəbul edildi",
+    "declined": "İmtina",
+    "acceptedHint": "Brend sizinlə əlaqə saxlayacaq",
+    "brandNote": "Brendin qeydi: «{note}»",
+    "untitled": "Adsız elan",
+    "emailSwitch": "Cavablar e-poçta gəlsin",
+    "emailHint": "Brend müraciətinizi qəbul etdikdə və ya imtina etdikdə",
+    "reasons": {
+      "not_fit": "Bu dəfə profiliniz elanın tələblərinə uyğun gəlmədi",
+      "filled": "Elan üçün kreatorlar artıq seçilib",
+      "price": "Qiymətiniz elanın büdcəsinə uyğun gəlmədi"
     }
   }
 }

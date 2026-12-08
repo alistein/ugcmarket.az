@@ -21,15 +21,38 @@ export type ApplicationInput = z.infer<typeof ApplicationInput>;
 
 /**
  * What the brand's team decided about an application (brand dashboard, wiki decisions/brand-dashboard D3).
- * Private bookkeeping: the creator never sees it and is not told when it changes.
+ * New, shortlisted and contacted are the team's private bookkeeping. Accepted and declined are results:
+ * the creator sees them and gets one e-mail each (spec "Application results for creators", D1, D2).
  */
-export const BRAND_APPLICATION_STATUSES = ["new", "shortlisted", "contacted", "declined"] as const;
+export const BRAND_APPLICATION_STATUSES = [
+  "new",
+  "shortlisted",
+  "contacted",
+  "accepted",
+  "declined",
+] as const;
 export const BrandApplicationStatus = z.enum(BRAND_APPLICATION_STATUSES);
 export type BrandApplicationStatus = z.infer<typeof BrandApplicationStatus>;
 
 export const BRAND_NOTE_MAX = 1000;
 
-/** PATCH /api/applications/[id]: either field, or both. */
+/** The two statuses the creator is told about. */
+export const APPLICATION_RESULTS = ["accepted", "declined"] as const;
+export type ApplicationResult = (typeof APPLICATION_RESULTS)[number];
+export const isApplicationResult = (s: string): s is ApplicationResult =>
+  (APPLICATION_RESULTS as readonly string[]).includes(s);
+
+/** Why the brand declined, picked from a list (D3). "other" shows only the note. */
+export const DECLINE_REASONS = ["not_fit", "filled", "price", "other"] as const;
+export const DeclineReason = z.enum(DECLINE_REASONS);
+export type DeclineReason = z.infer<typeof DeclineReason>;
+/** The optional note to the creator on a decline. */
+export const DECLINE_NOTE_MAX = 300;
+
+/**
+ * PATCH /api/applications/[id]: status, note, or both. Declining needs a reason; the note to the creator
+ * is optional (D3).
+ */
 export const ApplicationReviewInput = z
   .object({
     brand_status: BrandApplicationStatus.optional(),
@@ -37,8 +60,17 @@ export const ApplicationReviewInput = z
       blankToNullKeepMissing,
       z.string().trim().max(BRAND_NOTE_MAX, "validation.tooLong").nullable().optional(),
     ),
+    decline_reason: DeclineReason.optional(),
+    decline_note: z.preprocess(
+      blankToNullKeepMissing,
+      z.string().trim().max(DECLINE_NOTE_MAX, "validation.tooLong").nullable().optional(),
+    ),
   })
-  .refine((v) => v.brand_status !== undefined || v.brand_note !== undefined, "validation.required");
+  .refine((v) => v.brand_status !== undefined || v.brand_note !== undefined, "validation.required")
+  .refine((v) => v.brand_status !== "declined" || v.decline_reason !== undefined, {
+    message: "validation.required",
+    path: ["decline_reason"],
+  });
 export type ApplicationReviewInput = z.infer<typeof ApplicationReviewInput>;
 
 export const ApplicationsSeenInput = z.object({ ids: z.array(z.uuid()).min(1).max(200) });

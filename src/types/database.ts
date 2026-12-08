@@ -97,6 +97,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      application_result_emails: {
+        Row: {
+          application_id: string;
+          result: string;
+          sent_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          application_id: string;
+          result: string;
+          sent_at?: string;
+        };
+        Update: {
+          application_id?: string;
+          result?: string;
+          sent_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "application_result_emails_application_id_fkey";
+            columns: ["application_id"];
+            isOneToOne: false;
+            referencedRelation: "applications";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       application_reviews: {
         Row: {
           application_id: string;
@@ -149,6 +176,10 @@ export type Database = {
           creator_id: string;
           id: string;
           message: string | null;
+          result: string | null;
+          result_at: string | null;
+          result_note: string | null;
+          result_reason: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -159,6 +190,10 @@ export type Database = {
           creator_id: string;
           id?: string;
           message?: string | null;
+          result?: string | null;
+          result_at?: string | null;
+          result_note?: string | null;
+          result_reason?: string | null;
         };
         Update: {
           bid_amount?: number | null;
@@ -168,6 +203,10 @@ export type Database = {
           creator_id?: string;
           id?: string;
           message?: string | null;
+          result?: string | null;
+          result_at?: string | null;
+          result_note?: string | null;
+          result_reason?: string | null;
         };
         Relationships: [
           {
@@ -689,6 +728,36 @@ export type Database = {
             columns: ["creator_id"];
             isOneToOne: true;
             referencedRelation: "creators";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      creator_notification_prefs: {
+        Row: {
+          application_results: boolean;
+          email_token: string;
+          profile_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          application_results?: boolean;
+          email_token?: string;
+          profile_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          application_results?: boolean;
+          email_token?: string;
+          profile_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "creator_notification_prefs_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];

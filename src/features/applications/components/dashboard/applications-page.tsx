@@ -37,6 +37,7 @@ import {
 } from "../../hooks";
 import { ApplicantSheet } from "./applicant-sheet";
 import { applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
+import { ResultDialog, type ResultChoice } from "./result-dialog";
 
 const SORTS = ["followers", "bid", "date"] as const;
 const PAGE_SIZE = 50;
@@ -275,6 +276,26 @@ export function ApplicationsPage() {
   const setStatus = (ids: string[], brand_status: BrandApplicationStatus) =>
     Promise.all(ids.map((id) => review.mutateAsync({ id, brand_status }))).catch(onError);
   const pickedIds = [...picked].filter((id) => all?.some((a) => a.id === id));
+  // Declining tells each creator: the dialog asks for the reason first (D3, D4).
+  const [declining, setDeclining] = useState(false);
+  const declinePicked = (choice: ResultChoice) =>
+    choice.result === "declined"
+      ? Promise.all(
+          pickedIds.map((id) =>
+            review.mutateAsync({
+              id,
+              brand_status: "declined",
+              decline_reason: choice.reason,
+              decline_note: choice.note || null,
+            }),
+          ),
+        )
+          .then(() => setPicked(new Set()))
+          .catch((e: unknown) => {
+            onError(e);
+            throw e;
+          })
+      : Promise.resolve();
 
   return (
     <>
@@ -356,12 +377,7 @@ export function ApplicationsPage() {
       </Card>
 
       <SelectionBar count={pickedIds.length} onClear={() => setPicked(new Set())}>
-        <Button
-          variant="outline"
-          size="dash"
-          disabled={review.isPending}
-          onClick={() => void setStatus(pickedIds, "declined").then(() => setPicked(new Set()))}
-        >
+        <Button variant="outline" size="dash" disabled={review.isPending} onClick={() => setDeclining(true)}>
           {t("applications.action.decline")}
         </Button>
         <Button
@@ -372,6 +388,13 @@ export function ApplicationsPage() {
           {t("applications.action.shortlist")}
         </Button>
       </SelectionBar>
+
+      <ResultDialog
+        mode={declining ? "declined" : null}
+        count={pickedIds.length}
+        onClose={() => setDeclining(false)}
+        onConfirm={declinePicked}
+      />
 
       <ApplicantSheet
         id={search.open}

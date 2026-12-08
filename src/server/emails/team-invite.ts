@@ -1,7 +1,6 @@
 import "server-only";
-import { Resend } from "resend";
 import { env } from "@/lib/env";
-import { serverEnv } from "@/server/env";
+import { sendSystemEmail } from "./log";
 import { button, type EmailLang, escapeHtml, row, shell } from "./shell";
 
 type Copy = {
@@ -70,22 +69,13 @@ export async function sendTeamInvite(opts: {
     ].join("\n"),
     bodyText: [body, "", `${c.cta}: ${url}`, "", c.note].join("\n"),
   });
-  if (!serverEnv.resendApiKey) {
-    if (process.env.NODE_ENV !== "production") console.info("[team invite] no RESEND_API_KEY, link:", url);
-    return false;
-  }
-  try {
-    const { error } = await new Resend(serverEnv.resendApiKey).emails.send({
-      from: serverEnv.emailFrom,
-      to: opts.to,
-      subject: mail.subject,
-      html: mail.html,
-      text: mail.text,
-    });
-    if (error) console.warn("[team invite] e-mail failed", error.name);
-    return !error;
-  } catch (e) {
-    console.warn("[team invite] e-mail failed", e instanceof Error ? e.name : "unknown");
-    return false;
-  }
+  // The invitee may not have an account yet: logged by address only.
+  return sendSystemEmail({
+    template: "brand-team-invite",
+    to: opts.to,
+    profileId: null,
+    lang: opts.lang,
+    mail,
+    devLink: url,
+  });
 }

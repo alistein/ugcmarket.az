@@ -4,7 +4,16 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { campaignKeys } from "@/features/campaigns/hooks";
 import type { Network, SocialStats } from "@/features/creators/hooks";
 import { api } from "@/lib/api-client";
-import type { ApplicationReviewInput, BrandApplicationStatus, BrandPeriod } from "@/schemas";
+import type {
+  ApplicationResult,
+  ApplicationReviewInput,
+  BrandApplicationStatus,
+  BrandPeriod,
+  CreatorNotificationPrefs,
+  CreatorNotificationPrefsInput,
+  DeclineReason,
+} from "@/schemas";
+import { useMe } from "@/features/me/hooks";
 
 export const applicationKeys = {
   all: ["applications"] as const,
@@ -42,7 +51,19 @@ export type MyApplication = {
   /** The creator's price on a bid listing. */
   bid_amount: number | null;
   created_at: string;
-  campaign: { id: string; title: string | null; status: string; deadline: string | null } | null;
+  campaign: {
+    id: string;
+    title: string | null;
+    status: string;
+    deadline: string | null;
+    brand: { name: string; logo_url: string | null } | null;
+  } | null;
+  /** The brand's decision, once it made one (spec "Application results for creators", D9). */
+  result: ApplicationResult | null;
+  result_reason: DeclineReason | null;
+  /** The brand's note to the creator on a decline. */
+  result_note: string | null;
+  result_at: string | null;
 };
 
 export function useMyApplications(enabled = true) {
@@ -50,6 +71,41 @@ export function useMyApplications(enabled = true) {
     queryKey: applicationKeys.mine,
     queryFn: () => api<MyApplication[]>("/applications/mine"),
     enabled,
+  });
+}
+
+/** The creator's own e-mail switch (application results). The viewer is part of the key. */
+export const creatorNotificationKeys = {
+  prefs: (userId: string | undefined) => ["applications", "notifications", userId] as const,
+};
+
+export function useCreatorNotificationPrefs(enabled = true) {
+  const { data: me } = useMe(enabled);
+  return useQuery({
+    queryKey: creatorNotificationKeys.prefs(me?.id),
+    queryFn: () => api<CreatorNotificationPrefs>("/me/notifications"),
+    enabled: enabled && !!me,
+  });
+}
+
+/** Flips the switch at once; a failed save puts it back. */
+export function useUpdateCreatorNotificationPrefs() {
+  const qc = useQueryClient();
+  const { data: me } = useMe();
+  const key = creatorNotificationKeys.prefs(me?.id);
+  return useMutation({
+    mutationFn: (input: CreatorNotificationPrefsInput) =>
+      api<CreatorNotificationPrefs>("/me/notifications", { method: "PATCH", json: input }),
+    onMutate: async (input) => {
+      await qc.cancelQueries({ queryKey: key });
+      const previous = qc.getQueryData<CreatorNotificationPrefs>(key);
+      if (previous) qc.setQueryData<CreatorNotificationPrefs>(key, { ...previous, ...input });
+      return { previous };
+    },
+    onError: (_e, _input, context) => {
+      if (context?.previous) qc.setQueryData(key, context.previous);
+    },
+    onSuccess: (prefs) => qc.setQueryData(key, prefs),
   });
 }
 

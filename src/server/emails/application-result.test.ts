@@ -1,0 +1,120 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+import { ApplicationReviewInput } from "@/schemas/application";
+import { brandFrom, buildApplicationResult, cleanSenderName } from "./application-result";
+import { bakuDayStart } from "./log";
+
+const LANGS = ["az", "ru", "en"] as const;
+const TOKEN = "11111111-2222-3333-4444-555555555555";
+const BRAND = {
+  name: "Nur <Kafe>",
+  logo_url: "https://x.supabase.co/storage/v1/object/public/logos/a.png",
+  instagram: "nurkafe",
+};
+
+const copyRules = (mail: { subject: string; html: string; text: string }) => {
+  expect(mail.subject + mail.html + mail.text).not.toContain("—");
+  expect(mail.subject.trim()).not.toMatch(/\.$/);
+  for (const line of mail.text.split("\n").filter((l) => l && !l.includes("http")))
+    expect(line.trim(), line).not.toMatch(/\.$/);
+};
+
+describe("application result e-mails", () => {
+  for (const lang of LANGS) {
+    it(`accepted (${lang}): brand header, Instagram button, no contacts`, () => {
+      const mail = buildApplicationResult({
+        result: "accepted",
+        lang,
+        brand: BRAND,
+        title: "Yay",
+        token: TOKEN,
+      });
+      copyRules(mail);
+      expect(mail.subject).toContain("Nur Kafe");
+      expect(mail.html).toContain("https://www.instagram.com/nurkafe/");
+      expect(mail.html).toContain(BRAND.logo_url);
+      // The brand name is escaped and the UGCMarket chip is gone.
+      expect(mail.html).not.toContain("<Kafe>");
+      expect(mail.html).not.toContain("ugcmarket-logo.png");
+      expect(mail.headers["List-Unsubscribe"]).toContain("kind=application_results");
+    });
+
+    it(`declined (${lang}): reason and note, link to the board`, () => {
+      const mail = buildApplicationResult({
+        result: "declined",
+        lang,
+        brand: { ...BRAND, instagram: null },
+        title: "Yay",
+        reason: "price",
+        note: "Növbəti dəfə <b>mütləq</b>",
+        token: TOKEN,
+      });
+      copyRules(mail);
+      expect(mail.url).toContain(`/${lang}/campaigns`);
+      expect(mail.text).toContain("Növbəti dəfə <b>mütləq</b>");
+      expect(mail.html).not.toContain("<b>mütləq</b>");
+    });
+  }
+
+  it("other: only the note, no reason line", () => {
+    const mail = buildApplicationResult({
+      result: "declined",
+      lang: "en",
+      brand: BRAND,
+      title: "Yay",
+      reason: "other",
+    });
+    expect(mail.text).not.toContain("Reason:");
+    expect(mail.headers).toEqual({});
+  });
+
+  it("accepted without Instagram has no button", () => {
+    const mail = buildApplicationResult({
+      result: "accepted",
+      lang: "az",
+      brand: { ...BRAND, instagram: null },
+      title: null,
+    });
+    expect(mail.html).not.toContain("instagram.com");
+    expect(mail.subject).toContain("Adsız elan");
+  });
+});
+
+describe("sender name", () => {
+  it("strips header-breaking characters and caps the length", () => {
+    expect(cleanSenderName('Nur "Kafe"\r\nBcc: x@y.z <a>')).toBe("Nur Kafe Bcc: x@y.z a");
+    expect(cleanSenderName("a".repeat(80))).toHaveLength(60);
+  });
+  it("keeps our address", () => {
+    expect(brandFrom("Nur Kafe", "UGCMarket <team@mail.ugcmarket.az>")).toBe(
+      '"Nur Kafe via UGCMarket" <team@mail.ugcmarket.az>',
+    );
+    expect(brandFrom("<>", "UGCMarket <team@mail.ugcmarket.az>")).toBe("UGCMarket <team@mail.ugcmarket.az>");
+  });
+});
+
+describe("decline input", () => {
+  it("needs a reason", () => {
+    expect(ApplicationReviewInput.safeParse({ brand_status: "declined" }).success).toBe(false);
+    expect(
+      ApplicationReviewInput.safeParse({ brand_status: "declined", decline_reason: "filled" }).success,
+    ).toBe(true);
+    expect(ApplicationReviewInput.safeParse({ brand_status: "accepted" }).success).toBe(true);
+    expect(
+      ApplicationReviewInput.safeParse({
+        brand_status: "declined",
+        decline_reason: "other",
+        decline_note: "x".repeat(301),
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("Baku day", () => {
+  it("starts at 20:00 UTC the day before", () => {
+    expect(bakuDayStart(new Date("2026-12-08T19:59:00Z"))).toBe("2026-12-07T20:00:00.000Z");
+    expect(bakuDayStart(new Date("2026-12-08T20:00:00Z"))).toBe("2026-12-08T20:00:00.000Z");
+  });
+});

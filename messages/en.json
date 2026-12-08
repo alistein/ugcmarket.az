@@ -1453,7 +1453,9 @@
         "off": "Don't send"
       },
       "notifyDailySummary": "Daily summary",
-      "notifyDailySummaryHint": "Every day at 19:00"
+      "notifyDailySummaryHint": "Every day at 19:00",
+      "notifyApplicationResults": "Application results",
+      "notifyApplicationResultsHint": "When a brand accepts or declines your application"
     },
     "applications": {
       "col": {
@@ -1470,6 +1472,7 @@
         "new": "New",
         "shortlisted": "Shortlisted",
         "contacted": "Contacted",
+        "accepted": "Accepted",
         "declined": "Declined"
       },
       "unseen": "Not opened yet",
@@ -1478,7 +1481,8 @@
         "decline": "Decline",
         "shortlist": "Shortlist",
         "contacted": "Mark contacted",
-        "backToNew": "Move back to New"
+        "backToNew": "Move back to New",
+        "accept": "Accept"
       },
       "engagement": "ER",
       "message": "Creator's message",
@@ -1488,7 +1492,27 @@
       "viewProfile": "View profile",
       "note": "Team note",
       "noteSaved": "Note saved",
-      "copied": "Copied"
+      "copied": "Copied",
+      "result": {
+        "acceptTitle": "Accept the application",
+        "acceptBody": "The creator will get an email with your brand's Instagram",
+        "declineTitle": "Decline the application",
+        "declineTitleMany": "Decline {count} applications",
+        "declineBody": "The creator will get an email",
+        "declineBodyMany": "Each creator will get an email",
+        "reason": "Reason",
+        "reasonPh": "Choose a reason",
+        "reasons": {
+          "not_fit": "Profile isn't a fit",
+          "filled": "Creators already chosen",
+          "price": "Price over budget",
+          "other": "Other reason"
+        },
+        "note": "Note to the creator (optional)",
+        "confirmDecline": "Decline",
+        "confirmAccept": "Accept",
+        "sent": "The creator will get an email"
+      }
     },
     "home": {
       "stats": "Key numbers",
@@ -1611,7 +1635,24 @@
       "newLink": "New link",
       "newLinkDone": "The old link no longer works",
       "toPanel": "Go to dashboard",
-      "notFound": "This link is no longer valid"
+      "notFound": "This link is no longer valid",
+      "toApplications": "Go to my applications"
+    }
+  },
+  "myApplications": {
+    "empty": "You haven't applied yet",
+    "browse": "Browse listings",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "acceptedHint": "The brand will get in touch",
+    "brandNote": "Note from the brand: “{note}”",
+    "untitled": "Untitled listing",
+    "emailSwitch": "Email me the results",
+    "emailHint": "When a brand accepts or declines your application",
+    "reasons": {
+      "not_fit": "This time your profile didn't match the listing's needs",
+      "filled": "The brand has already chosen its creators",
+      "price": "Your price didn't fit the listing's budget"
     }
   }
 }

@@ -1,8 +1,7 @@
 import "server-only";
-import { Resend } from "resend";
 import { env } from "@/lib/env";
-import type { BrandEmailKind, BrandNotification } from "@/schemas";
-import { serverEnv } from "@/server/env";
+import type { BrandEmailKind, BrandNotification, EmailSettingsKind } from "@/schemas";
+import { type SystemTemplate, sendSystemEmail } from "./log";
 import { type BuiltEmail, button, type EmailLang, escapeHtml, row, shell } from "./shell";
 
 type Vars = { title: string; name: string };
@@ -153,8 +152,8 @@ export function brandNotifyUrl(o: Pick<BrandNotifyVars, "kind" | "lang" | "campa
 export const emailSettingsUrl = (lang: EmailLang, token: string) =>
   `${env.siteUrl}/${lang}/email-settings/${token}`;
 
-/** RFC 8058 one-click unsubscribe: turns off this kind of e-mail only (D13). */
-export const unsubscribeUrl = (token: string, kind: BrandEmailKind) =>
+/** RFC 8058 one-click unsubscribe: turns off this kind of e-mail only (D13). Creators' kind too. */
+export const unsubscribeUrl = (token: string, kind: EmailSettingsKind) =>
   `${env.siteUrl}/api/email-settings/${token}/unsubscribe?kind=${kind}`;
 
 const grey = (text: string) => `<span style="font-size:13px;color:#888888;">${escapeHtml(text)}</span>`;
@@ -280,34 +279,45 @@ export function buildBrandSummary(opts: {
 
 // ── Sending ────────────────────────────────────────────────────────────────
 
+/** The template name each kind is logged under in the admin Emails screen (spec D11). */
+const TEMPLATE: Record<BrandEmailKind, SystemTemplate> = {
+  new_application: "brand-new-application",
+  post_submitted: "brand-post-submitted",
+  deadline_soon: "brand-deadline-soon",
+  team_joined: "brand-team-joined",
+  daily_summary: "brand-daily-summary",
+};
+
 /**
- * One e-mail to one person. Returns whether Resend took it: without a Resend key (local dev) the link is
- * printed to the server log instead. Never throws.
+ * One e-mail to one person, logged for the admin panel. Returns whether Resend took it: without a Resend
+ * key (local dev) the link is printed to the server log instead. Never throws.
  */
-export async function deliverBrandEmail(label: string, to: string, mail: BrandEmail): Promise<boolean> {
-  if (!serverEnv.resendApiKey) {
-    if (process.env.NODE_ENV !== "production")
-      console.info(`[brand notify] ${label}: no RESEND_API_KEY, link:`, mail.url);
-    return false;
-  }
-  try {
-    const { error } = await new Resend(serverEnv.resendApiKey).emails.send({
-      from: serverEnv.emailFrom,
-      to,
-      subject: mail.subject,
-      html: mail.html,
-      text: mail.text,
-      headers: mail.headers,
-    });
-    if (error) console.warn(`[brand notify] ${label} e-mail failed`, error.name);
-    return !error;
-  } catch (e) {
-    console.warn(`[brand notify] ${label} e-mail failed`, e instanceof Error ? e.name : "unknown");
-    return false;
-  }
+export function deliverBrandEmail(o: {
+  kind: BrandEmailKind;
+  to: string;
+  profileId: string;
+  lang: EmailLang;
+  mail: BrandEmail;
+}): Promise<boolean> {
+  return sendSystemEmail({
+    template: TEMPLATE[o.kind],
+    to: o.to,
+    profileId: o.profileId,
+    lang: o.lang,
+    mail: o.mail,
+    devLink: o.mail.url,
+  });
 }
 
 /** One notification to one brand member, in their language. Never throws. */
-export function sendBrandNotification(opts: BrandNotifyVars & { to: string }): Promise<boolean> {
-  return deliverBrandEmail(opts.kind, opts.to, buildBrandNotification(opts));
+export function sendBrandNotification(
+  opts: BrandNotifyVars & { to: string; profileId: string },
+): Promise<boolean> {
+  return deliverBrandEmail({
+    kind: opts.kind,
+    to: opts.to,
+    profileId: opts.profileId,
+    lang: opts.lang,
+    mail: buildBrandNotification(opts),
+  });
 }

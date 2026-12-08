@@ -1,4 +1,5 @@
 import "server-only";
+import { missing } from "@/server/db/missing";
 import { after } from "next/server";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
@@ -126,16 +127,30 @@ export async function listApplicants(user: SessionUser, campaignId: string) {
   return data.map((a) => ({ ...a, contact: a.creator ? (byId.get(a.creator.id) ?? null) : null }));
 }
 
+/**
+ * The creator's own applications, newest first. The brand's decision shows only as the result (accepted,
+ * or declined with its reason and note); the team's private status and note are never selected.
+ */
 export async function listMyApplications(user: SessionUser) {
   const supabase = await createUserClient();
   const creator = await getMyCreator(user);
-  const { data, error } = await supabase
-    .from("applications")
-    .select(
-      "id, bid_amount, created_at, campaign:campaigns(id, title, status, deadline, compensation_type, currency, brand:brands(name, logo_url)), post_submissions(*)",
-    )
-    .eq("creator_id", creator.id)
-    .order("created_at", { ascending: false });
+  const FIELDS =
+    "id, bid_amount, created_at, campaign:campaigns(id, title, status, deadline, compensation_type, currency, brand:brands(name, logo_url)), post_submissions(*)";
+  const read = (fields: string) =>
+    supabase
+      .from("applications")
+      .select(fields)
+      .eq("creator_id", creator.id)
+      .order("created_at", { ascending: false });
+  const full = await read(`${FIELDS}, result, result_reason, result_note, result_at`);
+  // Before the migration: no results yet.
+  const { data, error } = missing(full.error) ? await read(FIELDS) : full;
   if (error) throw error;
-  return data;
+  return (data as unknown as Record<string, unknown>[]).map((a) => ({
+    result: null,
+    result_reason: null,
+    result_note: null,
+    result_at: null,
+    ...a,
+  }));
 }

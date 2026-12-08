@@ -336,7 +336,17 @@ async function email(
 ): Promise<number> {
   let sent = 0;
   for (const r of await recipients(to, kind))
-    if (await sendBrandNotification({ kind, to: r.email, lang: r.lang, token: r.token, ...vars })) sent += 1;
+    if (
+      await sendBrandNotification({
+        kind,
+        to: r.email,
+        profileId: r.id,
+        lang: r.lang,
+        token: r.token,
+        ...vars,
+      })
+    )
+      sent += 1;
   return sent;
 }
 
@@ -373,7 +383,14 @@ async function emailNewApplication(team: Member[], vars: { title: string; campai
   let legacy: Promise<boolean> | undefined;
   for (const r of await recipients(team, "new_application")) {
     const cap = NEW_APPLICATION_CAP[r.prefs.new_application_mode];
-    const base = { kind: "new_application" as const, to: r.email, lang: r.lang, token: r.token, ...vars };
+    const base = {
+      kind: "new_application" as const,
+      to: r.email,
+      profileId: r.id,
+      lang: r.lang,
+      token: r.token,
+      ...vars,
+    };
     if (cap === null) {
       await sendBrandNotification(base);
       continue;
@@ -546,7 +563,16 @@ export async function sendDailySummaries(now = new Date()): Promise<{ brands: nu
           // Before the migration there is no counter: no summary at all.
           if (!(await take(r.id, "daily_summary", day, 1))) continue;
           const mail = buildBrandSummary({ lang: r.lang, listings: [...listings.values()], token: r.token });
-          if (await deliverBrandEmail("daily_summary", r.email, mail)) result.emails += 1;
+          if (
+            await deliverBrandEmail({
+              kind: "daily_summary",
+              to: r.email,
+              profileId: r.id,
+              lang: r.lang,
+              mail,
+            })
+          )
+            result.emails += 1;
           else await release(r.id, "daily_summary", day);
         }
       } catch (e) {

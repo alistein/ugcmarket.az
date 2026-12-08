@@ -1,7 +1,7 @@
 "use client";
 
-import { PagePlaceholder } from "@/components/shared/page-placeholder";
+import { MyApplications } from "@/features/applications/components/my-applications";
 
 export default function Page() {
-  return <PagePlaceholder titleKey="pages.creatorApplications" />;
+  return <MyApplications />;
 }

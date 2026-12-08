@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
-import type { BrandNotificationPrefs, BrandNotificationPrefsInput, EmailSettingsView } from "@/schemas";
+import type { EmailSettingsInput, EmailSettingsView } from "@/schemas";
 import { emailSettingsKeys } from "./keys";
 
 /** Whose settings these are (masked e-mail) and the settings, by the link's token. No sign-in. */
@@ -19,14 +19,17 @@ export function useUpdateEmailSettings(token: string) {
   const qc = useQueryClient();
   const key = emailSettingsKeys.view(token);
   return useMutation({
-    mutationFn: (input: BrandNotificationPrefsInput) =>
-      api<BrandNotificationPrefs>(`/email-settings/${token}`, { method: "PATCH", json: input }),
+    mutationFn: (input: EmailSettingsInput) =>
+      api<EmailSettingsView["prefs"]>(`/email-settings/${token}`, { method: "PATCH", json: input }),
     onMutate: async (input) => {
       await qc.cancelQueries({ queryKey: key });
-      qc.setQueryData<EmailSettingsView>(key, (v) => (v ? { ...v, prefs: { ...v.prefs, ...input } } : v));
+      qc.setQueryData<EmailSettingsView>(key, (v) =>
+        v ? ({ ...v, prefs: { ...v.prefs, ...input } } as EmailSettingsView) : v,
+      );
     },
     onError: () => qc.invalidateQueries({ queryKey: key }),
-    onSuccess: (prefs) => qc.setQueryData<EmailSettingsView>(key, (v) => (v ? { ...v, prefs } : v)),
+    onSuccess: (prefs) =>
+      qc.setQueryData<EmailSettingsView>(key, (v) => (v ? ({ ...v, prefs } as EmailSettingsView) : v)),
   });
 }
 

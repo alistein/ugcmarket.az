@@ -4,11 +4,15 @@ import type { StatusTone } from "@/components/dashboard/status-pill";
 import type { BrandApplicationStatus } from "@/schemas";
 import type { BrandApplication } from "../../hooks";
 
-/** Pill colours of the team's status: new waits (sun), shortlisted is good (mint), contacted is info (sky). */
+/**
+ * Pill colours of the team's status: new waits (sun), the private steps are info (sky), accepted is
+ * good (mint), declined is grey.
+ */
 export const BRAND_STATUS_TONE: Record<BrandApplicationStatus, StatusTone> = {
   new: "sun",
-  shortlisted: "mint",
+  shortlisted: "sky",
   contacted: "sky",
+  accepted: "mint",
   declined: "secondary",
 };
 
