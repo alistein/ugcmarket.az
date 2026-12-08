@@ -54,7 +54,8 @@
       "post": "Post not found",
       "application": "Application not found",
       "invite": "Invite not found",
-      "member": "Member not found"
+      "member": "Member not found",
+      "emailSettings": "This link is no longer valid"
     },
     "creator_exists": "You already have a profile",
     "portfolio_duplicate": "That link is already in your portfolio",
@@ -1444,7 +1445,15 @@
       "notifyOncePerDay": "At most one email a day per listing",
       "notifyGroupApplications": "Applications",
       "notifyGroupListings": "Listings",
-      "notifyGroupTeam": "Team"
+      "notifyGroupTeam": "Team",
+      "notifyMode": {
+        "each": "Every application",
+        "capped5": "Up to 5 emails a day",
+        "capped10": "Up to 10 emails a day",
+        "off": "Don't send"
+      },
+      "notifyDailySummary": "Daily summary",
+      "notifyDailySummaryHint": "Every day at 19:00"
     },
     "applications": {
       "col": {
@@ -1596,6 +1605,13 @@
         "brand_approved": "Your brand profile was approved",
         "brand_rejected": "Your brand profile was sent back. The reason is on the profile"
       }
+    },
+    "emailSettings": {
+      "for": "For {email}",
+      "newLink": "New link",
+      "newLinkDone": "The old link no longer works",
+      "toPanel": "Go to dashboard",
+      "notFound": "This link is no longer valid"
     }
   }
 }

@@ -54,7 +54,8 @@
       "post": "Paylaşım tapılmadı",
       "application": "Müraciət tapılmadı",
       "invite": "Dəvət tapılmadı",
-      "member": "Üzv tapılmadı"
+      "member": "Üzv tapılmadı",
+      "emailSettings": "Link etibarsızdır"
     },
     "creator_exists": "Sizin artıq kreator profiliniz var",
     "portfolio_duplicate": "Bu link artıq portfolionuzda var",
@@ -1444,7 +1445,15 @@
       "notifyOncePerDay": "Hər elan üçün gündə ən çox bir məktub",
       "notifyGroupApplications": "Müraciətlər",
       "notifyGroupListings": "Elanlar",
-      "notifyGroupTeam": "Komanda"
+      "notifyGroupTeam": "Komanda",
+      "notifyMode": {
+        "each": "Hər müraciət üçün",
+        "capped5": "Gündə ən çox 5 məktub",
+        "capped10": "Gündə ən çox 10 məktub",
+        "off": "Göndərməyin"
+      },
+      "notifyDailySummary": "Gündəlik xülasə",
+      "notifyDailySummaryHint": "Hər gün saat 19:00-da"
     },
     "applications": {
       "col": {
@@ -1596,6 +1605,13 @@
         "brand_approved": "Brend profiliniz təsdiqləndi",
         "brand_rejected": "Brend profiliniz geri qaytarıldı. Səbəbə profildə baxın"
       }
+    },
+    "emailSettings": {
+      "for": "{email} üçün",
+      "newLink": "Yeni link",
+      "newLinkDone": "Köhnə link artıq işləmir",
+      "toPanel": "Panelə keçin",
+      "notFound": "Link etibarsızdır"
     }
   }
 }

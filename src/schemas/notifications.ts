@@ -1,9 +1,11 @@
 import { z } from "zod";
 
 /**
- * A brand member's e-mail notifications (wiki decisions/brand-dashboard, D7). Each member keeps their
- * own switches; a member with no saved row has everything on.
+ * A brand member's e-mail notifications (wiki decisions/brand-dashboard, D7; spec "Brand e-mail preferences",
+ * D1–D14). Each person keeps their own settings; a person with no saved row has the defaults.
  */
+
+/** The four e-mails sent when something happens. Each has its own template. */
 export const BRAND_NOTIFICATIONS = [
   "new_application",
   "post_submitted",
@@ -12,15 +14,33 @@ export const BRAND_NOTIFICATIONS = [
 ] as const;
 export type BrandNotification = (typeof BRAND_NOTIFICATIONS)[number];
 
-/** E-mails that are capped at one per listing per Baku day (`brand_notification_log`). */
-export type CappedNotification = Extract<
-  BrandNotification,
-  "new_application" | "deadline_soon" | "post_submitted"
->;
+/** Every kind of brand e-mail, the daily summary included: what one-click unsubscribe can turn off. */
+export const BRAND_EMAIL_KINDS = [...BRAND_NOTIFICATIONS, "daily_summary"] as const;
+export type BrandEmailKind = (typeof BRAND_EMAIL_KINDS)[number];
+
+/** E-mails capped at one per listing per Baku day (`brand_notification_log`). */
+export type CappedNotification = "deadline_soon" | "post_submitted";
+
+/** New-application e-mails: one per application, the first 5 or 10 of the Baku day, or none. */
+export const NEW_APPLICATION_MODES = ["each", "capped5", "capped10", "off"] as const;
+export type NewApplicationMode = (typeof NEW_APPLICATION_MODES)[number];
+/** How many new-application e-mails a mode allows per person per Baku day (`null`: no cap). */
+export const NEW_APPLICATION_CAP: Record<NewApplicationMode, number | null> = {
+  each: null,
+  capped5: 5,
+  capped10: 10,
+  off: 0,
+};
+
+/** The on/off settings. */
+export const BRAND_SWITCHES = ["daily_summary", "post_submitted", "deadline_soon", "team_joined"] as const;
+export type BrandSwitch = (typeof BRAND_SWITCHES)[number];
 
 export const BrandNotificationPrefs = z.object({
-  /** A creator applied to one of the brand's listings (at most one e-mail per listing per day). */
-  new_application: z.boolean(),
+  /** A creator applied to one of the brand's listings. Default: up to 5 a day (D1). */
+  new_application_mode: z.enum(NEW_APPLICATION_MODES),
+  /** One e-mail at 19:00 Baku with the day's applications per listing (D5). On by default. */
+  daily_summary: z.boolean(),
   /** A creator sent the link to their published video (at most one e-mail per listing per day). */
   post_submitted: z.boolean(),
   /** A live listing ends in 3 days. */
@@ -30,12 +50,23 @@ export const BrandNotificationPrefs = z.object({
 });
 export type BrandNotificationPrefs = z.infer<typeof BrandNotificationPrefs>;
 
-/** PATCH body: one or more switches. */
+export const BRAND_NOTIFICATION_DEFAULTS: BrandNotificationPrefs = {
+  new_application_mode: "capped5",
+  daily_summary: true,
+  post_submitted: true,
+  deadline_soon: true,
+  team_joined: true,
+};
+
+/** PATCH body: one or more settings. Shared by the dashboard and the e-mail settings page. */
 export const BrandNotificationPrefsInput = BrandNotificationPrefs.partial().refine(
   (v) => Object.keys(v).length > 0,
   "validation.required",
 );
 export type BrandNotificationPrefsInput = z.infer<typeof BrandNotificationPrefsInput>;
+
+/** The e-mail settings page (`/email-settings/<token>`): whose settings, and the settings. */
+export type EmailSettingsView = { email: string; prefs: BrandNotificationPrefs };
 
 /** Everything that shows up in the dashboard's "Bildirişlər" (in-app; some kinds also e-mail). */
 export const BRAND_FEED_KINDS = [

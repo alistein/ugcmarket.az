@@ -1,0 +1,110 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { useT } from "@/components/dashboard/i18n";
+import { LanguageSwitch } from "@/components/dashboard/language-switch";
+import { Logo } from "@/components/shared/logo";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmailPrefsFields } from "@/features/brands/components/email-prefs-fields";
+import { Link, useRouter } from "@/i18n/navigation";
+import { ApiClientError } from "@/lib/api-client";
+import { useEmailSettings, useRotateEmailToken, useUpdateEmailSettings } from "../hooks";
+
+/**
+ * /email-settings/<token> (spec "Brand e-mail preferences", D10–D12): one person's e-mail settings,
+ * opened from the link in a brand e-mail, without signing in. Shows the masked e-mail and the settings,
+ * nothing about the brand. Outside the dashboard shell, with its look (like the invite screen).
+ */
+export function EmailSettingsView({ token }: { token: string }) {
+  const { t } = useT();
+  const te = useTranslations();
+  const router = useRouter();
+  const view = useEmailSettings(token);
+  const save = useUpdateEmailSettings(token);
+  const rotate = useRotateEmailToken(token);
+  const notify = (e: unknown) => {
+    const key = e instanceof ApiClientError ? e.message : "errors.unknown";
+    toast.error(te.has(key as never) ? te(key as never) : te("errors.unknown"));
+  };
+
+  return (
+    <div className="dashboard flex min-h-dvh flex-col bg-canvas pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)] text-foreground">
+      <div className="flex justify-end p-4 pt-[max(1rem,env(safe-area-inset-top,0px))]">
+        <LanguageSwitch />
+      </div>
+      <main className="flex flex-1 items-center justify-center px-4 pb-16">
+        <div className="flex w-full max-w-[440px] flex-col gap-6">
+          <Logo />
+          <div className="flex flex-col gap-5 rounded-[22px] bg-card px-6 pt-6 pb-6 shadow-card">
+            {view.isError ? (
+              <div className="flex content-in flex-col gap-4">
+                <h1 className="m-0 text-xl leading-tight font-semibold tracking-[-0.02em] text-balance">
+                  {view.error instanceof ApiClientError && view.error.status === 404
+                    ? t("emailSettings.notFound")
+                    : te("errors.unknown")}
+                </h1>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full max-md:h-11"
+                  nativeButton={false}
+                  render={<Link href="/brand/settings" />}
+                >
+                  {t("emailSettings.toPanel")}
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-col gap-1.5">
+                  <h1 className="m-0 text-xl leading-tight font-semibold tracking-[-0.02em] text-balance">
+                    {t("settings.notifications")}
+                  </h1>
+                  {view.data ? (
+                    <p className="m-0 content-in [overflow-wrap:anywhere] text-muted-foreground">
+                      {t("emailSettings.for", { email: view.data.email })}
+                    </p>
+                  ) : (
+                    <Skeleton className="h-4 w-40 rounded-full" aria-hidden="true" />
+                  )}
+                </div>
+                <EmailPrefsFields
+                  prefs={view.data?.prefs}
+                  onChange={(change) => save.mutate(change, { onError: notify })}
+                />
+                <div className="flex flex-col gap-2.5">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="w-full max-md:h-11"
+                    nativeButton={false}
+                    render={<Link href="/brand/settings" />}
+                  >
+                    {t("emailSettings.toPanel")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="w-full text-muted-foreground max-md:h-11"
+                    disabled={!view.data || rotate.isPending}
+                    onClick={() =>
+                      rotate.mutate(undefined, {
+                        onSuccess: ({ token: next }) => {
+                          toast.success(t("emailSettings.newLinkDone"));
+                          router.replace(`/email-settings/${next}`);
+                        },
+                        onError: notify,
+                      })
+                    }
+                  >
+                    {t("emailSettings.newLink")}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -216,6 +216,36 @@ export type Database = {
           },
         ];
       };
+      brand_email_counts: {
+        Row: {
+          day: string;
+          kind: string;
+          profile_id: string;
+          sent: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          day: string;
+          kind: string;
+          profile_id: string;
+          sent?: number;
+        };
+        Update: {
+          day?: string;
+          kind?: string;
+          profile_id?: string;
+          sent?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "brand_email_counts_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       brand_invites: {
         Row: {
           accepted_at: string | null;
@@ -350,8 +380,11 @@ export type Database = {
       };
       brand_notification_prefs: {
         Row: {
+          daily_summary: boolean;
           deadline_soon: boolean;
+          email_token: string;
           new_application: boolean;
+          new_application_mode: string;
           post_submitted: boolean;
           profile_id: string;
           team_joined: boolean;
@@ -359,16 +392,22 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          daily_summary?: boolean;
           deadline_soon?: boolean;
+          email_token?: string;
           new_application?: boolean;
+          new_application_mode?: string;
           post_submitted?: boolean;
           profile_id: string;
           team_joined?: boolean;
           updated_at?: string;
         };
         Update: {
+          daily_summary?: boolean;
           deadline_soon?: boolean;
+          email_token?: string;
           new_application?: boolean;
+          new_application_mode?: string;
           post_submitted?: boolean;
           profile_id?: string;
           team_joined?: boolean;
@@ -1642,6 +1681,14 @@ export type Database = {
     Functions: {
       accept_brand_invite: { Args: { h: string }; Returns: string };
       application_is_my_brands: { Args: { app: string }; Returns: boolean };
+      brand_email_release: {
+        Args: { d: string; k: string; p: string };
+        Returns: undefined;
+      };
+      brand_email_take: {
+        Args: { cap: number; d: string; k: string; p: string };
+        Returns: number;
+      };
       brand_has_published_listing: { Args: { b: string }; Returns: boolean };
       brand_invite_preview: {
         Args: { h: string };

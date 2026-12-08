@@ -42,10 +42,10 @@ export function useUpdateNotificationPrefs() {
       if (!previous) return;
       qc.setQueryData<BrandNotificationPrefs>(key, (current) => {
         if (!current) return previous;
-        const next = { ...current };
-        for (const name of Object.keys(input) as (keyof BrandNotificationPrefs)[])
-          next[name] = previous[name];
-        return next;
+        const back = Object.fromEntries(
+          Object.keys(input).map((name) => [name, previous[name as keyof BrandNotificationPrefs]]),
+        );
+        return { ...current, ...back };
       });
     },
     onSuccess: (prefs) => {

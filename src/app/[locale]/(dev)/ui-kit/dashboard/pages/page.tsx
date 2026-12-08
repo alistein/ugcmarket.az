@@ -1,6 +1,6 @@
 "use client";
 
-import { BRAND_PERIODS } from "@/schemas";
+import { BRAND_PERIODS, type BrandNotificationPrefs } from "@/schemas";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { notFound, useSearchParams } from "next/navigation";
@@ -222,8 +222,9 @@ function seeded() {
     },
   });
   qc.setQueryData(brandKeys.mine, BRAND);
-  qc.setQueryData(notificationKeys.prefs("u1"), {
-    new_application: true,
+  qc.setQueryData<BrandNotificationPrefs>(notificationKeys.prefs("u1"), {
+    new_application_mode: "capped5",
+    daily_summary: true,
     post_submitted: true,
     deadline_soon: false,
     team_joined: true,

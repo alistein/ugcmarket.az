@@ -1,101 +1,148 @@
 import "server-only";
 import type {
+  BrandEmailKind,
   BrandFeedKind,
   BrandFeedReadInput,
   BrandNotification,
   BrandNotificationPrefs,
   BrandNotificationPrefsInput,
+  BrandSwitch,
   CappedNotification,
+  NewApplicationMode,
 } from "@/schemas";
-import { BRAND_NOTIFICATIONS } from "@/schemas";
+import {
+  BRAND_NOTIFICATION_DEFAULTS as DEFAULTS,
+  BRAND_SWITCHES,
+  NEW_APPLICATION_CAP,
+  NEW_APPLICATION_MODES,
+} from "@/schemas";
+import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { missing } from "@/server/db/missing";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
-import { sendBrandNotification } from "@/server/emails/brand-notify";
-import { toEmailLang } from "@/server/emails/shell";
+import {
+  buildBrandSummary,
+  deliverBrandEmail,
+  type SummaryListing,
+  sendBrandNotification,
+} from "@/server/emails/brand-notify";
+import { type EmailLang, toEmailLang } from "@/server/emails/shell";
 import type { Json } from "@/types/database";
 import { findMembership } from "./brands";
 import { bakuToday } from "./campaigns";
 
 /**
- * Notifications for a brand's team (wiki decisions/brand-dashboard, "Notifications").
+ * Notifications for a brand's team (wiki decisions/brand-dashboard, "Notifications"; spec "Brand e-mail
+ * preferences", D1–D14).
  *
  * Two channels:
  * - In-app, the dashboard's "Bildirişlər": one `brand_notifications` row per member, with its own read
  *   state. Every event lands here, review results too (written by DB triggers on the admin's change).
- * - E-mail, for applications, videos, deadlines and team joins: each member's own switches
- *   (`brand_notification_prefs`; no row = everything on). `brand_notification_log` keeps listing
- *   e-mails to one per listing, per kind, per Baku day.
+ * - E-mail, by each person's own settings (`brand_notification_prefs`; no row = the defaults).
+ *   New applications: every one, the first 5 or 10 of the Baku day (`brand_email_take`, per person), or
+ *   none; plus a daily summary at 19:00 Baku. Video and deadline e-mails stay at one per listing per day
+ *   (`brand_notification_log`). Every e-mail links to the person's settings page (token, no sign-in).
  *
- * Until the migrations are applied, preferences read as all on, the feed is empty and nothing is sent.
+ * Until the migrations are applied, settings read as the defaults (or the old switches), the feed is
+ * empty and new-application e-mails fall back to one per listing per day.
  */
 
-const DEFAULTS: BrandNotificationPrefs = {
-  new_application: true,
-  post_submitted: true,
-  deadline_soon: true,
-  team_joined: true,
-};
-const COLUMNS = "new_application, post_submitted, deadline_soon, team_joined";
 const DAY = 86_400_000;
 /** A listing's team is told this many days before its deadline. */
 const DEADLINE_DAYS = 3;
 /** The feed shows this many latest notifications. */
 const FEED_SIZE = 50;
+/** The daily summary goes out at 19:00 Baku = 15:00 UTC (Baku has no daylight saving). */
+const SUMMARY_HOUR_UTC = 15;
 
 // ── Preferences ────────────────────────────────────────────────────────────
 
-/** Before 20261214100000 the row has only the first two switches: the rest read as on. */
-const withDefaults = (row: Partial<BrandNotificationPrefs> | null): BrandNotificationPrefs => ({
-  ...DEFAULTS,
-  ...row,
-});
+const COLUMNS = "new_application_mode, daily_summary, post_submitted, deadline_soon, team_joined";
+/** Before 20261215100000: one switch for new applications, no summary. */
+const LEGACY_COLUMNS = "new_application, post_submitted, deadline_soon, team_joined";
+
+/**
+ * A saved row (any version of it) as settings. A column that is not there yet reads as its default; the
+ * old `new_application = false` reads as "off".
+ */
+export function toPrefs(row: Record<string, unknown> | null | undefined): BrandNotificationPrefs {
+  const r = row ?? {};
+  const mode = NEW_APPLICATION_MODES.includes(r.new_application_mode as NewApplicationMode)
+    ? (r.new_application_mode as NewApplicationMode)
+    : r.new_application === false
+      ? "off"
+      : DEFAULTS.new_application_mode;
+  const on = (k: BrandSwitch) => (typeof r[k] === "boolean" ? (r[k] as boolean) : DEFAULTS[k]);
+  return {
+    new_application_mode: mode,
+    ...(Object.fromEntries(BRAND_SWITCHES.map((k) => [k, on(k)])) as Record<BrandSwitch, boolean>),
+  };
+}
+
+/** What a settings write may hold, old columns included. */
+type PrefsValues = Partial<BrandNotificationPrefs> & { new_application?: boolean };
+
+/** The change as the old columns understand it (before the migration). */
+const toLegacy = (change: BrandNotificationPrefsInput) => {
+  const { new_application_mode, post_submitted, deadline_soon, team_joined } = change;
+  const values: PrefsValues = { post_submitted, deadline_soon, team_joined };
+  if (new_application_mode !== undefined) values.new_application = new_application_mode !== "off";
+  // The summary has no old column: it is dropped.
+  return Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined)) as PrefsValues;
+};
 
 export async function getNotificationPrefs(user: SessionUser): Promise<BrandNotificationPrefs> {
   const supabase = await createUserClient();
-  const { data, error } = await supabase
-    .from("brand_notification_prefs")
-    .select(COLUMNS)
-    .eq("profile_id", user.id)
-    .maybeSingle();
+  const read = (columns: string) =>
+    supabase.from("brand_notification_prefs").select(columns).eq("profile_id", user.id).maybeSingle();
+  let { data, error } = await read(COLUMNS);
+  if (missing(error)) ({ data, error } = await read(LEGACY_COLUMNS));
   if (error && !missing(error)) throw error;
-  return withDefaults(data);
+  return toPrefs(data as Record<string, unknown> | null);
 }
 
-/** Changes one or more switches of the signed-in member and returns all of them. */
+/** Changes one or more settings of the signed-in person and returns all of them. */
 export async function updateNotificationPrefs(
   user: SessionUser,
   input: BrandNotificationPrefsInput,
 ): Promise<BrandNotificationPrefs> {
   const supabase = await createUserClient();
-  const change: Partial<BrandNotificationPrefs> = {};
-  for (const k of BRAND_NOTIFICATIONS) if (input[k] !== undefined) change[k] = input[k];
-  const update = () =>
-    supabase
+  const change: BrandNotificationPrefsInput = {};
+  if (input.new_application_mode !== undefined) change.new_application_mode = input.new_application_mode;
+  for (const k of BRAND_SWITCHES) if (input[k] !== undefined) change[k] = input[k];
+
+  const save = async (values: PrefsValues, columns: string) => {
+    const update = () =>
+      supabase
+        .from("brand_notification_prefs")
+        .update(values)
+        .eq("profile_id", user.id)
+        .select(columns)
+        .maybeSingle();
+    const updated = await update();
+    if (updated.error || updated.data) return updated;
+    // First change: the row does not exist yet.
+    const inserted = await supabase
       .from("brand_notification_prefs")
-      .update(change)
-      .eq("profile_id", user.id)
-      .select(COLUMNS)
-      .maybeSingle();
+      .insert({ profile_id: user.id, ...values })
+      .select(columns)
+      .single();
+    // Two first changes at once: the other one created the row.
+    if (inserted.error?.code === "23505") return update();
+    return inserted;
+  };
 
-  const updated = await update();
-  // Not in the database yet: nothing is saved, the answer is what it would be.
-  if (missing(updated.error)) return { ...DEFAULTS, ...change };
-  if (updated.error) throw updated.error;
-  if (updated.data) return withDefaults(updated.data);
-
-  // First change: the row does not exist yet.
-  const inserted = await supabase
-    .from("brand_notification_prefs")
-    .insert({ profile_id: user.id, ...change })
-    .select(COLUMNS)
-    .single();
-  if (!inserted.error) return withDefaults(inserted.data);
-  // Two first changes at once: the other one created the row.
-  if (inserted.error.code !== "23505") throw inserted.error;
-  const again = await update();
-  if (again.error) throw again.error;
-  return withDefaults(again.data ?? change);
+  let saved = await save(change, COLUMNS);
+  if (missing(saved.error)) {
+    const legacy = toLegacy(change);
+    // Nothing the old columns can hold: nothing is saved, the answer is what it would be.
+    if (Object.keys(legacy).length === 0) return { ...DEFAULTS, ...change };
+    saved = await save(legacy, LEGACY_COLUMNS);
+    if (missing(saved.error)) return { ...DEFAULTS, ...change };
+  }
+  if (saved.error) throw saved.error;
+  await track(user.id, "brand_email_prefs_changed", { via: "dashboard", ...change });
+  return { ...toPrefs(saved.data as Record<string, unknown> | null), ...change };
 }
 
 // ── In-app feed ────────────────────────────────────────────────────────────
@@ -191,7 +238,7 @@ async function pushFeed(
  * Takes today's (Baku) slot for this listing and kind. False when it is already taken (an e-mail went
  * out today), the log table is not there yet, or the insert failed: in all three no e-mail is sent.
  */
-async function claim(campaignId: string, kind: CappedNotification): Promise<boolean> {
+async function claim(campaignId: string, kind: CappedNotification | "new_application"): Promise<boolean> {
   const { error } = await createAdminClient()
     .from("brand_notification_log")
     .insert({ campaign_id: campaignId, kind, day: bakuToday() });
@@ -200,45 +247,100 @@ async function claim(campaignId: string, kind: CappedNotification): Promise<bool
   return false;
 }
 
+type CountedKind = "new_application" | "daily_summary";
+
 /**
- * Of these members, the ones who want this kind of e-mail, with address and language. Service role:
- * e-mails live in auth, and the other members' switches are not readable by anyone but themselves.
+ * Takes the person's next slot of the day under `cap` (one atomic call). The slot number (1, 2, ...),
+ * 0 when the day is full or the call failed, `null` when the function is not in the database yet.
  */
-async function recipients(to: Member[], kind: BrandNotification) {
+async function take(profileId: string, kind: CountedKind, day: string, cap: number): Promise<number | null> {
+  const { data, error } = await createAdminClient().rpc("brand_email_take", {
+    p: profileId,
+    k: kind,
+    d: day,
+    cap,
+  });
+  if (missing(error)) return null;
+  if (error) {
+    console.warn("[brand notify] take failed", error.code);
+    return 0;
+  }
+  return data ?? 0;
+}
+
+/** Gives the slot back: the e-mail did not go out, so it does not count (D4). */
+async function release(profileId: string, kind: CountedKind, day: string) {
+  const { error } = await createAdminClient().rpc("brand_email_release", { p: profileId, k: kind, d: day });
+  if (error && !missing(error)) console.warn("[brand notify] release failed", error.code);
+}
+
+type Recipient = {
+  id: string;
+  email: string;
+  lang: EmailLang;
+  /** The settings link token; null before the migration. */
+  token: string | null;
+  prefs: BrandNotificationPrefs;
+};
+
+const wants = (prefs: BrandNotificationPrefs, kind: BrandEmailKind) =>
+  kind === "new_application" ? prefs.new_application_mode !== "off" : prefs[kind];
+
+/**
+ * Of these members, the ones who want this kind of e-mail, with address, language, settings and token.
+ * Service role: e-mails live in auth, and the other members' settings and tokens are not readable by
+ * anyone but the server. Everyone e-mailed gets a settings row, so their e-mail can carry the link.
+ */
+async function recipients(to: Member[], kind: BrandEmailKind): Promise<Recipient[]> {
   const admin = createAdminClient();
-  const ids = to.map((m) => m.id);
+  const ids = [...new Set(to.map((m) => m.id))];
   if (!ids.length) return [];
+  const created = await admin.from("brand_notification_prefs").upsert(
+    ids.map((profile_id) => ({ profile_id })),
+    { onConflict: "profile_id", ignoreDuplicates: true },
+  );
+  if (created.error && !missing(created.error))
+    console.warn("[brand notify] prefs rows failed", created.error.code);
+
   const [prefs, profiles] = await Promise.all([
     admin.from("brand_notification_prefs").select("*").in("profile_id", ids),
     admin.from("profiles").select("id, locale, status").in("id", ids),
   ]);
   if (prefs.error && !missing(prefs.error)) throw prefs.error;
   if (profiles.error) throw profiles.error;
-  const rows = (prefs.data ?? []) as Partial<Record<BrandNotification | "profile_id", unknown>>[];
-  // A column that is not there yet (before the migration) reads as on.
-  const off = new Set(rows.filter((p) => p[kind] === false).map((p) => p.profile_id as string));
-  const wanted = profiles.data.filter((p) => p.status === "active" && !off.has(p.id));
+  const rows = new Map(
+    ((prefs.data ?? []) as Record<string, unknown>[]).map((r) => [r.profile_id as string, r]),
+  );
+  const wanted = profiles.data
+    .filter((p) => p.status === "active")
+    .map((p) => ({ profile: p, row: rows.get(p.id), prefs: toPrefs(rows.get(p.id)) }))
+    .filter((p) => wants(p.prefs, kind));
 
-  const users = await Promise.all(wanted.map((p) => admin.auth.admin.getUserById(p.id)));
-  return wanted.flatMap((p, i) => {
-    const email = users[i]?.data.user?.email;
-    return email ? [{ email, lang: toEmailLang(p.locale) }] : [];
-  });
+  // One by one: a team never goes over Resend's or Auth's per-second limits.
+  const out: Recipient[] = [];
+  for (const w of wanted) {
+    const { data } = await admin.auth.admin.getUserById(w.profile.id);
+    const email = data.user?.email;
+    if (!email) continue;
+    const token = typeof w.row?.email_token === "string" ? w.row.email_token : null;
+    out.push({ id: w.profile.id, email, lang: toEmailLang(w.profile.locale), token, prefs: w.prefs });
+  }
+  return out;
 }
 
+/** An e-mail to each member who wants this kind, one after another (D14). How many went out. */
 async function email(
   to: Member[],
-  kind: BrandNotification,
+  kind: Exclude<BrandNotification, "new_application">,
   vars: { title?: string; name?: string; campaignId?: string; applicationId?: string },
 ): Promise<number> {
-  const list = await recipients(to, kind);
-  const sent = await Promise.all(
-    list.map((r) => sendBrandNotification({ kind, to: r.email, lang: r.lang, ...vars })),
-  );
-  return sent.filter(Boolean).length;
+  let sent = 0;
+  for (const r of await recipients(to, kind))
+    if (await sendBrandNotification({ kind, to: r.email, lang: r.lang, token: r.token, ...vars })) sent += 1;
+  return sent;
 }
 
-const warn = (kind: BrandFeedKind, e: unknown) =>
+const warn = (kind: BrandFeedKind | "daily_summary", e: unknown) =>
   console.warn(`[brand notify] ${kind} failed`, e instanceof Error ? e.name : "unknown");
 
 async function listing(campaignId: string) {
@@ -258,6 +360,34 @@ async function creatorName(creatorId: string) {
     .eq("id", creatorId)
     .maybeSingle();
   return data?.display_name ?? undefined;
+}
+
+/**
+ * New-application e-mails, by each person's mode: every one, or the first 5 or 10 of the Baku day.
+ * A slot is taken before sending and given back when Resend refuses, so only e-mails that went out count
+ * (D2, D4). The last slot's e-mail says the rest of the day goes to the panel (D3).
+ */
+async function emailNewApplication(team: Member[], vars: { title: string; campaignId: string }) {
+  const day = bakuToday();
+  // Before the migration: the old cap, one e-mail per listing per day for the whole team.
+  let legacy: Promise<boolean> | undefined;
+  for (const r of await recipients(team, "new_application")) {
+    const cap = NEW_APPLICATION_CAP[r.prefs.new_application_mode];
+    const base = { kind: "new_application" as const, to: r.email, lang: r.lang, token: r.token, ...vars };
+    if (cap === null) {
+      await sendBrandNotification(base);
+      continue;
+    }
+    const slot = await take(r.id, "new_application", day, cap);
+    if (slot === null) {
+      legacy ??= claim(vars.campaignId, "new_application");
+      if (await legacy) await sendBrandNotification(base);
+      continue;
+    }
+    if (slot === 0) continue;
+    if (!(await sendBrandNotification({ ...base, last: slot === cap })))
+      await release(r.id, "new_application", day);
+  }
 }
 
 // ── Events ─────────────────────────────────────────────────────────────────
@@ -282,8 +412,7 @@ export async function notifyNewApplication(
       application_id: applicationId,
       data: { title: l.title, ...(name && { name }) },
     });
-    if (await claim(l.id, "new_application"))
-      await email(team, "new_application", { title: l.title, campaignId: l.id });
+    await emailNewApplication(team, { title: l.title, campaignId: l.id });
   } catch (e) {
     warn("new_application", e);
   }
@@ -371,6 +500,61 @@ export async function notifyDeadlines(): Promise<{ listings: number; emails: num
     }
   } catch (e) {
     warn("deadline_soon", e);
+  }
+  return result;
+}
+
+/** The end of the summary window this run covers: the latest 19:00 Baku at or before `now`. */
+export function summaryWindowEnd(now: Date): Date {
+  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), SUMMARY_HOUR_UTC));
+  return now < end ? new Date(end.getTime() - DAY) : end;
+}
+
+/**
+ * Daily (cron, 19:00 Baku): to each person whose summary is on, the applications that arrived from 19:00
+ * yesterday to 19:00 today, per listing (D5–D7). Nothing new: no e-mail. The day's slot is taken first
+ * and given back on failure, so a retried run never sends twice. Never throws.
+ */
+export async function sendDailySummaries(now = new Date()): Promise<{ brands: number; emails: number }> {
+  const result = { brands: 0, emails: 0 };
+  try {
+    const end = summaryWindowEnd(now);
+    const start = new Date(end.getTime() - DAY);
+    const day = bakuToday(end);
+    const { data, error } = await createAdminClient()
+      .from("applications")
+      .select("id, campaign:campaigns!inner(id, title, brand_id)")
+      .gte("created_at", start.toISOString())
+      .lt("created_at", end.toISOString());
+    if (error) throw error;
+
+    const byBrand = new Map<string, Map<string, SummaryListing>>();
+    for (const a of data) {
+      const c = a.campaign;
+      const listings = byBrand.get(c.brand_id) ?? new Map<string, SummaryListing>();
+      const l = listings.get(c.id) ?? { title: c.title, count: 0 };
+      l.count += 1;
+      listings.set(c.id, l);
+      byBrand.set(c.brand_id, listings);
+    }
+
+    for (const [brandId, listings] of byBrand) {
+      try {
+        result.brands += 1;
+        const team = await members(brandId);
+        for (const r of await recipients(team, "daily_summary")) {
+          // Before the migration there is no counter: no summary at all.
+          if (!(await take(r.id, "daily_summary", day, 1))) continue;
+          const mail = buildBrandSummary({ lang: r.lang, listings: [...listings.values()], token: r.token });
+          if (await deliverBrandEmail("daily_summary", r.email, mail)) result.emails += 1;
+          else await release(r.id, "daily_summary", day);
+        }
+      } catch (e) {
+        warn("daily_summary", e);
+      }
+    }
+  } catch (e) {
+    warn("daily_summary", e);
   }
   return result;
 }

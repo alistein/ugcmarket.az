@@ -54,7 +54,8 @@
       "post": "Публикация не найдена",
       "application": "Отклик не найден",
       "invite": "Приглашение не найдено",
-      "member": "Участник не найден"
+      "member": "Участник не найден",
+      "emailSettings": "Ссылка недействительна"
     },
     "creator_exists": "Профиль уже создан",
     "portfolio_duplicate": "Эта ссылка уже есть в портфолио",
@@ -1444,7 +1445,15 @@
       "notifyOncePerDay": "Не больше одного письма в день по каждому объявлению",
       "notifyGroupApplications": "Отклики",
       "notifyGroupListings": "Объявления",
-      "notifyGroupTeam": "Команда"
+      "notifyGroupTeam": "Команда",
+      "notifyMode": {
+        "each": "О каждом отклике",
+        "capped5": "Не больше 5 писем в день",
+        "capped10": "Не больше 10 писем в день",
+        "off": "Не присылать"
+      },
+      "notifyDailySummary": "Сводка раз в день",
+      "notifyDailySummaryHint": "Каждый день в 19:00"
     },
     "applications": {
       "col": {
@@ -1596,6 +1605,13 @@
         "brand_approved": "Профиль бренда одобрен",
         "brand_rejected": "Профиль бренда вернули на доработку. Причина указана в профиле"
       }
+    },
+    "emailSettings": {
+      "for": "Для {email}",
+      "newLink": "Новая ссылка",
+      "newLinkDone": "Старая ссылка больше не работает",
+      "toPanel": "Перейти в кабинет",
+      "notFound": "Ссылка недействительна"
     }
   }
 }

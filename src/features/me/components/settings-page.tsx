@@ -13,10 +13,11 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useDeleteAccount } from "@/features/auth/hooks";
+import { allOn, EmailPrefsFields, setAll } from "@/features/brands/components/email-prefs-fields";
 import { useNotificationPrefs, useUpdateNotificationPrefs } from "@/features/brands/notification-hooks";
 import { useRemoveMember, useTeam } from "@/features/team/hooks";
 import { ApiClientError } from "@/lib/api-client";
-import { BRAND_NOTIFICATIONS, type BrandNotification, PersonName } from "@/schemas";
+import { PersonName } from "@/schemas";
 import { useMe, useUpdateMyName } from "../hooks";
 
 /**
@@ -86,12 +87,8 @@ export function SettingsPage() {
               <Switch
                 aria-labelledby="notify-all"
                 className="data-checked:bg-foreground"
-                checked={BRAND_NOTIFICATIONS.some((n) => prefs.data[n])}
-                onCheckedChange={(on) =>
-                  savePrefs.mutate(Object.fromEntries(BRAND_NOTIFICATIONS.map((n) => [n, on])), {
-                    onError: notify,
-                  })
-                }
+                checked={allOn(prefs.data)}
+                onCheckedChange={(on) => savePrefs.mutate(setAll(prefs.data, on), { onError: notify })}
               />
             </label>
           )
@@ -102,44 +99,10 @@ export function SettingsPage() {
             {t("common.loadFailed")}
           </p>
         ) : (
-          <div className="flex flex-col gap-4">
-            {NOTIFICATION_GROUPS.map((group) => (
-              <div key={group.title} role="group" aria-labelledby={`notify-${group.title}`}>
-                <h3
-                  id={`notify-${group.title}`}
-                  className="m-0 pb-1 text-xs font-medium tracking-normal text-muted-foreground"
-                >
-                  {t(group.title)}
-                </h3>
-                {group.items.map((name) => (
-                  // A label, so the whole row (44px) takes the tap, not only the switch.
-                  <label
-                    key={name}
-                    className="flex min-h-11 cursor-pointer items-center justify-between gap-4 py-1.5 [&+&]:shadow-[inset_0_1px_0_var(--border)]"
-                  >
-                    <span className="flex min-w-0 flex-col">
-                      <span id={`notify-${name}`}>{t(NOTIFICATION_LABEL[name])}</span>
-                      {CAPPED.has(name) && (
-                        <span className="text-xs text-muted-foreground">
-                          {t("settings.notifyOncePerDay")}
-                        </span>
-                      )}
-                    </span>
-                    {prefs.data ? (
-                      <Switch
-                        aria-labelledby={`notify-${name}`}
-                        className="data-checked:bg-foreground"
-                        checked={prefs.data[name]}
-                        onCheckedChange={(on) => savePrefs.mutate({ [name]: on }, { onError: notify })}
-                      />
-                    ) : (
-                      <Skeleton className="h-6 w-10 shrink-0 rounded-full" />
-                    )}
-                  </label>
-                ))}
-              </div>
-            ))}
-          </div>
+          <EmailPrefsFields
+            prefs={prefs.data}
+            onChange={(change) => savePrefs.mutate(change, { onError: notify })}
+          />
         )}
       </Card>
 
@@ -200,13 +163,6 @@ export function SettingsPage() {
   );
 }
 
-const NOTIFICATION_LABEL = {
-  new_application: "settings.notifyNewApplication",
-  post_submitted: "settings.notifyPostSubmitted",
-  deadline_soon: "settings.notifyDeadlineSoon",
-  team_joined: "settings.notifyTeamJoined",
-} as const satisfies Record<BrandNotification, string>;
-
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5 [&+&]:shadow-[inset_0_1px_0_var(--border)]">
@@ -250,13 +206,3 @@ function NameField({ current, onError }: { current: string; onError: (e: unknown
     />
   );
 }
-
-/** The switches, by what they are about. Every kind appears exactly once. */
-const NOTIFICATION_GROUPS = [
-  { title: "settings.notifyGroupApplications", items: ["new_application", "post_submitted"] },
-  { title: "settings.notifyGroupListings", items: ["deadline_soon"] },
-  { title: "settings.notifyGroupTeam", items: ["team_joined"] },
-] as const satisfies { title: string; items: readonly BrandNotification[] }[];
-
-/** E-mails sent at most once per listing per day. */
-const CAPPED = new Set<BrandNotification>(["new_application", "post_submitted"]);
