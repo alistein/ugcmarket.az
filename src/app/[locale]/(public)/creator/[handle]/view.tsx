@@ -6,13 +6,13 @@ import { PublicCreatorProfile, PublicCreatorStatus } from "@/features/creators/c
 import { useMyCreator, usePublicCreator } from "@/features/creators/hooks";
 
 /**
- * Public page. Approved profiles load from /api/creators/[handle]; the owner of a pending or
- * rejected profile sees their own data as a preview (nobody else can — RLS + API).
+ * Public page. Approved profiles load from /api/creators/[handle] (a brand also gets pending creators
+ * who applied to it); the owner of a pending or rejected profile sees their own data as a preview.
  */
 export function CreatorProfileView() {
   const { handle } = useParams<{ handle: string }>();
-  const pub = usePublicCreator(handle);
-  const { data: me } = useMe();
+  const { data: me, isPending: mePending } = useMe();
+  const pub = usePublicCreator(handle, me?.id ?? null, !mePending);
   const isOwner = me?.role === "creator" && me.creator?.handle?.toLowerCase() === handle.toLowerCase();
   const mine = useMyCreator(isOwner && pub.isError);
 

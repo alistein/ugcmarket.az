@@ -89,28 +89,22 @@ export function ApplyBlock({
       </Block>
     );
 
-  if (me.creator.review_status !== "approved")
+  // Approval and applying are separate (founders, 2026-12-08): pending creators apply at 100%,
+  // rejected ones never do.
+  if (me.creator.review_status === "rejected")
     return (
       <Block>
         <Button size="lg" className="w-full sm:w-auto" disabled>
           {t("apply")}
         </Button>
-        <Note icon={Clock01Icon}>{t("pendingNote")}</Note>
+        <Note icon={AlertCircleIcon}>{t("rejectedNote")}</Note>
       </Block>
     );
 
   if (contact !== undefined) return <Contacts contact={contact} />;
 
   const percent = profile.data ? profileCompleteness(profile.data).total : null;
-  if (!applied && percent !== null && percent < 100)
-    return (
-      <Block>
-        <Button size="lg" className="w-full sm:w-auto" nativeButton={false} render={<Link href="/me" />}>
-          {t("finishProfile")}
-        </Button>
-        <Note>{t("incompleteNote", { percent })}</Note>
-      </Block>
-    );
+  if (!applied && percent !== null && percent < 100) return <IncompleteAction percent={percent} />;
 
   return applied ? (
     <AlreadyApplied
@@ -129,6 +123,40 @@ export function ApplyBlock({
       requirements={requirements}
       onContact={setContact}
     />
+  );
+}
+
+/**
+ * Profile under 100%: the button looks like any other Apply, and pressing it says why not yet,
+ * with a way straight into the profile (founders, 2026-12-08).
+ */
+function IncompleteAction({ percent }: { percent: number }) {
+  const t = useTranslations("listing.apply");
+  const [open, setOpen] = useState(false);
+  return (
+    <Block>
+      <Button size="lg" className="w-full sm:w-auto" onClick={() => setOpen(true)}>
+        {t("apply")}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-[1.1875rem] tracking-[-0.02em]">{t("incompleteTitle")}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-pretty text-muted-foreground tabular-nums">
+            {t("incompleteNote", { percent })}
+          </p>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              {t("cancel")}
+            </Button>
+            <Button nativeButton={false} render={<Link href="/me" />}>
+              {t("finishProfile")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Block>
   );
 }
 

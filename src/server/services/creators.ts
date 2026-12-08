@@ -8,6 +8,7 @@ import type {
   CreatorSocialInput,
 } from "@/schemas";
 import { CREATOR_SHOWCASE_SIZE, isEnabledNetwork } from "@/schemas";
+import { creatorCompleteness } from "@/lib/creator-completeness";
 import type { PortfolioItem } from "@/schemas/creator";
 import { track } from "@/server/analytics";
 import { notifyNewRegistration } from "@/server/notify";
@@ -45,6 +46,32 @@ export async function getPublicCreator(handle: string) {
     .maybeSingle();
   if (error) throw error;
   return data;
+}
+
+/**
+ * A creator's profile as the viewer may see it: approved profiles for everyone (getPublicCreator);
+ * a pending one also for a member of a brand it applied to, since creators can apply before review
+ * (founders, 2026-12-08: browse now, apply at 100%). Rejected profiles stay hidden.
+ */
+export async function getCreatorForViewer(user: SessionUser | null, handle: string) {
+  const approved = await getPublicCreator(handle);
+  if (approved || !user) return approved;
+  const db = createAdminClient();
+  const { data, error } = await db
+    .from("creators")
+    .select(PUBLIC_FIELDS)
+    .eq("handle", handle.toLowerCase())
+    .eq("review_status", "pending")
+    .order("position", { referencedTable: "portfolio_items" })
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const supabase = await createUserClient();
+  const { data: applied, error: appliedError } = await supabase.rpc("creator_applied_to_my_brand", {
+    cr: data.id,
+  });
+  if (appliedError) throw appliedError;
+  return applied ? data : null;
 }
 
 const SHOWCASE_FIELDS =
@@ -107,6 +134,47 @@ export async function getMyCreator(user: SessionUser) {
   const me = await findMyCreator(user);
   if (!me) throw errors.notFound("creator");
   return me;
+}
+
+type MyCreatorRow = Awaited<ReturnType<typeof getMyCreator>>;
+
+/** Completeness over live networks only, as the profile screens count it (the apply check uses it too). */
+export function liveCompleteness(c: MyCreatorRow) {
+  return creatorCompleteness({
+    ...c,
+    creator_socials: c.creator_socials.filter((s) => isEnabledNetwork(s.network)),
+    portfolio_items: c.portfolio_items.filter((p) => isEnabledNetwork(p.network)),
+  }).total;
+}
+
+/** A pending creator at this completeness is worth reviewing: the admins get one push (founders, 2026-12-08). */
+export const REVIEW_READY_PERCENT = 60;
+
+/**
+ * One `creator.ready` push per creator, the first time a pending profile reaches REVIEW_READY_PERCENT
+ * (admin panel `server/push/registry.ts` sends it). Runs after the response; never fails a save.
+ */
+function pushIfReadyForReview(c: MyCreatorRow) {
+  if (c.review_status !== "pending") return;
+  const percent = liveCompleteness(c);
+  if (percent < REVIEW_READY_PERCENT) return;
+  after(async () => {
+    const db = createAdminClient();
+    const { data: sent, error } = await db
+      .from("push_events")
+      .select("id")
+      .eq("type", "creator.ready")
+      .eq("target_id", c.id)
+      .limit(1);
+    if (error) return console.error("creator.ready push:", error.message);
+    if (sent.length) return;
+    const { error: insertError } = await db.from("push_events").insert({
+      type: "creator.ready",
+      target_id: c.id,
+      payload: { name: c.display_name, handle: c.handle, percent },
+    });
+    if (insertError) console.error("creator.ready push:", insertError.message);
+  });
 }
 
 /** Only files the user uploaded to our avatars bucket (their own folder) are accepted. */
@@ -199,7 +267,9 @@ export async function createMyCreator(user: SessionUser, input: CreatorProfileIn
     { set: { role: "creator", city: profile.city, categories: profile.categories } },
   );
   await notifyNewRegistration({ kind: "creator", id: data.id, name: `@${data.handle}` });
-  return getMyCreator(user);
+  const created = await getMyCreator(user);
+  pushIfReadyForReview(created);
+  return created;
 }
 
 export async function updateMyCreator(user: SessionUser, input: CreatorProfileUpdate) {
@@ -219,7 +289,9 @@ export async function updateMyCreator(user: SessionUser, input: CreatorProfileUp
     after(() => refreshCreatorSocialStatsQuietly(me.id));
   }
   if (prices) await replacePrices(supabase, me.id, prices);
-  return getMyCreator(user);
+  const updated = await getMyCreator(user);
+  pushIfReadyForReview(updated);
+  return updated;
 }
 
 export async function addPortfolioItem(user: SessionUser, item: PortfolioItem) {
@@ -266,6 +338,7 @@ export async function addPortfolioItem(user: SessionUser, item: PortfolioItem) {
   if (error) throw error;
   if (check.status === "ok") await savePostStats(data.id, check);
   else after(() => refreshPortfolioItemStatsQuietly(data.id));
+  pushIfReadyForReview({ ...me, portfolio_items: [...me.portfolio_items, { ...data, portfolio_item_stats: null }] });
   return data;
 }
 
@@ -279,7 +352,7 @@ export async function removePortfolioItem(user: SessionUser, id: string) {
 
 /**
  * A creator's contacts for a brand that wants to work with them (founders, 2026-11-25: brands
- * see phone, email and Instagram from the profile). Approved creators only; the caller must be
+ * see phone, email and Instagram from the profile). Not rejected creators; the caller must be
  * a brand with a brand profile, and the creator must have applied to one of its listings. Contacts are read with the service role (never public) and every
  * reveal is tracked.
  */
@@ -293,7 +366,8 @@ export async function getCreatorContactsForBrand(user: SessionUser, handle: stri
     .from("creators")
     .select("id, profile_id, creator_socials(network, handle), creator_contacts(instagram, phone)")
     .eq("handle", handle.toLowerCase())
-    .eq("review_status", "approved")
+    // Pending creators can apply too (founders, 2026-12-08); the applicant check below still gates it.
+    .neq("review_status", "rejected")
     .maybeSingle();
   if (error) throw error;
   if (!creator) throw errors.notFound("creator");

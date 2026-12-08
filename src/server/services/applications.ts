@@ -5,12 +5,10 @@ import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { APPLICATION_NOTE_MIN as NOTE_MIN, type ApplicationInput } from "@/schemas";
-import { creatorCompleteness } from "@/lib/creator-completeness";
-import { isEnabledNetwork } from "@/schemas/taxonomy";
 import { errors } from "@/server/http/errors";
 import { notifyNewApplication } from "./brand-notifications";
 import { bakuToday, creatorFollowers, getOwnCampaign, isBelowMin } from "./campaigns";
-import { getMyCreator } from "./creators";
+import { getMyCreator, liveCompleteness } from "./creators";
 
 /**
  * Creator applies → application is logged → brand contact is revealed.
@@ -24,7 +22,9 @@ export async function apply(
 ) {
   const supabase = await createUserClient();
   const creator = await getMyCreator(user);
-  if (creator.review_status !== "approved") throw errors.forbidden();
+  // Approval and applying are separate (founders, 2026-12-08): a pending creator may apply once the
+  // profile is full; a rejected one never can.
+  if (creator.review_status === "rejected") throw errors.forbidden();
 
   const { data: campaign } = await supabase
     .from("campaigns")
@@ -49,12 +49,7 @@ export async function apply(
   if (!applicationId) {
     if (ended) throw errors.conflict("campaign_ended");
     // A full profile is needed to apply (Profile completion nudges, D7); the e-mails say so.
-    const live = {
-      ...creator,
-      creator_socials: creator.creator_socials.filter((s) => isEnabledNetwork(s.network)),
-      portfolio_items: creator.portfolio_items.filter((p) => isEnabledNetwork(p.network)),
-    };
-    if (creatorCompleteness(live).total < 100) throw errors.conflict("profile_incomplete");
+    if (liveCompleteness(creator) < 100) throw errors.conflict("profile_incomplete");
     // A bid is set once, with the application; showing the contacts again needs no bid.
     if (isBid && !bid_amount)
       throw errors.validation({ formErrors: [], fieldErrors: { bid_amount: ["validation.bidRequired"] } });

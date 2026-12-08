@@ -1,6 +1,6 @@
 "use client";
 
-import { Add01Icon, Alert02Icon, Clock01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Alert02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -257,8 +257,9 @@ function Filters({
 
 /**
  * Creators: profile under 100% → the profile card on top of the page, above the title (BoostTeaser,
- * on every visit until complete). Under the title: no profile → how to start; otherwise why they
- * can't apply yet (D2, D14). Rendered in both slots; each shows only its own case.
+ * on every visit until complete). Under the title: no profile → how to start; a rejected profile →
+ * why they can't apply. Pending creators apply like approved ones once at 100% (founders, 2026-12-08).
+ * Rendered in both slots; each shows only its own case.
  * Reads the creator's own profile, not `me.creator`: right after setup that one is still
  * refreshing and would flash "create your profile" at someone who just did.
  */
@@ -270,7 +271,8 @@ function CreatorNote({ slot }: { slot: "top" | "below" }) {
   if (!isCreator) return null;
   if (mine.isPending) return slot === "top" ? <Skeleton className="mb-6 h-32 rounded-3xl" /> : null;
   const c = mine.data ?? null;
-  const boost = !!c && profileCompleteness(c).total < 100;
+  const rejected = (c?.review_status ?? me.creator?.review_status) === "rejected";
+  const boost = !!c && !rejected && profileCompleteness(c).total < 100;
   if (slot === "top") return boost ? <BoostTeaser creator={c} className="mb-6" /> : null;
   if (!c && !me.creator)
     return (
@@ -281,12 +283,11 @@ function CreatorNote({ slot }: { slot: "top" | "below" }) {
         </Link>
       </p>
     );
-  if (boost) return null;
-  if ((c?.review_status ?? me.creator?.review_status) !== "approved")
+  if (rejected)
     return (
       <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
-        <HugeiconsIcon icon={Clock01Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" />
-        {t("pendingNote")}
+        <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" />
+        {t("rejectedNote")}
       </p>
     );
   return null;

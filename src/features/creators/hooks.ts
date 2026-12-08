@@ -17,7 +17,8 @@ export const creatorKeys = {
   /** Landing showcase: public, same for every viewer. */
   showcase: ["creators", "showcase"] as const,
   /** The /creators page (public, same for every viewer). */
-  public: (handle: string) => ["creators", "public", handle] as const,
+  /** Depends on the viewer: a brand also sees pending creators who applied to it. */
+  public: (handle: string, viewerId: string | null) => ["creators", "public", handle, viewerId] as const,
   mine: ["creators", "mine"] as const,
   handle: (handle: string) => ["creators", "handle", handle] as const,
   /** A creator's contacts as revealed to one brand (viewer in the key: it depends on who asks). */
@@ -267,10 +268,12 @@ export function useCreatorShowcase() {
   });
 }
 
-export function usePublicCreator(handle: string) {
+/** Waits for `me`: the answer depends on who is looking (key carries the viewer id). */
+export function usePublicCreator(handle: string, viewerId: string | null, enabled = true) {
   return useQuery({
-    queryKey: creatorKeys.public(handle),
+    queryKey: creatorKeys.public(handle, viewerId),
     queryFn: () => api<CreatorPublic>(`/creators/${handle}`).then(onlyEnabledNetworks),
+    enabled,
   });
 }
 
