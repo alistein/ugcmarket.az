@@ -81,6 +81,8 @@ export type Database = {
           body: string;
           created_at: string;
           id: string;
+          resolved_at: string | null;
+          resolved_by: string | null;
           target_id: string;
           target_type: string;
           updated_at: string;
@@ -91,6 +93,8 @@ export type Database = {
           body: string;
           created_at?: string;
           id?: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
           target_id: string;
           target_type: string;
           updated_at?: string;
@@ -100,6 +104,8 @@ export type Database = {
           body?: string;
           created_at?: string;
           id?: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
           target_id?: string;
           target_type?: string;
           updated_at?: string;
@@ -108,6 +114,13 @@ export type Database = {
           {
             foreignKeyName: "admin_notes_admin_id_fkey";
             columns: ["admin_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admin_notes_resolved_by_fkey";
+            columns: ["resolved_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
