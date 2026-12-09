@@ -208,6 +208,32 @@
       "label": "who it's for",
       "title": "made for both sides"
     },
+    "testimonials": {
+      "label": "reviews",
+      "title": "what people who work with us say",
+      "followers": "{count, plural, one {# follower} other {# followers}}",
+      "followersWord": "followers",
+      "items": [
+        {
+          "quote": "We agreed terms with three creators in a week. Posting the listing took a couple of minutes",
+          "name": "Leyla Hasanova",
+          "handle": "@leyla.home",
+          "followers": 31055
+        },
+        {
+          "quote": "I used to hunt for brands myself. Now the right listings come to me",
+          "name": "Aysel Mammadova",
+          "handle": "@aysel.mmd",
+          "followers": 18340
+        },
+        {
+          "quote": "I started with barter, and my second project was already paid",
+          "name": "Nigar Aliyeva",
+          "handle": "@nigar.cooks",
+          "followers": 9712
+        }
+      ]
+    },
     "steps": {
       "label": "how it works",
       "title": "three steps",

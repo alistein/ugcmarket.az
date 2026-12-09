@@ -208,6 +208,32 @@
       "label": "kimlər üçün",
       "title": "hər iki tərəf üçün"
     },
+    "testimonials": {
+      "label": "rəylər",
+      "title": "bizimlə işləyənlər nə deyir",
+      "followers": "{count} izləyici",
+      "followersWord": "izləyici",
+      "items": [
+        {
+          "quote": "Bir həftədə üç kreatorla razılaşdıq. Elanı yerləşdirmək cəmi bir neçə dəqiqə çəkdi",
+          "name": "Leyla Həsənova",
+          "handle": "@leyla.home",
+          "followers": 31055
+        },
+        {
+          "quote": "Əvvəl brendləri özüm axtarırdım. İndi uyğun elanlar özü gəlir",
+          "name": "Aysel Məmmədova",
+          "handle": "@aysel.mmd",
+          "followers": 18340
+        },
+        {
+          "quote": "Barterlə başladım, ikinci layihəm artıq ödənişli oldu",
+          "name": "Nigar Əliyeva",
+          "handle": "@nigar.cooks",
+          "followers": 9712
+        }
+      ]
+    },
     "steps": {
       "label": "necə işləyir",
       "title": "üç addım",

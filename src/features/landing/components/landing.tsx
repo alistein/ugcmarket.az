@@ -28,6 +28,7 @@ import { ActivityWall } from "./activity-wall";
 import { CreatorShowcase } from "./creator-showcase";
 import { HeroProps, HeroPropsMobile } from "./hero-props";
 import { ListingsCarousel } from "./listings-carousel";
+import { Testimonials } from "./testimonials";
 import { BoardPhone } from "./phone";
 import { AppWindow } from "./window";
 
@@ -90,7 +91,8 @@ function Nav() {
           <Logo animated />
         </Link>
         <nav className="ml-8 hidden gap-1 md:flex">
-          {(["how", "brands", "creators", "faq"] as const).map((k) => (
+          {/* "how" is out while the Steps section is hidden. */}
+          {(["brands", "creators", "faq"] as const).map((k) => (
             <a
               key={k}
               href={`#${k}`}
@@ -330,6 +332,7 @@ function Audience() {
   );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- hidden for now, kept to bring back
 function Steps() {
   const t = useTranslations("landing.steps");
   const [track, setTrack] = React.useState<"brand" | "creator">("brand");
@@ -721,7 +724,9 @@ export function Landing() {
         <Board />
         <CreatorShowcase />
         <Audience />
-        <Steps />
+        <Testimonials />
+        {/* "Üç addım" hidden for now (founders, 2026-12-09); put it back together with "how" in the nav. */}
+        {/* <Steps /> */}
         <Marquee />
         <Faq />
         <Final />
