@@ -5,7 +5,6 @@ import {
   AlertCircleIcon,
   Alert02Icon,
   Add01Icon,
-  ArrowRight01Icon,
   CheckmarkBadge01Icon,
   Clock01Icon,
   RefreshIcon,
@@ -23,8 +22,6 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -117,13 +114,11 @@ function Home({ creator: c }: { creator: MyCreator }) {
   const [now] = useState(() => Date.now());
   const days = Math.max(0, Math.floor((now - new Date(c.created_at).getTime()) / 86_400_000));
 
-  // The card's Portfolio row: open the tab, bring it into view and outline it for a moment.
-  const [tab, setTab] = useState<"portfolio" | "applications">("portfolio");
+  // The card's Portfolio row: bring the portfolio into view and outline it for a moment.
   const [flash, setFlash] = useState(false);
   // One panel per section (about, terms), opened from the card or the bio link.
   const [sheet, setSheet] = useState<SheetSection | null>(null);
   const showPortfolio = () => {
-    setTab("portfolio");
     requestAnimationFrame(() => {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       document
@@ -257,39 +252,17 @@ function Home({ creator: c }: { creator: MyCreator }) {
         <BoostCard creator={c} onPortfolio={showPortfolio} onOpen={setSheet} />
         <SectionSheet creator={c} section={sheet} onClose={() => setSheet(null)} />
 
-        <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
-          <TabsList>
-            <TabsTrigger value="portfolio">{t("tabs.portfolio")}</TabsTrigger>
-            <TabsTrigger value="applications">{t("tabs.applications")}</TabsTrigger>
-          </TabsList>
-          <TabsContent value="portfolio" className="pt-3">
-            <Panel
-              id="portfolio"
-              className={cn(
-                "scroll-mt-24 [transition:box-shadow_300ms_ease]",
-                flash && "ring-2 ring-primary dark:ring-primary",
-              )}
-            >
-              <PortfolioSummary creator={c} className="mb-5 border-b border-border/70 pb-5" />
-              <PortfolioEditor items={c.portfolio_items} creator={c} />
-            </Panel>
-          </TabsContent>
-          <TabsContent value="applications" className="pt-3">
-            <Panel className="py-10 text-center">
-              <p className="font-medium">{t("applicationsEmpty")}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{t("boardBody")}</p>
-              <Button
-                className="mt-4"
-                variant="outline"
-                nativeButton={false}
-                render={<Link href="/campaigns" />}
-              >
-                {t("boardTitle")}
-                <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} data-icon="inline-end" />
-              </Button>
-            </Panel>
-          </TabsContent>
-        </Tabs>
+        {/* Applications have their own page (/me/applications, the tab bar's middle tile). */}
+        <Panel
+          id="portfolio"
+          className={cn(
+            "scroll-mt-24 [transition:box-shadow_300ms_ease]",
+            flash && "ring-2 ring-primary dark:ring-primary",
+          )}
+        >
+          <PortfolioSummary creator={c} className="mb-5 border-b border-border/70 pb-5" />
+          <PortfolioEditor items={c.portfolio_items} creator={c} />
+        </Panel>
       </div>
     </div>
   );

@@ -646,8 +646,6 @@
     },
     "dashboard": {
       "hello": "Hi, {name}",
-      "boardTitle": "Listings",
-      "boardBody": "Browse open brand listings and apply",
       "status": {
         "pending": {
           "title": "Your profile is in review",

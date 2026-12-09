@@ -646,8 +646,6 @@
     },
     "dashboard": {
       "hello": "Salam, {name}",
-      "boardTitle": "Elanlar",
-      "boardBody": "Brendlərin açıq elanlarına baxın və müraciət edin",
       "status": {
         "pending": {
           "title": "Profiliniz yoxlanılır",
