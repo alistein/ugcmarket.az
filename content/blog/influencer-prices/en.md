@@ -78,7 +78,7 @@ In barter and collab deals, format, deadline, revisions and usage rights matter 
 
 ## A hypothetical worked example
 
-*Every number below is made up to show how the calculation works. These are not market rates.*
+_Every number below is made up to show how the calculation works. These are not market rates._
 
 Say a creator's base price for one Reel is 200 AZN. The brand asks for:
 

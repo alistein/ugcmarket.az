@@ -27,12 +27,12 @@ Restorana uyğun kreator izləyicilərinin çoxu Bakıda yaşayan və yemək, m�
 
 Barter kiçik həcmli iş üçün ədalətlidir, tələblər artdıqca isə ödəniş lazım olur. Restoranlarda ən yayılmış model barterdir: kreator və qonağı pulsuz yemək yeyir, əvəzində kontent paylaşır. Amma Reels çəkmək və montaj etmək bir neçə saatlıq işdir, ona görə bir nahar hər tələbi qarşılamır.
 
-| | Barter (kontent əvəzinə yemək) | Ödənişli |
-| --- | --- | --- |
-| Kimə uyğundur | Kiçik və orta hesablar, yeni başlayan kreatorlar | Təcrübəli kreatorlar, geniş auditoriya |
-| Nə istəmək olar | Bir Reels və ya bir neçə stories, məkan etiketi | Dəqiq brif üzrə Reels, bir neçə format, konkret tarix |
-| Videodan istifadə | Kreatorun hesabında qalır | Öz hesabınızda və reklamda istifadə ayrıca razılaşdırılır |
-| Zəif tərəfi | Tələb çox olsa, kreator razılaşmaz | Büdcə tələb edir, səhv seçim baha başa gəlir |
+|                   | Barter (kontent əvəzinə yemək)                   | Ödənişli                                                  |
+| ----------------- | ------------------------------------------------ | --------------------------------------------------------- |
+| Kimə uyğundur     | Kiçik və orta hesablar, yeni başlayan kreatorlar | Təcrübəli kreatorlar, geniş auditoriya                    |
+| Nə istəmək olar   | Bir Reels və ya bir neçə stories, məkan etiketi  | Dəqiq brif üzrə Reels, bir neçə format, konkret tarix     |
+| Videodan istifadə | Kreatorun hesabında qalır                        | Öz hesabınızda və reklamda istifadə ayrıca razılaşdırılır |
+| Zəif tərəfi       | Tələb çox olsa, kreator razılaşmaz               | Büdcə tələb edir, səhv seçim baha başa gəlir              |
 
 Qısa qayda belədir: yeməyin dəyəri kreatorun sərf etdiyi vaxta təxminən uyğundursa, barter ədalətlidir. Videonu targetdə işlətmək, bir neçə ziyarət və ya rəqib məkanlarla işləməmək şərti istəyirsinizsə, ödəniş təklif edin və ya barterə pul əlavə edin. Barterin incəliklərini [blogerlə barter əməkdaşlıq](/az/blog/bloger-ile-barter-emekdasliq) yazısında, qiymətin nədən yarandığını isə [Instagram reklam qiyməti](/az/blog/instagram-reklam-qiymeti) yazısında izah etmişik.
 

@@ -58,15 +58,15 @@ With an influencer, the standard deal covers only the post on their own account.
 
 ## UGC creator vs influencer: side by side
 
-| Criteria | UGC creator | Influencer |
-| --- | --- | --- |
-| What they sell | Finished content | Access to an audience |
-| Where the video runs | The brand's account, ads, website | The influencer's own account |
-| How you choose | Filming skill, sample work | Audience fit, real views |
-| Follower count | Not important | One of the main numbers |
-| What drives the price | Amount of work, variations, usage rights | Views, format, exclusivity |
-| Usage rights | The core of the deal | Agreed separately |
-| How you measure results | Ad and page performance | Post views, clicks, promo code |
+| Criteria                | UGC creator                              | Influencer                     |
+| ----------------------- | ---------------------------------------- | ------------------------------ |
+| What they sell          | Finished content                         | Access to an audience          |
+| Where the video runs    | The brand's account, ads, website        | The influencer's own account   |
+| How you choose          | Filming skill, sample work               | Audience fit, real views       |
+| Follower count          | Not important                            | One of the main numbers        |
+| What drives the price   | Amount of work, variations, usage rights | Views, format, exclusivity     |
+| Usage rights            | The core of the deal                     | Agreed separately              |
+| How you measure results | Ad and page performance                  | Post views, clicks, promo code |
 
 ## Who to hire for which goal
 

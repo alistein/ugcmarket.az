@@ -24,11 +24,11 @@ Qalan göstəricilər köməkçidir. Onlar əsas rəqəmin niyə belə alındı�
 
 Hər məqsədin öz göstəricisi var və onları qarışdırmaq ən çox yayılmış səhvdir.
 
-| Məqsəd | Nəyi ölçmək | Rəqəmi necə almaq |
-| --- | --- | --- |
-| Tanınma | Əhatə (reach), baxışlar, stories baxışları | Blogerin statistikasının ekran şəkli |
-| Satış və müraciət | Linkə keçidlər, Direct mesajları, promokodla sifarişlər | Hər blogerə ayrıca promokod, UTM link, "bizi haradan eşitdiniz" sualı |
-| Maraq | Yadda saxlamalar, başqasına göndərmələr, profilə keçidlər | Blogerin statistikası və öz hesabınızın statistikası |
+| Məqsəd            | Nəyi ölçmək                                               | Rəqəmi necə almaq                                                     |
+| ----------------- | --------------------------------------------------------- | --------------------------------------------------------------------- |
+| Tanınma           | Əhatə (reach), baxışlar, stories baxışları                | Blogerin statistikasının ekran şəkli                                  |
+| Satış və müraciət | Linkə keçidlər, Direct mesajları, promokodla sifarişlər   | Hər blogerə ayrıca promokod, UTM link, "bizi haradan eşitdiniz" sualı |
+| Maraq             | Yadda saxlamalar, başqasına göndərmələr, profilə keçidlər | Blogerin statistikası və öz hesabınızın statistikası                  |
 
 Bəyənmə sayını bilərəkdən cədvələ salmamışıq. Bəyənmə asan verilir və alıcının niyyəti haqqında az şey deyir. Yadda saxlama və dostuna göndərmə isə insanın bu məhsula qayıtmaq istədiyini göstərir.
 
@@ -61,7 +61,7 @@ Bu üsulların heç biri bütün satışları tutmur. Kimsə videonu görür, ko
 
 Bir nəticənin qiyməti ümumi xərcin əsas rəqəmə bölünməsidir. Ümumi xərcə yalnız blogerə ödənilən məbləğ yox, verdiyiniz məhsulun maya dəyəri və çatdırılma da daxildir. Barterdə də xərc var: verdiyiniz məhsulun maya dəyəri.
 
-*Aşağıdakı rəqəmlər tamamilə uydurmadır və yalnız hesablama məntiqini göstərir. Bazar qiymətlərini və ya gözlənilən nəticəni əks etdirmir.*
+_Aşağıdakı rəqəmlər tamamilə uydurmadır və yalnız hesablama məntiqini göstərir. Bazar qiymətlərini və ya gözlənilən nəticəni əks etdirmir._
 
 Fərz edək ki, geyim brendi blogerə bir Reels və üç stories üçün 300 AZN ödəyib, 60 AZN-lik məhsul göndərib. Ümumi xərc 360 AZN-dir. Bir həftə sonra rəqəmlər belədir:
 

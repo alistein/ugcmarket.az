@@ -23,12 +23,12 @@ If you are only starting out, read [how to become a UGC creator](/en/blog/how-to
 
 A first deal almost never comes from a big brand. It comes from brands you already use and small businesses in your city.
 
-| Where to look | Effort | What to expect |
-| --- | --- | --- |
-| Brands you already buy from | Low. You know the product and the idea is ready | Honest content, and a brand replies more readily to its own customer |
-| Small local businesses: cafes, salons, shops | Medium. You find them and write yourself | Quick decisions, small budgets, often barter |
-| Listings where brands are looking for creators | Low. The terms are written, you just apply | The brand is ready to work, but you are not the only applicant |
-| Cold messages to big brands | High. You need the right person, then you wait | Replies are rare without finished work to show |
+| Where to look                                  | Effort                                          | What to expect                                                       |
+| ---------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------- |
+| Brands you already buy from                    | Low. You know the product and the idea is ready | Honest content, and a brand replies more readily to its own customer |
+| Small local businesses: cafes, salons, shops   | Medium. You find them and write yourself        | Quick decisions, small budgets, often barter                         |
+| Listings where brands are looking for creators | Low. The terms are written, you just apply      | The brand is ready to work, but you are not the only applicant       |
+| Cold messages to big brands                    | High. You need the right person, then you wait  | Replies are rare without finished work to show                       |
 
 Barter is a normal first step. You get your first work with a real brand. Just make sure the value matches your effort. More in our guide to [barter collaborations with creators](/en/blog/barter-collaborations-with-creators).
 

@@ -39,8 +39,18 @@ export const POST_COVERS: Record<
   "ugc-vs-influencer": { topic: "basics", tone: "rose", icon: GitCompareIcon, chips: ["UGC", "24K"] },
   "ugc-ads": { topic: "brands", tone: "brand", icon: Megaphone01Icon, chips: ["9:16", "Ads"] },
   "measure-results": { topic: "brands", tone: "mint", icon: Analytics01Icon, chips: ["UTM", "BAKU10"] },
-  "restaurant-creators": { topic: "brands", tone: "sun", icon: Restaurant01Icon, chips: ["📍 Bakı", "Reels"] },
-  "creator-portfolio": { topic: "creators", tone: "mint", icon: FolderLibraryIcon, chips: ["Media kit", "× 6"] },
+  "restaurant-creators": {
+    topic: "brands",
+    tone: "sun",
+    icon: Restaurant01Icon,
+    chips: ["📍 Bakı", "Reels"],
+  },
+  "creator-portfolio": {
+    topic: "creators",
+    tone: "mint",
+    icon: FolderLibraryIcon,
+    chips: ["Media kit", "× 6"],
+  },
   "first-brand-deal": { topic: "creators", tone: "sun", icon: Agreement01Icon, chips: ["DM", "✓"] },
 };
 

@@ -27,12 +27,12 @@ The right creator has an audience that mostly lives in Baku and posts about food
 
 Barter is fair for a small amount of work, and payment becomes necessary as your requests grow. The usual setup: the creator and a guest eat on the house and post in return. But a Reel takes hours to film and edit, so one meal does not cover every request.
 
-| | Barter (a meal for content) | Paid |
-| --- | --- | --- |
-| Best for | Small and mid-sized accounts | Experienced creators, wider audiences |
+|                      | Barter (a meal for content)             | Paid                                                      |
+| -------------------- | --------------------------------------- | --------------------------------------------------------- |
+| Best for             | Small and mid-sized accounts            | Experienced creators, wider audiences                     |
 | What you can ask for | One Reel or a few stories, location tag | A Reel to a detailed brief, several formats, a fixed date |
-| Use of the video | Stays on the creator's account | Use on your account and in ads is agreed separately |
-| Weak point | Limits what you can ask | Needs a budget |
+| Use of the video     | Stays on the creator's account          | Use on your account and in ads is agreed separately       |
+| Weak point           | Limits what you can ask                 | Needs a budget                                            |
 
 A simple rule: barter is fair if the meal's value roughly matches the creator's time. If you want to run the video as an ad, get several visits or exclude competitors, pay or add money to the barter. Read more in [barter collaborations with creators](/en/blog/barter-collaborations-with-creators) and [Instagram influencer pricing in Azerbaijan](/en/blog/instagram-influencer-pricing-azerbaijan).
 

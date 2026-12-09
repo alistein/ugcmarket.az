@@ -23,12 +23,12 @@ Kreator işinə hələ yeni başlayırsınızsa, əvvəlcə [UGC kreator necə o
 
 İlk əməkdaşlıq demək olar ki, heç vaxt böyük brenddən gəlmir. O, sizə yaxın olan yerlərdən gəlir. "Bloger necə pul qazanır" sualının cavabı da adətən buradan başlayır: əvvəlcə kiçik işlər, sonra onların nəticəsi ilə daha böyük təkliflər.
 
-| Harada axtarmalı | Zəhmət | Nə gözləməli |
-| --- | --- | --- |
-| Onsuz da aldığınız brendlər | Az. Məhsulu tanıyırsınız, ideya hazırdır | Səmimi kontent alınır, brend öz müştərisinə daha rahat cavab verir |
-| Kiçik yerli bizneslər: kafe, salon, mağaza | Orta. Özünüz tapıb yazmalısınız | Qərar tez verilir, büdcə kiçikdir, çox vaxt barter təklif olunur |
-| Brendlərin kreator axtardığı elanlar | Az. Şərtlər yazılıb, sadəcə müraciət edirsiniz | Brend artıq əməkdaşlığa hazırdır, amma sizdən başqa müraciət edənlər də var |
-| Böyük brendlərə soyuq mesaj | Çox. Düzgün adamı tapmaq və gözləmək lazımdır | Cavab nadir gəlir, hazır işlər olmadan şans azdır |
+| Harada axtarmalı                           | Zəhmət                                         | Nə gözləməli                                                                |
+| ------------------------------------------ | ---------------------------------------------- | --------------------------------------------------------------------------- |
+| Onsuz da aldığınız brendlər                | Az. Məhsulu tanıyırsınız, ideya hazırdır       | Səmimi kontent alınır, brend öz müştərisinə daha rahat cavab verir          |
+| Kiçik yerli bizneslər: kafe, salon, mağaza | Orta. Özünüz tapıb yazmalısınız                | Qərar tez verilir, büdcə kiçikdir, çox vaxt barter təklif olunur            |
+| Brendlərin kreator axtardığı elanlar       | Az. Şərtlər yazılıb, sadəcə müraciət edirsiniz | Brend artıq əməkdaşlığa hazırdır, amma sizdən başqa müraciət edənlər də var |
+| Böyük brendlərə soyuq mesaj                | Çox. Düzgün adamı tapmaq və gözləmək lazımdır  | Cavab nadir gəlir, hazır işlər olmadan şans azdır                           |
 
 Barter ilk addım kimi normaldır. Real brendlə ilk işinizi əldə edirsiniz. Əsas odur ki, məhsulun dəyəri zəhmətinizə uyğun olsun və barter daimi modelə çevrilməsin. Ətraflı: [blogerlə barter əməkdaşlıq](/az/blog/bloger-ile-barter-emekdasliq).
 

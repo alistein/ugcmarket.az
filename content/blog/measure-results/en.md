@@ -24,11 +24,11 @@ Every other metric is supporting: it explains the main number, but you do not de
 
 Each goal has its own metrics, and mixing them up is the most common mistake.
 
-| Goal | What to measure | How to get the number |
-| --- | --- | --- |
-| Awareness | Reach, views, story views | Screenshot of the creator's insights |
+| Goal            | What to measure                   | How to get the number                                                      |
+| --------------- | --------------------------------- | -------------------------------------------------------------------------- |
+| Awareness       | Reach, views, story views         | Screenshot of the creator's insights                                       |
 | Sales and leads | Link clicks, DMs, promo code uses | A promo code per creator, a UTM link, asking "where did you hear about us" |
-| Interest | Saves, shares, profile visits | The creator's insights and your own account's insights |
+| Interest        | Saves, shares, profile visits     | The creator's insights and your own account's insights                     |
 
 Likes are left out on purpose: they say little about intent to buy. A save or a share shows the person wants to come back to the product.
 
@@ -61,7 +61,7 @@ No method catches every sale, so treat your number as the lower bound of the rea
 
 Cost per result is everything you spent divided by your main number. Spend is the creator's fee plus the cost of the product you sent and delivery. Barter counts too.
 
-*The numbers below are entirely made up and only show how the maths works. They are not market prices or a result to expect.*
+_The numbers below are entirely made up and only show how the maths works. They are not market prices or a result to expect._
 
 Say a clothing brand paid a creator 300 AZN for one Reel and three stories, and sent an item that cost 60 AZN. Total spend is 360 AZN. A week later:
 

@@ -22,13 +22,13 @@ UGC video reklam lentdəki adi kontentə bənzədiyi üçün izləyici onu dərh
 
 Reklamda ən çox beş video növü istifadə olunur və hər biri fərqli vəziyyətə uyğundur.
 
-| Video növü | Nə vaxt istifadə etməli |
-| --- | --- |
-| Rəy (kreator kameraya danışır) | Məhsul artıq tanınır, amma alıcı tərəddüd edir və başqasının fikrini eşitmək istəyir |
-| Qutu açılışı (unboxing) | Qablaşdırma, dəst və ya çatdırılma sizin üstünlüyünüzdür. Onlayn mağazalar üçün uyğundur |
-| Əvvəl və sonra | Nəticə gözlə görünür: kosmetika, təmizlik vasitələri, salon xidməti, təmir |
-| Problem və həll | Alıcı problemi tanıyır, amma sizin məhsulu tanımır. Yeni və ya izah tələb edən məhsullar üçün |
-| Məhsulla bir gün | Məhsul gündəlik həyatın bir hissəsidir: geyim, qida, kafe, idman zalı |
+| Video növü                     | Nə vaxt istifadə etməli                                                                       |
+| ------------------------------ | --------------------------------------------------------------------------------------------- |
+| Rəy (kreator kameraya danışır) | Məhsul artıq tanınır, amma alıcı tərəddüd edir və başqasının fikrini eşitmək istəyir          |
+| Qutu açılışı (unboxing)        | Qablaşdırma, dəst və ya çatdırılma sizin üstünlüyünüzdür. Onlayn mağazalar üçün uyğundur      |
+| Əvvəl və sonra                 | Nəticə gözlə görünür: kosmetika, təmizlik vasitələri, salon xidməti, təmir                    |
+| Problem və həll                | Alıcı problemi tanıyır, amma sizin məhsulu tanımır. Yeni və ya izah tələb edən məhsullar üçün |
+| Məhsulla bir gün               | Məhsul gündəlik həyatın bir hissəsidir: geyim, qida, kafe, idman zalı                         |
 
 ## Yaxşı reklam videosunun quruluşu
 

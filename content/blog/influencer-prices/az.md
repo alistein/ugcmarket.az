@@ -78,7 +78,7 @@ Barter və kollabda da format, son tarix, düzəlişlər və istifadə hüququ e
 
 ## Şərti nümunə: qiymət necə toplanır
 
-*Aşağıdakı rəqəmlər tamamilə uydurmadır və yalnız hesablama məntiqini göstərmək üçündür. Bazar qiymətlərini əks etdirmir.*
+_Aşağıdakı rəqəmlər tamamilə uydurmadır və yalnız hesablama məntiqini göstərmək üçündür. Bazar qiymətlərini əks etdirmir._
 
 Misal üçün, fərz edək ki, kreatorun bir Reels üçün əsas qiyməti 200 AZN-dir. Brend bunları istəyir:
 

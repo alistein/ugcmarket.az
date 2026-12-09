@@ -167,7 +167,11 @@ function Listing({
   const { data: me } = useMe();
   // Creators who can apply read the requirements on the apply page; everyone else here.
   const inDialog =
-    !!me?.creator && me.creator.review_status !== "rejected" && d.status === "published" && !d.ended && !preview;
+    !!me?.creator &&
+    me.creator.review_status !== "rejected" &&
+    d.status === "published" &&
+    !d.ended &&
+    !preview;
 
   const facts = [
     {

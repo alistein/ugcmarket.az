@@ -43,7 +43,7 @@ A UGC creator needs the portfolio most, because the brand is buying a video. If 
 
 ### A media kit example
 
-*The name and numbers below are made up and only show the structure.*
+_The name and numbers below are made up and only show the structure._
 
 > Aysel, Baku. Skincare and makeup. Films in Azerbaijani and Russian. Reels, stories, voiceover. 3,200 followers, 1,800 average views on the last 10 Reels, audience mostly in Baku. Turnaround: 5 days. Open to barter. Contact: Instagram DM.
 
@@ -63,14 +63,14 @@ The last step matters most. Never present a product you bought yourself as a bra
 
 Include 4–6 videos, and make each one show a different skill.
 
-| Video type | What it proves to a brand |
-| --- | --- |
-| Review to camera | You speak naturally on camera |
-| Unboxing | You capture a first impression and product details |
-| How-to | You explain a product step by step |
-| Before and after | You show a result without exaggerating |
-| Voiceover | You tell a story with script and editing, without your face |
-| Lifestyle | You fit a product into everyday life |
+| Video type       | What it proves to a brand                                   |
+| ---------------- | ----------------------------------------------------------- |
+| Review to camera | You speak naturally on camera                               |
+| Unboxing         | You capture a first impression and product details          |
+| How-to           | You explain a product step by step                          |
+| Before and after | You show a result without exaggerating                      |
+| Voiceover        | You tell a story with script and editing, without your face |
+| Lifestyle        | You fit a product into everyday life                        |
 
 Four strong videos beat six average ones.
 

@@ -43,7 +43,7 @@ UGC kreator üçün portfolio daha vacibdir, çünki brend sizdən video alır v
 
 ### Media kit nümunəsi
 
-*Aşağıdakı ad və rəqəmlər uydurmadır və yalnız quruluşu göstərmək üçündür.*
+_Aşağıdakı ad və rəqəmlər uydurmadır və yalnız quruluşu göstərmək üçündür._
 
 > Aysel, Bakı. Dəriyə qulluq və makiyaj. Azərbaycan və rus dillərində çəkirəm. Formatlar: Reels, stories, kadrarxası səs. Instagram: 3 200 izləyici, son 10 Reels-in orta baxışı 1 800, auditoriyanın əsas hissəsi Bakıdandır. Təhvil müddəti: məhsulu aldıqdan sonra 5 gün. Barterə açığam. Əlaqə: Instagram Direct.
 
@@ -63,14 +63,14 @@ Son addım ən vacibidir. Özünüz aldığınız məhsulun videosunu brend əm�
 
 Portfolioda 4–6 video olmalı və hər biri fərqli bacarığı göstərməlidir.
 
-| Video növü | Brendə nəyi sübut edir |
-| --- | --- |
-| Rəy (kamera qarşısında) | Kadrda rahat və inandırıcı danışırsınız |
+| Video növü                 | Brendə nəyi sübut edir                                    |
+| -------------------------- | --------------------------------------------------------- |
+| Rəy (kamera qarşısında)    | Kadrda rahat və inandırıcı danışırsınız                   |
 | Qutunun açılışı (unboxing) | İlk təəssüratı və məhsulun detallarını göstərə bilirsiniz |
-| İstifadə qaydası (how-to) | Məhsulu addım-addım, sadə dillə izah edirsiniz |
-| Əvvəl və sonra | Nəticəni şişirtmədən, əyani göstərirsiniz |
-| Kadrarxası səs (voiceover) | Üzünüz görünmədən də mətn və montajla hekayə qurursunuz |
-| Həyat tərzi (lifestyle) | Məhsulu gündəlik həyata təbii yerləşdirirsiniz |
+| İstifadə qaydası (how-to)  | Məhsulu addım-addım, sadə dillə izah edirsiniz            |
+| Əvvəl və sonra             | Nəticəni şişirtmədən, əyani göstərirsiniz                 |
+| Kadrarxası səs (voiceover) | Üzünüz görünmədən də mətn və montajla hekayə qurursunuz   |
+| Həyat tərzi (lifestyle)    | Məhsulu gündəlik həyata təbii yerləşdirirsiniz            |
 
 Dörd güclü video altı orta videodan yaxşıdır.
 

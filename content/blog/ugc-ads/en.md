@@ -22,13 +22,13 @@ Studio production still has its place in image campaigns and big launches. If th
 
 Five video types show up in ads most often, and each suits a different situation.
 
-| Video type | When to use it |
-| --- | --- |
-| Review (creator talks to camera) | People know the product but hesitate and want someone else's opinion |
-| Unboxing | Packaging, the set or delivery is your strong point. A good fit for online stores |
-| Before and after | The result is visible: cosmetics, cleaning products, salon services, renovation |
-| Problem and solution | The buyer knows the problem but not your product. For new products and ones that need explaining |
-| A day with the product | The product is part of daily life: clothing, food, cafes, gyms |
+| Video type                       | When to use it                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Review (creator talks to camera) | People know the product but hesitate and want someone else's opinion                             |
+| Unboxing                         | Packaging, the set or delivery is your strong point. A good fit for online stores                |
+| Before and after                 | The result is visible: cosmetics, cleaning products, salon services, renovation                  |
+| Problem and solution             | The buyer knows the problem but not your product. For new products and ones that need explaining |
+| A day with the product           | The product is part of daily life: clothing, food, cafes, gyms                                   |
 
 ## How to structure a good ad video
 

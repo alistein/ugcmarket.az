@@ -71,15 +71,15 @@ Influenser reklamında adi razılaşma yalnız blogerin öz hesabındakı payla�
 
 Əsas fərqlər bir cədvəldə belə görünür.
 
-| Meyar | UGC kreator | Influenser (bloger) |
-| --- | --- | --- |
-| Nə satır | Hazır kontent | Auditoriyaya çıxış |
-| Video harada çıxır | Brendin hesabı, reklamı, saytı | Blogerin öz hesabı |
-| Seçim meyarı | Çəkiliş bacarığı, nümunə işlər | Auditoriyanın uyğunluğu, real baxışlar |
-| İzləyici sayı | Vacib deyil | Əsas göstəricilərdən biridir |
-| Qiymət nədən asılıdır | İşin həcmi, variantlar, istifadə hüququ | Baxışlar, format, eksklüzivlik |
-| İstifadə hüququ | Razılaşmanın əsas hissəsi | Ayrıca razılaşdırılır |
-| Nəticə necə ölçülür | Reklamın və səhifənin göstəriciləri | Paylaşımın baxışı, keçidlər, promo kod |
+| Meyar                 | UGC kreator                             | Influenser (bloger)                    |
+| --------------------- | --------------------------------------- | -------------------------------------- |
+| Nə satır              | Hazır kontent                           | Auditoriyaya çıxış                     |
+| Video harada çıxır    | Brendin hesabı, reklamı, saytı          | Blogerin öz hesabı                     |
+| Seçim meyarı          | Çəkiliş bacarığı, nümunə işlər          | Auditoriyanın uyğunluğu, real baxışlar |
+| İzləyici sayı         | Vacib deyil                             | Əsas göstəricilərdən biridir           |
+| Qiymət nədən asılıdır | İşin həcmi, variantlar, istifadə hüququ | Baxışlar, format, eksklüzivlik         |
+| İstifadə hüququ       | Razılaşmanın əsas hissəsi               | Ayrıca razılaşdırılır                  |
+| Nəticə necə ölçülür   | Reklamın və səhifənin göstəriciləri     | Paylaşımın baxışı, keçidlər, promo kod |
 
 ## Hansı məqsəd üçün kimi seçməli
 
