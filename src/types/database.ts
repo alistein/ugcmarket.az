@@ -75,6 +75,45 @@ export type Database = {
           },
         ];
       };
+      admin_notes: {
+        Row: {
+          admin_id: string | null;
+          body: string;
+          created_at: string;
+          id: string;
+          target_id: string;
+          target_type: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          admin_id?: string | null;
+          body: string;
+          created_at?: string;
+          id?: string;
+          target_id: string;
+          target_type: string;
+          updated_at?: string;
+        };
+        Update: {
+          admin_id?: string | null;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          target_id?: string;
+          target_type?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "admin_notes_admin_id_fkey";
+            columns: ["admin_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       admin_settings: {
         Row: {
           key: string;
