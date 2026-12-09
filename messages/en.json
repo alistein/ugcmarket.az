@@ -396,7 +396,8 @@
     "myListings": "My listings",
     "newListing": "Post a listing",
     "brandProfile": "Brand profile",
-    "myProfile": "My profile"
+    "myProfile": "My profile",
+    "tabProfile": "Profile"
   },
   "taxonomy": {
     "categories": {

@@ -76,7 +76,8 @@ export function AppHeader({ className }: { className: string }) {
 }
 
 /**
- * Pinterest-style bottom bar on phones: two floating tiles, Elanlar and Profil (the photo).
+ * Pinterest-style bottom bar on phones: two floating tiles, Elanlar and Profil (the photo),
+ * each with its name under the icon.
  * The current one is marked; no entrance motion (it's on every page), only press feedback.
  * Pages leave room for it with `pb-28` on phones; the edit page's save bar sits above it.
  */
@@ -87,7 +88,7 @@ function CreatorTabBar() {
   const onBoard = pathname === "/campaigns" || pathname.startsWith("/campaigns/");
   const onProfile = pathname === "/me" || pathname === "/me/profile";
   const tile =
-    "flex size-12 items-center justify-center rounded-2xl bg-card shadow-(--shadow-float) ring-1 ring-foreground/[0.06] outline-none [transition:scale_160ms_var(--ease-out)] focus-visible:ring-4 focus-visible:ring-ring/25 active:scale-[0.97] dark:ring-white/10";
+    "flex h-15 min-w-18 flex-col items-center justify-center gap-1 rounded-2xl px-3 text-xs font-medium bg-card shadow-(--shadow-float) ring-1 ring-foreground/[0.06] outline-none [transition:scale_160ms_var(--ease-out)] focus-visible:ring-4 focus-visible:ring-ring/25 active:scale-[0.97] dark:ring-white/10";
   return (
     <nav
       aria-label={t("account")}
@@ -100,18 +101,20 @@ function CreatorTabBar() {
         className={cn(tile, onBoard ? "text-foreground" : "text-muted-foreground")}
       >
         <HugeiconsIcon icon={Megaphone01Icon} strokeWidth={onBoard ? 2.25 : 1.75} className="size-6" />
+        <span aria-hidden>{t("browseCampaigns")}</span>
       </Link>
       <Link
         href="/me"
         aria-label={t("myProfile")}
         aria-current={onProfile ? "page" : undefined}
-        className={tile}
+        className={cn(tile, onProfile ? "text-foreground" : "text-muted-foreground")}
       >
         <span
           className={cn("rounded-full", onProfile && "ring-2 ring-foreground ring-offset-2 ring-offset-card")}
         >
           <NamedAvatar name={creator?.display_name ?? "?"} src={creator?.avatar_url} size="sm" single />
         </span>
+        <span aria-hidden>{t("tabProfile")}</span>
       </Link>
     </nav>
   );

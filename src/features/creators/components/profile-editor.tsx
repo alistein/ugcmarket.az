@@ -341,7 +341,7 @@ function ProfileEdit({ creator }: { creator: MyCreator }) {
         {/* Sticky save bar: above the mobile tab bar, only while there are unsaved changes. */}
         <div
           className={cn(
-            "sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-3 rounded-2xl bg-card/95 p-3 pl-4 shadow-(--shadow-float) ring-1 ring-foreground/[0.06] backdrop-blur md:bottom-4",
+            "sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-3 rounded-2xl bg-card/95 p-3 pl-4 shadow-(--shadow-float) ring-1 ring-foreground/[0.06] backdrop-blur md:bottom-4",
             !dirty && "hidden",
           )}
         >

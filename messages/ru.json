@@ -396,7 +396,8 @@
     "myListings": "Мои объявления",
     "newListing": "Разместить объявление",
     "brandProfile": "Профиль бренда",
-    "myProfile": "Мой профиль"
+    "myProfile": "Мой профиль",
+    "tabProfile": "Профиль"
   },
   "taxonomy": {
     "categories": {
