@@ -36,7 +36,8 @@ export type Database = {
       admin_actions: {
         Row: {
           action: string;
-          admin_id: string;
+          actor: string;
+          admin_id: string | null;
           created_at: string;
           id: string;
           meta: Json | null;
@@ -47,7 +48,8 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           action: string;
-          admin_id: string;
+          actor?: string;
+          admin_id?: string | null;
           created_at?: string;
           id?: string;
           meta?: Json | null;
@@ -57,7 +59,8 @@ export type Database = {
         };
         Update: {
           action?: string;
-          admin_id?: string;
+          actor?: string;
+          admin_id?: string | null;
           created_at?: string;
           id?: string;
           meta?: Json | null;
@@ -1526,6 +1529,279 @@ export type Database = {
             columns: ["recipient_id"];
             isOneToOne: false;
             referencedRelation: "email_recipients";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lead_events: {
+        Row: {
+          actor: string;
+          admin_id: string | null;
+          created_at: string;
+          from_status: string | null;
+          id: string;
+          kind: string;
+          lead_id: string;
+          payload: NonNullable<Json>;
+          reason: string | null;
+          to_status: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor: string;
+          admin_id?: string | null;
+          created_at?: string;
+          from_status?: string | null;
+          id?: string;
+          kind: string;
+          lead_id: string;
+          payload?: NonNullable<Json>;
+          reason?: string | null;
+          to_status?: string | null;
+        };
+        Update: {
+          actor?: string;
+          admin_id?: string | null;
+          created_at?: string;
+          from_status?: string | null;
+          id?: string;
+          kind?: string;
+          lead_id?: string;
+          payload?: NonNullable<Json>;
+          reason?: string | null;
+          to_status?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lead_events_admin_id_fkey";
+            columns: ["admin_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lead_events_lead_id_fkey";
+            columns: ["lead_id"];
+            isOneToOne: false;
+            referencedRelation: "leads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lead_reports: {
+        Row: {
+          body: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          notified_at: string | null;
+          replied_at: string | null;
+          replied_by: string | null;
+          reply: string | null;
+          report_date: string;
+          stats: NonNullable<Json>;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          notified_at?: string | null;
+          replied_at?: string | null;
+          replied_by?: string | null;
+          reply?: string | null;
+          report_date: string;
+          stats?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          notified_at?: string | null;
+          replied_at?: string | null;
+          replied_by?: string | null;
+          reply?: string | null;
+          report_date?: string;
+          stats?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lead_reports_replied_by_fkey";
+            columns: ["replied_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      leads: {
+        Row: {
+          about: string | null;
+          added_by: string;
+          added_by_admin: string | null;
+          address: string | null;
+          batch_id: string | null;
+          best_channel: string | null;
+          best_time: string | null;
+          bot_note: string | null;
+          call_attempts: number;
+          callback_at: string | null;
+          callback_notified_at: string | null;
+          category: string | null;
+          city: string | null;
+          contact_name: string | null;
+          contact_role: string | null;
+          contact_source_url: string | null;
+          created_at: string;
+          domain: string | null;
+          email: string | null;
+          external_id: string | null;
+          followers: number | null;
+          handle: string | null;
+          id: string;
+          language: string | null;
+          matched_brand_id: string | null;
+          matched_creator_id: string | null;
+          name: string;
+          new_signal_at: string | null;
+          on_platform_at: string | null;
+          opener: string | null;
+          phone: string | null;
+          proof_url: string | null;
+          reject_reason: string | null;
+          reopen_status: string | null;
+          score: number | null;
+          signal: string | null;
+          smm_agency: string | null;
+          source: string;
+          status: string;
+          status_at: string;
+          temperature: string;
+          type: string;
+          updated_at: string;
+          website: string | null;
+          whatsapp: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          about?: string | null;
+          added_by: string;
+          added_by_admin?: string | null;
+          address?: string | null;
+          batch_id?: string | null;
+          best_channel?: string | null;
+          best_time?: string | null;
+          bot_note?: string | null;
+          call_attempts?: number;
+          callback_at?: string | null;
+          callback_notified_at?: string | null;
+          category?: string | null;
+          city?: string | null;
+          contact_name?: string | null;
+          contact_role?: string | null;
+          contact_source_url?: string | null;
+          created_at?: string;
+          domain?: string | null;
+          email?: string | null;
+          external_id?: string | null;
+          followers?: number | null;
+          handle?: string | null;
+          id?: string;
+          language?: string | null;
+          matched_brand_id?: string | null;
+          matched_creator_id?: string | null;
+          name: string;
+          new_signal_at?: string | null;
+          on_platform_at?: string | null;
+          opener?: string | null;
+          phone?: string | null;
+          proof_url?: string | null;
+          reject_reason?: string | null;
+          reopen_status?: string | null;
+          score?: number | null;
+          signal?: string | null;
+          smm_agency?: string | null;
+          source?: string;
+          status?: string;
+          status_at?: string;
+          temperature?: string;
+          type: string;
+          updated_at?: string;
+          website?: string | null;
+          whatsapp?: string | null;
+        };
+        Update: {
+          about?: string | null;
+          added_by?: string;
+          added_by_admin?: string | null;
+          address?: string | null;
+          batch_id?: string | null;
+          best_channel?: string | null;
+          best_time?: string | null;
+          bot_note?: string | null;
+          call_attempts?: number;
+          callback_at?: string | null;
+          callback_notified_at?: string | null;
+          category?: string | null;
+          city?: string | null;
+          contact_name?: string | null;
+          contact_role?: string | null;
+          contact_source_url?: string | null;
+          created_at?: string;
+          domain?: string | null;
+          email?: string | null;
+          external_id?: string | null;
+          followers?: number | null;
+          handle?: string | null;
+          id?: string;
+          language?: string | null;
+          matched_brand_id?: string | null;
+          matched_creator_id?: string | null;
+          name?: string;
+          new_signal_at?: string | null;
+          on_platform_at?: string | null;
+          opener?: string | null;
+          phone?: string | null;
+          proof_url?: string | null;
+          reject_reason?: string | null;
+          reopen_status?: string | null;
+          score?: number | null;
+          signal?: string | null;
+          smm_agency?: string | null;
+          source?: string;
+          status?: string;
+          status_at?: string;
+          temperature?: string;
+          type?: string;
+          updated_at?: string;
+          website?: string | null;
+          whatsapp?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "leads_added_by_admin_fkey";
+            columns: ["added_by_admin"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leads_matched_brand_id_fkey";
+            columns: ["matched_brand_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leads_matched_creator_id_fkey";
+            columns: ["matched_creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
             referencedColumns: ["id"];
           },
         ];
