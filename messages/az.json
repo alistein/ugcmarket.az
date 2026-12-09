@@ -217,9 +217,72 @@
         {
           "quote": "Təşəkkür edirəm diqqətiniz üçün! Başqa bir platformada müraciətlərimi edərkən birdən ağlıma gəldi ki, ölkədə başqa platformaların olub-olmadığını araşdırım. UGC yazdım, elə sizin səhifə çıxdı qarşıma. Ümid edirəm, faydalı və uzunmüddətli iş birliklərinin başlanğıcı olar ✨",
           "name": "Ayan Zada",
+          "type": "creator",
           "handle": "@everydaypursuits_aya",
           "followers": 16700,
-          "avatar": "/testimonials/ayan-zada.jpg"
+          "avatar": "/testimonials/ayan-zada.jpg",
+          "profile": "everydaypursuits_aya"
+        },
+        {
+          "quote": "Salam! Dəvətiniz və xoş sözləriniz üçün təşəkkür edirəm ❤️ Belə bir platformanın yaradılması, brendlərlə kontent yaradıcılarının daha rahat şəkildə bir araya gəlməsi baxımından çox gözəl təşəbbüsdür. Platforma ilə tanış olacağam. Ümid edirəm ki, UGC Market vasitəsilə maraqlı və uzunmüddətli əməkdaşlıqlara imza atacağıq. Layihənizdə uğurlar arzulayıram ❤️",
+          "name": "Khayala Majidly",
+          "type": "creator",
+          "handle": "@iam.khayala",
+          "followers": 34200,
+          "avatar": "/testimonials/khayala-majidly.jpg",
+          "profile": "iam.khayala"
+        },
+        {
+          "quote": "Ben açıkçası böyle bir platformun Azerbaycan’da hayata geçirilmesini çok sevdim. Çünkü içerik üretirken bazen gerçekten güzel markalarla tanışmak, farklı projelerde yer almak istiyorsunuz ama nereden başlayacağınızı bilemeyebiliyorsunuz. Şimdi bütün bu fırsatların tek bir yerde toplanması bence çok güzel düşünülmüş. Üstelik sadece uzun zamandır içerik üretenler için değil, bu işe yeni başlayanlar için de kendilerini gösterebilecekleri bir alan oluşturulmuş. Ben böyle yenilikleri gerçekten destekliyorum ve Ugcmarket.az’ın çok güzel işlere vesile olacağını düşünüyorum. Açıkçası devamında neler olacağını ben de merakla bekliyorum!",
+          "name": "Sevim Bağırlı",
+          "type": "creator",
+          "handle": "@sevimbaghirli",
+          "followers": 80400,
+          "avatar": "/testimonials/sevim-baghirli.jpg"
+        },
+        {
+          "quote": "Belə bir platformanın ölkəmizdə olması maraqlı və faydalıdır 🌸 Sadəcə, istifadəçilərin ehtiyaclarına uyğun imkanlar və üstünlüklər təqdim etməsi vacibdir 😊",
+          "name": "Aysel Nəcəfova",
+          "type": "creator",
+          "handle": "@by_ayslin",
+          "followers": 78400,
+          "avatar": "/testimonials/aysel-najafova.jpg"
+        },
+        {
+          "quote": "Belə bir tətbiqin olmağı məndə çox maraq oyatdı, yaxından tanış olandan sonra isə lap sevindirdi 😍 Qeydiyyatdan keçib, çoxlu əməkdaşlıq təklifləri ilə tanış olub, sizə uyğun olana müraciət edə bilərsiniz 😍 Daha nə olsun bizim üçün? 🫠",
+          "name": "Fidan Rzali",
+          "type": "creator",
+          "handle": "@phrzali",
+          "followers": 11800,
+          "avatar": "/testimonials/phrzali.jpg",
+          "profile": "phrzali"
+        },
+        {
+          "quote": "Salam! Dəvətiniz və xoş münasibətiniz üçün təşəkkür edirəm 😌 UGC Market kimi bir platformanın yaradılması kontent yaradıcıları və brendlər arasında daha rahat, effektiv və faydalı əməkdaşlıqların qurulması baxımından çox gözəl təşəbbüsdür. Platforma ilə tanış olmaqdan məmnunam. Ümid edirəm ki, UGC Market vasitəsilə maraqlı layihələrdə iştirak edəcək, yeni brendlərlə tanış olacaq və uzunmüddətli, uğurlu əməkdaşlıqlara imza atacağıq. Komandanıza bu gözəl layihədə bol uğurlar arzulayıram 🙏",
+          "name": "Fidan Sərxanova",
+          "type": "creator",
+          "handle": "@fiiii_blog",
+          "followers": 12100,
+          "avatar": "/testimonials/fiiii-blog.jpg",
+          "profile": "fiiii_blog"
+        },
+        {
+          "quote": "Mən bu tətbiqi hər kəsə tövsiyə edirəm! Əvvəlcə sadəcə baxmaq üçün yükləmişdim, amma indi hər gün girib yeni təkliflərə baxıram. Hər şey o qədər aydın və sadə izah olunub ki, heç çətinlik çəkmədim. Brendlərlə birbaşa əlaqə saxlamaq, öz qiymətini təyin etmək və işlərini rahatlıqla təqdim etmək çox böyük rahatlıqdır. İnsana öz işini ciddiyə almağa və daha da inkişaf etməyə həvəs verir. Həqiqətən creatorlara dəyər verən, onları dəstəkləyən bir platformadır. Yaradıcılarına çox təşəkkür edirəm, yolunuz açıq olsun!",
+          "name": "Səhər Hüseynova",
+          "type": "creator",
+          "handle": "@seher_blog_",
+          "followers": 86100,
+          "avatar": "/testimonials/seher-huseynova.jpg",
+          "profile": "seher_blog_"
+        },
+        {
+          "quote": "Belə gözəl addım üçün sizi təbrik edirəm. Kontent yaradıcıları və brendlərin vahid platformada bir araya gəlməsi, yeni əməkdaşlıqların qurulması baxımından çox faydalı layihədir məncə. Düşünürəm ki, UGC Market həm yaradıcılar, həm də brendlər üçün yeni imkanlar yaradacaq. Xüsusilə uzunmüddətli, qarşılıqlı faydalı əməkdaşlıqların qurulmasına şərait yaratması çox xoşdur ❤️ Platformanızın uğurlu olmasını arzulayıram. Ümid edirəm ki, bu layihə vasitəsilə gözəl əməkdaşlıqlara imza atacağıq ✨",
+          "name": "Gülnar Habib",
+          "type": "creator",
+          "handle": "@gulnarhabib",
+          "followers": 112000,
+          "avatar": "/testimonials/gulnar-habib.jpg",
+          "profile": "gulnarhabib"
         }
       ],
       "samples": [
@@ -266,7 +329,9 @@
           "handle": "@elvin.eats",
           "followers": 27500
         }
-      ]
+      ],
+      "typeCreator": "kreator",
+      "typeBrand": "brend"
     },
     "steps": {
       "label": "necə işləyir",

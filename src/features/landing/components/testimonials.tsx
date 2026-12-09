@@ -4,12 +4,18 @@ import { InstagramIcon, QuoteDownIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
 import { NamedAvatar } from "@/components/shared/named-avatar";
+import { Badge } from "@/components/ui/badge";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 type Quote = {
   kind?: "quote";
   quote: string;
   name: string;
+  /** Who is speaking: a creator or someone from a brand. */
+  type?: "creator" | "brand";
+  /** Their page on the platform: the creator's handle or the brand's slug. No link when missing. */
+  profile?: string;
   /** Creators: Instagram handle and followers. */
   handle?: string;
   followers?: number;
@@ -48,12 +54,12 @@ const CORNER = "[corner-shape:squircle] rounded-[2rem] supports-[corner-shape:sq
 export function Testimonials() {
   const t = useTranslations("landing.testimonials");
   const real = t.raw("items") as Quote[];
-  const samples = SAMPLES ? (t.raw("samples") as Item[]) : [];
-  // The real quote takes the top of the middle column; samples fill around it.
+  // Samples only while there are too few real quotes to fill the three columns.
+  const samples = SAMPLES && real.length < 3 ? (t.raw("samples") as Item[]) : [];
   const items: Item[] = samples.length ? [samples[0], ...real, ...samples.slice(1)] : real;
 
   if (items.length === 0) return null;
-  const columns = [0, 1, 2].map((c) => items.map((x, i) => ({ x, i })).filter(({ i }) => i % 3 === c));
+  const columns = balance(items);
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-16">
@@ -90,10 +96,64 @@ export function Testimonials() {
   );
 }
 
+/** Rough card height in px at the three-column width (~360px, 15px text: about 40 characters a 24px line). */
+const estimate = (x: Item) => (x.kind === "media" ? 450 : 182 + Math.ceil(x.quote.length / 40) * 24);
+
+/**
+ * Quotes differ a lot in length, so the cards are split over the three columns so that the
+ * columns end as close to one line as possible (the side ones start 48px lower, lg:mt-12).
+ * Each column keeps the list's order; phones show the plain list order.
+ * Up to 10 cards: every split is tried (3^10 ≈ 59k, instant). More: longest card first into the
+ * shortest column.
+ */
+function balance(items: Item[]) {
+  const h = items.map((x) => estimate(x) + 16);
+  const start = [48, 0, 48];
+  let best: number[] = [];
+
+  if (items.length <= 10) {
+    let bestSpread = Infinity;
+    const pick: number[] = [];
+    const heights = [...start];
+    const walk = (i: number) => {
+      if (i === items.length) {
+        const spread = Math.max(...heights) - Math.min(...heights);
+        if (spread < bestSpread) [bestSpread, best] = [spread, [...pick]];
+        return;
+      }
+      for (let c = 0; c < 3; c++) {
+        pick[i] = c;
+        heights[c] += h[i];
+        walk(i + 1);
+        heights[c] -= h[i];
+      }
+    };
+    walk(0);
+  } else {
+    const heights = [...start];
+    h.map((v, i) => ({ v, i }))
+      .sort((a, b) => b.v - a.v || a.i - b.i)
+      .forEach(({ v, i }) => {
+        const c = heights.indexOf(Math.min(...heights));
+        best[i] = c;
+        heights[c] += v;
+      });
+  }
+  return [0, 1, 2].map((c) => items.map((x, i) => ({ x, i })).filter(({ i }) => best[i] === c));
+}
+
 function QuoteCard({ x, sample }: { x: Quote; sample: boolean }) {
   const t = useTranslations("landing.testimonials");
-  return (
-    <figure className={cn("bg-card p-6 shadow-(--shadow-soft) ring-1 ring-foreground/[0.05] sm:p-7", CORNER)}>
+  const href = x.profile ? (x.type === "brand" ? `/brands/${x.profile}` : `/creator/${x.profile}`) : null;
+  const card = (
+    <figure
+      className={cn(
+        "bg-card p-6 shadow-(--shadow-soft) ring-1 ring-foreground/[0.05] sm:p-7",
+        CORNER,
+        // The whole card is the link: a gentle press, nothing on hover.
+        href && "transition-[scale] duration-160 ease-out active:scale-[0.98]",
+      )}
+    >
       <div className="flex items-start justify-between gap-4">
         <NamedAvatar
           name={x.name}
@@ -108,7 +168,14 @@ function QuoteCard({ x, sample }: { x: Quote; sample: boolean }) {
         />
       </div>
       <figcaption className="mt-4 min-w-0">
-        <span className="block truncate text-[15px] font-semibold">{x.name}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-[15px] font-semibold">{x.name}</span>
+          {x.type && (
+            <Badge variant={x.type === "brand" ? "sun" : "sky"}>
+              {x.type === "brand" ? t("typeBrand") : t("typeCreator")}
+            </Badge>
+          )}
+        </span>
         {x.followers != null ? (
           <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px]">
             <span className="truncate text-muted-foreground">{x.handle}</span>
@@ -130,6 +197,15 @@ function QuoteCard({ x, sample }: { x: Quote; sample: boolean }) {
         <p className="text-[15px] leading-relaxed text-pretty text-foreground/80">{x.quote}</p>
       </blockquote>
     </figure>
+  );
+  if (!href) return card;
+  return (
+    <Link
+      href={href}
+      className="block rounded-[2rem] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    >
+      {card}
+    </Link>
   );
 }
 

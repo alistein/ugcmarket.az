@@ -217,9 +217,72 @@
         {
           "quote": "Thank you for your attention! While I was applying on another platform, it suddenly occurred to me to check whether there were other platforms in the country. I typed \"UGC\" and your page came right up. I hope this is the start of useful, long-term collaborations ✨",
           "name": "Ayan Zada",
+          "type": "creator",
           "handle": "@everydaypursuits_aya",
           "followers": 16700,
-          "avatar": "/testimonials/ayan-zada.jpg"
+          "avatar": "/testimonials/ayan-zada.jpg",
+          "profile": "everydaypursuits_aya"
+        },
+        {
+          "quote": "Hi! Thank you for the invitation and the kind words ❤️ A platform that makes it easier for brands and content creators to find each other is a really great idea. I'll take a closer look at it. I hope UGC Market brings us interesting, long-term collaborations. Wishing your project every success ❤️",
+          "name": "Khayala Majidly",
+          "type": "creator",
+          "handle": "@iam.khayala",
+          "followers": 34200,
+          "avatar": "/testimonials/khayala-majidly.jpg",
+          "profile": "iam.khayala"
+        },
+        {
+          "quote": "Honestly, I really love that a platform like this has launched in Azerbaijan. When you create content, you sometimes really want to meet great brands and take part in different projects, but you don't always know where to start. Now all of these opportunities are in one place, and I think that's really well thought out. It's not only for people who've been creating for years either: there's room for those just starting out to show what they can do. I truly support ideas like this, and I think Ugcmarket.az will lead to a lot of great work. I'm curious to see what comes next!",
+          "name": "Sevim Bağırlı",
+          "type": "creator",
+          "handle": "@sevimbaghirli",
+          "followers": 80400,
+          "avatar": "/testimonials/sevim-baghirli.jpg"
+        },
+        {
+          "quote": "It's interesting and useful to have a platform like this in our country 🌸 What matters is that it offers features and benefits that fit what its users need 😊",
+          "name": "Aysel Nəcəfova",
+          "type": "creator",
+          "handle": "@by_ayslin",
+          "followers": 78400,
+          "avatar": "/testimonials/aysel-najafova.jpg"
+        },
+        {
+          "quote": "Hearing about an app like this got me really curious, and once I took a closer look, I was genuinely happy 😍 You sign up, browse loads of collaboration offers and apply to the ones that suit you 😍 What more could we ask for? 🫠",
+          "name": "Fidan Rzali",
+          "type": "creator",
+          "handle": "@phrzali",
+          "followers": 11800,
+          "avatar": "/testimonials/phrzali.jpg",
+          "profile": "phrzali"
+        },
+        {
+          "quote": "Hi! Thank you for the invitation and the warm welcome 😌 A platform like UGC Market is a great initiative: it makes working together easier, more effective and more rewarding for creators and brands. I'm happy to get to know the platform. I hope that through UGC Market we'll take part in interesting projects, meet new brands and build long-term, successful collaborations. Wishing your team the best of luck with this great project 🙏",
+          "name": "Fidan Sərxanova",
+          "type": "creator",
+          "handle": "@fiiii_blog",
+          "followers": 12100,
+          "avatar": "/testimonials/fiiii-blog.jpg",
+          "profile": "fiiii_blog"
+        },
+        {
+          "quote": "I recommend this app to everyone! At first I downloaded it just to have a look, but now I open it every day to check new offers. Everything is explained so clearly and simply that I had no trouble at all. Being able to reach brands directly, set my own price and show my work easily is a huge help. It makes you take your work seriously and want to grow even more. It's truly a platform that values and supports creators. A big thank you to the people behind it, best of luck to you!",
+          "name": "Səhər Hüseynova",
+          "type": "creator",
+          "handle": "@seher_blog_",
+          "followers": 86100,
+          "avatar": "/testimonials/seher-huseynova.jpg",
+          "profile": "seher_blog_"
+        },
+        {
+          "quote": "Congratulations on such a great step. I think it's a really useful project: content creators and brands meet on one platform and start new collaborations. I believe UGC Market will open new opportunities for both creators and brands. It's especially nice that it makes room for long-term, mutually rewarding collaborations ❤️ I wish your platform every success. I hope this project brings us some wonderful collaborations ✨",
+          "name": "Gülnar Habib",
+          "type": "creator",
+          "handle": "@gulnarhabib",
+          "followers": 112000,
+          "avatar": "/testimonials/gulnar-habib.jpg",
+          "profile": "gulnarhabib"
         }
       ],
       "samples": [
@@ -266,7 +329,9 @@
           "handle": "@elvin.eats",
           "followers": 27500
         }
-      ]
+      ],
+      "typeCreator": "creator",
+      "typeBrand": "brand"
     },
     "steps": {
       "label": "how it works",

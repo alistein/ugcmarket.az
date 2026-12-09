@@ -28,7 +28,6 @@ import { ActivityWall } from "./activity-wall";
 import { CreatorShowcase } from "./creator-showcase";
 import { HeroProps, HeroPropsMobile } from "./hero-props";
 import { ListingsCarousel } from "./listings-carousel";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- section hidden for now, kept to bring back
 import { Testimonials } from "./testimonials";
 import { BoardPhone } from "./phone";
 import { AppWindow } from "./window";
@@ -725,8 +724,7 @@ export function Landing() {
         <Board />
         <CreatorShowcase />
         <Audience />
-        {/* Testimonials hidden for now (founders, 2026-12-09): back when there are more real quotes and the photo cards have images. */}
-        {/* <Testimonials /> */}
+        <Testimonials />
         {/* "Üç addım" hidden for now (founders, 2026-12-09); put it back together with "how" in the nav. */}
         {/* <Steps /> */}
         <Marquee />
