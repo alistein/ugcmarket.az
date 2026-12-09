@@ -165,7 +165,7 @@ function Listing({
   const category = normalizeCategories(d.category ? [d.category] : [])[0];
   const live = d.status === "published" || d.status === "paused" || d.status === "closed";
   const { data: me } = useMe();
-  // Creators who can apply read the requirements in the apply dialog; everyone else here.
+  // Creators who can apply read the requirements on the apply page; everyone else here.
   const inDialog =
     !!me?.creator && me.creator.review_status !== "rejected" && d.status === "published" && !d.ended && !preview;
 
@@ -273,7 +273,7 @@ function Listing({
         d.status === "published" &&
         !isOwner && (
           <div className="mt-6 max-sm:order-1 max-sm:mt-8">
-            {/* Requirements live in the apply dialog. Not meeting them never blocks (D10). */}
+            {/* Requirements live on the apply page. Not meeting them never blocks (D10). */}
             <ApplyBlock
               campaignId={d.id}
               bidCurrency={d.compensation_type === "bid" ? d.currency : undefined}
