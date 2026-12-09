@@ -15,7 +15,11 @@ const nextConfig: NextConfig = {
     },
   },
   // Blog articles are read from content/blog (src/server/blog.ts); ship them with the sitemap.
-  outputFileTracingIncludes: { "/**": ["./content/blog/**/*"] },
+  // The media kit PNG (/api/tools/media-kit) draws with Geist from assets/fonts.
+  outputFileTracingIncludes: {
+    "/**": ["./content/blog/**/*"],
+    "/api/tools/media-kit": ["./assets/fonts/*.ttf"],
+  },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
   },

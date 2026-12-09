@@ -1446,7 +1446,8 @@
     },
     "footer": {
       "listings": "Elanlar",
-      "blog": "Bloq"
+      "blog": "Bloq",
+      "tools": "Pulsuz alətlər"
     }
   },
   "dashboard": {
@@ -1782,6 +1783,256 @@
       "not_fit": "Bu dəfə profiliniz elanın tələblərinə uyğun gəlmədi",
       "filled": "Elan üçün kreatorlar artıq seçilib",
       "price": "Qiymətiniz elanın büdcəsinə uyğun gəlmədi"
+    }
+  },
+  "tools": {
+    "hub": {
+      "kicker": "Pulsuz alətlər",
+      "title": "UGC üçün pulsuz alətlər",
+      "sub": "Qiyməti hesablayın, media kit hazırlayın, müqavilə və brif şablonlarından istifadə edin. Qeydiyyat lazım deyil",
+      "metaTitle": "Bloger reklamı və UGC üçün pulsuz alətlər",
+      "metaDescription": "Reels qiyməti kalkulyatoru, media kit generatoru, barter müqaviləsi və UGC brif şablonları, Instagram ölçüləri. Azərbaycan brendləri və kreatorları üçün pulsuz",
+      "more": "Digər alətlər"
+    },
+    "footer": {
+      "listings": "Elanlar",
+      "blog": "Bloq"
+    },
+    "priceCalculator": {
+      "name": "Reels qiyməti kalkulyatoru",
+      "short": "Reels, Story və post neçəyədir",
+      "for": "Brendlər və kreatorlar üçün",
+      "metaTitle": "Instagram Reels qiyməti kalkulyatoru, manatla",
+      "metaDescription": "Bloger reklamı neçəyədir? İzləyici sayına görə Reels, Story və post üçün Azərbaycan kreatorlarının real qiymətləri, AZN ilə",
+      "title": "Bir Reels neçəyədir?",
+      "sub": "Format və izləyici sayını seçin. Hesablama UGCMarket kreatorlarının öz qiymətlərinə əsaslanır",
+      "format": "Format",
+      "followers": "İzləyici sayı",
+      "formats": {
+        "reels": "Reels",
+        "stories": "Story",
+        "post": "Post"
+      },
+      "resultLabel": "Kreatorların çoxu bu qiyməti istəyir",
+      "range": "{from}–{to} AZN",
+      "median": "Orta qiymət {price} AZN · {n} kreatorun qiyməti",
+      "noData": "Bu qrup üçün hələ kifayət qədər qiymət yoxdur",
+      "failed": "Məlumatları yükləmək mümkün olmadı. Səhifəni yeniləyin",
+      "ctaBrand": "Elan yerləşdirin",
+      "ctaCreator": "Kreator kimi qoşulun",
+      "faqTitle": "Suallar",
+      "faq": {
+        "q1": "Bu qiymətlər haradan götürülür?",
+        "a1": "UGCMarket-də təsdiqlənmiş kreatorların profillərində yazdıqları qiymətlərdən. İzləyici sayını Instagram-dan yoxlayırıq. Hər qrupda ən azı 5 qiymət olmalıdır, ayrı-ayrı kreatorların qiymətini göstərmirik",
+        "q2": "Aralıq nə deməkdir?",
+        "a2": "Qiymətləri ucuzdan bahaya düzürük və ortadakı yarını göstəririk. Kreatorların yarısı bu aralıqda qiymət istəyir, dörddə biri daha ucuz, dörddə biri daha baha",
+        "q3": "Qiymətə başqa nə təsir edir?",
+        "a3": "Baxış sayı, istiqamət, çəkilişin çətinliyi və brendin kontenti reklamda nə qədər istifadə edəcəyi. Barterdə pul əvəzinə məhsul və ya xidmət verilir"
+      }
+    },
+    "mediaKit": {
+      "name": "Media kit generatoru",
+      "short": "Brendlərə göndərmək üçün bir səhifəlik təqdimat",
+      "for": "Kreatorlar üçün",
+      "metaTitle": "Pulsuz media kit generatoru: bloger və UGC kreatorlar üçün",
+      "metaDescription": "Adınızı, izləyici sayınızı və qiymətlərinizi yazın, brendlərə göndərmək üçün hazır media kit şəklini yükləyin. Pulsuz, qeydiyyatsız",
+      "title": "Media kitinizi bir dəqiqəyə hazırlayın",
+      "sub": "Məlumatlarınızı yazın, şəkli yükləyin və brendlərə göndərin. Heç nə yadda saxlanılmır",
+      "fields": {
+        "name": "Ad",
+        "handle": "Instagram",
+        "followers": "İzləyici sayı",
+        "avgViews": "Orta baxış sayı",
+        "city": "Şəhər",
+        "categories": "İstiqamətlər, ən çoxu 3",
+        "about": "Özünüz haqqında qısa",
+        "prices": "Qiymətlər"
+      },
+      "make": "Media kit yarat",
+      "remake": "Yenilə",
+      "making": "Hazırlanır…",
+      "download": "Yüklə",
+      "share": "Paylaş",
+      "failed": "Şəkli yaratmaq mümkün olmadı. Yenidən cəhd edin",
+      "previewEmpty": "Media kitiniz burada görünəcək",
+      "previewAlt": "Media kit şəkli",
+      "image": {
+        "label": "Media kit",
+        "followers": "izləyici",
+        "avgViews": "orta baxış",
+        "prices": "Qiymətlər",
+        "from": "{price} AZN-dən",
+        "formats": {
+          "reels": "Reels",
+          "stories": "Story",
+          "post": "Post"
+        }
+      },
+      "faqTitle": "Suallar",
+      "faq": {
+        "q1": "Media kit nədir?",
+        "a1": "Kreatorun brendlərə göndərdiyi qısa təqdimatdır: kim olduğunuz, auditoriyanız və qiymətləriniz bir səhifədə. Brend sizi bir baxışda qiymətləndirir",
+        "q2": "Məlumatlarım harada saxlanılır?",
+        "a2": "Heç yerdə. Şəkil bir dəfə yaradılır və sizə verilir. Brendlərin sizi özləri tapmasını istəyirsinizsə, UGCMarket-də kreator kimi qoşulun"
+      }
+    },
+    "agreement": {
+      "name": "Barter müqaviləsi şablonu",
+      "short": "Bloger ilə razılaşmanı yazılı edin",
+      "for": "Brendlər və kreatorlar üçün",
+      "metaTitle": "Bloger ilə barter müqaviləsi: pulsuz nümunə",
+      "metaDescription": "Brend və bloger arasında barter və ödənişli əməkdaşlıq üçün müqavilə nümunəsi. Sahələri doldurun, kopyalayın və ya çap edin",
+      "title": "Bloger ilə müqavilə nümunəsi",
+      "sub": "Sahələri doldurun, mətn özü hazırlanır. Sonra kopyalayın və ya çap edin",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "print": "Çap et",
+      "fields": {
+        "brand": "Brend",
+        "brandPh": "Məsələn, Decolive MMC",
+        "creator": "Kreator",
+        "creatorPh": "Ad və soyad",
+        "handle": "Instagram",
+        "handlePh": "@istifadəçi",
+        "deliverables": "Kontent",
+        "deliverablesPh": "Məsələn, 1 Reels və 3 Story",
+        "payment": "Ödəniş",
+        "paymentPh": "Məsələn, 150 AZN və ya məhsul",
+        "date": "Paylaşım tarixi",
+        "datePh": "Məsələn, 20 yanvar 2027",
+        "usage": "Brendin istifadə müddəti",
+        "usagePh": "Məsələn, 3 ay"
+      },
+      "doc": {
+        "title": "Kontent hazırlanması haqqında razılaşma",
+        "s1Title": "1. Tərəflər",
+        "s1Body": "{brand} (bundan sonra «Brend») və {creator}, Instagram: {handle} (bundan sonra «Kreator») aşağıdakı şərtlərlə razılaşırlar.",
+        "s2Title": "2. Kontent",
+        "s2Body": "Kreator Brend üçün bu kontenti hazırlayır və öz hesabında paylaşır: {deliverables}. Paylaşım tarixi: {date}.",
+        "s3Title": "3. Ödəniş",
+        "s3Body": "Brend Kreatora bunu verir: {payment}. Pul ödənişi kontent paylaşıldıqdan sonra 5 iş günü ərzində edilir. Məhsul və ya xidmət çəkilişdən əvvəl verilir.",
+        "s4Title": "4. Razılaşdırma",
+        "s4Body": "Kreator kontenti paylaşmazdan əvvəl Brendə göndərir. Brend 2 iş günü ərzində bir dəfə düzəliş istəyə bilər. Ssenari və əsas mesaj əvvəlcədən razılaşdırılır.",
+        "s5Title": "5. İstifadə hüququ",
+        "s5Body": "Brend kontenti öz səhifələrində və reklamda {usage} ərzində istifadə edə bilər. Kreator paylaşımı ən azı 30 gün hesabında saxlayır.",
+        "s6Title": "6. Reklam qeydi",
+        "s6Body": "Paylaşımda bunun reklam olduğu açıq göstərilir, məsələn, «Reklam» sözü və ya Instagram-ın «Paid partnership» qeydi ilə.",
+        "s7Title": "7. Ləğv",
+        "s7Body": "Tərəflərdən biri razılaşmanı yazılı xəbərdarlıqla ləğv edə bilər. Kontent hələ paylaşılmayıbsa, verilmiş məhsul və ya avans geri qaytarılır.",
+        "sign": "Brend: ____________________   Tarix: __________\nKreator: ____________________   Tarix: __________"
+      },
+      "faqTitle": "Suallar",
+      "faq": {
+        "q1": "Barter üçün müqavilə lazımdırmı?",
+        "a1": "Yazılı razılaşma mübahisələrin qarşısını alır: nəyin, nə vaxt və hansı şərtlə paylaşılacağı aydın olur. Bu şablon hüquqi məsləhət deyil. Böyük əməkdaşlıqda hüquqşünasa göstərin",
+        "q2": "Müqavilədə nə mütləq olmalıdır?",
+        "a2": "Kontentin formatı və sayı, paylaşım tarixi, ödəniş və ya barter, düzəliş qaydası və brendin kontenti nə qədər müddətə istifadə edə biləcəyi"
+      }
+    },
+    "brief": {
+      "name": "UGC brif şablonu",
+      "short": "Kreatora nə istədiyinizi aydın yazın",
+      "for": "Brendlər üçün",
+      "metaTitle": "UGC brif nümunəsi: kreator üçün pulsuz şablon",
+      "metaDescription": "Bloger və UGC kreator üçün brif şablonu: məqsəd, auditoriya, əsas mesaj, kontent və son tarix. Doldurun, kopyalayın və ya çap edin",
+      "title": "Kreator üçün brif şablonu",
+      "sub": "Aydın brif düzəlişləri azaldır. Sahələri doldurun və kreatora göndərin",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "print": "Çap et",
+      "fields": {
+        "brand": "Brend",
+        "brandPh": "Brendin adı",
+        "product": "Məhsul və ya xidmət",
+        "productPh": "Nəyi reklam edirsiniz",
+        "goal": "Məqsəd",
+        "goalPh": "Məsələn, yeni menyunu tanıtmaq",
+        "audience": "Auditoriya",
+        "audiencePh": "Məsələn, Bakıda 20–35 yaşlı qadınlar",
+        "message": "Əsas mesaj",
+        "messagePh": "İzləyici videodan sonra nəyi yadda saxlamalıdır",
+        "deliverables": "Kontent",
+        "deliverablesPh": "Məsələn, 1 Reels, 15–30 saniyə",
+        "show": "Mütləq göstərin",
+        "showPh": "Məhsulun adı, qiymət, ünvan",
+        "avoid": "Nə olmasın",
+        "avoidPh": "Rəqib brendlər, başqa məhsullar",
+        "deadline": "Son tarix",
+        "deadlinePh": "Məsələn, 20 yanvar 2027"
+      },
+      "doc": {
+        "title": "UGC brif: {brand}",
+        "s1Title": "Məhsul",
+        "s1Body": "{product}",
+        "s2Title": "Məqsəd",
+        "s2Body": "{goal}",
+        "s3Title": "Auditoriya",
+        "s3Body": "{audience}",
+        "s4Title": "Əsas mesaj",
+        "s4Body": "{message}",
+        "s5Title": "Kontent",
+        "s5Body": "{deliverables}. Video şaquli çəkilir (9:16), ilk 3 saniyədə diqqəti cəlb edir.",
+        "s6Title": "Mütləq göstərin",
+        "s6Body": "{show}",
+        "s7Title": "Nə olmasın",
+        "s7Body": "{avoid}",
+        "s8Title": "Son tarix",
+        "s8Body": "Kontent {deadline} tarixinə qədər razılaşdırma üçün göndərilir. Bir dəfə düzəliş daxildir.",
+        "sign": "Hazırladı: {brand}"
+      },
+      "faqTitle": "Suallar",
+      "faq": {
+        "q1": "UGC brif nədir?",
+        "a1": "Brendin kreatora yazdığı qısa tapşırıqdır: nə çəkiləcək, kim üçün, hansı mesajla və nə vaxta qədər. Aydın brif düzəlişləri və vaxt itkisini azaldır",
+        "q2": "Brif nə qədər uzun olmalıdır?",
+        "a2": "Bir səhifə kifayətdir. Nəyin vacib olduğunu yazın, hər kadrı yox. Kreatora öz üslubu üçün yer saxlayın"
+      }
+    },
+    "sizes": {
+      "name": "Instagram ölçüləri",
+      "short": "Reels, Story və post üçün piksellər",
+      "for": "Kreatorlar üçün",
+      "metaTitle": "Instagram ölçüləri: Reels, Story və post, piksellərlə",
+      "metaDescription": "Instagram Reels, Story, post və profil şəkli üçün düzgün ölçülər və nisbətlər. Mətni kadrda harada yerləşdirmək olar",
+      "title": "Instagram ölçüləri",
+      "sub": "Hər format üçün piksellər, nisbət və mətn üçün təhlükəsiz zona",
+      "items": {
+        "reels": {
+          "name": "Reels",
+          "n1": "3 dəqiqəyə qədər",
+          "n2": "Profil şəbəkəsində örtük 3:4 kəsilir",
+          "n3": "Mətni yuxarıdan 14%, aşağıdan 35% aralı saxlayın"
+        },
+        "stories": {
+          "name": "Story",
+          "n1": "Bir hissə 60 saniyəyə qədər",
+          "n2": "Mətni yuxarıdan və aşağıdan 14% aralı saxlayın"
+        },
+        "portrait": {
+          "name": "Post, şaquli",
+          "n1": "Lentdə ən çox yer tutur",
+          "n2": "Karuseldə 20 şəklə qədər"
+        },
+        "square": {
+          "name": "Post, kvadrat",
+          "n1": "Profil şəbəkəsində yanlardan kəsilir"
+        },
+        "landscape": {
+          "name": "Post, üfüqi",
+          "n1": "Lentdə ən az yer tutur"
+        },
+        "profile": {
+          "name": "Profil şəkli",
+          "n1": "Dairə kimi görünür, künclər kəsilir"
+        }
+      },
+      "faqTitle": "Suallar",
+      "faq": {
+        "q1": "Reels üçün ən yaxşı ölçü hansıdır?",
+        "a1": "1080 × 1920 piksel, 9:16. Profil şəbəkəsində örtük 3:4 kəsildiyi üçün vacib hissəni kadrın mərkəzində saxlayın",
+        "q2": "Post üçün hansı ölçünü seçmək lazımdır?",
+        "a2": "1080 × 1350 piksel, 4:5. Lentdə ən çox yer tutur və profil şəbəkəsində az kəsilir"
+      }
     }
   }
 }

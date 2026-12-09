@@ -1969,6 +1969,17 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Database["public"]["Enums"]["user_role"];
       };
+      price_benchmarks: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          bucket: number;
+          format: string;
+          n: number;
+          p25: number;
+          p50: number;
+          p75: number;
+        }[];
+      };
       set_my_role: {
         Args: { new_role: Database["public"]["Enums"]["user_role"] };
         Returns: undefined;

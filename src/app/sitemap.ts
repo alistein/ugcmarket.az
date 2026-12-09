@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { abs, languages, SEO_CATEGORIES, SEO_CITIES } from "@/lib/seo";
+import { TOOLS } from "@/features/tools/tools";
 import { allPosts } from "@/server/blog";
 import { sitemapData } from "@/server/seo/sitemap-data";
 
@@ -32,6 +33,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
   SEO_CITIES.forEach((c) => page(`/campaigns/city/${c}`, { changeFrequency: "daily", priority: 0.7 }));
   page("/blog", { changeFrequency: "weekly", priority: 0.6 });
+  page("/tools", { changeFrequency: "monthly", priority: 0.6 });
+  TOOLS.forEach((x) => page(`/tools/${x.slug}`, { changeFrequency: "monthly", priority: 0.6 }));
   page("/terms", { changeFrequency: "monthly", priority: 0.2 });
   page("/privacy", { changeFrequency: "monthly", priority: 0.2 });
 

@@ -87,7 +87,11 @@ function Nav() {
   return (
     <header className="sticky top-0 z-40 bg-background/70 [mask-image:linear-gradient(to_bottom,black_calc(100%-8px),transparent)] pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex max-w-6xl items-center gap-2 py-3 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
-        <Link href="/" className="group/logo text-lg">
+        <Link
+          href="/"
+          className="group/logo text-lg"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
           <Logo animated />
         </Link>
         <nav className="ml-8 hidden gap-1 md:flex">
@@ -702,6 +706,9 @@ function Footer() {
         </Link>
         <Link href="/blog" className="underline-offset-4 hover:text-foreground hover:underline">
           {ts("blog")}
+        </Link>
+        <Link href="/tools" className="underline-offset-4 hover:text-foreground hover:underline">
+          {ts("tools")}
         </Link>
         <Link href="/terms" className="underline-offset-4 hover:text-foreground hover:underline">
           {tAuth("terms")}

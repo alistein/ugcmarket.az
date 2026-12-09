@@ -1446,7 +1446,8 @@
     },
     "footer": {
       "listings": "Listings",
-      "blog": "Blog"
+      "blog": "Blog",
+      "tools": "Free tools"
     }
   },
   "dashboard": {
@@ -1782,6 +1783,256 @@
       "not_fit": "This time your profile didn't match the listing's needs",
       "filled": "The brand has already chosen its creators",
       "price": "Your price didn't fit the listing's budget"
+    }
+  },
+  "tools": {
+    "hub": {
+      "kicker": "Free tools",
+      "title": "Free tools for UGC",
+      "sub": "Check prices, make a media kit, use agreement and brief templates. No sign-up",
+      "metaTitle": "Free tools for influencer marketing and UGC",
+      "metaDescription": "Reels price calculator, media kit maker, barter agreement and UGC brief templates, Instagram sizes. Free for brands and creators in Azerbaijan",
+      "more": "More tools"
+    },
+    "footer": {
+      "listings": "Listings",
+      "blog": "Blog"
+    },
+    "priceCalculator": {
+      "name": "Reels price calculator",
+      "short": "What a Reel, Story or post costs",
+      "for": "For brands and creators",
+      "metaTitle": "Instagram Reels price calculator for Azerbaijan, in AZN",
+      "metaDescription": "How much does influencer marketing cost? Real prices from creators in Azerbaijan for Reels, Stories and posts, by follower count, in AZN",
+      "title": "What does a Reel cost?",
+      "sub": "Pick a format and a follower count. Based on the prices UGCMarket creators set themselves",
+      "format": "Format",
+      "followers": "Followers",
+      "formats": {
+        "reels": "Reels",
+        "stories": "Stories",
+        "post": "Post"
+      },
+      "resultLabel": "What most creators ask",
+      "range": "{from}–{to} AZN",
+      "median": "Median {price} AZN · {n} creators",
+      "noData": "Not enough prices for this group yet",
+      "failed": "Couldn't load the data. Refresh the page",
+      "ctaBrand": "Post a listing",
+      "ctaCreator": "Join as a creator",
+      "faqTitle": "Questions",
+      "faq": {
+        "q1": "Where do these prices come from?",
+        "a1": "From the profiles of approved UGCMarket creators, where they set their own prices. We check follower counts against Instagram. Every group has at least 5 prices, and no single creator's price is shown",
+        "q2": "What does the range mean?",
+        "a2": "We sort prices from low to high and show the middle half. Half of creators ask a price in this range, a quarter ask less and a quarter ask more",
+        "q3": "What else affects the price?",
+        "a3": "Views, niche, how hard the shoot is and how long the brand will use the content in ads. In a barter deal the creator gets a product or service instead of money"
+      }
+    },
+    "mediaKit": {
+      "name": "Media kit maker",
+      "short": "A one-page pitch to send to brands",
+      "for": "For creators",
+      "metaTitle": "Free media kit maker for influencers and UGC creators",
+      "metaDescription": "Enter your name, followers and prices and download a ready media kit to send to brands. Free, no sign-up",
+      "title": "Make your media kit in a minute",
+      "sub": "Fill in your details, download the image and send it to brands. Nothing is saved",
+      "fields": {
+        "name": "Name",
+        "handle": "Instagram",
+        "followers": "Followers",
+        "avgViews": "Average views",
+        "city": "City",
+        "categories": "Niches, up to 3",
+        "about": "A line about you",
+        "prices": "Prices"
+      },
+      "make": "Make media kit",
+      "remake": "Update",
+      "making": "Making…",
+      "download": "Download",
+      "share": "Share",
+      "failed": "Couldn't make the image. Try again",
+      "previewEmpty": "Your media kit will show here",
+      "previewAlt": "Media kit image",
+      "image": {
+        "label": "Media kit",
+        "followers": "followers",
+        "avgViews": "average views",
+        "prices": "Prices",
+        "from": "from {price} AZN",
+        "formats": {
+          "reels": "Reels",
+          "stories": "Stories",
+          "post": "Post"
+        }
+      },
+      "faqTitle": "Questions",
+      "faq": {
+        "q1": "What is a media kit?",
+        "a1": "A short pitch a creator sends to brands: who you are, your audience and your prices on one page. A brand gets the picture at a glance",
+        "q2": "Where is my data stored?",
+        "a2": "Nowhere. The image is made once and handed to you. If you want brands to find you on their own, join UGCMarket as a creator"
+      }
+    },
+    "agreement": {
+      "name": "Barter agreement template",
+      "short": "Put your deal with a creator in writing",
+      "for": "For brands and creators",
+      "metaTitle": "Influencer barter agreement: free template",
+      "metaDescription": "An agreement template between a brand and an influencer, for barter and paid work. Fill in the fields, copy or print",
+      "title": "Influencer agreement template",
+      "sub": "Fill in the fields and the text writes itself. Then copy or print it",
+      "copy": "Copy",
+      "copied": "Copied",
+      "print": "Print",
+      "fields": {
+        "brand": "Brand",
+        "brandPh": "For example, Decolive LLC",
+        "creator": "Creator",
+        "creatorPh": "Full name",
+        "handle": "Instagram",
+        "handlePh": "@username",
+        "deliverables": "Content",
+        "deliverablesPh": "For example, 1 Reel and 3 Stories",
+        "payment": "Payment",
+        "paymentPh": "For example, 150 AZN or a product",
+        "date": "Posting date",
+        "datePh": "For example, 20 January 2027",
+        "usage": "Brand's usage period",
+        "usagePh": "For example, 3 months"
+      },
+      "doc": {
+        "title": "Content creation agreement",
+        "s1Title": "1. Parties",
+        "s1Body": "{brand} (the “Brand”) and {creator}, Instagram: {handle} (the “Creator”) agree to the following terms.",
+        "s2Title": "2. Content",
+        "s2Body": "The Creator makes the following content for the Brand and posts it on their own account: {deliverables}. Posting date: {date}.",
+        "s3Title": "3. Payment",
+        "s3Body": "The Brand gives the Creator: {payment}. Money is paid within 5 business days after the content is posted. Products or services are handed over before the shoot.",
+        "s4Title": "4. Approval",
+        "s4Body": "The Creator sends the content to the Brand before posting. The Brand may ask for one round of edits within 2 business days. The script and key message are agreed in advance.",
+        "s5Title": "5. Usage rights",
+        "s5Body": "The Brand may use the content on its own pages and in ads for: {usage}. The Creator keeps the post up for at least 30 days.",
+        "s6Title": "6. Ad disclosure",
+        "s6Body": "The post clearly shows it is an ad, for example with the word “Ad” or Instagram's “Paid partnership” label.",
+        "s7Title": "7. Cancellation",
+        "s7Body": "Either party may cancel this agreement with written notice. If the content has not been posted yet, any product or advance given is returned.",
+        "sign": "Brand: ____________________   Date: __________\nCreator: ____________________   Date: __________"
+      },
+      "faqTitle": "Questions",
+      "faq": {
+        "q1": "Do I need an agreement for a barter deal?",
+        "a1": "A written agreement prevents disputes: it is clear what gets posted, when and on what terms. This template is not legal advice. For a large deal, show it to a lawyer",
+        "q2": "What must an agreement include?",
+        "a2": "The content format and amount, the posting date, payment or barter, how edits work and how long the brand may use the content"
+      }
+    },
+    "brief": {
+      "name": "UGC brief template",
+      "short": "Tell a creator exactly what you need",
+      "for": "For brands",
+      "metaTitle": "UGC brief template: free brief for creators",
+      "metaDescription": "A brief template for influencers and UGC creators: goal, audience, key message, content and deadline. Fill in, copy or print",
+      "title": "Creator brief template",
+      "sub": "A clear brief means fewer edits. Fill in the fields and send it to the creator",
+      "copy": "Copy",
+      "copied": "Copied",
+      "print": "Print",
+      "fields": {
+        "brand": "Brand",
+        "brandPh": "Brand name",
+        "product": "Product or service",
+        "productPh": "What you are promoting",
+        "goal": "Goal",
+        "goalPh": "For example, launch the new menu",
+        "audience": "Audience",
+        "audiencePh": "For example, women 20–35 in Baku",
+        "message": "Key message",
+        "messagePh": "What viewers should remember after the video",
+        "deliverables": "Content",
+        "deliverablesPh": "For example, 1 Reel, 15–30 seconds",
+        "show": "Must show",
+        "showPh": "Product name, price, address",
+        "avoid": "Must avoid",
+        "avoidPh": "Competitor brands, other products",
+        "deadline": "Deadline",
+        "deadlinePh": "For example, 20 January 2027"
+      },
+      "doc": {
+        "title": "UGC brief: {brand}",
+        "s1Title": "Product",
+        "s1Body": "{product}",
+        "s2Title": "Goal",
+        "s2Body": "{goal}",
+        "s3Title": "Audience",
+        "s3Body": "{audience}",
+        "s4Title": "Key message",
+        "s4Body": "{message}",
+        "s5Title": "Content",
+        "s5Body": "{deliverables}. Vertical video (9:16) that hooks in the first 3 seconds.",
+        "s6Title": "Must show",
+        "s6Body": "{show}",
+        "s7Title": "Must avoid",
+        "s7Body": "{avoid}",
+        "s8Title": "Deadline",
+        "s8Body": "Content is sent for approval by {deadline}. One round of edits is included.",
+        "sign": "Prepared by: {brand}"
+      },
+      "faqTitle": "Questions",
+      "faq": {
+        "q1": "What is a UGC brief?",
+        "a1": "A short task from a brand to a creator: what to film, for whom, with which message and by when. A clear brief saves time and edits",
+        "q2": "How long should a brief be?",
+        "a2": "One page is enough. Say what matters, not every shot. Leave the creator room for their own style"
+      }
+    },
+    "sizes": {
+      "name": "Instagram sizes",
+      "short": "Pixels for Reels, Stories and posts",
+      "for": "For creators",
+      "metaTitle": "Instagram sizes: Reels, Stories and posts in pixels",
+      "metaDescription": "The right sizes and aspect ratios for Instagram Reels, Stories, posts and profile photos. Where to put text in the frame",
+      "title": "Instagram sizes",
+      "sub": "Pixels, aspect ratio and the safe zone for text in every format",
+      "items": {
+        "reels": {
+          "name": "Reels",
+          "n1": "Up to 3 minutes",
+          "n2": "The profile grid crops the cover to 3:4",
+          "n3": "Keep text 14% from the top and 35% from the bottom"
+        },
+        "stories": {
+          "name": "Stories",
+          "n1": "Up to 60 seconds per part",
+          "n2": "Keep text 14% from the top and bottom"
+        },
+        "portrait": {
+          "name": "Post, portrait",
+          "n1": "Takes the most space in the feed",
+          "n2": "Up to 20 photos in a carousel"
+        },
+        "square": {
+          "name": "Post, square",
+          "n1": "The profile grid crops the sides"
+        },
+        "landscape": {
+          "name": "Post, landscape",
+          "n1": "Takes the least space in the feed"
+        },
+        "profile": {
+          "name": "Profile photo",
+          "n1": "Shown as a circle, the corners are cut"
+        }
+      },
+      "faqTitle": "Questions",
+      "faq": {
+        "q1": "What is the best size for Reels?",
+        "a1": "1080 × 1920 pixels, 9:16. The profile grid crops the cover to 3:4, so keep the important part in the centre",
+        "q2": "Which size should I use for a post?",
+        "a2": "1080 × 1350 pixels, 4:5. It takes the most space in the feed and is barely cropped in the profile grid"
+      }
     }
   }
 }
