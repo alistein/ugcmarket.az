@@ -1,16 +1,22 @@
 "use client";
 
-import { ArrowRight01Icon, InstagramIcon, QuoteDownIcon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, ArrowRight01Icon, InstagramIcon, QuoteDownIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { NamedAvatar } from "@/components/shared/named-avatar";
-import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-type Testimonial = { quote: string; name: string; handle: string; followers: number };
+type Testimonial = {
+  quote: string;
+  name: string;
+  handle: string;
+  followers: number;
+  /** Square photo in public/testimonials; initials when missing. */
+  avatar?: string;
+};
 
-/** "18.3K": the grey corner is narrow on phones, so the count is short; the full one is read out. */
+/** "16.7K": short enough to sit after the handle; the full count is read out. */
 const COMPACT = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
 /*
@@ -18,80 +24,46 @@ const COMPACT = new Intl.NumberFormat("en", { notation: "compact", maximumFracti
  * A made-up review on a live marketplace would mislead visitors. First one: Ayan Zada (2026-12-09).
  */
 
-/** One per swipe on phones, two on tablets, three across on desktop. */
-const CARD = "flex w-[85%] shrink-0 snap-start flex-col sm:w-[calc(50%-0.5rem)]";
-const THIRD = "lg:w-[calc((100%-2rem)/3)]";
-/** One real quote beside two invitations: the quote gets more room, so the handle fits. */
-const WIDE = "max-sm:w-[92%] lg:w-[calc((100%-2rem)*0.42)]";
-const NARROW = "lg:w-[calc((100%-2rem)*0.285)]";
-
-/** Squircle outer corners, like the listing and creator cards. */
-const CORNER_T =
-  "[corner-shape:squircle] rounded-t-[2.5rem] supports-[corner-shape:squircle]:rounded-t-[3.25rem]";
-const CORNER_ALL =
-  "[corner-shape:squircle] rounded-[2.5rem] supports-[corner-shape:squircle]:rounded-[3.25rem]";
-const CORNER_BR =
-  "[corner-shape:squircle] rounded-br-[2.5rem] supports-[corner-shape:squircle]:rounded-br-[3.25rem]";
+/** Squircle corners, the same as the creator card (creator-card.tsx). */
+const CORNER = "[corner-shape:squircle] rounded-[2.75rem] supports-[corner-shape:squircle]:rounded-[3.5rem]";
 
 /**
  * Landing: what brands and creators say, after "who it's for" (founders' reference, 2026-12-09).
- * Grey cards with the author on a tab cut into the bottom-left corner. One card per swipe on
- * phones, three across on desktop; dots show the position when not all fit.
+ * A deck: the quote on a white card, two tilted cards behind it. With more than one quote the
+ * dots switch the front card.
  */
 export function Testimonials() {
   const t = useTranslations("landing.testimonials");
   const items = t.raw("items") as Testimonial[];
-  const tl = useTranslations("landing.hero");
-  // Until there are three real quotes, the row is filled with invitations, never made-up
-  // reviews (founders, 2026-12-09): brands first, then creators.
-  const invites = (["brand", "creator"] as const).slice(0, Math.max(0, 3 - items.length));
-  const count = items.length + invites.length;
-  const scroller = React.useRef<HTMLUListElement>(null);
-  const [active, setActive] = React.useState(0);
-  const [pages, setPages] = React.useState(1);
-
-  React.useEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    let frame = 0;
-    const measure = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const card = el.firstElementChild as HTMLElement | null;
-        if (!card) return;
-        const step = card.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0");
-        const perView = Math.max(1, Math.round((el.clientWidth + 1) / step));
-        // Cards can differ in width, so "all fit" comes from the real overflow.
-        setPages(el.scrollWidth <= el.clientWidth + 1 ? 1 : Math.max(2, count - perView + 1));
-        setActive(Math.round(el.scrollLeft / step));
-      });
-    };
-    measure();
-    el.addEventListener("scroll", measure, { passive: true });
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => {
-      cancelAnimationFrame(frame);
-      el.removeEventListener("scroll", measure);
-      ro.disconnect();
-    };
-  }, [count]);
-
-  const goTo = (i: number) => {
-    const el = scroller.current;
-    const card = el?.children[i] as HTMLElement | undefined;
-    if (el && card)
-      el.scrollTo({
-        left: card.offsetLeft - el.offsetLeft - parseFloat(getComputedStyle(el).paddingLeft),
-        behavior: "smooth",
-      });
-  };
+  const [index, setIndex] = React.useState(0);
 
   if (items.length === 0) return null;
+  const x = items[Math.min(index, items.length - 1)];
+  const single = items.length < 2;
+  // Wraps around: after the last quote comes the first.
+  const go = (dir: 1 | -1) => setIndex((i) => (i + dir + items.length) % items.length);
+  const arrow = (dir: 1 | -1, className?: string) => (
+    <button
+      type="button"
+      aria-label={t(dir === 1 ? "next" : "prev")}
+      disabled={single}
+      onClick={() => go(dir)}
+      className={cn(
+        "grid size-11 shrink-0 place-items-center rounded-full bg-card text-foreground shadow-(--shadow-raised) ring-1 ring-foreground/[0.05] outline-none [transition:scale_160ms_var(--ease-out),opacity_150ms_ease] focus-visible:ring-4 focus-visible:ring-ring/25 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40",
+        className,
+      )}
+    >
+      <HugeiconsIcon
+        icon={dir === 1 ? ArrowRight01Icon : ArrowLeft01Icon}
+        strokeWidth={2}
+        className="size-5"
+      />
+    </button>
+  );
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16">
-      <div className="mb-12 space-y-4 text-center">
+    <section className="mx-auto max-w-6xl overflow-x-clip px-4 py-16">
+      <div className="mb-14 space-y-4 text-center">
         <span className="inline-flex h-7 items-center rounded-full bg-card px-3 text-xs font-medium text-muted-foreground shadow-(--shadow-soft) ring-1 ring-foreground/[0.05]">
           {t("label")}
         </span>
@@ -100,112 +72,84 @@ export function Testimonials() {
         </h2>
       </div>
 
-      <ul
-        ref={scroller}
-        aria-label={t("title")}
-        tabIndex={0}
-        className={cn(
-          "-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain px-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/25 [&::-webkit-scrollbar]:hidden",
-          // One or two quotes sit in the middle instead of leaving the row half empty.
-          count < 3 && "lg:justify-center",
-        )}
-      >
-        {items.map((x) => (
-          <li key={x.handle} className={cn(CARD, items.length === 1 && invites.length ? WIDE : THIRD)}>
-            {/* The grey is drawn in two pieces around the author tab, so the tab is a real cut
-                that shows the page through it. Rounding the grey's inner corners makes the
-                joins curve the way an iOS cut-out does. */}
-            <figure className="contents">
-              <blockquote
-                className={cn(
-                  "flex min-h-56 flex-1 flex-col rounded-bl-[1.25rem] bg-muted px-6 pt-6 pb-8",
-                  CORNER_T,
-                )}
-              >
-                <HugeiconsIcon
-                  icon={QuoteDownIcon}
-                  strokeWidth={3}
-                  // Free Hugeicons are outline only: fill the heads (odd paths) for a bold mark.
-                  className="size-9 text-primary opacity-30 [&_path:nth-child(odd)]:fill-current"
-                />
-                <p className="mt-5 text-lg leading-snug tracking-[-0.015em] text-pretty">{x.quote}</p>
-              </blockquote>
-              <div className="flex">
-                <figcaption className="relative flex min-w-0 items-center gap-3 py-3 pr-5 pl-1 sm:pr-6">
-                  {/* The concave corner: grey everywhere in this square except a quarter circle. */}
-                  <span
-                    aria-hidden
-                    className="absolute top-0 right-0 size-5 bg-[radial-gradient(circle_at_0_100%,transparent_calc(1.25rem-0.5px),var(--muted)_1.25rem)]"
-                  />
-                  <NamedAvatar name={x.name} className="size-10" />
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">{x.name}</span>
-                    <span className="block truncate text-[13px] text-muted-foreground">{x.handle}</span>
-                  </span>
-                </figcaption>
-                <div
-                  className={cn(
-                    "relative flex flex-1 items-center justify-end gap-1.5 rounded-bl-[1.25rem] bg-muted pr-5 pl-2 text-sm sm:pr-6 sm:pl-3 font-medium tabular-nums",
-                    CORNER_BR,
-                  )}
-                >
-                  <HugeiconsIcon
-                    icon={InstagramIcon}
-                    strokeWidth={1.8}
-                    className="size-4 shrink-0 text-muted-foreground"
-                  />
-                  <span aria-hidden className="flex min-w-0 items-baseline gap-1">
-                    {COMPACT.format(x.followers)}
-                    {/* The word needs room the grey corner only has from two columns up. */}
-                    <span className="hidden truncate font-normal text-muted-foreground sm:inline">
-                      {t("followersWord")}
-                    </span>
-                  </span>
-                  <span className="sr-only">{t("followers", { count: x.followers })}</span>
-                </div>
-              </div>
-            </figure>
-          </li>
-        ))}
-        {invites.map((role) => (
-          <li key={role} className={cn(CARD, items.length === 1 ? NARROW : THIRD)}>
-            <div className={cn("flex flex-1 flex-col bg-muted/60 p-6", CORNER_ALL)}>
-              <HugeiconsIcon
-                icon={QuoteDownIcon}
-                strokeWidth={3}
-                className="size-9 text-foreground opacity-10 [&_path:nth-child(odd)]:fill-current"
-              />
-              <p className="mt-5 text-lg leading-snug tracking-[-0.015em] text-pretty text-muted-foreground">
-                {t(role === "brand" ? "placeholderBrand" : "placeholderCreator")}
-              </p>
-              <Link
-                href={{ pathname: "/signup", query: { role } }}
-                className="mt-auto inline-flex items-center gap-1 self-start rounded-full pt-6 text-sm font-medium outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/25"
-              >
-                {tl(role === "brand" ? "ctaBrand" : "ctaCreator")}
-                <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />
-              </Link>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div className="relative">
+        {/* From 768px up the arrows sit on the edges of the landing column; phones get them below. */}
+        {arrow(-1, "absolute top-1/2 left-0 z-10 -translate-y-1/2 max-md:hidden")}
+        {arrow(1, "absolute top-1/2 right-0 z-10 -translate-y-1/2 max-md:hidden")}
+        <div className="relative mx-auto max-w-2xl px-2 sm:px-0">
+          {/* The deck behind: one tinted card tilted left, one white card tilted right. */}
+          <div
+            aria-hidden
+            className={cn(
+              "absolute inset-0 -translate-x-3 -rotate-[5deg] bg-brand-soft shadow-(--shadow-soft) sm:-translate-x-8",
+              CORNER,
+            )}
+          />
+          <div
+            aria-hidden
+            className={cn(
+              "absolute inset-0 translate-x-2 translate-y-2 rotate-[3deg] bg-card shadow-(--shadow-soft) ring-1 ring-foreground/[0.05] sm:translate-x-5",
+              CORNER,
+            )}
+          />
 
-      {pages > 1 && (
-        <div className="mt-6 flex justify-center gap-1.5" aria-hidden>
-          {Array.from({ length: pages }, (_, i) => (
-            <button
-              key={i}
-              type="button"
-              tabIndex={-1}
-              onClick={() => goTo(i)}
-              className={cn(
-                "h-1 w-4 rounded-full [transition:background-color_150ms_ease]",
-                i === Math.min(active, pages - 1) ? "bg-foreground" : "bg-foreground/15",
-              )}
+          <figure
+            className={cn(
+              "relative bg-card p-7 shadow-(--shadow-raised) ring-1 ring-foreground/[0.05] max-sm:px-6 sm:p-12",
+              CORNER,
+            )}
+          >
+            <HugeiconsIcon
+              icon={QuoteDownIcon}
+              strokeWidth={3}
+              // Free Hugeicons are outline only: fill the heads (odd paths) for a bold mark.
+              className="size-8 text-primary opacity-30 [&_path:nth-child(odd)]:fill-current"
             />
-          ))}
+            <blockquote className="mt-5">
+              <p className="text-lg leading-relaxed text-pretty">{x.quote}</p>
+            </blockquote>
+            <figcaption className="mt-8 flex min-w-0 items-center gap-3">
+              <NamedAvatar name={x.name} src={x.avatar} className="size-11" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-semibold">{x.name}</span>
+                <span className="block truncate text-[13px] text-muted-foreground">{x.handle}</span>
+              </span>
+              {/* Coral on purpose: the follower count is what a brand looks for (founders, 2026-12-09). */}
+              {/* Phones stack number and word, so the handle keeps its room. */}
+              <span className="flex shrink-0 flex-col items-end text-[13px] font-medium text-primary sm:flex-row sm:items-center sm:gap-1">
+                <span aria-hidden className="flex items-center gap-1 tabular-nums">
+                  <HugeiconsIcon icon={InstagramIcon} strokeWidth={2} className="size-3.5" />
+                  {COMPACT.format(x.followers)}
+                </span>
+                <span aria-hidden>{t("followersWord")}</span>
+                <span className="sr-only">{t("followers", { count: x.followers })}</span>
+              </span>
+            </figcaption>
+          </figure>
         </div>
-      )}
+      </div>
+
+      <div className={cn("mt-10 flex items-center justify-center gap-4", single && "md:hidden")}>
+        {arrow(-1, "md:hidden")}
+        {!single && (
+          <div className="flex gap-2">
+            {items.map((item, i) => (
+              <button
+                key={item.handle}
+                type="button"
+                aria-label={item.name}
+                aria-current={i === index}
+                onClick={() => setIndex(i)}
+                className={cn(
+                  "size-2 rounded-full outline-none [transition:background-color_150ms_ease] focus-visible:ring-4 focus-visible:ring-ring/25",
+                  i === index ? "bg-foreground" : "bg-foreground/15 hover:bg-foreground/30",
+                )}
+              />
+            ))}
+          </div>
+        )}
+        {arrow(1, "md:hidden")}
+      </div>
     </section>
   );
 }

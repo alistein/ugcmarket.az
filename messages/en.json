@@ -213,14 +213,15 @@
       "title": "what people who work with us say",
       "followers": "{count, plural, one {# follower} other {# followers}}",
       "followersWord": "followers",
-      "placeholderBrand": "A brand? The next review could be yours",
-      "placeholderCreator": "A creator? The next review could be yours",
+      "prev": "previous review",
+      "next": "next review",
       "items": [
         {
           "quote": "Thank you for your attention! While I was applying on another platform, it suddenly occurred to me to check whether there were other platforms in the country. I typed \"UGC\" and your page came right up. I hope this is the start of useful, long-term collaborations ✨",
           "name": "Ayan Zada",
           "handle": "@everydaypursuits_aya",
-          "followers": 16700
+          "followers": 16700,
+          "avatar": "/testimonials/ayan-zada.jpg"
         }
       ]
     },

@@ -213,14 +213,15 @@
       "title": "bizimlə işləyənlər nə deyir",
       "followers": "{count} izləyici",
       "followersWord": "izləyici",
-      "placeholderBrand": "Brendsiniz? Növbəti rəy sizin ola bilər",
-      "placeholderCreator": "Kreatorsunuz? Növbəti rəy sizin ola bilər",
+      "prev": "əvvəlki rəy",
+      "next": "növbəti rəy",
       "items": [
         {
           "quote": "Təşəkkür edirəm diqqətiniz üçün! Başqa bir platformada müraciətlərimi edərkən birdən ağlıma gəldi ki, ölkədə başqa platformaların olub-olmadığını araşdırım. UGC yazdım, elə sizin səhifə çıxdı qarşıma. Ümid edirəm, faydalı və uzunmüddətli iş birliklərinin başlanğıcı olar ✨",
           "name": "Ayan Zada",
           "handle": "@everydaypursuits_aya",
-          "followers": 16700
+          "followers": 16700,
+          "avatar": "/testimonials/ayan-zada.jpg"
         }
       ]
     },

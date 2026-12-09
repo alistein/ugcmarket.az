@@ -597,7 +597,7 @@ function Marquee() {
     </div>
   );
   return (
-    <section className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] py-2 sm:py-4">
+    <section className="mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] py-2 sm:mt-10 sm:py-4">
       <div className="flex w-max animate-marquee">
         {row()}
         {row(true)}
