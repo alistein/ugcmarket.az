@@ -1,6 +1,7 @@
 import "server-only";
 import type { EmailSettingsInput, EmailSettingsKind, EmailSettingsView } from "@/schemas";
-import { BRAND_SWITCHES } from "@/schemas";
+import { BRAND_SWITCHES, CREATOR_NOTIFICATION_DEFAULTS, CREATOR_SWITCHES } from "@/schemas";
+import type { CreatorNotificationPrefs } from "@/schemas";
 import { track } from "@/server/analytics";
 import { missing } from "@/server/db/missing";
 import { createAdminClient } from "@/server/db/supabase";
@@ -20,7 +21,7 @@ type Via = "link" | "one_click";
 /** Whose token it is: a brand member's (brand e-mails) or a creator's (application results). */
 type Found =
   | { audience: "brand"; profileId: string; row: Record<string, unknown> }
-  | { audience: "creator"; profileId: string; row: { application_results: boolean } };
+  | { audience: "creator"; profileId: string; row: Partial<CreatorNotificationPrefs> };
 
 async function rowByToken(token: string): Promise<Found | null> {
   const admin = createAdminClient();
@@ -33,7 +34,7 @@ async function rowByToken(token: string): Promise<Found | null> {
   if (brand.data) return { audience: "brand", profileId: brand.data.profile_id, row: brand.data };
   const creator = await admin
     .from("creator_notification_prefs")
-    .select("profile_id, application_results")
+    .select("*")
     .eq("email_token", token)
     .maybeSingle();
   // Before the migrations there are no tokens: every link is unknown.
@@ -51,6 +52,13 @@ async function requireRow(token: string) {
 const table = (f: Found) =>
   f.audience === "brand" ? ("brand_notification_prefs" as const) : ("creator_notification_prefs" as const);
 
+/** The creator's switches from their row; a column not there yet (before a migration) reads as on. */
+function creatorPrefsOf(row: Partial<CreatorNotificationPrefs>): CreatorNotificationPrefs {
+  const prefs = { ...CREATOR_NOTIFICATION_DEFAULTS };
+  for (const k of CREATOR_SWITCHES) if (typeof row[k] === "boolean") prefs[k] = row[k];
+  return prefs;
+}
+
 /** "aysel@example.com" → "a***@example.com": the reader sees whose settings these are, a finder little. */
 export function maskEmail(email: string): string {
   const at = email.lastIndexOf("@");
@@ -61,7 +69,7 @@ export function maskEmail(email: string): string {
 function view(f: Found, email: string): EmailSettingsView {
   return f.audience === "brand"
     ? { audience: "brand", email, prefs: toPrefs(f.row) }
-    : { audience: "creator", email, prefs: { application_results: f.row.application_results } };
+    : { audience: "creator", email, prefs: creatorPrefsOf(f.row) };
 }
 
 export async function getEmailSettings(token: string): Promise<EmailSettingsView> {
@@ -74,7 +82,7 @@ export async function getEmailSettings(token: string): Promise<EmailSettingsView
 function own(f: Found, input: EmailSettingsInput) {
   const change: Record<string, unknown> = {};
   if (f.audience === "creator") {
-    if (input.application_results !== undefined) change.application_results = input.application_results;
+    for (const k of CREATOR_SWITCHES) if (input[k] !== undefined) change[k] = input[k];
   } else {
     if (input.new_application_mode !== undefined) change.new_application_mode = input.new_application_mode;
     for (const k of BRAND_SWITCHES) if (input[k] !== undefined) change[k] = input[k];

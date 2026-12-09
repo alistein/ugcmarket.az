@@ -28,6 +28,7 @@ import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { useIsPhone } from "@/lib/use-is-phone";
 import { type ApplicationResult, BRAND_NOTE_MAX, type BrandApplicationStatus } from "@/schemas";
+import { useReportInstagramClick } from "@/features/creators/hooks";
 import { type BrandApplication, useUpdateApplicationReview } from "../../hooks";
 import { applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
@@ -60,6 +61,7 @@ export function ApplicantSheet({
   const tt = useTranslations("taxonomy");
   const phone = useIsPhone();
   const review = useUpdateApplicationReview();
+  const reportClick = useReportInstagramClick();
   const c = a?.creator;
   const numbers = a ? applicantNumbers(a) : null;
 
@@ -222,6 +224,7 @@ export function ApplicantSheet({
                     icon={<LinkIcon />}
                     external
                     href={`https://www.instagram.com/${a.contact.instagram}/`}
+                    onClick={() => c && reportClick(c.handle)}
                   >
                     @{a.contact.instagram}
                   </ContactLine>

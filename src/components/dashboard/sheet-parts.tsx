@@ -54,6 +54,7 @@ export function ContactLine({
   icon,
   href,
   external = false,
+  onClick,
   className,
   children,
 }: {
@@ -61,6 +62,7 @@ export function ContactLine({
   href: string;
   /** Opens in a new tab (Instagram, website). */
   external?: boolean;
+  onClick?: () => void;
   className?: string;
   children: ReactNode;
 }) {
@@ -69,6 +71,7 @@ export function ContactLine({
       <span className="inline-flex shrink-0 text-muted-foreground [&_svg]:size-4">{icon}</span>
       <a
         href={href}
+        onClick={onClick}
         {...(external && { target: "_blank", rel: "noreferrer noopener" })}
         className={cn(
           "min-w-0 [overflow-wrap:anywhere] hover:underline max-md:after:absolute max-md:after:inset-0 max-md:after:content-['']",

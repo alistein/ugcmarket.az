@@ -784,25 +784,70 @@ export type Database = {
           },
         ];
       };
+      creator_interest_sends: {
+        Row: {
+          created_at: string;
+          creator_id: string;
+          id: string;
+          kind: string;
+          sent: boolean;
+          signals: number;
+          week: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          creator_id: string;
+          id?: string;
+          kind: string;
+          sent?: boolean;
+          signals?: number;
+          week?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          creator_id?: string;
+          id?: string;
+          kind?: string;
+          sent?: boolean;
+          signals?: number;
+          week?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "creator_interest_sends_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       creator_notification_prefs: {
         Row: {
           application_results: boolean;
+          brand_interest: boolean;
           email_token: string;
           profile_id: string;
           updated_at: string;
+          weekly_digest: boolean;
         };
         ComputedFields: never;
         Insert: {
           application_results?: boolean;
+          brand_interest?: boolean;
           email_token?: string;
           profile_id: string;
           updated_at?: string;
+          weekly_digest?: boolean;
         };
         Update: {
           application_results?: boolean;
+          brand_interest?: boolean;
           email_token?: string;
           profile_id?: string;
           updated_at?: string;
+          weekly_digest?: boolean;
         };
         Relationships: [
           {
@@ -840,6 +885,72 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "creator_prices_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      creator_signals: {
+        Row: {
+          actor_id: string | null;
+          brand_id: string;
+          campaign_id: string | null;
+          created_at: string;
+          creator_id: string;
+          handled: string | null;
+          handled_at: string | null;
+          id: string;
+          kind: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          brand_id: string;
+          campaign_id?: string | null;
+          created_at?: string;
+          creator_id: string;
+          handled?: string | null;
+          handled_at?: string | null;
+          id?: string;
+          kind: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          brand_id?: string;
+          campaign_id?: string | null;
+          created_at?: string;
+          creator_id?: string;
+          handled?: string | null;
+          handled_at?: string | null;
+          id?: string;
+          kind?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "creator_signals_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "creator_signals_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "creator_signals_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaigns";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "creator_signals_creator_id_fkey";
             columns: ["creator_id"];
             isOneToOne: false;
             referencedRelation: "creators";

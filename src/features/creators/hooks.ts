@@ -423,3 +423,19 @@ export function useCreatorContacts(handle: string, viewerId: string | undefined,
     staleTime: 5 * 60 * 1000,
   });
 }
+
+/**
+ * A brand member clicked a creator's Instagram (spec "Creator interest notifications", D1): the creator
+ * hears about it. Fire and forget, `keepalive` so it survives the new tab; only call it for brands.
+ */
+export function useReportInstagramClick() {
+  const report = useMutation({
+    mutationFn: (handle: string) =>
+      api<{ ok: true }>(`/creators/${encodeURIComponent(handle)}/signals`, {
+        method: "POST",
+        json: { kind: "instagram_clicked" },
+        keepalive: true,
+      }),
+  });
+  return report.mutate;
+}

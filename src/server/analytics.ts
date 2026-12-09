@@ -39,7 +39,10 @@ export type AnalyticsEvent =
   | "account_deleted"
   | "brand_email_prefs_changed"
   | "application_result_emailed"
-  | "creator_email_prefs_changed";
+  | "creator_email_prefs_changed"
+  | "creator_signal_recorded"
+  | "creator_interest_emailed"
+  | "creator_digest_emailed";
 
 type TrackOptions = {
   /** Person properties to set (role, city, ...), for segmenting every funnel. */

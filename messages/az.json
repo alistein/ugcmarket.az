@@ -800,7 +800,7 @@
     }
   },
   "legal": {
-    "updated": "Son yenilənmə: 16 noyabr 2026",
+    "updated": "Son yenilənmə: 9 dekabr 2026",
     "contactEmail": "support@ugcmarket.az",
     "privacy": {
       "title": "Məxfilik siyasəti",
@@ -811,7 +811,7 @@
       },
       "use": {
         "title": "Məlumatlardan necə istifadə edirik",
-        "body": "Məlumatlarınız hesabınızı yaratmaq, brendləri və kreatorları bir-biri ilə tanış etmək, giriş kodlarını göndərmək və platformanı yaxşılaşdırmaq üçün istifadə olunur. Məlumatlarınızı satmırıq və reklam üçün üçüncü tərəflərə vermirik."
+        "body": "Məlumatlarınız hesabınızı yaratmaq, brendləri və kreatorları bir-biri ilə tanış etmək, giriş kodlarını göndərmək və platformanı yaxşılaşdırmaq üçün istifadə olunur. Məlumatlarınızı satmırıq və reklam üçün üçüncü tərəflərə vermirik. Brend müraciətinizə, profilinizə və ya əlaqə məlumatlarınıza baxdıqda, bunu brendin adı ilə sizə e-poçtla bildiririk."
       },
       "contacts": {
         "title": "Əlaqə məlumatları",
@@ -1457,7 +1457,11 @@
       "notifyDailySummary": "Gündəlik xülasə",
       "notifyDailySummaryHint": "Hər gün saat 19:00-da",
       "notifyApplicationResults": "Müraciət cavabları",
-      "notifyApplicationResultsHint": "Brend müraciətinizi qəbul etdikdə və ya imtina etdikdə"
+      "notifyApplicationResultsHint": "Brend müraciətinizi qəbul etdikdə və ya imtina etdikdə",
+      "notifyBrandInterest": "Brendlərin marağı",
+      "notifyBrandInterestHint": "Brend müraciətinizə, profilinizə və ya əlaqə məlumatlarınıza baxdıqda",
+      "notifyWeeklyDigest": "Həftəlik xülasə",
+      "notifyWeeklyDigestHint": "Hər bazar ertəsi: brendlərin marağı, müraciətlər və yeni elanlar"
     },
     "applications": {
       "col": {

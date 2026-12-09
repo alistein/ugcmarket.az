@@ -7,7 +7,8 @@ import type {
   CreatorNotificationPrefsInput,
   DeclineReason,
 } from "@/schemas";
-import { CREATOR_NOTIFICATION_DEFAULTS, isApplicationResult } from "@/schemas";
+import { CREATOR_NOTIFICATION_DEFAULTS, CREATOR_SWITCHES, isApplicationResult } from "@/schemas";
+import type { CreatorSwitch } from "@/schemas";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { missing } from "@/server/db/missing";
@@ -136,38 +137,45 @@ export async function emailResult(applicationId: string, result: ApplicationResu
 }
 
 /**
- * The creator's switch and settings-link token. Makes the row (and so the token) on first use.
- * Before the migration: on, no token.
+ * The creator's switches and settings-link token. Makes the row (and so the token) on first use.
+ * Before the migrations: everything on, no token.
  */
 export async function creatorPrefs(
   profileId: string,
-): Promise<{ application_results: boolean; token: string | null }> {
+): Promise<CreatorNotificationPrefs & { token: string | null }> {
   const admin = createAdminClient();
   const created = await admin
     .from("creator_notification_prefs")
     .upsert({ profile_id: profileId }, { onConflict: "profile_id", ignoreDuplicates: true });
-  if (missing(created.error)) return { application_results: true, token: null };
-  if (created.error) console.warn("[result email] prefs row failed", created.error.code);
+  if (missing(created.error)) return { ...CREATOR_NOTIFICATION_DEFAULTS, token: null };
+  if (created.error) console.warn("[creator prefs] row failed", created.error.code);
   const { data } = await admin
     .from("creator_notification_prefs")
-    .select("application_results, email_token")
+    .select("*")
     .eq("profile_id", profileId)
     .maybeSingle();
-  return { application_results: data?.application_results ?? true, token: data?.email_token ?? null };
+  return { ...pickSwitches(data), token: data?.email_token ?? null };
 }
 
-// ── The creator's own setting (D10) ─────────────────────────────────────────
+/** The switches from a prefs row; a column not there yet reads as on. */
+function pickSwitches(row: Partial<Record<CreatorSwitch, unknown>> | null): CreatorNotificationPrefs {
+  const prefs = { ...CREATOR_NOTIFICATION_DEFAULTS };
+  for (const k of CREATOR_SWITCHES) if (typeof row?.[k] === "boolean") prefs[k] = row[k] as boolean;
+  return prefs;
+}
+
+// ── The creator's own settings (D10; "Creator interest notifications" D14) ──
 
 /** The signed-in creator's e-mail switches. No row yet: the defaults. */
 export async function getCreatorNotificationPrefs(user: SessionUser): Promise<CreatorNotificationPrefs> {
   const supabase = await createUserClient();
   const { data, error } = await supabase
     .from("creator_notification_prefs")
-    .select("application_results")
+    .select("*")
     .eq("profile_id", user.id)
     .maybeSingle();
   if (error && !missing(error)) throw error;
-  return { ...CREATOR_NOTIFICATION_DEFAULTS, ...(data ?? {}) };
+  return pickSwitches(data);
 }
 
 export async function updateCreatorNotificationPrefs(
@@ -175,28 +183,28 @@ export async function updateCreatorNotificationPrefs(
   input: CreatorNotificationPrefsInput,
 ): Promise<CreatorNotificationPrefs> {
   const supabase = await createUserClient();
-  const change = { application_results: input.application_results };
+  const change: Partial<CreatorNotificationPrefs> = {};
+  for (const k of CREATOR_SWITCHES) if (input[k] !== undefined) change[k] = input[k];
   // Update, then insert: an upsert would also write profile_id, which members may not update.
   const update = () =>
     supabase
       .from("creator_notification_prefs")
       .update(change)
       .eq("profile_id", user.id)
-      .select("application_results")
+      .select("*")
       .maybeSingle();
   let saved = await update();
   if (!saved.error && !saved.data) {
     const inserted = await supabase
       .from("creator_notification_prefs")
       .insert({ profile_id: user.id, ...change })
-      .select("application_results")
+      .select("*")
       .single();
     saved = inserted.error?.code === "23505" ? await update() : inserted;
   }
   // Before the migration nothing can be saved: the answer is what it would be.
-  if (missing(saved.error))
-    return { ...CREATOR_NOTIFICATION_DEFAULTS, ...change } as CreatorNotificationPrefs;
+  if (missing(saved.error)) return { ...CREATOR_NOTIFICATION_DEFAULTS, ...change };
   if (saved.error) throw saved.error;
   await track(user.id, "creator_email_prefs_changed", { via: "settings", ...change });
-  return { ...CREATOR_NOTIFICATION_DEFAULTS, ...(saved.data ?? change) } as CreatorNotificationPrefs;
+  return { ...pickSwitches(saved.data), ...change };
 }

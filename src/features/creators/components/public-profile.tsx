@@ -25,7 +25,7 @@ import { Link } from "@/i18n/navigation";
 import { shareOrCopy } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import { CITIES, normalizeCategories } from "@/schemas";
-import { type CreatorPublic, portfolioSummary, socialNumbers } from "../hooks";
+import { type CreatorPublic, portfolioSummary, socialNumbers, useReportInstagramClick } from "../hooks";
 import { CreatorContactsDialog } from "./creator-contacts-dialog";
 import { CreatorTags } from "./creator-tags";
 import { PortfolioSummary } from "./portfolio-summary";
@@ -121,6 +121,11 @@ export function PublicCreatorProfile({
   const who = useCreatorWho();
   const locale = useLocale();
   const { data: me } = useMe();
+  const reportClick = useReportInstagramClick();
+  // A brand member opening the creator's Instagram is a signal the creator hears about.
+  const onSocialClick = (network: string) => {
+    if (network === "instagram" && me?.role === "brand" && !preview) reportClick(c.handle);
+  };
   const [contactsOpen, setContactsOpen] = useState(false);
   const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const known = <T extends string>(list: readonly T[], v: string): v is T =>
@@ -145,6 +150,7 @@ export function PublicCreatorProfile({
         <a
           key={s.network}
           href={SOCIAL_URL[s.network](s.handle)}
+          onClick={() => onSocialClick(s.network)}
           target="_blank"
           rel="noopener noreferrer nofollow"
           className="inline-flex min-w-0 items-center gap-1.5 text-foreground hover:underline"
@@ -205,6 +211,7 @@ export function PublicCreatorProfile({
                 <a
                   key={s.network}
                   href={SOCIAL_URL[s.network](s.handle)}
+                  onClick={() => onSocialClick(s.network)}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   className="flex items-center gap-2.5 hover:underline"

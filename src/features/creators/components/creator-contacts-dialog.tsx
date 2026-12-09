@@ -11,7 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/features/me/hooks";
-import { useCreatorContacts } from "../hooks";
+import { useCreatorContacts, useReportInstagramClick } from "../hooks";
 
 /**
  * A brand's direct line to a creator: phone, email and Instagram, each one tap to open and one
@@ -32,6 +32,7 @@ export function CreatorContactsDialog({
   const te = useTranslations();
   const { data: me } = useMe();
   const q = useCreatorContacts(handle, me?.id, open);
+  const reportClick = useReportInstagramClick();
 
   const rows = q.data
     ? ([
@@ -111,6 +112,7 @@ export function CreatorContactsDialog({
                     <span className="block text-xs text-muted-foreground">{r.label}</span>
                     <a
                       href={r.href}
+                      onClick={r.label === "Instagram" ? () => reportClick(handle) : undefined}
                       {...(r.external ? { target: "_blank", rel: "noopener noreferrer nofollow" } : {})}
                       className="block truncate font-medium tabular-nums hover:underline"
                     >

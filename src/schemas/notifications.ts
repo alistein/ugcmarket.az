@@ -66,15 +66,39 @@ export const BrandNotificationPrefsInput = BrandNotificationPrefs.partial().refi
 export type BrandNotificationPrefsInput = z.infer<typeof BrandNotificationPrefsInput>;
 
 /**
- * A creator's e-mail settings (spec "Application results for creators", D10): one switch for the e-mails
- * a brand's decision sends. No saved row = the defaults.
+ * A creator's e-mail settings (spec "Application results for creators", D10; spec "Creator interest
+ * notifications", D14). No saved row = the defaults: everything on.
  */
 export const CreatorNotificationPrefs = z.object({
   /** A brand accepted or declined the creator's application. On by default. */
   application_results: z.boolean(),
+  /** A brand opened their application, viewed their profile, opened their contacts or clicked Instagram. */
+  brand_interest: z.boolean(),
+  /** Monday's e-mail about the past week: interest, applications, new listings. */
+  weekly_digest: z.boolean(),
 });
 export type CreatorNotificationPrefs = z.infer<typeof CreatorNotificationPrefs>;
-export const CREATOR_NOTIFICATION_DEFAULTS: CreatorNotificationPrefs = { application_results: true };
+export const CREATOR_NOTIFICATION_DEFAULTS: CreatorNotificationPrefs = {
+  application_results: true,
+  brand_interest: true,
+  weekly_digest: true,
+};
+/** The creator's switches, in the order the settings show them. */
+export const CREATOR_SWITCHES = ["application_results", "brand_interest", "weekly_digest"] as const;
+export type CreatorSwitch = (typeof CREATOR_SWITCHES)[number];
+
+/** What a brand did that the creator hears about (spec "Creator interest notifications", D1). */
+export const CREATOR_SIGNAL_KINDS = [
+  "application_opened",
+  "profile_viewed",
+  "contacts_opened",
+  "instagram_clicked",
+] as const;
+export type CreatorSignalKind = (typeof CREATOR_SIGNAL_KINDS)[number];
+
+/** POST /api/creators/<handle>/signals: the one signal the browser reports (a click on a link). */
+export const CreatorSignalInput = z.object({ kind: z.literal("instagram_clicked") });
+export type CreatorSignalInput = z.infer<typeof CreatorSignalInput>;
 
 export const CreatorNotificationPrefsInput = CreatorNotificationPrefs.partial().refine(
   (v) => Object.keys(v).length > 0,
@@ -94,7 +118,7 @@ export const EmailSettingsInput = BrandNotificationPrefs.partial()
 export type EmailSettingsInput = z.infer<typeof EmailSettingsInput>;
 
 /** Every kind one-click unsubscribe can turn off: the brand's and the creator's. */
-export const EMAIL_SETTINGS_KINDS = [...BRAND_EMAIL_KINDS, "application_results"] as const;
+export const EMAIL_SETTINGS_KINDS = [...BRAND_EMAIL_KINDS, ...CREATOR_SWITCHES] as const;
 export type EmailSettingsKind = (typeof EMAIL_SETTINGS_KINDS)[number];
 
 /** Everything that shows up in the dashboard's "Bildirişlər" (in-app; some kinds also e-mail). */

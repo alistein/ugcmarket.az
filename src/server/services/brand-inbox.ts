@@ -6,6 +6,7 @@ import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
 import { missing } from "@/server/db/missing";
 import { applyResultChange } from "./application-results";
+import { signalApplicationsOpened } from "./creator-signals";
 import { getMyBrand } from "./brands";
 import { bakuToday } from "./campaigns";
 import type { BrandPeriod } from "@/schemas";
@@ -121,6 +122,8 @@ export async function updateApplicationReview(user: SessionUser, id: string, inp
     .select("status, note, seen_at")
     .single();
   if (error) throw error;
+  // No row before: this is the first time anyone on the team opened it.
+  if (!before) signalApplicationsOpened(user, [id]);
   const from = (before?.status ?? "new") as BrandApplicationStatus;
   if (input.brand_status !== undefined && input.brand_status !== from) {
     await track(user.id, "application_status_changed", { application_id: id, from, to: input.brand_status });
@@ -153,6 +156,11 @@ export async function markApplicationsSeen(user: SessionUser, ids: string[]) {
     .select("application_id");
   if (error) throw error;
   if (data.length) await track(user.id, "applicants_viewed", { applicants: data.length, from: "inbox" });
+  // The rows just made are first opens: the creator hears about them (spec "Creator interest").
+  signalApplicationsOpened(
+    user,
+    data.map((r) => r.application_id),
+  );
   return { ids: own, seen_at };
 }
 

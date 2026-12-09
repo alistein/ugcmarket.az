@@ -9,6 +9,7 @@ import type {
 } from "@/schemas";
 import { CREATOR_SHOWCASE_SIZE, isEnabledNetwork } from "@/schemas";
 import { creatorCompleteness } from "@/lib/creator-completeness";
+import { signal } from "./creator-signals";
 import type { PortfolioItem } from "@/schemas/creator";
 import { track } from "@/server/analytics";
 import { notifyNewRegistration } from "@/server/notify";
@@ -54,6 +55,13 @@ export async function getPublicCreator(handle: string) {
  * (founders, 2026-12-08: browse now, apply at 100%). Rejected profiles stay hidden.
  */
 export async function getCreatorForViewer(user: SessionUser | null, handle: string) {
+  const creator = await findCreatorForViewer(user, handle);
+  // A brand member looking at a creator is a signal the creator hears about (spec "Creator interest").
+  if (creator) signal(user, creator.id, "profile_viewed");
+  return creator;
+}
+
+async function findCreatorForViewer(user: SessionUser | null, handle: string) {
   const approved = await getPublicCreator(handle);
   if (approved || !user) return approved;
   const db = createAdminClient();
@@ -340,13 +348,11 @@ export async function addPortfolioItem(user: SessionUser, item: PortfolioItem) {
   else if (check.status === "age_restricted")
     // 18+ Reels count as portfolio, without numbers (founders, 2026-12-09): providers can't read
     // them, so no retry now. Ownership can't be checked either; the attempt is noted for the cron.
-    await createAdminClient()
-      .from("portfolio_item_stats")
-      .upsert({
-        portfolio_item_id: data.id,
-        attempted_at: new Date().toISOString(),
-        error: "age_restricted",
-      });
+    await createAdminClient().from("portfolio_item_stats").upsert({
+      portfolio_item_id: data.id,
+      attempted_at: new Date().toISOString(),
+      error: "age_restricted",
+    });
   else after(() => refreshPortfolioItemStatsQuietly(data.id));
   pushIfReadyForReview({
     ...me,
@@ -402,5 +408,6 @@ export async function getCreatorContactsForBrand(user: SessionUser, handle: stri
   const { data: auth } = await db.auth.admin.getUserById(creator.profile_id);
 
   await track(user.id, "contact_revealed", { creator_id: creator.id, from: "profile" });
+  signal(user, creator.id, "contacts_opened");
   return { instagram, phone: contacts?.phone ?? null, email: auth?.user?.email ?? null };
 }

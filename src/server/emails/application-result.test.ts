@@ -15,7 +15,7 @@ const BRAND = {
 };
 
 const copyRules = (mail: { subject: string; html: string; text: string }) => {
-  expect(mail.subject + mail.html + mail.text).not.toContain("—");
+  expect(mail.subject + mail.html + mail.text).not.toContain("\u2014");
   expect(mail.subject.trim()).not.toMatch(/\.$/);
   for (const line of mail.text.split("\n").filter((l) => l && !l.includes("http")))
     expect(line.trim(), line).not.toMatch(/\.$/);

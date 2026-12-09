@@ -800,7 +800,7 @@
     }
   },
   "legal": {
-    "updated": "Last updated: 16 November 2026",
+    "updated": "Last updated: 9 December 2026",
     "contactEmail": "support@ugcmarket.az",
     "privacy": {
       "title": "Privacy Policy",
@@ -811,7 +811,7 @@
       },
       "use": {
         "title": "How we use it",
-        "body": "We use your data to create your account, connect brands with creators, send sign-in codes and improve the platform. We don't sell your data or share it with third parties for advertising."
+        "body": "We use your data to create your account, connect brands with creators, send sign-in codes and improve the platform. We don't sell your data or share it with third parties for advertising. When a brand views your application, profile or contact details, we tell you by e-mail and name the brand."
       },
       "contacts": {
         "title": "Contact details",
@@ -1457,7 +1457,11 @@
       "notifyDailySummary": "Daily summary",
       "notifyDailySummaryHint": "Every day at 19:00",
       "notifyApplicationResults": "Application results",
-      "notifyApplicationResultsHint": "When a brand accepts or declines your application"
+      "notifyApplicationResultsHint": "When a brand accepts or declines your application",
+      "notifyBrandInterest": "Brand interest",
+      "notifyBrandInterestHint": "When a brand views your application, profile or contacts",
+      "notifyWeeklyDigest": "Weekly digest",
+      "notifyWeeklyDigestHint": "Every Monday: brand interest, applications and new listings"
     },
     "applications": {
       "col": {

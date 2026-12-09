@@ -26,6 +26,8 @@ export const SYSTEM_TEMPLATES = [
   "brand-team-invite",
   "creator-application-selected",
   "creator-application-declined",
+  "creator-brand-interest",
+  "creator-weekly-digest",
 ] as const;
 export type SystemTemplate = (typeof SYSTEM_TEMPLATES)[number];
 
