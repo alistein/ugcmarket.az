@@ -1,6 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
-import { serverEnv } from "@/server/env";
+import { resendKeyMissing, serverEnv } from "@/server/env";
 
 /**
  * Internal e-mail to the founders when someone finishes registration (a creator or brand profile is created).
@@ -10,7 +10,7 @@ import { serverEnv } from "@/server/env";
  */
 export async function notifyNewRegistration(who: { kind: "creator" | "brand"; id: string; name: string }) {
   const to = serverEnv.adminNotifyEmails;
-  if (!serverEnv.resendApiKey || to.length === 0) return;
+  if (to.length === 0 || resendKeyMissing("new registration e-mail")) return;
   const isCreator = who.kind === "creator";
   const tab = isCreator ? "creators" : "brands";
   const link = `${serverEnv.adminUrl}/review?tab=${tab}&open=${who.id}`;

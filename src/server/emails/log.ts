@@ -2,7 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import { missing } from "@/server/db/missing";
 import { createAdminClient } from "@/server/db/supabase";
-import { serverEnv } from "@/server/env";
+import { resendKeyMissing, serverEnv } from "@/server/env";
 import type { BuiltEmail, EmailLang } from "./shell";
 
 /**
@@ -153,9 +153,8 @@ async function countRecipients(messageId: string) {
  * sent or logged; the link is printed instead. Never throws.
  */
 export async function sendSystemEmail(e: SystemEmail): Promise<boolean> {
-  if (!serverEnv.resendApiKey) {
-    if (process.env.NODE_ENV !== "production")
-      console.info(`[email] ${e.template}: no RESEND_API_KEY`, e.devLink ?? "");
+  if (resendKeyMissing(e.template)) {
+    if (process.env.NODE_ENV !== "production") console.info(`[email] dev link`, e.devLink ?? "");
     return false;
   }
   const email = e.to.trim().toLowerCase();

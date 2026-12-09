@@ -21,3 +21,14 @@ export const serverEnv = {
   /** Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. */
   cronSecret: process.env.CRON_SECRET ?? "",
 };
+
+/**
+ * True when there is no Resend key, so nothing can be e-mailed. In production that is a broken setup
+ * (it once silently dropped every e-mail for days), so it is logged as an error each time.
+ */
+export function resendKeyMissing(what: string): boolean {
+  if (serverEnv.resendApiKey) return false;
+  if (process.env.NODE_ENV === "production")
+    console.error(`[email] RESEND_API_KEY is not set: ${what} was not sent`);
+  return true;
+}
