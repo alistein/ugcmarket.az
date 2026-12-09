@@ -175,6 +175,8 @@ export async function refreshMySocialStats(user: SessionUser, creatorId: string)
 export type PostCheck =
   | { status: "ok"; value: CachedPost; source: string; fetched_at: string }
   | { status: "not_found" | "private" | "not_video" }
+  /** 18+ on Instagram: the post is fine, but providers can't read it, so no numbers. */
+  | { status: "age_restricted" }
   | { status: "unavailable"; error: string };
 
 const isVideo = (p: { media_type?: string | null }) =>

@@ -337,7 +337,10 @@ export function useAddPortfolioItem() {
   return useMutation({
     mutationKey: creatorKeys.addPortfolio,
     mutationFn: (input: PortfolioItemInput) =>
-      api<unknown>("/creators/me/portfolio", { method: "POST", json: input }),
+      api<{ id: string; age_restricted?: boolean }>("/creators/me/portfolio", {
+        method: "POST",
+        json: input,
+      }),
     onSuccess: () => done(),
   });
 }

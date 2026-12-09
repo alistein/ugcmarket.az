@@ -59,6 +59,8 @@ export const instagramApifyPost: PostStatsProvider = {
         .map((i) => `${i.error ?? ""} ${i.errorDescription ?? ""}`)
         .join(" ")
         .toLowerCase();
+      // "restricted_page" also covers 18+ posts on public accounts: that is not "private".
+      if (/age[- ]restricted/.test(why)) throw new PostUnavailableError("age_restricted");
       if (/private|restricted|login/.test(why)) throw new PostUnavailableError("private");
       return null;
     }

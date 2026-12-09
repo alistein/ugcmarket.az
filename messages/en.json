@@ -629,6 +629,7 @@
       },
       "checked": "Numbers checked automatically",
       "notYours": "This post belongs to @{owner}. Numbers are shown only for your own posts",
+      "ageRestricted": "Reel added. It's age-restricted (18+) on Instagram, so we can't show its views",
       "slotEmpty": "Add a Reel",
       "addMore": "Add another piece",
       "dialogTitle": "Add to your portfolio",

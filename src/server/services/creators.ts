@@ -337,9 +337,23 @@ export async function addPortfolioItem(user: SessionUser, item: PortfolioItem) {
     .single();
   if (error) throw error;
   if (check.status === "ok") await savePostStats(data.id, check);
+  else if (check.status === "age_restricted")
+    // 18+ Reels count as portfolio, without numbers (founders, 2026-12-09): providers can't read
+    // them, so no retry now. Ownership can't be checked either; the attempt is noted for the cron.
+    await createAdminClient()
+      .from("portfolio_item_stats")
+      .upsert({
+        portfolio_item_id: data.id,
+        attempted_at: new Date().toISOString(),
+        error: "age_restricted",
+      });
   else after(() => refreshPortfolioItemStatsQuietly(data.id));
-  pushIfReadyForReview({ ...me, portfolio_items: [...me.portfolio_items, { ...data, portfolio_item_stats: null }] });
-  return data;
+  pushIfReadyForReview({
+    ...me,
+    portfolio_items: [...me.portfolio_items, { ...data, portfolio_item_stats: null }],
+  });
+  // The editor tells the creator why this one shows no views.
+  return { ...data, age_restricted: check.status === "age_restricted" };
 }
 
 export async function removePortfolioItem(user: SessionUser, id: string) {

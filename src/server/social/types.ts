@@ -75,13 +75,16 @@ export interface PostStatsProvider {
   network: Network;
   kind: "official" | "third_party";
   isConfigured(): boolean;
-  /** null = post not found or deleted. Throws PostUnavailableError("private") for private accounts. */
+  /**
+   * null = post not found or deleted. Throws PostUnavailableError: "private" for private accounts,
+   * "age_restricted" for posts Instagram shows only to signed-in adults.
+   */
   fetchPost(url: string): Promise<PostStats | null>;
 }
 
-/** The post exists but can't be read publicly: the creator has to change something. */
+/** The post exists but can't be read publicly (private account, or an 18+ age limit). */
 export class PostUnavailableError extends Error {
-  constructor(public reason: "private") {
+  constructor(public reason: "private" | "age_restricted") {
     super(reason);
   }
 }

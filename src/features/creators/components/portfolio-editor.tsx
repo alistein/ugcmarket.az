@@ -266,6 +266,10 @@ function AddPortfolioSheet({ open, onOpenChange }: { open: boolean; onOpenChange
     add.mutate(
       { url: v.url, title: v.title || undefined },
       {
+        // Saved, but 18+ on Instagram: say why it will show no views.
+        onSuccess: (r) => {
+          if (r?.age_restricted) toast.warning(t("ageRestricted"));
+        },
         onError: (e) => {
           // Problems with this link (gone, private account, a photo, someone else's, already
           // added) reopen the panel with the link and what to do; anything else is a toast.
