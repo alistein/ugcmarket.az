@@ -213,8 +213,6 @@
       "title": "what people who work with us say",
       "followers": "{count, plural, one {# follower} other {# followers}}",
       "followersWord": "followers",
-      "prev": "previous review",
-      "next": "next review",
       "items": [
         {
           "quote": "Thank you for your attention! While I was applying on another platform, it suddenly occurred to me to check whether there were other platforms in the country. I typed \"UGC\" and your page came right up. I hope this is the start of useful, long-term collaborations ✨",
@@ -222,6 +220,51 @@
           "handle": "@everydaypursuits_aya",
           "followers": 16700,
           "avatar": "/testimonials/ayan-zada.jpg"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "media",
+          "title": "A beauty brand got 12 UGC videos in one month",
+          "name": "Leyla Hasanova"
+        },
+        {
+          "quote": "I used to message brands myself and most never replied. Now I apply to listings, and I already have three paid collaborations",
+          "name": "Murad Aliyev",
+          "handle": "@murad.films",
+          "followers": 42300
+        },
+        {
+          "quote": "We had over 40 applications in a week. Seeing each creator's profile and followers in one place made choosing much easier",
+          "name": "Leyla Hasanova",
+          "role": "marketing manager, beauty brand"
+        },
+        {
+          "quote": "An agency is expensive for a small business. Here we found a creator within our budget, and the videos clearly lifted sales",
+          "name": "Kamran Guliyev",
+          "role": "founder, coffee shop"
+        },
+        {
+          "kind": "media",
+          "title": "Murad found his first paid collaboration in 3 days",
+          "name": "Murad Aliyev"
+        },
+        {
+          "quote": "I don't have many followers, but brands choose by my content. Barter listings are a great way to start",
+          "name": "Narmin Rzayeva",
+          "handle": "@nermin.daily",
+          "followers": 8900
+        },
+        {
+          "quote": "Posting the listing took five minutes. We saw every application in one list and picked the three best creators",
+          "name": "Sabina Karimova",
+          "role": "SMM specialist, clothing store"
+        },
+        {
+          "quote": "I make food content and wanted to work with cafes. In the first month I agreed with two, and both came back for more",
+          "name": "Elvin Babayev",
+          "handle": "@elvin.eats",
+          "followers": 27500
         }
       ]
     },

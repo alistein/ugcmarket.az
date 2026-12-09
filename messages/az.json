@@ -213,8 +213,6 @@
       "title": "bizimlə işləyənlər nə deyir",
       "followers": "{count} izləyici",
       "followersWord": "izləyici",
-      "prev": "əvvəlki rəy",
-      "next": "növbəti rəy",
       "items": [
         {
           "quote": "Təşəkkür edirəm diqqətiniz üçün! Başqa bir platformada müraciətlərimi edərkən birdən ağlıma gəldi ki, ölkədə başqa platformaların olub-olmadığını araşdırım. UGC yazdım, elə sizin səhifə çıxdı qarşıma. Ümid edirəm, faydalı və uzunmüddətli iş birliklərinin başlanğıcı olar ✨",
@@ -222,6 +220,51 @@
           "handle": "@everydaypursuits_aya",
           "followers": 16700,
           "avatar": "/testimonials/ayan-zada.jpg"
+        }
+      ],
+      "samples": [
+        {
+          "kind": "media",
+          "title": "Kosmetika brendi bir ayda 12 UGC video aldı",
+          "name": "Leyla Həsənova"
+        },
+        {
+          "quote": "Əvvəllər brendlərə özüm yazırdım və çoxu cavab vermirdi. İndi elanlara müraciət edirəm, artıq üç ödənişli iş birliyim var",
+          "name": "Murad Əliyev",
+          "handle": "@murad.films",
+          "followers": 42300
+        },
+        {
+          "quote": "Bir həftədə 40-dan çox müraciət gəldi. Kreatorların profilini və izləyici sayını bir yerdə görmək seçimi çox asanlaşdırdı",
+          "name": "Leyla Həsənova",
+          "role": "marketinq meneceri, kosmetika brendi"
+        },
+        {
+          "quote": "Kiçik biznes üçün agentlik bahadır. Burada büdcəmizə uyğun kreator tapdıq, çəkilən videolar satışı açıq-aydın artırdı",
+          "name": "Kamran Quliyev",
+          "role": "təsisçi, kofe şopu"
+        },
+        {
+          "kind": "media",
+          "title": "Murad ilk ödənişli iş birliyini 3 günə tapdı",
+          "name": "Murad Əliyev"
+        },
+        {
+          "quote": "İzləyicim az olsa da, brendlər kontentimə baxıb seçir. Barter elanları başlamaq üçün əla fürsətdir",
+          "name": "Nərmin Rzayeva",
+          "handle": "@nermin.daily",
+          "followers": 8900
+        },
+        {
+          "quote": "Elanı yerləşdirmək beş dəqiqə çəkdi. Müraciətləri bir siyahıda görüb ən uyğun üç kreatoru seçdik",
+          "name": "Səbinə Kərimova",
+          "role": "SMM mütəxəssisi, geyim mağazası"
+        },
+        {
+          "quote": "Yemək kontenti çəkirəm və kafelərlə işləmək istəyirdim. İlk ay iki kafe ilə razılaşdım, ikisi də sonra yenidən yazdı",
+          "name": "Elvin Babayev",
+          "handle": "@elvin.eats",
+          "followers": 27500
         }
       ]
     },
