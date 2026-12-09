@@ -1,10 +1,11 @@
 "use client";
 
-import { InstagramIcon, QuoteDownIcon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, InstagramIcon, QuoteDownIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { NamedAvatar } from "@/components/shared/named-avatar";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 type Testimonial = { quote: string; name: string; handle: string; followers: number };
@@ -12,16 +13,23 @@ type Testimonial = { quote: string; name: string; handle: string; followers: num
 /** "18.3K": the grey corner is narrow on phones, so the count is short; the full one is read out. */
 const COMPACT = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
-/**
- * The quotes in messages are samples until the founders collect real ones, so the section stays
- * out of production: a made-up review on a live marketplace would mislead. Swap in real quotes
- * (with permission), then drop this check.
+/*
+ * Only real quotes, with the person's permission, go in messages (landing.testimonials.items).
+ * A made-up review on a live marketplace would mislead visitors. First one: Ayan Zada (2026-12-09).
  */
-const SHOW = process.env.NODE_ENV !== "production";
+
+/** One per swipe on phones, two on tablets, three across on desktop. */
+const CARD = "flex w-[85%] shrink-0 snap-start flex-col sm:w-[calc(50%-0.5rem)]";
+const THIRD = "lg:w-[calc((100%-2rem)/3)]";
+/** One real quote beside two invitations: the quote gets more room, so the handle fits. */
+const WIDE = "max-sm:w-[92%] lg:w-[calc((100%-2rem)*0.42)]";
+const NARROW = "lg:w-[calc((100%-2rem)*0.285)]";
 
 /** Squircle outer corners, like the listing and creator cards. */
 const CORNER_T =
   "[corner-shape:squircle] rounded-t-[2.5rem] supports-[corner-shape:squircle]:rounded-t-[3.25rem]";
+const CORNER_ALL =
+  "[corner-shape:squircle] rounded-[2.5rem] supports-[corner-shape:squircle]:rounded-[3.25rem]";
 const CORNER_BR =
   "[corner-shape:squircle] rounded-br-[2.5rem] supports-[corner-shape:squircle]:rounded-br-[3.25rem]";
 
@@ -33,6 +41,11 @@ const CORNER_BR =
 export function Testimonials() {
   const t = useTranslations("landing.testimonials");
   const items = t.raw("items") as Testimonial[];
+  const tl = useTranslations("landing.hero");
+  // Until there are three real quotes, the row is filled with invitations, never made-up
+  // reviews (founders, 2026-12-09): brands first, then creators.
+  const invites = (["brand", "creator"] as const).slice(0, Math.max(0, 3 - items.length));
+  const count = items.length + invites.length;
   const scroller = React.useRef<HTMLUListElement>(null);
   const [active, setActive] = React.useState(0);
   const [pages, setPages] = React.useState(1);
@@ -48,7 +61,8 @@ export function Testimonials() {
         if (!card) return;
         const step = card.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0");
         const perView = Math.max(1, Math.round((el.clientWidth + 1) / step));
-        setPages(Math.max(1, items.length - perView + 1));
+        // Cards can differ in width, so "all fit" comes from the real overflow.
+        setPages(el.scrollWidth <= el.clientWidth + 1 ? 1 : Math.max(2, count - perView + 1));
         setActive(Math.round(el.scrollLeft / step));
       });
     };
@@ -61,7 +75,7 @@ export function Testimonials() {
       el.removeEventListener("scroll", measure);
       ro.disconnect();
     };
-  }, [items.length]);
+  }, [count]);
 
   const goTo = (i: number) => {
     const el = scroller.current;
@@ -73,7 +87,7 @@ export function Testimonials() {
       });
   };
 
-  if (!SHOW || items.length === 0) return null;
+  if (items.length === 0) return null;
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-16">
@@ -90,13 +104,14 @@ export function Testimonials() {
         ref={scroller}
         aria-label={t("title")}
         tabIndex={0}
-        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain px-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/25 [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          "-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain px-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/25 [&::-webkit-scrollbar]:hidden",
+          // One or two quotes sit in the middle instead of leaving the row half empty.
+          count < 3 && "lg:justify-center",
+        )}
       >
         {items.map((x) => (
-          <li
-            key={x.handle}
-            className="flex w-[85%] shrink-0 snap-start flex-col sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)]"
-          >
+          <li key={x.handle} className={cn(CARD, items.length === 1 && invites.length ? WIDE : THIRD)}>
             {/* The grey is drawn in two pieces around the author tab, so the tab is a real cut
                 that shows the page through it. Rounding the grey's inner corners makes the
                 joins curve the way an iOS cut-out does. */}
@@ -113,12 +128,10 @@ export function Testimonials() {
                   // Free Hugeicons are outline only: fill the heads (odd paths) for a bold mark.
                   className="size-9 text-primary opacity-30 [&_path:nth-child(odd)]:fill-current"
                 />
-                <p className="mt-5 text-xl leading-snug font-medium tracking-[-0.02em] text-pretty">
-                  {x.quote}
-                </p>
+                <p className="mt-5 text-lg leading-snug tracking-[-0.015em] text-pretty">{x.quote}</p>
               </blockquote>
               <div className="flex">
-                <figcaption className="relative flex min-w-0 items-center gap-3 py-3 pr-6 pl-1">
+                <figcaption className="relative flex min-w-0 items-center gap-3 py-3 pr-5 pl-1 sm:pr-6">
                   {/* The concave corner: grey everywhere in this square except a quarter circle. */}
                   <span
                     aria-hidden
@@ -132,7 +145,7 @@ export function Testimonials() {
                 </figcaption>
                 <div
                   className={cn(
-                    "relative flex flex-1 items-center justify-end gap-1.5 rounded-bl-[1.25rem] bg-muted pr-6 pl-3 text-sm font-medium tabular-nums",
+                    "relative flex flex-1 items-center justify-end gap-1.5 rounded-bl-[1.25rem] bg-muted pr-5 pl-2 text-sm sm:pr-6 sm:pl-3 font-medium tabular-nums",
                     CORNER_BR,
                   )}
                 >
@@ -152,6 +165,27 @@ export function Testimonials() {
                 </div>
               </div>
             </figure>
+          </li>
+        ))}
+        {invites.map((role) => (
+          <li key={role} className={cn(CARD, items.length === 1 ? NARROW : THIRD)}>
+            <div className={cn("flex flex-1 flex-col bg-muted/60 p-6", CORNER_ALL)}>
+              <HugeiconsIcon
+                icon={QuoteDownIcon}
+                strokeWidth={3}
+                className="size-9 text-foreground opacity-10 [&_path:nth-child(odd)]:fill-current"
+              />
+              <p className="mt-5 text-lg leading-snug tracking-[-0.015em] text-pretty text-muted-foreground">
+                {t(role === "brand" ? "placeholderBrand" : "placeholderCreator")}
+              </p>
+              <Link
+                href={{ pathname: "/signup", query: { role } }}
+                className="mt-auto inline-flex items-center gap-1 self-start rounded-full pt-6 text-sm font-medium outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/25"
+              >
+                {tl(role === "brand" ? "ctaBrand" : "ctaCreator")}
+                <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />
+              </Link>
+            </div>
           </li>
         ))}
       </ul>

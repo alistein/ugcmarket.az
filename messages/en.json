@@ -213,24 +213,14 @@
       "title": "what people who work with us say",
       "followers": "{count, plural, one {# follower} other {# followers}}",
       "followersWord": "followers",
+      "placeholderBrand": "A brand? The next review could be yours",
+      "placeholderCreator": "A creator? The next review could be yours",
       "items": [
         {
-          "quote": "We agreed terms with three creators in a week. Posting the listing took a couple of minutes",
-          "name": "Leyla Hasanova",
-          "handle": "@leyla.home",
-          "followers": 31055
-        },
-        {
-          "quote": "I used to hunt for brands myself. Now the right listings come to me",
-          "name": "Aysel Mammadova",
-          "handle": "@aysel.mmd",
-          "followers": 18340
-        },
-        {
-          "quote": "I started with barter, and my second project was already paid",
-          "name": "Nigar Aliyeva",
-          "handle": "@nigar.cooks",
-          "followers": 9712
+          "quote": "Thank you for your attention! While I was applying on another platform, it suddenly occurred to me to check whether there were other platforms in the country. I typed \"UGC\" and your page came right up. I hope this is the start of useful, long-term collaborations ✨",
+          "name": "Ayan Zada",
+          "handle": "@everydaypursuits_aya",
+          "followers": 16700
         }
       ]
     },

@@ -213,24 +213,14 @@
       "title": "bizimlə işləyənlər nə deyir",
       "followers": "{count} izləyici",
       "followersWord": "izləyici",
+      "placeholderBrand": "Brendsiniz? Növbəti rəy sizin ola bilər",
+      "placeholderCreator": "Kreatorsunuz? Növbəti rəy sizin ola bilər",
       "items": [
         {
-          "quote": "Bir həftədə üç kreatorla razılaşdıq. Elanı yerləşdirmək cəmi bir neçə dəqiqə çəkdi",
-          "name": "Leyla Həsənova",
-          "handle": "@leyla.home",
-          "followers": 31055
-        },
-        {
-          "quote": "Əvvəl brendləri özüm axtarırdım. İndi uyğun elanlar özü gəlir",
-          "name": "Aysel Məmmədova",
-          "handle": "@aysel.mmd",
-          "followers": 18340
-        },
-        {
-          "quote": "Barterlə başladım, ikinci layihəm artıq ödənişli oldu",
-          "name": "Nigar Əliyeva",
-          "handle": "@nigar.cooks",
-          "followers": 9712
+          "quote": "Təşəkkür edirəm diqqətiniz üçün! Başqa bir platformada müraciətlərimi edərkən birdən ağlıma gəldi ki, ölkədə başqa platformaların olub-olmadığını araşdırım. UGC yazdım, elə sizin səhifə çıxdı qarşıma. Ümid edirəm, faydalı və uzunmüddətli iş birliklərinin başlanğıcı olar ✨",
+          "name": "Ayan Zada",
+          "handle": "@everydaypursuits_aya",
+          "followers": 16700
         }
       ]
     },
