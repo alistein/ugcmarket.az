@@ -23,6 +23,8 @@ type Quote = {
   role?: string;
   /** Square photo in public/testimonials; initials when missing. */
   avatar?: string;
+  /** A large photo (800px): the card becomes a photo card, the words over a dark fade at the bottom. */
+  cover?: string;
 };
 
 /** A photo card with a headline over it (a case story). */
@@ -96,8 +98,9 @@ export function Testimonials() {
   );
 }
 
-/** Rough card height in px at the three-column width (~360px, 15px text: about 40 characters a 24px line). */
-const estimate = (x: Item) => (x.kind === "media" ? 450 : 182 + Math.ceil(x.quote.length / 40) * 24);
+/** Rough card height in px at the three-column width (photo cards: the photo shows above the words) (~360px, 15px text: about 40 characters a 24px line). */
+const estimate = (x: Item) =>
+  x.kind === "media" ? 450 : (x.cover ? 280 : 182) + Math.ceil(x.quote.length / 40) * 24;
 
 /**
  * Quotes differ a lot in length, so the cards are split over the three columns so that the
@@ -145,7 +148,9 @@ function balance(items: Item[]) {
 function QuoteCard({ x, sample }: { x: Quote; sample: boolean }) {
   const t = useTranslations("landing.testimonials");
   const href = x.profile ? (x.type === "brand" ? `/brands/${x.profile}` : `/creator/${x.profile}`) : null;
-  const card = (
+  const card = x.cover ? (
+    <PhotoQuote x={x} pressable={!!href} />
+  ) : (
     <figure
       className={cn(
         "bg-card p-6 shadow-(--shadow-soft) ring-1 ring-foreground/[0.05] sm:p-7",
@@ -206,6 +211,57 @@ function QuoteCard({ x, sample }: { x: Quote; sample: boolean }) {
     >
       {card}
     </Link>
+  );
+}
+
+/**
+ * A quote on the person's own photo (founders' reference, 2026-12-10): the photo fills the card,
+ * a black fade rises from the bottom, and the name and words sit on it in white.
+ */
+function PhotoQuote({ x, pressable }: { x: Quote; pressable: boolean }) {
+  const t = useTranslations("landing.testimonials");
+  return (
+    <figure
+      className={cn(
+        "relative isolate overflow-hidden bg-foreground px-6 pt-56 pb-6 text-white shadow-(--shadow-soft) sm:px-7 sm:pb-7",
+        CORNER,
+        pressable && "transition-[scale] duration-160 ease-out active:scale-[0.98]",
+      )}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- a local photo, already sized */}
+      <img src={x.cover} alt="" className="absolute inset-0 -z-10 size-full object-cover object-top" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/60 via-50% to-transparent" />
+      <HugeiconsIcon
+        icon={QuoteDownIcon}
+        strokeWidth={3}
+        className="absolute top-6 right-6 size-7 opacity-70 sm:top-7 sm:right-7 [&_path:nth-child(odd)]:fill-current"
+      />
+      <figcaption className="min-w-0">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-[15px] font-semibold">{x.name}</span>
+          {x.type && (
+            <Badge variant={x.type === "brand" ? "sun" : "sky"}>
+              {x.type === "brand" ? t("typeBrand") : t("typeCreator")}
+            </Badge>
+          )}
+        </span>
+        {x.followers != null ? (
+          <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px]">
+            <span className="truncate text-white/70">{x.handle}</span>
+            <span aria-hidden className="flex shrink-0 items-center gap-1 font-medium tabular-nums">
+              <HugeiconsIcon icon={InstagramIcon} strokeWidth={2} className="size-3.5" />
+              {COMPACT.format(x.followers)} {t("followersWord")}
+            </span>
+            <span className="sr-only">{t("followers", { count: x.followers })}</span>
+          </span>
+        ) : (
+          <span className="mt-0.5 block text-[13px] text-white/70">{x.role}</span>
+        )}
+      </figcaption>
+      <blockquote className="mt-4">
+        <p className="text-[15px] leading-relaxed text-pretty text-white/90">{x.quote}</p>
+      </blockquote>
+    </figure>
   );
 }
 
