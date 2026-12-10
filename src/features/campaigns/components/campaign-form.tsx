@@ -801,7 +801,7 @@ export function PayFields({ form }: { form: CampaignForm }) {
         {/* Bid: creators name their price when applying (no budget ceiling, 2026-11-26). */}
         {type === "bid" && extra}
         {type === "barter" && (
-          <Field label={t("offer")} error={errors.compensation_details}>
+          <Field required label={t("offer")} error={errors.compensation_details}>
             {(a) => (
               <Input
                 {...a}

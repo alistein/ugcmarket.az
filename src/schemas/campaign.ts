@@ -99,6 +99,12 @@ export const CampaignInput = CampaignFields.refine(
     message: "validation.giftRequired",
     when: (p) => !p.issues.some((i) => ["compensation_type", "gift_type"].includes(String(i.path?.[0]))),
   })
+  .refine((c) => c.compensation_type !== "barter" || !!c.compensation_details, {
+    // Barter: the brand says what the creator gets (the admin and the listing both show it).
+    path: ["compensation_details"],
+    message: "validation.required",
+    when: (p) => !p.issues.some((i) => i.path?.[0] === "compensation_details"),
+  })
   .refine((c) => c.deadline >= today(), {
     path: ["deadline"],
     message: "validation.deadlinePast",
