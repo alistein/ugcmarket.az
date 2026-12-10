@@ -1196,6 +1196,10 @@
       "gift": {
         "product": "+ məhsul hədiyyə",
         "service": "+ xidmət hədiyyə"
+      },
+      "giftValue": {
+        "product": "+{amount} {currency} məhsul hədiyyə",
+        "service": "+{amount} {currency} xidmət hədiyyə"
       }
     },
     "mine": {

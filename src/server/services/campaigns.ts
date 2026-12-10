@@ -1,4 +1,5 @@
 import "server-only";
+import { barterValue } from "@/lib/barter-value";
 import type { z } from "zod";
 import {
   CampaignInput,
@@ -127,13 +128,17 @@ export async function listBoard(f: CampaignFilters, v: BoardViewer, distinctId: 
     });
 
   return {
-    items: data.map((c) => ({
-      ...payFor(c, v),
-      // Cards show two lines of it; the full text is on the listing page.
-      description: excerpt(c.description),
-      applied: applied.has(c.id),
-      mine: !!v.brandId && c.brand_id === v.brandId,
-    })),
+    items: data.map((c) => {
+      const row = payFor(c, v);
+      return {
+        ...row,
+        // Cards show two lines of it; the full text is on the listing page.
+        description: excerpt(c.description),
+        barter_value: barterValueOf(c, row.compensation_details),
+        applied: applied.has(c.id),
+        mine: !!v.brandId && c.brand_id === v.brandId,
+      };
+    }),
     total,
     page: f.page,
     page_size: f.page_size,
@@ -169,6 +174,15 @@ export function landingPick<T extends { brand_id: string; compensation_type: str
     }
   }
   return out.slice(0, max);
+}
+
+/**
+ * Barter cards show the offer's money value when the brand wrote one ("+100 AZN məhsul hədiyyə"),
+ * read from the full description and the offer text. Viewers who may not see pay get only what the
+ * public description says (pay hidden: compensation_details is already null).
+ */
+function barterValueOf(c: { compensation_type: string; description: string | null }, details: string | null) {
+  return c.compensation_type === "barter" ? barterValue(c.description, details) : null;
 }
 
 /** The start of a listing's description for the card, cut at a word. */
@@ -213,12 +227,16 @@ export async function viewBrandPage(slug: string, v: BoardViewer) {
   }
   return {
     brand,
-    listings: data.map((c) => ({
-      ...payFor(c, v),
-      description: excerpt(c.description),
-      applied: applied.has(c.id),
-      mine: !!v.brandId && c.brand_id === v.brandId,
-    })),
+    listings: data.map((c) => {
+      const row = payFor(c, v);
+      return {
+        ...row,
+        description: excerpt(c.description),
+        barter_value: barterValueOf(c, row.compensation_details),
+        applied: applied.has(c.id),
+        mine: !!v.brandId && c.brand_id === v.brandId,
+      };
+    }),
   };
 }
 
@@ -347,6 +365,7 @@ export async function listMyCampaigns(user: SessionUser) {
   return data.map((c) => ({
     ...c,
     description: excerpt(c.description),
+    barter_value: barterValueOf(c, c.compensation_details),
     review_reason: reasons.get(c.id) ?? null,
     views_14d: extras.views.get(c.id) ?? 0,
     new_applications: extras.unseen.get(c.id) ?? 0,

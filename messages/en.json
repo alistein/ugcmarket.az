@@ -1196,6 +1196,10 @@
       "gift": {
         "product": "+ product gift",
         "service": "+ service gift"
+      },
+      "giftValue": {
+        "product": "+ product gift worth {amount} {currency}",
+        "service": "+ service gift worth {amount} {currency}"
       }
     },
     "mine": {

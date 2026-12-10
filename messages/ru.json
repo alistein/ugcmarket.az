@@ -1196,6 +1196,10 @@
       "gift": {
         "product": "+ продукт в подарок",
         "service": "+ услуга в подарок"
+      },
+      "giftValue": {
+        "product": "+ продукт в подарок на {amount} {currency}",
+        "service": "+ услуга в подарок на {amount} {currency}"
       }
     },
     "mine": {

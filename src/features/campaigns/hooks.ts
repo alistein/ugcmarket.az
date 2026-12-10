@@ -245,6 +245,8 @@ export type CampaignCard = {
   } | null;
   /** Why pay was left out by the server: signed out, or another brand's listing. null = shown. */
   pay_hidden: PayHidden;
+  /** Barter: the offer's money value found in the brand's text ("100 AZN"), else null. */
+  barter_value?: number | null;
   /** Creators: already applied. */
   applied?: boolean;
   /** Brands: their own listing. */

@@ -22,6 +22,8 @@ export type ListingCardData = {
   compensation_details?: string | null;
   /** A product or service on top of the pay; "none" shows nothing. */
   gift_type?: GiftType | null;
+  /** Barter: the offer's money value found in the brand's text, shown in the gift line. */
+  barter_value?: number | null;
   currency: string;
   city: string | null;
   deadline: string | null;
@@ -150,7 +152,15 @@ export function ListingCard({
             {amount && <span className="text-sm font-medium text-muted-foreground">{d.currency}</span>}
           </p>
           {hasGift(d.gift_type) && (
-            <p className="mt-1 truncate text-xs text-muted-foreground">{t(`gift.${d.gift_type}`)}</p>
+            <p className="mt-1 truncate text-xs text-muted-foreground">
+              {/* Barter with a value in the text: "+100 AZN məhsul hədiyyə" (founders, 2026-12-10). */}
+              {d.compensation_type === "barter" && d.barter_value
+                ? t(`giftValue.${d.gift_type}`, {
+                    amount: formatAmount(d.barter_value, locale),
+                    currency: d.currency,
+                  })
+                : t(`gift.${d.gift_type}`)}
+            </p>
           )}
         </div>
         {aside !== undefined
