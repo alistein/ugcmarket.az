@@ -95,7 +95,13 @@ function Nav() {
           <Logo animated />
         </Link>
         <nav className="ml-8 hidden gap-1 md:flex">
-          {/* "how" is out while the Steps section is hidden. */}
+          {/* The board is a page of its own; the rest jump to sections. "how" is out while Steps is hidden. */}
+          <Link
+            href="/campaigns"
+            className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            {t("listings")}
+          </Link>
           {(["brands", "creators", "faq"] as const).map((k) => (
             <a
               key={k}

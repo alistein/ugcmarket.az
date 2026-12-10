@@ -131,6 +131,7 @@
   },
   "landing": {
     "nav": {
+      "listings": "listings",
       "how": "how it works",
       "brands": "brands",
       "creators": "creators",
