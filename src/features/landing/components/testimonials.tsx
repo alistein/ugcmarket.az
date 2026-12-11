@@ -2,6 +2,8 @@
 
 import { InstagramIcon, QuoteDownIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useEffect, useRef } from "react";
+import type * as React from "react";
 import { useTranslations } from "next-intl";
 import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -98,9 +100,12 @@ export function Testimonials() {
   );
 }
 
-/** Rough card height in px at the three-column width (photo cards: the photo shows above the words) (~360px, 15px text: about 40 characters a 24px line). */
+/**
+ * Rough card height in px at the three-column width: a card is as tall as its full quote (~360px,
+ * 15px text: about 40 characters a 24px line), plus the photo above it.
+ */
 const estimate = (x: Item) =>
-  x.kind === "media" ? 450 : (x.cover ? 280 : 182) + Math.ceil(x.quote.length / 40) * 24;
+  x.kind === "media" ? 450 : (x.cover || x.avatar ? 280 : 182) + Math.ceil(x.quote.length / 40) * 24;
 
 /**
  * Quotes differ a lot in length, so the cards are split over the three columns so that the
@@ -145,69 +150,79 @@ function balance(items: Item[]) {
   return [0, 1, 2].map((c) => items.map((x, i) => ({ x, i })).filter(({ i }) => best[i] === c));
 }
 
+/**
+ * On a mouse, a quote shows three lines and the rest on hover or keyboard focus (founders, 2026-12-11).
+ * The card is always as tall as the full quote, so nothing around it moves. Resting, the name and
+ * words are pushed down by the hidden lines and those lines are clipped off; on hover both slide
+ * back, so the words rise smoothly over the photo (transform + clip-path only, 250ms).
+ * Touch screens have no hover: they show the full quote.
+ */
+function Reveal({ className, children }: { className?: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const p = el?.querySelector("blockquote p");
+    if (!el || !(p instanceof HTMLElement)) return;
+    const mouse = matchMedia("(hover: hover) and (pointer: fine)");
+    const measure = () => {
+      const line = parseFloat(getComputedStyle(p).lineHeight);
+      const hide = mouse.matches ? Math.max(0, p.offsetHeight - 3 * line) : 0;
+      el.style.setProperty("--hide", `${Math.round(hide)}px`);
+      // Animate only once measured: the first placement must not slide.
+      requestAnimationFrame(() => (el.dataset.ready = ""));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(p);
+    mouse.addEventListener("change", measure);
+    return () => {
+      ro.disconnect();
+      mouse.removeEventListener("change", measure);
+    };
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "translate-y-(--hide) [clip-path:inset(0_0_var(--hide)_0)]",
+        "group-hover/q:translate-y-0 group-hover/q:[clip-path:inset(0)] group-focus-visible/q:translate-y-0 group-focus-visible/q:[clip-path:inset(0)]",
+        "data-ready:[transition:translate_250ms_var(--ease-in-out),clip-path_250ms_var(--ease-in-out)]",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 function QuoteCard({ x, sample }: { x: Quote; sample: boolean }) {
-  const t = useTranslations("landing.testimonials");
   const href = x.profile ? (x.type === "brand" ? `/brands/${x.profile}` : `/creator/${x.profile}`) : null;
-  const card = x.cover ? (
-    <PhotoQuote x={x} pressable={!!href} />
+  // Every card is a photo card (founders, 2026-12-11): the large photo, else the avatar.
+  const photo = x.cover ?? x.avatar ?? (sample ? sampleAvatar(x.name) : undefined);
+  const card = photo ? (
+    <PhotoQuote x={x} photo={photo} pressable={!!href} />
   ) : (
     <figure
       className={cn(
-        "bg-card p-6 shadow-(--shadow-soft) ring-1 ring-foreground/[0.05] sm:p-7",
+        "group/q bg-card p-6 shadow-(--shadow-soft) ring-1 ring-foreground/[0.05] sm:p-7",
         CORNER,
-        // The whole card is the link: a gentle press, nothing on hover.
         href && "transition-[scale] duration-160 ease-out active:scale-[0.98]",
       )}
     >
       <div className="flex items-start justify-between gap-4">
-        <NamedAvatar
-          name={x.name}
-          src={x.avatar ?? (sample ? sampleAvatar(x.name) : undefined)}
-          className="size-12"
-        />
-        <HugeiconsIcon
-          icon={QuoteDownIcon}
-          strokeWidth={3}
-          // Free Hugeicons are outline only: fill the heads (odd paths) for a bold mark.
-          className="size-7 text-foreground opacity-15 [&_path:nth-child(odd)]:fill-current"
-        />
+        <NamedAvatar name={x.name} className="size-12" />
+        <QuoteMark className="opacity-15" />
       </div>
-      <figcaption className="mt-4 min-w-0">
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-[15px] font-semibold">{x.name}</span>
-          {x.type && (
-            <Badge variant={x.type === "brand" ? "sun" : "sky"}>
-              {x.type === "brand" ? t("typeBrand") : t("typeCreator")}
-            </Badge>
-          )}
-        </span>
-        {x.followers != null ? (
-          <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px]">
-            <span className="truncate text-muted-foreground">{x.handle}</span>
-            {/* Coral on purpose: the follower count is what a brand looks for (founders, 2026-12-09). */}
-            <span
-              aria-hidden
-              className="flex shrink-0 items-center gap-1 font-medium text-primary tabular-nums"
-            >
-              <HugeiconsIcon icon={InstagramIcon} strokeWidth={2} className="size-3.5" />
-              {COMPACT.format(x.followers)} {t("followersWord")}
-            </span>
-            <span className="sr-only">{t("followers", { count: x.followers })}</span>
-          </span>
-        ) : (
-          <span className="mt-0.5 block text-[13px] text-muted-foreground">{x.role}</span>
-        )}
-      </figcaption>
-      <blockquote className="mt-4">
-        <p className="text-[15px] leading-relaxed text-pretty text-foreground/80">{x.quote}</p>
-      </blockquote>
+      <Reveal className="mt-4">
+        <Words x={x} muted="text-muted-foreground" body="text-foreground/80" />
+      </Reveal>
     </figure>
   );
   if (!href) return card;
   return (
     <Link
       href={href}
-      className="block rounded-[2rem] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="group/q block rounded-[2rem] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       {card}
     </Link>
@@ -216,27 +231,40 @@ function QuoteCard({ x, sample }: { x: Quote; sample: boolean }) {
 
 /**
  * A quote on the person's own photo (founders' reference, 2026-12-10): the photo fills the card,
- * a black fade rises from the bottom, and the name and words sit on it in white.
+ * a black fade rises from the bottom, and the name and words sit on it in white. While the full
+ * quote shows, the photo dims a little more so the longer text stays readable.
  */
-function PhotoQuote({ x, pressable }: { x: Quote; pressable: boolean }) {
-  const t = useTranslations("landing.testimonials");
+function PhotoQuote({ x, photo, pressable }: { x: Quote; photo: string; pressable: boolean }) {
   return (
     <figure
       className={cn(
-        "relative isolate overflow-hidden bg-foreground px-6 pt-56 pb-6 text-white shadow-(--shadow-soft) sm:px-7 sm:pb-7",
+        "group/q relative isolate overflow-hidden bg-foreground px-6 pt-56 pb-6 text-white shadow-(--shadow-soft) sm:px-7 sm:pb-7",
         CORNER,
         pressable && "transition-[scale] duration-160 ease-out active:scale-[0.98]",
       )}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- a local photo, already sized */}
-      <img src={x.cover} alt="" className="absolute inset-0 -z-10 size-full object-cover object-top" />
+      <img src={photo} alt="" className="absolute inset-0 -z-10 size-full object-cover object-top" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/60 via-50% to-transparent" />
-      <HugeiconsIcon
-        icon={QuoteDownIcon}
-        strokeWidth={3}
-        className="absolute top-6 right-6 size-7 opacity-70 sm:top-7 sm:right-7 [&_path:nth-child(odd)]:fill-current"
+      <div
+        className={cn(
+          "absolute inset-0 -z-10 bg-black/45 opacity-0 transition-opacity duration-250 ease-in-out group-focus-visible/q:opacity-100",
+          "[@media(hover:hover)_and_(pointer:fine)]:group-hover/q:opacity-100",
+        )}
       />
-      <figcaption className="min-w-0">
+      <QuoteMark className="absolute top-6 right-6 opacity-70 sm:top-7 sm:right-7" />
+      <Reveal>
+        <Words x={x} muted="text-white/70" body="text-white/90" />
+      </Reveal>
+    </figure>
+  );
+}
+
+function Words({ x, muted, body }: { x: Quote; muted: string; body: string }) {
+  const t = useTranslations("landing.testimonials");
+  return (
+    <>
+      <div className="min-w-0">
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate text-[15px] font-semibold">{x.name}</span>
           {x.type && (
@@ -247,7 +275,7 @@ function PhotoQuote({ x, pressable }: { x: Quote; pressable: boolean }) {
         </span>
         {x.followers != null ? (
           <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px]">
-            <span className="truncate text-white/70">{x.handle}</span>
+            <span className={cn("truncate", muted)}>{x.handle}</span>
             <span aria-hidden className="flex shrink-0 items-center gap-1 font-medium tabular-nums">
               <HugeiconsIcon icon={InstagramIcon} strokeWidth={2} className="size-3.5" />
               {COMPACT.format(x.followers)} {t("followersWord")}
@@ -255,13 +283,24 @@ function PhotoQuote({ x, pressable }: { x: Quote; pressable: boolean }) {
             <span className="sr-only">{t("followers", { count: x.followers })}</span>
           </span>
         ) : (
-          <span className="mt-0.5 block text-[13px] text-white/70">{x.role}</span>
+          <span className={cn("mt-0.5 block text-[13px]", muted)}>{x.role}</span>
         )}
-      </figcaption>
+      </div>
       <blockquote className="mt-4">
-        <p className="text-[15px] leading-relaxed text-pretty text-white/90">{x.quote}</p>
+        <p className={cn("text-[15px] leading-relaxed text-pretty", body)}>{x.quote}</p>
       </blockquote>
-    </figure>
+    </>
+  );
+}
+
+function QuoteMark({ className }: { className?: string }) {
+  return (
+    <HugeiconsIcon
+      icon={QuoteDownIcon}
+      strokeWidth={3}
+      // Free Hugeicons are outline only: fill the heads (odd paths) for a bold mark.
+      className={cn("size-7 [&_path:nth-child(odd)]:fill-current", className)}
+    />
   );
 }
 
