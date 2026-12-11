@@ -2,7 +2,7 @@
 
 import { InstagramIcon, QuoteDownIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type * as React from "react";
 import { useTranslations } from "next-intl";
 import { NamedAvatar } from "@/components/shared/named-avatar";
@@ -287,9 +287,82 @@ function Words({ x, muted, body }: { x: Quote; muted: string; body: string }) {
         )}
       </div>
       <blockquote className="mt-4">
-        <p className={cn("text-[15px] leading-relaxed text-pretty", body)}>{x.quote}</p>
+        <QuoteText text={x.quote} className={body} />
       </blockquote>
     </>
+  );
+}
+
+const MOUSE = "(hover: hover) and (pointer: fine)";
+const subscribeMouse = (cb: () => void) => {
+  const mq = matchMedia(MOUSE);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+/** A mouse can hover; touch screens can't. The server renders the mouse version. */
+const useMouse = () =>
+  useSyncExternalStore(
+    subscribeMouse,
+    () => matchMedia(MOUSE).matches,
+    () => true,
+  );
+
+/**
+ * Touch screens have no hover, so they get LinkedIn's way (founders, 2026-12-11): three lines with
+ * "daha çox" at the end of the third, which fades out under it. A tap opens the rest (the height
+ * eases open, 250ms, like an accordion) and doesn't follow the card's profile link. No way back:
+ * scrolling on is enough. A mouse keeps the full text here; Reveal hides and shows it.
+ */
+function QuoteText({ text, className }: { text: string; className: string }) {
+  const t = useTranslations("landing.testimonials");
+  const mouse = useMouse();
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState<number | null>(null);
+  const [long, setLong] = useState(false);
+  const clamped = !mouse && open === null;
+
+  // "daha çox" only when there is more than three lines to show.
+  useEffect(() => {
+    const p = ref.current;
+    if (!p || !clamped) return;
+    const check = () => setLong(p.scrollHeight > p.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(p);
+    return () => ro.disconnect();
+  }, [clamped]);
+
+  return (
+    <div className="relative">
+      <p
+        ref={ref}
+        style={mouse ? undefined : { maxHeight: open ?? "3lh" }}
+        className={cn(
+          "text-[15px] leading-relaxed text-pretty",
+          !mouse && "overflow-hidden [transition:max-height_250ms_var(--ease-in-out)]",
+          clamped &&
+            long &&
+            "[mask:linear-gradient(#000,#000)_top/100%_calc(100%-1lh)_no-repeat,linear-gradient(to_left,transparent_5.5rem,#000_8rem)_bottom/100%_1lh_no-repeat]",
+          className,
+        )}
+      >
+        {text}
+      </p>
+      {clamped && long && (
+        <button
+          type="button"
+          onClick={(e) => {
+            // Inside a card that links to a profile: open the text, not the page.
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(ref.current?.scrollHeight ?? null);
+          }}
+          className="absolute right-0 bottom-0 text-[15px] leading-relaxed font-semibold transition-opacity duration-150 ease-out active:opacity-60"
+        >
+          {t("more")}
+        </button>
+      )}
+    </div>
   );
 }
 

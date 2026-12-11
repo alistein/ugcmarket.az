@@ -214,6 +214,7 @@
       "title": "what people who work with us say",
       "followers": "{count, plural, one {# follower} other {# followers}}",
       "followersWord": "followers",
+      "more": "more",
       "items": [
         {
           "quote": "Thank you for your attention! While I was applying on another platform, it suddenly occurred to me to check whether there were other platforms in the country. I typed \"UGC\" and your page came right up. I hope this is the start of useful, long-term collaborations ✨",
