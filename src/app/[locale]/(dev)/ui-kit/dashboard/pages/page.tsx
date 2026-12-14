@@ -288,7 +288,12 @@ const APPLICATIONS = Array.from({ length: 17 }, (_, i): BrandApplication => {
       creator_social_stats: null,
     },
     contact: { instagram: handle, phone: i % 4 === 3 ? null : "+994 50 123 45 67" },
-    campaign: { id: c.id, title: c.title, compensation_type: c.compensation_type },
+    campaign: {
+      id: c.id,
+      title: c.title,
+      compensation_type: c.compensation_type,
+      published_at: c.published_at,
+    },
     brand_status: status,
     brand_note: status === "shortlisted" ? "Keçən ay bizimlə işləyib, video yaxşı alınmışdı" : null,
     brand_seen_at: status === "new" && i < 6 ? null : day(-i * 0.5),

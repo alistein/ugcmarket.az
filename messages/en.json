@@ -1659,8 +1659,8 @@
       "unseen": "Not opened yet",
       "searchLabel": "Search by creator name or handle",
       "action": {
-        "decline": "Decline",
-        "shortlist": "Shortlist",
+        "decline": "Not a fit",
+        "shortlist": "Add to shortlist",
         "contacted": "Mark contacted",
         "backToNew": "Move back to New",
         "accept": "Accept"
@@ -1674,6 +1674,9 @@
       "note": "Team note",
       "noteSaved": "Note saved",
       "copied": "Copied",
+      "showAll": "Show all",
+      "viewListing": "View",
+      "notePh": "Write your note",
       "result": {
         "acceptTitle": "Accept the application",
         "acceptBody": "The creator will get an email with your brand's Instagram",

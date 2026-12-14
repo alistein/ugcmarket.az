@@ -50,6 +50,8 @@ export function DetailSheet({
   actions,
   moreActions,
   headerEnd,
+  avatar,
+  titleEnd,
   loading = false,
   children,
   className,
@@ -59,6 +61,13 @@ export function DetailSheet({
   title: ReactNode;
   /** Line under the title: Avatar + name, StatusPill, handle. */
   meta?: ReactNode;
+  /**
+   * A 48px Avatar left of the title (person sheets). Title and `meta` then stack beside it, and the
+   * row is centred on it. Not in the admin panel's sheet yet.
+   */
+  avatar?: ReactNode;
+  /** A small outline Button right of the title on every screen size ("View profile"). */
+  titleEnd?: ReactNode;
   /**
    * Pinned bottom bar, right-aligned. One coral (default) Button at most; the rest outline. Keep it to two
    * buttons; put the rest in `moreActions`. Phones: kit Buttons placed directly here share the width.
@@ -78,6 +87,19 @@ export function DetailSheet({
 }) {
   const { t } = useT();
   const phone = useIsPhone();
+  const close = (
+    <Dialog.Close
+      aria-label={t("common.closeSheet")}
+      title={t("common.close")}
+      className={cn(
+        "inline-flex size-9 shrink-0 press items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground",
+        // Next to a `titleEnd` button: 4px apart instead of the row's 12px, so the two read as one group.
+        titleEnd && "-ml-2",
+      )}
+    >
+      <CloseIcon className="size-[18px]" />
+    </Dialog.Close>
+  );
   const more = moreActions && moreActions.length > 0 && (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -131,22 +153,28 @@ export function DetailSheet({
           )}
           <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-6 pt-5 pb-6 max-md:gap-5 max-md:overscroll-contain max-md:px-4 max-md:pt-1">
             <div className="flex flex-col gap-2.5">
-              <div className="flex items-start gap-3">
-                <Dialog.Title className="mt-1.5 mb-0 min-w-0 flex-1 text-xl leading-[1.3] font-semibold tracking-[-0.02em] max-md:mt-0 max-md:text-[22px]">
-                  {loading && !title ? <Skeleton className="h-6 w-2/3 rounded-full" /> : title}
-                </Dialog.Title>
-                {!phone && headerEnd && <div className="flex shrink-0 items-center gap-0.5">{headerEnd}</div>}
-                {!phone && (
-                  <Dialog.Close
-                    aria-label={t("common.closeSheet")}
-                    title={t("common.close")}
-                    className="inline-flex size-9 shrink-0 press items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-                  >
-                    <CloseIcon className="size-[18px]" />
-                  </Dialog.Close>
+              <div className={cn("flex gap-3", avatar ? "items-center" : "items-start")}>
+                {avatar ? (
+                  // Person sheets: avatar on the left, name and meta stacked beside it.
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    {avatar}
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <Dialog.Title className="m-0 text-xl leading-[1.3] font-semibold tracking-[-0.02em] [overflow-wrap:anywhere] max-md:text-[22px]">
+                        {loading && !title ? <Skeleton className="h-6 w-2/3 rounded-full" /> : title}
+                      </Dialog.Title>
+                      {meta && <div className="flex flex-wrap items-center gap-x-2 gap-y-1">{meta}</div>}
+                    </div>
+                  </div>
+                ) : (
+                  <Dialog.Title className="mt-1.5 mb-0 min-w-0 flex-1 text-xl leading-[1.3] font-semibold tracking-[-0.02em] max-md:mt-0 max-md:text-[22px]">
+                    {loading && !title ? <Skeleton className="h-6 w-2/3 rounded-full" /> : title}
+                  </Dialog.Title>
                 )}
+                {titleEnd && <div className="flex shrink-0 items-center gap-2">{titleEnd}</div>}
+                {!phone && headerEnd && <div className="flex shrink-0 items-center gap-0.5">{headerEnd}</div>}
+                {!phone && close}
               </div>
-              {meta && <div className="flex flex-wrap items-center gap-x-3 gap-y-2">{meta}</div>}
+              {!avatar && meta && <div className="flex flex-wrap items-center gap-x-3 gap-y-2">{meta}</div>}
             </div>
             {loading ? (
               <div className="flex flex-col gap-3" aria-hidden="true">

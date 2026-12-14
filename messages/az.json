@@ -1659,8 +1659,8 @@
       "unseen": "Hələ baxılmayıb",
       "searchLabel": "Kreatorun adı və ya istifadəçi adı ilə axtarın",
       "action": {
-        "decline": "İmtina",
-        "shortlist": "Seç",
+        "decline": "Uyğun deyil",
+        "shortlist": "Seçilmişlərə əlavə edin",
         "contacted": "Əlaqə saxlanıldı",
         "backToNew": "Yenilərə qaytarın",
         "accept": "Qəbul edin"
@@ -1674,6 +1674,9 @@
       "note": "Komanda üçün qeyd",
       "noteSaved": "Qeyd yadda saxlanıldı",
       "copied": "Kopyalandı",
+      "showAll": "Hamısını göstərin",
+      "viewListing": "Elana baxın",
+      "notePh": "Qeydinizi yazın",
       "result": {
         "acceptTitle": "Müraciəti qəbul edin",
         "acceptBody": "Kreatora e-poçtla bildiriş gedəcək. Məktubda brendin Instagram səhifəsi olacaq",

@@ -2,25 +2,16 @@
 
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
-import { CopyIcon } from "@solar-icons/react/linear/copy";
-import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
-import { LinkIcon } from "@solar-icons/react/linear/link";
-import { PhoneIcon } from "@solar-icons/react/linear/phone";
-import { SquareArrowRightUpIcon } from "@solar-icons/react/linear/square-arrow-right-up";
+import { MapPointIcon } from "@solar-icons/react/linear/map-point";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/dashboard/avatar";
-import {
-  DetailSheet,
-  type SheetMenuAction,
-  SheetSection,
-  SheetStat,
-} from "@/components/dashboard/detail-sheet";
-import { formatDate, formatMoney, formatNumber, formatPercent } from "@/components/dashboard/format";
+import { DetailSheet, type SheetMenuAction, SheetSection } from "@/components/dashboard/detail-sheet";
+import { formatDate, formatMoney, formatNumber } from "@/components/dashboard/format";
 import { useT } from "@/components/dashboard/i18n";
-import { ContactLine, IconLine, SheetBody } from "@/components/dashboard/sheet-parts";
-import { StatusPill } from "@/components/dashboard/status-pill";
+import { SheetBody } from "@/components/dashboard/sheet-parts";
+import { StatusPill, type StatusTone } from "@/components/dashboard/status-pill";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,13 +19,12 @@ import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { useIsPhone } from "@/lib/use-is-phone";
 import { type ApplicationResult, BRAND_NOTE_MAX, type BrandApplicationStatus } from "@/schemas";
-import { useReportInstagramClick } from "@/features/creators/hooks";
 import { type BrandApplication, useUpdateApplicationReview } from "../../hooks";
 import { applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
 
 /**
- * One application in the inbox: who applied, their numbers and contacts, and the team's own status and
+ * One application in the inbox: who applied, their numbers and the listing, and the team's own status and
  * note. The note and the private statuses stay with the team; accepting or declining e-mails the creator
  * (spec "Application results for creators").
  */
@@ -55,13 +45,12 @@ export function ApplicantSheet({
   onStep: (delta: 1 | -1) => void;
   onClose: () => void;
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const te = useTranslations();
   const tm = useTranslations("campaign.mine");
   const tt = useTranslations("taxonomy");
   const phone = useIsPhone();
   const review = useUpdateApplicationReview();
-  const reportClick = useReportInstagramClick();
   const c = a?.creator;
   const numbers = a ? applicantNumbers(a) : null;
 
@@ -112,21 +101,36 @@ export function ApplicantSheet({
         onClose={onClose}
         loading={loading}
         title={a ? <span className="content-in">{c?.display_name || "–"}</span> : loading ? null : "–"}
+        avatar={
+          a && <Avatar name={c?.display_name || "?"} src={c?.avatar_url} size={48} className="content-in" />
+        }
         meta={
           a && (
             <>
-              <span className="inline-flex min-w-0 content-in items-center gap-2">
-                <Avatar name={c?.display_name || "?"} src={c?.avatar_url} />
-                <span className="min-w-0 truncate text-muted-foreground">
-                  {[c?.handle && `@${c.handle}`, c?.city && label("cities", c.city)]
-                    .filter(Boolean)
-                    .join(" · ")}
+              {c?.city && (
+                <span className="inline-flex min-w-0 content-in items-center gap-1 text-muted-foreground">
+                  <MapPointIcon aria-hidden="true" className="size-4 shrink-0" />
+                  <span className="truncate">{label("cities", c.city)}</span>
                 </span>
-              </span>
+              )}
               <StatusPill tone={BRAND_STATUS_TONE[a.brand_status]} className="content-in">
                 {t(`applications.status.${a.brand_status}`)}
               </StatusPill>
             </>
+          )
+        }
+        titleEnd={
+          a &&
+          c?.handle && (
+            <Button
+              variant="ghost"
+              size="dash"
+              className="content-in bg-primary/20 text-brand-ink hover:bg-primary/30 hover:text-brand-ink"
+              render={<Link href={`/creator/${c.handle}`} target="_blank" />}
+              nativeButton={false}
+            >
+              {t("applications.viewProfile")}
+            </Button>
           )
         }
         headerEnd={
@@ -160,20 +164,32 @@ export function ApplicantSheet({
         actions={
           a && !decided ? (
             <>
+              {/* The two decisions share the width on every screen, 44px tall; the "…" menu keeps its own size. */}
               <Button
                 variant="outline"
                 size="dash"
+                className="h-11 flex-1"
                 disabled={review.isPending}
                 onClick={() => setDialog("declined")}
               >
                 {t("applications.action.decline")}
               </Button>
               {a.brand_status === "new" ? (
-                <Button size="dash" disabled={review.isPending} onClick={() => setStatus("shortlisted")}>
+                <Button
+                  size="dash"
+                  className="h-11 flex-1"
+                  disabled={review.isPending}
+                  onClick={() => setStatus("shortlisted")}
+                >
                   {t("applications.action.shortlist")}
                 </Button>
               ) : (
-                <Button size="dash" disabled={review.isPending} onClick={() => setDialog("accepted")}>
+                <Button
+                  size="dash"
+                  className="h-11 flex-1"
+                  disabled={review.isPending}
+                  onClick={() => setDialog("accepted")}
+                >
                   {t("applications.action.accept")}
                 </Button>
               )}
@@ -184,68 +200,64 @@ export function ApplicantSheet({
         {a && numbers && (
           // Keyed by the application: moving to another row starts the body (and the note field) afresh.
           <SheetBody key={a.id}>
-            <div className="grid grid-cols-3 gap-3 max-md:gap-2 max-md:[&>div>span:first-child]:text-2xl">
-              <SheetStat value={formatNumber(numbers.followers)} label={t("applications.col.followers")} />
-              <SheetStat value={formatNumber(numbers.avg_views)} label={t("applications.col.avgViews")} />
-              <SheetStat
-                value={numbers.engagement === null ? "–" : formatPercent(numbers.engagement, 1)}
-                label={t("applications.engagement")}
-              />
+            <div className="grid grid-cols-2 gap-3 max-md:gap-2">
+              <Stat label={t("applications.col.followers")} value={formatNumber(numbers.followers)} />
+              <Stat label={t("applications.col.avgViews")} value={formatNumber(numbers.avg_views)} />
             </div>
 
-            <div className="flex flex-col gap-2.5">
-              <IconLine icon={<DocumentTextIcon />}>
-                <Link href={`/brand/campaigns?open=${a.campaign.id}`} className="font-medium hover:underline">
-                  {a.campaign.title ?? tm("untitled")}
+            {/* Two columns 24px apart: name over publish date on the left, pay pill over the link on the right. */}
+            <section className="flex gap-6 rounded-[16px] bg-card px-4 py-3.5 shadow-control">
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                <div className="flex flex-col gap-0.5">
+                  <span className="leading-snug font-semibold text-pretty [overflow-wrap:anywhere]">
+                    {a.campaign.title ?? tm("untitled")}
+                  </span>
+                  {a.bid_amount !== null && (
+                    <span className="text-[13px] text-muted-foreground tabular-nums">
+                      {t("applications.col.bid")}: {formatMoney(a.bid_amount)}
+                    </span>
+                  )}
+                </div>
+                <span className="text-muted-foreground">
+                  {t("listings.published")}:{" "}
+                  <span className="font-medium text-foreground tabular-nums">
+                    {formatDate(a.campaign.published_at, lang)}
+                  </span>
+                </span>
+              </div>
+              <div className="flex shrink-0 flex-col items-end justify-between gap-3">
+                <StatusPill tone={PAY_TONE[a.campaign.compensation_type] ?? "secondary"}>
+                  {tt.has(`compensation.${a.campaign.compensation_type}` as never)
+                    ? tt(`compensation.${a.campaign.compensation_type}` as never)
+                    : a.campaign.compensation_type}
+                </StatusPill>
+                <Link
+                  href={`/brand/campaigns?open=${a.campaign.id}`}
+                  className="-my-2 inline-flex min-h-9 items-center font-medium hover:underline max-md:min-h-11"
+                >
+                  {t("applications.viewListing")}
                 </Link>
-                <span className="text-muted-foreground"> · {formatDate(a.created_at)}</span>
-              </IconLine>
-              {a.bid_amount !== null && (
-                <p className="m-0">
-                  <span className="font-medium">{t("applications.col.bid")}:</span>{" "}
-                  <span className="tabular-nums">{formatMoney(a.bid_amount)}</span>
-                </p>
-              )}
-            </div>
+              </div>
+            </section>
 
             {a.message?.trim() && (
-              <SheetSection title={t("applications.message")}>
+              // A card with an edge, not a filled box: filled grey reads as a field, and the team note
+              // below is one.
+              <section className="flex flex-col gap-1.5 rounded-[16px] bg-card px-4 py-3.5 shadow-control">
+                <h3 className="m-0 text-xs font-medium tracking-normal text-muted-foreground">
+                  {t("applications.message")}
+                </h3>
                 <p className="m-0 leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">
                   {a.message}
                 </p>
-              </SheetSection>
+              </section>
             )}
-
-            {/* ph-no-capture: contacts never go into session replays. */}
-            <SheetSection title={t("profile.contacts")} className="ph-no-capture gap-1.5">
-              {a.contact?.instagram && (
-                <Copyable value={`@${a.contact.instagram}`}>
-                  <ContactLine
-                    icon={<LinkIcon />}
-                    external
-                    href={`https://www.instagram.com/${a.contact.instagram}/`}
-                    onClick={() => c && reportClick(c.handle)}
-                  >
-                    @{a.contact.instagram}
-                  </ContactLine>
-                </Copyable>
-              )}
-              {a.contact?.phone && (
-                <Copyable value={a.contact.phone}>
-                  <ContactLine icon={<PhoneIcon />} href={`tel:${a.contact.phone.replace(/[^\d+]/g, "")}`}>
-                    <span className="tabular-nums">{a.contact.phone}</span>
-                  </ContactLine>
-                </Copyable>
-              )}
-              {!a.contact?.instagram && !a.contact?.phone && (
-                <p className="m-0 text-muted-foreground">{t("applications.noContacts")}</p>
-              )}
-            </SheetSection>
 
             {!!c?.categories.length && (
               <Chips
                 title={t("applications.categories")}
                 items={c.categories.map((v) => label("categories", v))}
+                limit={5}
               />
             )}
             {!!c?.shoot_options.length && (
@@ -255,22 +267,13 @@ export function ApplicantSheet({
               />
             )}
 
-            {c?.handle && (
-              <Link
-                href={`/creator/${c.handle}`}
-                target="_blank"
-                className="inline-flex items-center gap-1.5 self-start font-medium hover:underline max-md:min-h-11"
-              >
-                <SquareArrowRightUpIcon aria-hidden="true" className="size-4 text-muted-foreground" />
-                {t("applications.viewProfile")}
-              </Link>
-            )}
-
             <div className="flex flex-col gap-2">
               <Label htmlFor="applicant-note">{t("applications.note")}</Label>
               <Textarea
                 id="applicant-note"
                 rows={3}
+                className="min-h-24"
+                placeholder={t("applications.notePh")}
                 maxLength={BRAND_NOTE_MAX}
                 defaultValue={a.brand_note ?? ""}
                 onBlur={(e) => {
@@ -291,46 +294,55 @@ export function ApplicantSheet({
   );
 }
 
-/** A contact line with a copy button on its right. */
-function Copyable({ value, children }: { value: string; children: ReactNode }) {
-  const { t } = useT();
-  const te = useTranslations("errors");
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      toast.success(t("applications.copied"));
-    } catch {
-      toast.error(te("unknown"));
-    }
-  };
+/** Pay type pill colours: paid mint, barter kinds sky, bids sun; unpaid stays grey. */
+const PAY_TONE: Record<string, StatusTone> = {
+  money: "mint",
+  barter: "sky",
+  product: "sky",
+  service: "sky",
+  bid: "sun",
+};
+
+/** Label above the number (the creator's numbers row). */
+function Stat({ label: text, value }: { label: ReactNode; value: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-2">
-      {children}
-      <button
-        type="button"
-        aria-label={t("profile.copy")}
-        title={t("profile.copy")}
-        onClick={copy}
-        className="relative z-10 inline-flex size-8 shrink-0 press items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground max-md:size-11"
-      >
-        <CopyIcon className="size-4" />
-      </button>
+    <div className="flex min-w-0 flex-col gap-1">
+      <span className="text-[13px] [overflow-wrap:anywhere] text-muted-foreground">{text}</span>
+      <span className="text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] tabular-nums max-md:text-2xl">
+        {value}
+      </span>
     </div>
   );
 }
 
-function Chips({ title, items }: { title: string; items: string[] }) {
+/** Read-only chips. With `limit`, the rest fold into a "+N" chip that shows them all. */
+function Chips({ title, items, limit }: { title: string; items: string[]; limit?: number }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  // One extra chip is not worth a "+1": show it instead.
+  const folded = limit !== undefined && !open && items.length > limit + 1;
+  const shown = folded ? items.slice(0, limit) : items;
+  const chip =
+    "inline-flex h-7 items-center rounded-full bg-secondary px-2.5 text-[13px] font-medium whitespace-nowrap text-secondary-foreground";
   return (
     <SheetSection title={title}>
       <div className="flex flex-wrap gap-1.5">
-        {items.map((v) => (
-          <span
-            key={v}
-            className="inline-flex h-6 items-center rounded-full bg-secondary px-2.5 text-xs font-medium whitespace-nowrap text-secondary-foreground"
-          >
+        {shown.map((v) => (
+          <span key={v} className={chip}>
             {v}
           </span>
         ))}
+        {folded && (
+          <button
+            type="button"
+            aria-label={t("applications.showAll")}
+            title={t("applications.showAll")}
+            onClick={() => setOpen(true)}
+            className={`${chip} press text-muted-foreground tabular-nums hover:text-foreground`}
+          >
+            +{items.length - shown.length}
+          </button>
+        )}
       </div>
     </SheetSection>
   );
