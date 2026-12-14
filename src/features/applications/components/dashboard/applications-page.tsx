@@ -150,20 +150,9 @@ export function ApplicationsPage() {
                 className="size-1.5 shrink-0 rounded-full bg-destructive"
               />
             )}
-            {a.creator?.handle && (
-              <span className="min-w-0 shrink truncate text-[13px] text-muted-foreground">
-                @{a.creator.handle}
-              </span>
-            )}
           </span>
         ),
         meta: { width: "minmax(220px, 1.2fr)" },
-      },
-      {
-        id: "listing",
-        header: t("applications.col.listing"),
-        cell: ({ row }) => row.original.campaign.title ?? tm("untitled"),
-        meta: { width: "minmax(160px, 1fr)", className: "text-muted-foreground" },
       },
       {
         id: "followers",
@@ -182,6 +171,12 @@ export function ApplicationsPage() {
         header: t("applications.col.city"),
         cell: ({ row }) => (row.original.creator?.city ? cityLabel(row.original.creator.city) : "–"),
         meta: { width: "104px", className: "text-muted-foreground" },
+      },
+      {
+        id: "listing",
+        header: t("applications.col.listing"),
+        cell: ({ row }) => row.original.campaign.title ?? tm("untitled"),
+        meta: { width: "minmax(160px, 1fr)", className: "text-muted-foreground" },
       },
       ...(hasBids
         ? [
