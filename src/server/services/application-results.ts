@@ -166,12 +166,18 @@ function pickSwitches(row: Partial<Record<CreatorSwitch, unknown>> | null): Crea
 
 // ── The creator's own settings (D10; "Creator interest notifications" D14) ──
 
+/**
+ * What the signed-in creator may read of their own row. Never `*`: `email_token` is not granted to
+ * `authenticated`, and one column without the grant fails the whole request (42501).
+ */
+const OWN_COLUMNS = "application_results, brand_interest, weekly_digest";
+
 /** The signed-in creator's e-mail switches. No row yet: the defaults. */
 export async function getCreatorNotificationPrefs(user: SessionUser): Promise<CreatorNotificationPrefs> {
   const supabase = await createUserClient();
   const { data, error } = await supabase
     .from("creator_notification_prefs")
-    .select("*")
+    .select(OWN_COLUMNS)
     .eq("profile_id", user.id)
     .maybeSingle();
   if (error && !missing(error)) throw error;
@@ -191,14 +197,14 @@ export async function updateCreatorNotificationPrefs(
       .from("creator_notification_prefs")
       .update(change)
       .eq("profile_id", user.id)
-      .select("*")
+      .select(OWN_COLUMNS)
       .maybeSingle();
   let saved = await update();
   if (!saved.error && !saved.data) {
     const inserted = await supabase
       .from("creator_notification_prefs")
       .insert({ profile_id: user.id, ...change })
-      .select("*")
+      .select(OWN_COLUMNS)
       .single();
     saved = inserted.error?.code === "23505" ? await update() : inserted;
   }

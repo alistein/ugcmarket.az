@@ -1834,7 +1834,37 @@
       "not_fit": "Bu dəfə profiliniz elanın tələblərinə uyğun gəlmədi",
       "filled": "Elan üçün kreatorlar artıq seçilib",
       "price": "Qiymətiniz elanın büdcəsinə uyğun gəlmədi"
-    }
+    },
+    "progress": {
+      "steps": {
+        "sent": "Müraciətiniz göndərildi",
+        "seen": "Müraciətinizə baxıldı",
+        "profile_viewed": "Profiliniz açıldı",
+        "instagram_clicked": "Instagramınız açıldı",
+        "contacts_opened": "Əlaqə məlumatlarınız açıldı",
+        "result": "Brendin cavabı",
+        "accepted": "Müraciətiniz qəbul edildi",
+        "declined": "Müraciətiniz qəbul edilmədi"
+      },
+      "status": {
+        "sent": "Müraciətiniz göndərildi",
+        "not_seen": "Müraciətinizə hələ baxılmayıb",
+        "seen": "Müraciətinizə baxıldı",
+        "profile_viewed": "Profiliniz açıldı",
+        "contacts_opened": "Əlaqə məlumatlarınız açıldı",
+        "instagram_clicked": "Instagramınız açıldı",
+        "listing_closed": "Elan bağlandı"
+      },
+      "aria": "Mərhələ {step}/4: {label}",
+      "contactHint": "Brend sizinlə əlaqə saxlaya bilər. Instagram mesajlarınızı yoxlayın",
+      "waitingHint": "Cavab brenddən asılıdır. Brend istənilən vaxt Instagram vasitəsilə sizinlə əlaqə saxlaya bilər",
+      "times": "{count} dəfə"
+    },
+    "openListing": "Elana keç",
+    "search": "Elan və ya brend axtarın",
+    "clearSearch": "Axtarışı təmizləyin",
+    "noMatch": "Bu axtarışa uyğun müraciət tapılmadı",
+    "settings": "Tənzimləmələr"
   },
   "tools": {
     "hub": {

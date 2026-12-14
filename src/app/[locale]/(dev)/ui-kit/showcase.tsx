@@ -28,7 +28,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
 import { Badge, badgeVariants } from "@/components/ui/badge";
@@ -104,6 +104,8 @@ import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { Row as ApplicationRow } from "@/features/applications/components/my-applications";
+import type { MyApplication } from "@/features/applications/hooks";
 import { DashboardKit } from "./dashboard-kit";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -1242,9 +1244,109 @@ function Patterns() {
           applied={7}
         />
       </Panel>
+      <Panel
+        label="Müraciətlərim: how far the brand has got (sent, seen, contact, result)"
+        className="mt-4 grid items-start gap-4 md:grid-cols-2"
+      >
+        <ApplicationDemos />
+      </Panel>
     </Section>
   );
 }
+
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+
+function demoApplication(
+  id: string,
+  title: string,
+  sent: number,
+  progress: Partial<MyApplication["progress"]>,
+  result: Partial<MyApplication> = {},
+): MyApplication {
+  const latest = progress.latest && progress.latest !== "sent" ? progress.latest : null;
+  return {
+    id,
+    bid_amount: null,
+    created_at: daysAgo(sent),
+    campaign: {
+      id,
+      title,
+      status: "published",
+      deadline: null,
+      brand: { name: "Luhive", logo_url: null },
+    },
+    result: null,
+    result_reason: null,
+    result_note: null,
+    result_at: null,
+    progress: {
+      stage: "sent",
+      latest: "sent",
+      latest_at: daysAgo(sent),
+      events: ["sent", ...(latest ? [latest] : [])],
+      at: { sent: daysAgo(sent), ...(latest ? { [latest]: progress.latest_at } : {}) },
+      times: latest === "instagram_clicked" ? { instagram_clicked: 3 } : {},
+      listing_open: true,
+      ...progress,
+    },
+    ...result,
+  };
+}
+
+const noop = () => () => {};
+
+/** Every state of the Müraciətlərim card. After mount only: the cards read the time now. */
+function ApplicationDemos() {
+  const mounted = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
+  if (!mounted) return null;
+  return (
+    <ul className="m-0 contents list-none p-0">
+      {applicationDemos().map((a) => (
+        <ApplicationRow key={a.id} application={a} />
+      ))}
+    </ul>
+  );
+}
+
+const applicationDemos = (): MyApplication[] => [
+  demoApplication("a1", "Göndərildi, bu gün", 0, {}),
+  demoApplication("a2", "Dörd gündür baxılmayıb", 4, {}),
+  demoApplication("a3", "Müraciətə baxıldı", 2, { stage: "seen", latest: "seen", latest_at: daysAgo(1) }),
+  demoApplication("a4", "Обзор нового сезонного меню в формате коротких вертикальных видео", 3, {
+    stage: "contact",
+    latest: "instagram_clicked",
+    latest_at: daysAgo(1),
+  }),
+  demoApplication("a5", "Baxıldı, sonra 9 gün səssizlik", 12, {
+    stage: "seen",
+    latest: "profile_viewed",
+    latest_at: daysAgo(9),
+  }),
+  demoApplication("a6", "Elan bağlandı, cavab yoxdur", 20, {
+    stage: "seen",
+    latest: "seen",
+    latest_at: daysAgo(15),
+    listing_open: false,
+  }),
+  demoApplication(
+    "a7",
+    "Qəbul edildi",
+    6,
+    { stage: "result", latest: "accepted", latest_at: daysAgo(1) },
+    { result: "accepted", result_at: daysAgo(1) },
+  ),
+  demoApplication(
+    "a8",
+    "İmtina, səbəb ilə",
+    6,
+    { stage: "result", latest: "declined", latest_at: daysAgo(2) },
+    { result: "declined", result_reason: "filled", result_at: daysAgo(2) },
+  ),
+];
 
 /** Onboarding's "Kontent istiqamətləri": every direction with its icon; picked ones fill coral. */
 function DirectionsDemo() {

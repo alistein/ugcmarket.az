@@ -906,6 +906,8 @@ export type Database = {
           handled_at: string | null;
           id: string;
           kind: string;
+          last_at: string;
+          times: number;
         };
         ComputedFields: never;
         Insert: {
@@ -918,6 +920,8 @@ export type Database = {
           handled_at?: string | null;
           id?: string;
           kind: string;
+          last_at?: string;
+          times?: number;
         };
         Update: {
           actor_id?: string | null;
@@ -929,6 +933,8 @@ export type Database = {
           handled_at?: string | null;
           id?: string;
           kind?: string;
+          last_at?: string;
+          times?: number;
         };
         Relationships: [
           {
@@ -2213,6 +2219,7 @@ export type Database = {
         Returns: undefined;
       };
       bump_campaign_view: { Args: { c: string; d: string }; Returns: undefined };
+      bump_creator_signal: { Args: { signal: string }; Returns: boolean };
       claim_push_events: {
         Args: { max_rows?: number };
         Returns: {

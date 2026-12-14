@@ -4,8 +4,9 @@ import { after } from "next/server";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
-import { APPLICATION_NOTE_MIN as NOTE_MIN, type ApplicationInput } from "@/schemas";
+import { APPLICATION_NOTE_MIN as NOTE_MIN, type ApplicationInput, type ApplicationResult } from "@/schemas";
 import { errors } from "@/server/http/errors";
+import { buildProgress, type ProgressSignal } from "./application-progress";
 import { notifyNewApplication } from "./brand-notifications";
 import { bakuToday, creatorFollowers, getOwnCampaign, isBelowMin } from "./campaigns";
 import { getMyCreator, liveCompleteness } from "./creators";
@@ -141,11 +142,93 @@ export async function listMyApplications(user: SessionUser) {
   // Before the migration: no results yet.
   const { data, error } = missing(full.error) ? await read(FIELDS) : full;
   if (error) throw error;
-  return (data as unknown as Record<string, unknown>[]).map((a) => ({
+  const rows = (data as unknown as MyApplicationRow[]).map((a) => ({
     result: null,
     result_reason: null,
     result_note: null,
     result_at: null,
     ...a,
   }));
+  const facts = await progressFacts(
+    creator.id,
+    rows.map((a) => a.id),
+    rows.flatMap((a) => (a.campaign ? [a.campaign.id] : [])),
+  );
+  const today = bakuToday();
+  return rows.map((a) => {
+    const brand = a.campaign ? facts.brands.get(a.campaign.id) : undefined;
+    const open = a.campaign?.status === "published" && (!a.campaign.deadline || a.campaign.deadline >= today);
+    return {
+      ...a,
+      progress: buildProgress(
+        {
+          created_at: a.created_at,
+          result: a.result,
+          result_at: a.result_at,
+          brand_id: brand?.id ?? null,
+          brand_approved: brand?.approved ?? false,
+          listing_open: open,
+          seen_at: facts.seen.get(a.id) ?? null,
+        },
+        facts.signals,
+      ),
+    };
+  });
+}
+
+type MyApplicationRow = {
+  id: string;
+  created_at: string;
+  campaign: { id: string; status: string; deadline: string | null } | null;
+  result?: ApplicationResult | null;
+  result_at?: string | null;
+};
+
+/** The creator's signals with their counts; without the counts before that migration. */
+async function readSignals(creatorId: string) {
+  const signals = () => createAdminClient().from("creator_signals");
+  const counted = await signals()
+    .select("brand_id, kind, created_at, times")
+    .eq("creator_id", creatorId)
+    .in("kind", PROGRESS_SIGNALS);
+  if (!missing(counted.error)) return counted;
+  return signals()
+    .select("brand_id, kind, created_at")
+    .eq("creator_id", creatorId)
+    .in("kind", PROGRESS_SIGNALS);
+}
+
+const PROGRESS_SIGNALS = ["profile_viewed", "contacts_opened", "instagram_clicked"] as const;
+
+/**
+ * What the brands did with the creator's applications, for `buildProgress`. Service role: the creator
+ * cannot read these tables. Only `seen_at` of a review is selected: the team's status and note stay
+ * private. A failed or missing read leaves every application at "sent"; the list still loads.
+ */
+async function progressFacts(creatorId: string, applicationIds: string[], campaignIds: string[]) {
+  const facts = {
+    brands: new Map<string, { id: string; approved: boolean }>(),
+    seen: new Map<string, string>(),
+    signals: [] as ProgressSignal[],
+  };
+  if (!applicationIds.length) return facts;
+  const admin = createAdminClient();
+  const [campaigns, reviews, signals] = await Promise.all([
+    admin.from("campaigns").select("id, brand_id, brand:brands(review_status)").in("id", campaignIds),
+    admin
+      .from("application_reviews")
+      .select("application_id, seen_at")
+      .in("application_id", applicationIds)
+      .not("seen_at", "is", null),
+    readSignals(creatorId),
+  ]);
+  for (const r of [campaigns, reviews, signals]) {
+    if (r.error && !missing(r.error)) console.warn("[application progress] read failed", r.error.code);
+  }
+  for (const c of campaigns.data ?? []) {
+    facts.brands.set(c.id, { id: c.brand_id, approved: c.brand?.review_status === "approved" });
+  }
+  for (const r of reviews.data ?? []) if (r.seen_at) facts.seen.set(r.application_id, r.seen_at);
+  facts.signals = (signals.data ?? []) as ProgressSignal[];
+  return facts;
 }

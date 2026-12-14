@@ -1,18 +1,37 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+import { Cancel01Icon, InstagramIcon, Search01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { useTranslations } from "next-intl";
+import { useId, useState } from "react";
 import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Link } from "@/i18n/navigation";
+import { useIsPhone } from "@/lib/use-is-phone";
 import {
   type MyApplication,
   useCreatorNotificationPrefs,
   useMyApplications,
   useUpdateCreatorNotificationPrefs,
 } from "../hooks";
+import { ProgressSteps, ProgressSummary, useProgressView } from "./application-progress";
+
+/**
+ * Text for comparing in search. Azerbaijani has two letters i (dotted and dotless), and a phone's keyboard
+ * or caps lock decides which one gets typed: "LUHIVE" must still find "Luhive", so all four forms count as one.
+ */
+const fold = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\u0307/g, "")
+    .replace(/ı/g, "i");
 
 /**
  * /me/applications: the creator's applications, newest first, each with the brand's result once there is
@@ -23,28 +42,28 @@ import {
 export function MyApplications() {
   const t = useTranslations();
   const list = useMyApplications();
-  const prefs = useCreatorNotificationPrefs();
-  const save = useUpdateCreatorNotificationPrefs();
+  const [settings, setSettings] = useState(false);
+  // Typed text, gone on leaving the page: finds an application by the listing's title or the brand.
+  const [query, setQuery] = useState("");
+  const needle = fold(query.trim());
+  const found = (list.data ?? []).filter(
+    (a) => !needle || fold(`${a.campaign?.title ?? ""} ${a.campaign?.brand?.name ?? ""}`).includes(needle),
+  );
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-10">
-      <h1 className="m-0 text-2xl font-semibold tracking-[-0.025em]">{t("pages.creatorApplications")}</h1>
-
-      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
-        <span className="flex min-w-0 flex-col">
-          <span id="notify-application_results">{t("myApplications.emailSwitch")}</span>
-          <span className="text-xs text-muted-foreground">{t("myApplications.emailHint")}</span>
-        </span>
-        {prefs.data ? (
-          <Switch
-            aria-labelledby="notify-application_results"
-            checked={prefs.data.application_results}
-            onCheckedChange={(on) => save.mutate({ application_results: on })}
-          />
-        ) : (
-          <Skeleton className="h-6 w-10 shrink-0 rounded-full" />
-        )}
-      </label>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="m-0 text-2xl font-semibold tracking-[-0.025em]">{t("pages.creatorApplications")}</h1>
+        <Button
+          variant="ghost"
+          size="icon-lg"
+          aria-label={t("myApplications.settings")}
+          onClick={() => setSettings(true)}
+        >
+          <HugeiconsIcon icon={Settings01Icon} strokeWidth={2} className="size-5" aria-hidden="true" />
+        </Button>
+      </div>
+      <SettingsPanel open={settings} onOpenChange={setSettings} />
 
       {list.isError ? (
         <p role="alert" className="m-0 text-destructive">
@@ -64,49 +83,184 @@ export function MyApplications() {
           </Button>
         </div>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {list.data.map((a) => (
-            <Row key={a.id} application={a} />
-          ))}
-        </ul>
+        <div className="flex flex-col gap-3">
+          <label className="relative block">
+            <span className="sr-only">{t("myApplications.search")}</span>
+            <HugeiconsIcon
+              icon={Search01Icon}
+              strokeWidth={2}
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("myApplications.search")}
+              className="h-11 w-full rounded-full bg-muted pr-11 pl-10 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-4 focus-visible:ring-ring/25 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label={t("myApplications.clearSearch")}
+                onClick={() => setQuery("")}
+                className="absolute top-0 right-0 flex size-11 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
+              >
+                <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="size-4" aria-hidden="true" />
+              </button>
+            )}
+          </label>
+          {found.length === 0 ? (
+            <p className="m-0 text-muted-foreground">{t("myApplications.noMatch")}</p>
+          ) : (
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {found.map((a) => (
+                <Row key={a.id} application={a} />
+              ))}
+            </ul>
+          )}
+        </div>
       )}
-    </main>
+    </div>
   );
 }
 
-function Row({ application: a }: { application: MyApplication }) {
+/**
+ * The page's settings: whether results also come by e-mail (on unless the creator turned it off).
+ * A bottom sheet on phones, a centred modal from 768px.
+ */
+function SettingsPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations("myApplications");
-  const format = useFormatter();
+  const phone = useIsPhone();
+  const prefs = useCreatorNotificationPrefs();
+  const save = useUpdateCreatorNotificationPrefs();
+
+  const body = (
+    <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
+      <span className="flex min-w-0 flex-col">
+        <span id="notify-application_results" className="text-base">
+          {t("emailSwitch")}
+        </span>
+        <span className="text-xs text-muted-foreground">{t("emailHint")}</span>
+      </span>
+      {prefs.data ? (
+        <Switch
+          aria-labelledby="notify-application_results"
+          checked={prefs.data.application_results}
+          onCheckedChange={(on) => save.mutate({ application_results: on })}
+        />
+      ) : (
+        <Skeleton className="h-6 w-10 shrink-0 rounded-full" />
+      )}
+    </label>
+  );
+
+  if (phone) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent side="bottom">
+          <SheetHeader className="pb-2">
+            <SheetTitle className="text-lg font-semibold">{t("settings")}</SheetTitle>
+          </SheetHeader>
+          <div className="px-6 pb-6">{body}</div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("settings")}</DialogTitle>
+        </DialogHeader>
+        {body}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** One application card. Exported for the /ui-kit showcase. */
+export function Row({ application: a }: { application: MyApplication }) {
+  const t = useTranslations("myApplications");
+  const view = useProgressView(a.progress, a.created_at);
+  // Closed at rest: the summary row says the latest step, the steps open under it.
+  const [open, setOpen] = useState(false);
+  const panel = useId();
   const brand = a.campaign?.brand?.name ?? "";
   const title = a.campaign?.title || t("untitled");
   const reason = a.result_reason && a.result_reason !== "other" ? t(`reasons.${a.result_reason}`) : null;
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl bg-card p-4 shadow-soft">
+    // The whole card opens the steps; the summary row stays the real control for keyboard and screen readers.
+    <li
+      className="flex cursor-pointer flex-col gap-3 rounded-2xl bg-card p-4 shadow-soft"
+      onClick={() => setOpen((o) => !o)}
+    >
       <div className="flex items-start gap-3">
         <NamedAvatar name={brand || "?"} src={a.campaign?.brand?.logo_url} square />
         <div className="flex min-w-0 flex-1 flex-col">
-          {a.campaign ? (
-            <Link
-              href={`/campaigns/${a.campaign.id}`}
-              className="font-medium [overflow-wrap:anywhere] hover:underline"
-            >
-              {title}
-            </Link>
-          ) : (
-            <span className="font-medium">{title}</span>
-          )}
+          <span className="font-medium [overflow-wrap:anywhere]">{title}</span>
           <span className="text-sm text-muted-foreground">
-            {[brand, format.dateTime(new Date(a.created_at), { day: "numeric", month: "long" })]
-              .filter(Boolean)
-              .join(" · ")}
+            {[brand, view.status && t(`progress.status.${view.status}`)].filter(Boolean).join(" · ")}
           </span>
         </div>
-        {a.result === "accepted" ? (
-          <Badge variant="mint">{t("accepted")}</Badge>
-        ) : a.result === "declined" ? (
-          <Badge variant="secondary">{t("declined")}</Badge>
-        ) : null}
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          {a.result === "accepted" ? (
+            <Badge variant="mint">{t("accepted")}</Badge>
+          ) : a.result === "declined" ? (
+            <Badge variant="secondary">{t("declined")}</Badge>
+          ) : null}
+        </div>
+      </div>
+      <div className="flex flex-col">
+        <ProgressSummary
+          progress={a.progress}
+          closed={view.closed}
+          open={open}
+          controls={panel}
+          onToggle={(e) => {
+            e.stopPropagation();
+            setOpen((o) => !o);
+          }}
+        />
+        {/* Expands and collapses: the row height goes 0fr to 1fr, so the card grows with the steps
+            and the same path plays back on close. Always mounted for that; inert while closed. */}
+        <div
+          id={panel}
+          inert={!open}
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] ease-out motion-reduce:transition-[opacity]",
+            open ? "grid-rows-[1fr] opacity-100 duration-250" : "grid-rows-[0fr] opacity-0 duration-200",
+          )}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="flex flex-col gap-3 px-1 pt-3">
+              <ProgressSteps progress={a.progress} closed={view.closed} />
+              {view.note && (
+                <p className="m-0 flex items-start gap-2 border-t border-border pt-3 text-sm font-medium text-foreground">
+                  <HugeiconsIcon
+                    icon={InstagramIcon}
+                    strokeWidth={2}
+                    className="mt-0.5 size-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  {t(`progress.${view.note}`)}
+                </p>
+              )}
+              {a.campaign && (
+                <Button
+                  variant="outline"
+                  nativeButton={false}
+                  className="w-full"
+                  render={<Link href={`/campaigns/${a.campaign.id}`} />}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {t("openListing")}
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
       {a.result === "accepted" && <p className="m-0 text-sm text-muted-foreground">{t("acceptedHint")}</p>}
       {a.result === "declined" && (reason || a.result_note) && (

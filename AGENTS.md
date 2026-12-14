@@ -94,10 +94,12 @@ Follow the `ugc-copywriting` skill (`.agents/skills/ugc-copywriting/SKILL.md`) f
   - Only transform/opacity (and clip-path). Never `transition-all`, never `scale(0)` (start 0.95 + opacity), never `ease-in`.
     Popovers scale from `--transform-origin`; modals stay centered. Transitions/`@starting-style`, not keyframes, for
     anything re-triggerable. Hover motion only behind `(hover: hover) and (pointer: fine)`.
+    Exception: the application card in Müraciətlərim expands and collapses by height (`grid-template-rows` 0fr to 1fr,
+    250ms open, 200ms close, fade only under reduced motion), so the cards below move with it (founders, 2026-12-14).
   - Tailwind v4: `scale-*`/`translate-*` set the individual `scale`/`translate` properties — transition those names.
   - Reduced motion: fades stay, movement goes (handled globally in globals.css).
 - **Visual language** (`emil-design-eng`, `apple-design` for materials/type, `stageshow` for marketing visuals only):
-  - Coral `--primary` is for the one main action on a screen. Exceptions: the days-left text on `ListingCard` (the pay figure is black) the follower count on `CreatorCard` (founders, 2026-12-04) and on the landing testimonial card (founders, 2026-12-09). Joy tints (`brand`, `sun`, `mint`, `sky`, `rose` — Badge
+  - Coral `--primary` is for the one main action on a screen. Exceptions: the days-left text on `ListingCard` (the pay figure is black) the follower count on `CreatorCard` (founders, 2026-12-04) and on the landing testimonial card (founders, 2026-12-09). The reached steps of an application in Müraciətlərim (dots, line, summary bars) are coral too (founders, 2026-12-14). Joy tints (`brand`, `sun`, `mint`, `sky`, `rose` — Badge
     variants and `bg-*/text-*-ink` utilities) label categories, networks and statuses — never buttons.
   - Depth via `--shadow-soft|raised|float|press`, not borders. Filled fields (`bg-muted`) with a soft coral focus ring.
   - **No tinted background boxes** for notes, statuses, hints or results (founders, 2026-11-12). Use plain text,

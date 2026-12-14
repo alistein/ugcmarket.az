@@ -1834,7 +1834,37 @@
       "not_fit": "This time your profile didn't match the listing's needs",
       "filled": "The brand has already chosen its creators",
       "price": "Your price didn't fit the listing's budget"
-    }
+    },
+    "progress": {
+      "steps": {
+        "sent": "Your application was sent",
+        "seen": "Your application was seen",
+        "profile_viewed": "Your profile was opened",
+        "instagram_clicked": "Your Instagram was opened",
+        "contacts_opened": "Your contact details were opened",
+        "result": "Brand's reply",
+        "accepted": "Your application was accepted",
+        "declined": "Your application was declined"
+      },
+      "status": {
+        "sent": "Your application was sent",
+        "not_seen": "Your application has not been seen yet",
+        "seen": "Your application was seen",
+        "profile_viewed": "Your profile was opened",
+        "contacts_opened": "Your contact details were opened",
+        "instagram_clicked": "Your Instagram was opened",
+        "listing_closed": "Listing closed"
+      },
+      "aria": "Step {step} of 4: {label}",
+      "contactHint": "The brand may contact you. Check your Instagram messages",
+      "waitingHint": "The reply is up to the brand. They can contact you on Instagram at any time",
+      "times": "{count} times"
+    },
+    "openListing": "View listing",
+    "search": "Search by listing or brand",
+    "clearSearch": "Clear search",
+    "noMatch": "No applications match this search",
+    "settings": "Settings"
   },
   "tools": {
     "hub": {

@@ -79,3 +79,26 @@ export const ApplicationsSeenInput = z.object({ ids: z.array(z.uuid()).min(1).ma
 function blankToNullKeepMissing(v: unknown) {
   return v === undefined ? undefined : blankToNull(v);
 }
+
+/**
+ * How far the brand has got with an application, as the creator sees it in Müraciətlərim (spec
+ * "Application status for creators"). Four stages that only move forward; `latest` is the last thing
+ * that happened and can be finer than the stage ("profile viewed" is still `seen`).
+ */
+export const APPLICATION_STAGES = ["sent", "seen", "contact", "result"] as const;
+export type ApplicationStage = (typeof APPLICATION_STAGES)[number];
+export type ApplicationProgressEvent =
+  "sent" | "seen" | "profile_viewed" | "contacts_opened" | "instagram_clicked" | "accepted" | "declined";
+export type ApplicationProgress = {
+  stage: ApplicationStage;
+  latest: ApplicationProgressEvent;
+  latest_at: string;
+  /** Everything that has happened so far, each kind once: the dots name what the brand did. */
+  events: ApplicationProgressEvent[];
+  /** When each of them first happened: the timeline puts the day next to its step. */
+  at: Partial<Record<ApplicationProgressEvent, string>>;
+  /** How many times the brand did it (profile, contacts, Instagram), when more than once. */
+  times: Partial<Record<ApplicationProgressEvent, number>>;
+  /** False once the listing is off the board or past its deadline: nothing more will happen. */
+  listing_open: boolean;
+};

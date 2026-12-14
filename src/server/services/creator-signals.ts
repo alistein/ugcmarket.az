@@ -10,7 +10,8 @@ import { createAdminClient } from "@/server/db/supabase";
  * What brands do that a creator hears about (spec "Creator interest notifications", D1, D8). Recorded
  * right where the action runs, after the response is sent; the interest e-mail and the weekly digest
  * (`creator-interest.ts`) read them. Only a brand member counts: the creator, other creators, signed-out
- * visitors and admins never make a signal. One per brand, creator and kind per 7 days.
+ * visitors and admins never make a signal. One per brand, creator and kind per 7 days; repeats inside
+ * those days add to the row's `times`.
  * Service role: the table is closed to everyone else. Never throws, never slows the action down.
  */
 
@@ -56,7 +57,14 @@ export async function recordSignal(
     // Before the migration: nothing to record.
     if (missing(recentError)) return false;
     if (recentError) throw recentError;
-    if (recent.length) return false;
+    // Already told this week: no second signal, so no second e-mail. It still counts as one more time
+    // (at most once per 30 minutes; before that migration nothing is counted).
+    const known = recent[0];
+    if (known) {
+      const { error: bumpError } = await admin.rpc("bump_creator_signal", { signal: known.id });
+      if (bumpError && !missing(bumpError)) console.warn("[signal] not counted", kind, bumpError.code);
+      return false;
+    }
 
     // Not from an application: the brand's latest listing this creator applied to, so the e-mail can name it.
     let campaign = campaignId;

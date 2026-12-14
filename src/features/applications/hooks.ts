@@ -6,6 +6,7 @@ import type { Network, SocialStats } from "@/features/creators/hooks";
 import { api } from "@/lib/api-client";
 import type {
   ApplicationResult,
+  ApplicationProgress,
   ApplicationReviewInput,
   BrandApplicationStatus,
   BrandPeriod,
@@ -64,6 +65,8 @@ export type MyApplication = {
   /** The brand's note to the creator on a decline. */
   result_note: string | null;
   result_at: string | null;
+  /** How far the brand has got with it (spec "Application status for creators"). */
+  progress: ApplicationProgress;
 };
 
 export function useMyApplications(enabled = true) {
