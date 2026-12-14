@@ -3,6 +3,7 @@
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { MapPointIcon } from "@solar-icons/react/linear/map-point";
+import { SquareArrowRightUpIcon } from "@solar-icons/react/linear/square-arrow-right-up";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
@@ -119,20 +120,6 @@ export function ApplicantSheet({
             </>
           )
         }
-        titleEnd={
-          a &&
-          c?.handle && (
-            <Button
-              variant="ghost"
-              size="dash"
-              className="content-in bg-primary/20 text-brand-ink hover:bg-primary/30 hover:text-brand-ink"
-              render={<Link href={`/creator/${c.handle}`} target="_blank" />}
-              nativeButton={false}
-            >
-              {t("applications.viewProfile")}
-            </Button>
-          )
-        }
         headerEnd={
           phone && position ? (
             <>
@@ -204,6 +191,20 @@ export function ApplicantSheet({
               <Stat label={t("applications.col.followers")} value={formatNumber(numbers.followers)} />
               <Stat label={t("applications.col.avgViews")} value={formatNumber(numbers.avg_views)} />
             </div>
+
+            {c?.handle && (
+              // Full width, white with a border: the one way into the creator, without competing with the coral decision.
+              <Button
+                variant="outline"
+                size="dash"
+                className="h-11 w-full border-border bg-white text-foreground shadow-none hover:bg-muted"
+                render={<Link href={`/creator/${c.handle}`} target="_blank" />}
+                nativeButton={false}
+              >
+                <SquareArrowRightUpIcon aria-hidden="true" className="size-4" />
+                {t("applications.viewProfile")}
+              </Button>
+            )}
 
             {/* Two columns 24px apart: name over publish date on the left, pay pill over the link on the right. */}
             <section className="flex gap-6 rounded-[16px] bg-card px-4 py-3.5 shadow-control">
