@@ -12,6 +12,7 @@ import {
   type ColumnDef,
   DataTable,
   type MobileRow,
+  Pager,
   sortOptionsFrom,
   type TableSort,
 } from "@/components/dashboard/data-table";
@@ -21,26 +22,22 @@ import { formatDate, formatMoney, formatNumber } from "@/components/dashboard/fo
 import { useT } from "@/components/dashboard/i18n";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { SearchInput } from "@/components/dashboard/search-input";
-import { SelectionBar } from "@/components/dashboard/selection-bar";
+import { SegmentedControl } from "@/components/dashboard/segmented-control";
 import { StatusPill } from "@/components/dashboard/status-pill";
-import { Button } from "@/components/ui/button";
 import { ApiClientError } from "@/lib/api-client";
+import { useIsPhone } from "@/lib/use-is-phone";
 import { useSheetHistory } from "@/lib/use-sheet-history";
 import { useUrlState } from "@/lib/use-url-state";
 import { cn } from "@/lib/utils";
-import { BRAND_APPLICATION_STATUSES, type BrandApplicationStatus } from "@/schemas";
-import {
-  type BrandApplication,
-  useBrandApplications,
-  useMarkApplicationsSeen,
-  useUpdateApplicationReview,
-} from "../../hooks";
+import { type ApplicationResult, BRAND_APPLICATION_STATUSES, type BrandApplicationStatus } from "@/schemas";
+import { useBrandApplications, useMarkApplicationsSeen, useUpdateApplicationReview } from "../../hooks";
+import { ApplicantList, type ApplicantRow } from "./applicant-list";
 import { ApplicantSheet } from "./applicant-sheet";
 import { applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
 
 const SORTS = ["followers", "bid", "date"] as const;
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 20;
 
 /** Everything the screen is "in" lives in the URL: the status pill, search, filters, sort, page, the open row. */
 const searchSchema = z.object({
@@ -55,9 +52,13 @@ const searchSchema = z.object({
 });
 type Search = z.infer<typeof searchSchema>;
 
-type Row = BrandApplication & ReturnType<typeof applicantNumbers>;
+type Row = ApplicantRow;
 
-/** /brand/applications: one inbox for every application to the brand's listings. */
+/**
+ * /brand/applications: one inbox for every application to the brand's listings. Desktop: a list of tall
+ * rows with the creator's numbers, message and the decisions on each (`ApplicantList`). Phones: the
+ * compact rows of the table; the decisions are in the sheet.
+ */
 export function ApplicationsPage() {
   const { t, lang } = useT();
   const tm = useTranslations("campaign.mine");
@@ -68,7 +69,7 @@ export function ApplicationsPage() {
   const review = useUpdateApplicationReview();
   const markSeen = useMarkApplicationsSeen();
   const sheet = useSheetHistory();
-  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const phone = useIsPhone();
 
   const cityLabel = (v: string) => (tt.has(v as never) ? tt(v as never) : v);
   const all = useMemo<Row[] | undefined>(
@@ -268,24 +269,23 @@ export function ApplicationsPage() {
     seen([unseenId]);
   }, [unseenId, seen]);
 
-  const setStatus = (ids: string[], brand_status: BrandApplicationStatus) =>
-    Promise.all(ids.map((id) => review.mutateAsync({ id, brand_status }))).catch(onError);
-  const pickedIds = [...picked].filter((id) => all?.some((a) => a.id === id));
-  // Declining tells each creator: the dialog asks for the reason first (D3, D4).
-  const [declining, setDeclining] = useState(false);
-  const declinePicked = (choice: ResultChoice) =>
-    choice.result === "declined"
-      ? Promise.all(
-          pickedIds.map((id) =>
-            review.mutateAsync({
-              id,
-              brand_status: "declined",
+  const open = (a: Row) => {
+    sheet.opened();
+    set({ open: a.id }, { history: sheet.history });
+  };
+  // Accepting and declining tell the creator: the dialog asks first (D3, D4), also from a row's buttons.
+  const [result, setResult] = useState<{ id: string; mode: ApplicationResult } | null>(null);
+  const confirmResult = (choice: ResultChoice) =>
+    result
+      ? review
+          .mutateAsync({
+            id: result.id,
+            brand_status: choice.result,
+            ...(choice.result === "declined" && {
               decline_reason: choice.reason,
               decline_note: choice.note || null,
             }),
-          ),
-        )
-          .then(() => setPicked(new Set()))
+          })
           .catch((e: unknown) => {
             onError(e);
             throw e;
@@ -316,80 +316,97 @@ export function ApplicationsPage() {
         ]}
       />
 
-      <FilterBar
-        search={
-          <SearchInput
-            value={search.q ?? ""}
-            label={t("applications.searchLabel")}
-            onChange={(v) => refine({ q: v || undefined })}
-          />
-        }
-        canClear={!!(search.campaign || search.city)}
-        onClear={() => refine({ campaign: undefined, city: undefined })}
-        sort={{ options: sortOptionsFrom(columns), value: sort, onChange: onSortChange }}
-      >
-        <FilterSelect
-          name={t("applications.col.listing")}
-          icon={<DocumentTextIcon />}
-          value={search.campaign ?? ""}
-          options={listings.map((c) => ({ value: c.id, label: c.title ?? tm("untitled") }))}
-          onChange={(v) => refine({ campaign: v || undefined })}
-        />
-        <FilterSelect
-          name={t("applications.col.city")}
-          icon={<MapPointIcon />}
-          value={search.city ?? ""}
-          options={cities.map((v) => ({ value: v, label: cityLabel(v) }))}
-          onChange={(v) => refine({ city: v || undefined })}
-        />
-      </FilterBar>
-
-      <Card padding="table">
-        <DataTable
-          label={t("nav.applications")}
-          columns={columns}
-          data={shown}
-          loading={list.isPending}
-          minWidth={hasBids ? 1040 : 960}
-          getRowId={(r) => r.id}
-          sort={sort}
-          onSortChange={onSortChange}
-          onRowClick={(r) => {
-            sheet.opened();
-            set({ open: r.id }, { history: sheet.history });
-          }}
-          selectedId={search.open ?? null}
-          selection={{ ids: picked, onChange: setPicked }}
-          footer={{
-            type: "pages",
-            page,
-            pageSize: PAGE_SIZE,
-            total: rows?.length ?? 0,
-            onPageChange: (p) => set({ page: p > 1 ? p : undefined }),
-          }}
-          mobileRow={mobileRow}
-        />
-      </Card>
-
-      <SelectionBar count={pickedIds.length} onClear={() => setPicked(new Set())}>
-        <Button variant="outline" size="dash" disabled={review.isPending} onClick={() => setDeclining(true)}>
-          {t("applications.action.decline")}
-        </Button>
-        <Button
-          size="dash"
-          disabled={review.isPending}
-          onClick={() => void setStatus(pickedIds, "shortlisted").then(() => setPicked(new Set()))}
+      <div className="flex items-start gap-3">
+        <FilterBar
+          className="min-w-0 flex-1"
+          search={
+            <SearchInput
+              value={search.q ?? ""}
+              label={t("applications.searchLabel")}
+              onChange={(v) => refine({ q: v || undefined })}
+            />
+          }
+          canClear={!!(search.campaign || search.city)}
+          onClear={() => refine({ campaign: undefined, city: undefined })}
+          sort={{ options: sortOptionsFrom(columns), value: sort, onChange: onSortChange }}
         >
-          {t("applications.action.shortlist")}
-        </Button>
-      </SelectionBar>
+          <FilterSelect
+            name={t("applications.col.listing")}
+            icon={<DocumentTextIcon />}
+            value={search.campaign ?? ""}
+            options={listings.map((c) => ({ value: c.id, label: c.title ?? tm("untitled") }))}
+            onChange={(v) => refine({ campaign: v || undefined })}
+          />
+          <FilterSelect
+            name={t("applications.col.city")}
+            icon={<MapPointIcon />}
+            value={search.city ?? ""}
+            options={cities.map((v) => ({ value: v, label: cityLabel(v) }))}
+            onChange={(v) => refine({ city: v || undefined })}
+          />
+        </FilterBar>
+        {/* Desktop has no table header to sort by: the same three sorts as a switch, newest first by default. */}
+        {!phone && (
+          <SegmentedControl
+            label={t("common.sort")}
+            value={search.sort ?? "date"}
+            onChange={(v) => refine({ sort: v === "date" ? undefined : v, dir: undefined })}
+            segments={(["date", "followers", "bid"] as const)
+              .filter((v) => v !== "bid" || hasBids)
+              .map((v) => ({ value: v, label: t(`applications.col.${v}`) }))}
+          />
+        )}
+      </div>
 
-      <ResultDialog
-        mode={declining ? "declined" : null}
-        count={pickedIds.length}
-        onClose={() => setDeclining(false)}
-        onConfirm={declinePicked}
-      />
+      {phone ? (
+        <Card padding="table">
+          <DataTable
+            label={t("nav.applications")}
+            columns={columns}
+            data={shown}
+            loading={list.isPending}
+            getRowId={(r) => r.id}
+            sort={sort}
+            onSortChange={onSortChange}
+            onRowClick={open}
+            selectedId={search.open ?? null}
+            footer={{
+              type: "pages",
+              page,
+              pageSize: PAGE_SIZE,
+              total: rows?.length ?? 0,
+              onPageChange: (p) => set({ page: p > 1 ? p : undefined }),
+            }}
+            mobileRow={mobileRow}
+          />
+        </Card>
+      ) : (
+        <Card padding="none" className="gap-0 overflow-hidden">
+          <ApplicantList
+            rows={shown}
+            loading={list.isPending}
+            selectedId={search.open}
+            busy={review.isPending}
+            onOpen={open}
+            onShortlist={(a, on) =>
+              review.mutate({ id: a.id, brand_status: on ? "shortlisted" : "new" }, { onError })
+            }
+            onResult={(a, mode) => setResult({ id: a.id, mode })}
+          />
+          {rows && rows.length > PAGE_SIZE && (
+            <div className="border-t border-border/70 px-6 py-2">
+              <Pager
+                page={page}
+                pageSize={PAGE_SIZE}
+                total={rows.length}
+                onPageChange={(p) => set({ page: p > 1 ? p : undefined })}
+              />
+            </div>
+          )}
+        </Card>
+      )}
+
+      <ResultDialog mode={result?.mode ?? null} onClose={() => setResult(null)} onConfirm={confirmResult} />
 
       <ApplicantSheet
         id={search.open}
