@@ -1643,7 +1643,7 @@
       "notifyDailySummary": "Gündəlik xülasə",
       "notifyDailySummaryHint": "Hər gün saat 19:00-da",
       "notifyApplicationResults": "Müraciət cavabları",
-      "notifyApplicationResultsHint": "Brend müraciətinizi qəbul etdikdə və ya imtina etdikdə",
+      "notifyApplicationResultsHint": "Brend müraciətinizə cavab verdikdə",
       "notifyBrandInterest": "Brendlərin marağı",
       "notifyBrandInterestHint": "Brend müraciətinizə, profilinizə və ya əlaqə məlumatlarınıza baxdıqda",
       "notifyWeeklyDigest": "Həftəlik xülasə",
@@ -1869,16 +1869,17 @@
     "empty": "Hələ müraciətiniz yoxdur",
     "browse": "Elanlara baxın",
     "accepted": "Qəbul edildi",
-    "declined": "İmtina",
+    "declined": "Növbəti dəfəyə",
     "acceptedHint": "Brend sizinlə əlaqə saxlayacaq",
-    "brandNote": "Brendin qeydi: «{note}»",
+    "brandNote": "Brendin sizə mesajı: «{note}»",
+    "declinedHint": "Hər müraciət sizi yeni bir brendə tanıdır. Belə davam edin, növbəti əməkdaşlığınız çox yaxın ola bilər!",
     "untitled": "Adsız elan",
     "emailSwitch": "Cavablar e-poçta gəlsin",
-    "emailHint": "Brend müraciətinizi qəbul etdikdə və ya imtina etdikdə",
+    "emailHint": "Brend müraciətinizə cavab verdikdə",
     "reasons": {
-      "not_fit": "Bu dəfə profiliniz elanın tələblərinə uyğun gəlmədi",
-      "filled": "Elan üçün kreatorlar artıq seçilib",
-      "price": "Qiymətiniz elanın büdcəsinə uyğun gəlmədi"
+      "not_fit": "Bu elan fərqli profilli kreatorlar üçün nəzərdə tutulub",
+      "filled": "Bu elan üzrə bütün yerlər artıq tutulub",
+      "price": "Bu elanın büdcəsi fərqli qiymət üçün nəzərdə tutulub"
     },
     "progress": {
       "steps": {
@@ -1889,7 +1890,7 @@
         "contacts_opened": "Əlaqə məlumatlarınız açıldı",
         "result": "Brendin cavabı",
         "accepted": "Müraciətiniz qəbul edildi",
-        "declined": "Müraciətiniz qəbul edilmədi"
+        "declined": "Brend bu elan üçün başqa kreatorları seçdi"
       },
       "status": {
         "sent": "Müraciətiniz göndərildi",

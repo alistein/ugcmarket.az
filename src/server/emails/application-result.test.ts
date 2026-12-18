@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { ApplicationReviewInput } from "@/schemas/application";
-import { brandFrom, buildApplicationResult, cleanSenderName } from "./application-result";
+import { brandFrom, buildApplicationResult, cleanSenderName, REASON_TEXT } from "./application-result";
 import { bakuDayStart } from "./log";
 
 const LANGS = ["az", "ru", "en"] as const;
@@ -53,6 +53,8 @@ describe("application result e-mails", () => {
       });
       copyRules(mail);
       expect(mail.url).toContain(`/${lang}/campaigns`);
+      expect(mail.text).toContain(REASON_TEXT.price[lang]);
+      expect(mail.text).not.toMatch(/təəssüf|к сожалению|unfortunately/i);
       expect(mail.text).toContain("Növbəti dəfə <b>mütləq</b>");
       expect(mail.html).not.toContain("<b>mütləq</b>");
     });
@@ -66,7 +68,7 @@ describe("application result e-mails", () => {
       title: "Yay",
       reason: "other",
     });
-    expect(mail.text).not.toContain("Reason:");
+    for (const reason of Object.values(REASON_TEXT)) expect(mail.text).not.toContain(reason.en);
     expect(mail.headers).toEqual({});
   });
 

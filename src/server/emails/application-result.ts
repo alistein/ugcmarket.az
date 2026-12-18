@@ -39,39 +39,50 @@ const SELECTED: Record<
   },
 };
 
+/**
+ * Tone (founders, 2026-12-16): warm and positive, like a telecom's customer letter. Thank first, speak about
+ * the listing and never about the creator's shortcomings, no "unfortunately", end on what comes next. The
+ * outcome itself stays clear, and nothing is promised on the brand's behalf.
+ */
 const DECLINED: Record<
   EmailLang,
   {
     subject: (v: Vars) => string;
-    body: string;
-    reason: (r: string) => string;
+    body: (v: Vars) => string;
     note: (n: string) => string;
+    encourage: string;
     next: string;
     cta: string;
   }
 > = {
   az: {
     subject: (v) => `${v.brand}: «${v.title}» elanına cavab`,
-    body: "Təəssüf ki, bu dəfə brend başqa kreatorlarla davam edir",
-    reason: (r) => `Səbəb: ${r}`,
-    note: (n) => `Brendin qeydi: «${n}»`,
-    next: "Lövhədə sizə uyğun başqa elanlar da var",
+    body: (v) =>
+      `«${v.title}» elanına müraciət etdiyiniz üçün təşəkkür edirik. Bu elan üzrə brend başqa kreatorlarla əməkdaşlıq edəcək`,
+    note: (n) => `Brendin sizə mesajı: «${n}»`,
+    encourage:
+      "Hər müraciət sizi yeni bir brendə tanıdır. Belə davam edin, növbəti əməkdaşlığınız bir müraciət qədər yaxın ola bilər!",
+    next: "Ürəyinizcə olan elanı seçin və yaradıcılığınızı göstərin",
     cta: "Elanlara baxın",
   },
   ru: {
     subject: (v) => `${v.brand}: ответ на отклик «${v.title}»`,
-    body: "К сожалению, в этот раз бренд выбрал других креаторов",
-    reason: (r) => `Причина: ${r}`,
-    note: (n) => `Комментарий бренда: «${n}»`,
-    next: "На доске есть и другие объявления для вас",
+    body: (v) =>
+      `Спасибо за ваш отклик на «${v.title}». Над этим объявлением бренд будет работать с другими креаторами`,
+    note: (n) => `Сообщение от бренда: «${n}»`,
+    encourage:
+      "Каждый отклик знакомит с вами новый бренд. Продолжайте в том же духе, следующее сотрудничество может быть совсем рядом!",
+    next: "Выберите объявление по душе и покажите, на что вы способны",
     cta: "Смотреть объявления",
   },
   en: {
     subject: (v) => `${v.brand}: about your application for “${v.title}”`,
-    body: "This time the brand is going ahead with other creators",
-    reason: (r) => `Reason: ${r}`,
-    note: (n) => `Note from the brand: “${n}”`,
-    next: "There are other listings on the board for you",
+    body: (v) =>
+      `Thank you for applying for “${v.title}”. The brand will be working with other creators on this listing`,
+    note: (n) => `A message from the brand: “${n}”`,
+    encourage:
+      "Every application introduces you to a new brand. Keep going, your next collaboration could be just one application away!",
+    next: "Pick a listing you love and show what you can create",
     cta: "Browse listings",
   },
 };
@@ -79,19 +90,19 @@ const DECLINED: Record<
 /** The reason in plain words. "other" has none: only the brand's note is shown. */
 export const REASON_TEXT: Record<Exclude<DeclineReason, "other">, Record<EmailLang, string>> = {
   not_fit: {
-    az: "Bu dəfə profiliniz elanın tələblərinə uyğun gəlmədi",
-    ru: "В этот раз ваш профиль не подошёл под требования объявления",
-    en: "This time your profile didn't match the listing's needs",
+    az: "Bu elan fərqli profilli kreatorlar üçün nəzərdə tutulub",
+    ru: "Это объявление рассчитано на креаторов с другим профилем",
+    en: "This listing is meant for a different creator profile",
   },
   filled: {
-    az: "Elan üçün kreatorlar artıq seçilib",
-    ru: "Креаторы для этого объявления уже выбраны",
-    en: "The brand has already chosen its creators",
+    az: "Bu elan üzrə bütün yerlər artıq tutulub",
+    ru: "Все места по этому объявлению уже заняты",
+    en: "All the spots for this listing are already taken",
   },
   price: {
-    az: "Qiymətiniz elanın büdcəsinə uyğun gəlmədi",
-    ru: "Ваша цена не вписалась в бюджет объявления",
-    en: "Your price didn't fit the listing's budget",
+    az: "Bu elanın büdcəsi fərqli qiymət üçün nəzərdə tutulub",
+    ru: "Бюджет этого объявления рассчитан на другую стоимость",
+    en: "This listing's budget was planned around a different price",
   },
 };
 
@@ -168,14 +179,24 @@ export function buildApplicationResult(o: ApplicationResultVars): ApplicationRes
   } else {
     const c = DECLINED[o.lang];
     subject = c.subject(v);
+    const body = c.body(v);
     url = `${env.siteUrl}/${o.lang}/campaigns`;
-    const reason = o.reason && o.reason !== "other" ? c.reason(REASON_TEXT[o.reason][o.lang]) : null;
+    const reason = o.reason && o.reason !== "other" ? REASON_TEXT[o.reason][o.lang] : null;
     const note = o.note?.trim() ? c.note(o.note.trim()) : null;
     const lines = [reason, note].filter((l): l is string => !!l);
-    html.push(row(escapeHtml(c.body), lines.length ? 12 : 20));
+    html.push(row(escapeHtml(body), lines.length ? 12 : 20));
     if (lines.length) html.push(row(lines.map(escapeHtml).join("<br />")));
-    html.push(row(escapeHtml(c.next), 12), row(button(c.cta, url), 24));
-    text.push(c.body, ...(lines.length ? ["", ...lines] : []), "", c.next, "", `${c.cta}: ${url}`);
+    html.push(row(escapeHtml(c.encourage), 12), row(escapeHtml(c.next), 12), row(button(c.cta, url), 24));
+    text.push(
+      body,
+      ...(lines.length ? ["", ...lines] : []),
+      "",
+      c.encourage,
+      "",
+      c.next,
+      "",
+      `${c.cta}: ${url}`,
+    );
   }
 
   let headers: Record<string, string> = {};
@@ -197,7 +218,7 @@ export function buildApplicationResult(o: ApplicationResultVars): ApplicationRes
   const mail = shell({
     lang: o.lang,
     subject,
-    preheader: o.result === "accepted" ? SELECTED[o.lang].body(v) : DECLINED[o.lang].body,
+    preheader: o.result === "accepted" ? SELECTED[o.lang].body(v) : DECLINED[o.lang].body(v),
     bodyHtml: html.join("\n"),
     bodyText: text.join("\n"),
     sender: { name: v.brand, logoUrl: o.brand.logo_url, signature: SIGNATURE[o.lang](v.brand) },

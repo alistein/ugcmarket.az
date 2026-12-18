@@ -263,12 +263,13 @@ export function Row({ application: a }: { application: MyApplication }) {
         </div>
       </div>
       {a.result === "accepted" && <p className="m-0 text-sm text-muted-foreground">{t("acceptedHint")}</p>}
-      {a.result === "declined" && (reason || a.result_note) && (
+      {a.result === "declined" && (
         <div className="flex flex-col gap-1 text-sm text-muted-foreground">
           {reason && <p className="m-0">{reason}</p>}
           {a.result_note && (
             <p className="m-0 [overflow-wrap:anywhere]">{t("brandNote", { note: a.result_note })}</p>
           )}
+          <p className="m-0 font-medium text-foreground">{t("declinedHint")}</p>
         </div>
       )}
     </li>

@@ -1643,7 +1643,7 @@
       "notifyDailySummary": "Daily summary",
       "notifyDailySummaryHint": "Every day at 19:00",
       "notifyApplicationResults": "Application results",
-      "notifyApplicationResultsHint": "When a brand accepts or declines your application",
+      "notifyApplicationResultsHint": "When a brand replies to your application",
       "notifyBrandInterest": "Brand interest",
       "notifyBrandInterestHint": "When a brand views your application, profile or contacts",
       "notifyWeeklyDigest": "Weekly digest",
@@ -1869,16 +1869,17 @@
     "empty": "You haven't applied yet",
     "browse": "Browse listings",
     "accepted": "Accepted",
-    "declined": "Declined",
+    "declined": "Next time",
     "acceptedHint": "The brand will get in touch",
-    "brandNote": "Note from the brand: “{note}”",
+    "brandNote": "A message from the brand: “{note}”",
+    "declinedHint": "Every application introduces you to a new brand. Keep going, your next collaboration could be just around the corner!",
     "untitled": "Untitled listing",
     "emailSwitch": "Email me the results",
-    "emailHint": "When a brand accepts or declines your application",
+    "emailHint": "When a brand replies to your application",
     "reasons": {
-      "not_fit": "This time your profile didn't match the listing's needs",
-      "filled": "The brand has already chosen its creators",
-      "price": "Your price didn't fit the listing's budget"
+      "not_fit": "This listing is meant for a different creator profile",
+      "filled": "All the spots for this listing are already taken",
+      "price": "This listing's budget was planned around a different price"
     },
     "progress": {
       "steps": {
@@ -1889,7 +1890,7 @@
         "contacts_opened": "Your contact details were opened",
         "result": "Brand's reply",
         "accepted": "Your application was accepted",
-        "declined": "Your application was declined"
+        "declined": "The brand chose other creators for this listing"
       },
       "status": {
         "sent": "Your application was sent",
