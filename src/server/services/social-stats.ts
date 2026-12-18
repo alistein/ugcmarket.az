@@ -1,10 +1,18 @@
 import "server-only";
-import type { Json } from "@/types/database";
+import type { Json, TablesInsert } from "@/types/database";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient } from "@/server/db/supabase";
 import { ApiError } from "@/server/http/errors";
+import { isPostDue, isStale } from "@/server/social/due";
 import { postProvidersFor, providersFor } from "@/server/social/registry";
-import { type Network, type ProfileStats, PostUnavailableError, ProviderError } from "@/server/social/types";
+import {
+  cleanPostCounts,
+  cleanProfileCounts,
+  type Network,
+  type ProfileStats,
+  PostUnavailableError,
+  ProviderError,
+} from "@/server/social/types";
 import {
   type CachedPost,
   type CachedProfile,
@@ -20,12 +28,22 @@ import {
 const FRESH_MS = 12 * 60 * 60 * 1000;
 /** Manual "refresh" by the creator: at most once per this window (cost control). */
 const MANUAL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
-/** The daily cron re-checks numbers older than this (≈ weekly refresh for everyone). */
-const STALE_MS = 7 * 24 * 60 * 60 * 1000;
-/** After a failed attempt, the cron waits this long before retrying. */
-const RETRY_MS = 24 * 60 * 60 * 1000;
 
 type SocialRow = { network: Network; handle: string };
+
+type Db = ReturnType<typeof createAdminClient>;
+type StatsTable = "creator_social_stats" | "portfolio_item_stats";
+
+/**
+ * Write a row and fail loudly. supabase-js returns errors instead of throwing, and these writes
+ * used to ignore them: a rejected row (e.g. Instagram's -1 for hidden likes against a ">= 0" check)
+ * left the creator without numbers while the refresh reported "updated", every day.
+ */
+async function upsertOrThrow<T extends StatsTable>(db: Db, table: T, row: TablesInsert<T>) {
+  // The row is typed by the caller's table; the union of both tables' upsert signatures isn't callable.
+  const { error } = await db.from(table).upsert(row as never);
+  if (error) throw new Error(`${table} write: ${error.message}`);
+}
 type StatsRow = { network: Network; handle: string; fetched_at: string | null; attempted_at: string };
 
 /**
@@ -72,7 +90,7 @@ export async function refreshCreatorSocialStats(creatorId: string, opts: { force
     // A forced refresh (manual, weekly cron) always asks the provider.
     const cached = opts.force ? null : await readProfile(social.network, social.handle);
     if (cached) {
-      await db.from("creator_social_stats").upsert({
+      await upsertOrThrow(db, "creator_social_stats", {
         creator_id: creatorId,
         network: social.network,
         handle: social.handle,
@@ -93,7 +111,7 @@ export async function refreshCreatorSocialStats(creatorId: string, opts: { force
           continue;
         }
         const stored = await storeProfile(social.network, social.handle, provider.id, profile);
-        await db.from("creator_social_stats").upsert({
+        await upsertOrThrow(db, "creator_social_stats", {
           creator_id: creatorId,
           network: social.network,
           handle: social.handle,
@@ -111,7 +129,7 @@ export async function refreshCreatorSocialStats(creatorId: string, opts: { force
     }
     if (!saved) {
       // Keep the last good numbers only if they belong to the same handle.
-      await db.from("creator_social_stats").upsert({
+      await upsertOrThrow(db, "creator_social_stats", {
         creator_id: creatorId,
         network: social.network,
         handle: social.handle,
@@ -188,7 +206,8 @@ const isVideo = (p: { media_type?: string | null }) =>
  */
 export async function checkPost(network: Network, url: string): Promise<PostCheck> {
   const cached = await readPost(network, url);
-  if (cached) {
+  // A cached post without a cover (the copy failed) is asked again, so the cover gets another try.
+  if (cached && (cached.value.thumbnail_url || !isVideo(cached.value))) {
     if (!isVideo(cached.value)) return { status: "not_video" };
     return { status: "ok", ...cached };
   }
@@ -205,7 +224,7 @@ export async function checkPost(network: Network, url: string): Promise<PostChec
         notFound = true;
         continue;
       }
-      const { thumbnail_source, ...numbers } = post;
+      const { thumbnail_source, ...numbers } = cleanPostCounts(post);
       const thumbnail_url = thumbnail_source
         ? await storeThumbnail(postKey(network, url), thumbnail_source)
         : null;
@@ -232,21 +251,19 @@ export function ownsPost(post: { owner_handle?: string | null; coauthors?: strin
 export async function savePostStats(itemId: string, check: Extract<PostCheck, { status: "ok" }>) {
   // media_type decides the gate; it isn't a column of portfolio_item_stats.
   // media_type and coauthors decide the gates; they aren't columns of portfolio_item_stats.
-  const { media_type: _media, coauthors: _co, thumbnail_url, ...numbers } = check.value;
+  const { media_type: _media, coauthors: _co, thumbnail_url, ...numbers } = cleanPostCounts(check.value);
   void _media;
   void _co;
-  await createAdminClient()
-    .from("portfolio_item_stats")
-    .upsert({
-      portfolio_item_id: itemId,
-      ...numbers,
-      // Keep the previous cover when this fetch didn't bring one.
-      ...(thumbnail_url ? { thumbnail_url } : {}),
-      source: check.source,
-      fetched_at: check.fetched_at,
-      attempted_at: new Date().toISOString(),
-      error: null,
-    });
+  await upsertOrThrow(createAdminClient(), "portfolio_item_stats", {
+    portfolio_item_id: itemId,
+    ...numbers,
+    // Keep the previous cover when this fetch didn't bring one.
+    ...(thumbnail_url ? { thumbnail_url } : {}),
+    source: check.source,
+    fetched_at: check.fetched_at,
+    attempted_at: new Date().toISOString(),
+    error: null,
+  });
 }
 
 export async function refreshPortfolioItemStats(itemId: string) {
@@ -273,12 +290,16 @@ export async function refreshPortfolioItemStats(itemId: string) {
   }
 
   const check = await checkPost(item.network as Network, item.url);
+  let error: string;
   if (check.status === "ok") {
-    await savePostStats(item.id, check);
-    return "updated" as const;
-  }
-  const error = check.status === "unavailable" ? check.error : check.status;
-  await db.from("portfolio_item_stats").upsert({
+    try {
+      await savePostStats(item.id, check);
+      return "updated" as const;
+    } catch (e) {
+      error = (e as Error).message;
+    }
+  } else error = check.status === "unavailable" ? check.error : check.status;
+  await upsertOrThrow(db, "portfolio_item_stats", {
     portfolio_item_id: item.id,
     attempted_at: new Date().toISOString(),
     error: error.slice(0, 1000),
@@ -307,7 +328,7 @@ async function storeProfile(
   source: string,
   profile: ProfileStats,
 ): Promise<CachedProfile> {
-  const { avatar_source, ...rest } = profile;
+  const { avatar_source, ...rest } = cleanProfileCounts(profile);
   const avatar_url = avatar_source
     ? await storeImage("social-avatars", profileKey(network, handle), avatar_source)
     : null;
@@ -338,11 +359,20 @@ const storeThumbnail = (key: string, source: string) => storeImage("portfolio-th
 /** Download an image (JPEG/PNG/WebP, at most 2 MB) into a public bucket. Our URL, or null; never throws. */
 export async function storeImage(bucketId: string, key: string, source: string) {
   try {
-    const res = await fetch(source, { signal: AbortSignal.timeout(15_000) });
+    // The CDN fails now and then (timeouts, a 5xx): one more try before giving up on the cover.
+    let res = await fetch(source, { signal: AbortSignal.timeout(15_000) }).catch(() => null);
+    if (!res?.ok) res = await fetch(source, { signal: AbortSignal.timeout(15_000) });
     const type = res.headers.get("content-type")?.split(";")[0] ?? "";
-    if (!res.ok || !["image/jpeg", "image/png", "image/webp"].includes(type)) return null;
+    if (!res.ok || !["image/jpeg", "image/png", "image/webp"].includes(type)) {
+      // Said out loud: a silent null left covers missing with nothing in the logs.
+      console.warn(`[social-stats] image ${bucketId}/${key}: HTTP ${res.status} ${type || "no type"}`);
+      return null;
+    }
     const body = await res.arrayBuffer();
-    if (body.byteLength > THUMB_MAX_BYTES) return null;
+    if (body.byteLength > THUMB_MAX_BYTES) {
+      console.warn(`[social-stats] image ${bucketId}/${key}: ${body.byteLength} bytes, over the limit`);
+      return null;
+    }
     const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
     // One file per key (a post, an account), shared by everyone who links to it.
     const path = `${key.replace(/[^\w-]/g, "-")}.${ext}`;
@@ -367,9 +397,20 @@ async function refreshCreatorPortfolioStats(creatorId: string) {
 
 // ── Daily cron: weekly refresh for everyone, within a time budget ──────────
 
-const isStale = (fetched: string | null, attempted: string | null, now: number) =>
-  (!fetched || now - new Date(fetched).getTime() > STALE_MS) &&
-  (!attempted || now - new Date(attempted).getTime() > RETRY_MS);
+const PAGE = 1000;
+
+/** Read a whole table through PostgREST's 1000-row pages. Throws on a read error. */
+async function selectAll<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+) {
+  const rows: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await page(from, from + PAGE - 1);
+    if (error) throw new Error(`[social-stats] cron read: ${error.message}`);
+    rows.push(...(data ?? []));
+    if (!data || data.length < PAGE) return rows;
+  }
+}
 
 /**
  * Re-check everything older than a week (oldest first) until the time budget runs out.
@@ -380,27 +421,44 @@ export async function refreshStaleStats({ budgetMs }: { budgetMs: number }) {
   const db = createAdminClient();
   const now = Date.now();
 
-  const [{ data: socials }, { data: stats }, { data: items }, { data: itemStats }] = await Promise.all([
-    db.from("creator_socials").select("creator_id, network"),
-    db.from("creator_social_stats").select("creator_id, network, fetched_at, attempted_at"),
-    db.from("portfolio_items").select("id, network"),
-    db.from("portfolio_item_stats").select("portfolio_item_id, fetched_at, attempted_at"),
+  // Every row, page by page: a plain select stops at 1000 rows (PostgREST max-rows), which hid
+  // items past the first 1000 from the cron and made others look never checked.
+  const [socials, stats, items, itemStats] = await Promise.all([
+    selectAll((from, to) =>
+      db.from("creator_socials").select("creator_id, network").order("id").range(from, to),
+    ),
+    selectAll((from, to) =>
+      db
+        .from("creator_social_stats")
+        .select("creator_id, network, fetched_at, attempted_at")
+        .order("creator_id")
+        .order("network")
+        .range(from, to),
+    ),
+    selectAll((from, to) => db.from("portfolio_items").select("id, network").order("id").range(from, to)),
+    selectAll((from, to) =>
+      db
+        .from("portfolio_item_stats")
+        .select("portfolio_item_id, fetched_at, attempted_at, thumbnail_url")
+        .order("portfolio_item_id")
+        .range(from, to),
+    ),
   ]);
 
-  const statByKey = new Map((stats ?? []).map((s) => [`${s.creator_id}:${s.network}`, s]));
+  const statByKey = new Map(stats.map((s) => [`${s.creator_id}:${s.network}`, s]));
   const staleCreators = new Map<string, number>(); // creator → oldest timestamp
-  for (const s of socials ?? []) {
+  for (const s of socials) {
     const st = statByKey.get(`${s.creator_id}:${s.network}`);
     if (!providersFor(s.network as Network).length) continue;
     if (!isStale(st?.fetched_at ?? null, st?.attempted_at ?? null, now)) continue;
     const t = st?.fetched_at ? new Date(st.fetched_at).getTime() : 0;
     staleCreators.set(s.creator_id, Math.min(staleCreators.get(s.creator_id) ?? t, t));
   }
-  const itemStatById = new Map((itemStats ?? []).map((s) => [s.portfolio_item_id, s]));
-  const staleItems = (items ?? [])
+  const itemStatById = new Map(itemStats.map((s) => [s.portfolio_item_id, s]));
+  const staleItems = items
     .filter((i) => postProvidersFor(i.network as Network).length)
     .map((i) => ({ id: i.id, st: itemStatById.get(i.id) }))
-    .filter((i) => isStale(i.st?.fetched_at ?? null, i.st?.attempted_at ?? null, now))
+    .filter((i) => isPostDue(i.st, now))
     .sort((a, b) => (a.st?.fetched_at ?? "").localeCompare(b.st?.fetched_at ?? ""));
 
   const queue: (() => Promise<unknown>)[] = [
@@ -428,6 +486,15 @@ export async function refreshStaleStats({ budgetMs }: { budgetMs: number }) {
 
 // ── "Connect account": synchronous lookup from the profile form ───────────────
 
+/** The lookup already has its answer: a failed save is logged (the cron retries), never shown. */
+async function saveLookupStats(db: Db, row: TablesInsert<"creator_social_stats">) {
+  try {
+    await upsertOrThrow(db, "creator_social_stats", row);
+  } catch (e) {
+    console.error("[social-stats] lookup save failed", e);
+  }
+}
+
 /** Paid lookups a user can start per hour (typos and retries included). */
 const LOOKUPS_PER_HOUR = 8;
 
@@ -443,7 +510,7 @@ export async function lookupSocial(user: SessionUser, network: Network, handle: 
   if (cached) {
     const { data: creator } = await db.from("creators").select("id").eq("profile_id", user.id).maybeSingle();
     if (creator) {
-      await db.from("creator_social_stats").upsert({
+      await saveLookupStats(db, {
         creator_id: creator.id,
         network,
         handle,
@@ -483,7 +550,8 @@ export async function lookupSocial(user: SessionUser, network: Network, handle: 
   const errors: string[] = [];
   for (const provider of providers) {
     try {
-      const profile = await provider.fetchProfile(handle);
+      const raw = await provider.fetchProfile(handle);
+      const profile = raw && cleanProfileCounts(raw);
       if (!profile || profile.followers == null) {
         errors.push(`${provider.id}: not found or private`);
         continue;
@@ -496,7 +564,7 @@ export async function lookupSocial(user: SessionUser, network: Network, handle: 
         .eq("profile_id", user.id)
         .maybeSingle();
       if (creator) {
-        await db.from("creator_social_stats").upsert({
+        await saveLookupStats(db, {
           creator_id: creator.id,
           network,
           handle,

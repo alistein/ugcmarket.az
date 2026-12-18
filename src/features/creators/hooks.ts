@@ -156,7 +156,8 @@ export type SocialStats = {
 
 /**
  * Numbers to show for one social account: automatically checked ones when they exist for the
- * same handle, otherwise what the creator entered (self-reported).
+ * same handle, otherwise what the creator entered (self-reported). Sign-up doesn't ask for the
+ * number, so the column's default 0 means "not known yet": followers is null then, shown as "–".
  */
 export function socialNumbers(
   c: Pick<CreatorPublic, "creator_social_stats">,
@@ -171,13 +172,19 @@ export function socialNumbers(
   );
   return st
     ? {
-        followers: st.followers ?? s.followers,
+        followers: st.followers ?? (s.followers || null),
         avg_views: st.avg_views ?? s.avg_views,
         avg_likes: st.avg_likes,
         checked: true,
         checked_at: st.fetched_at,
       }
-    : { followers: s.followers, avg_views: s.avg_views, avg_likes: null, checked: false, checked_at: null };
+    : {
+        followers: s.followers || null,
+        avg_views: s.avg_views,
+        avg_likes: null,
+        checked: false,
+        checked_at: null,
+      };
 }
 
 export type LookupResult = {

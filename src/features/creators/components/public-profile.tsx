@@ -263,7 +263,7 @@ export function PublicCreatorProfile({
                       <span key={s.network} className="inline-flex items-center gap-1.5">
                         <HugeiconsIcon icon={NETWORK_ICON[s.network]} strokeWidth={2} className="size-3.5" />
                         <span className="font-semibold text-foreground tabular-nums">
-                          {compact.format(n.followers)}
+                          {n.followers != null ? compact.format(n.followers) : "–"}
                         </span>
                         {td("followers")}
                       </span>
@@ -408,7 +408,7 @@ function PhoneHeader({
             return (
               <span key={s.network} className={cell}>
                 <span className="flex items-center gap-1 text-base font-semibold tabular-nums">
-                  {compact.format(n.followers)}
+                  {n.followers != null ? compact.format(n.followers) : "–"}
                 </span>
                 <span className="text-sm text-muted-foreground">{t("followers")}</span>
               </span>

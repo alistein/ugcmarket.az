@@ -417,7 +417,7 @@ function PhoneStats({ creator: c }: { creator: MyCreator }) {
         return (
           <FollowersMenu key={s.network} creator={c} stacked>
             <span className="flex items-center gap-1 text-base font-semibold tabular-nums">
-              {socialFailed(c, s) ? "–" : compact.format(n.followers)}
+              {socialFailed(c, s) || n.followers == null ? "–" : compact.format(n.followers)}
             </span>
             <span className="text-sm text-muted-foreground">{t("followers")}</span>
           </FollowersMenu>
@@ -556,7 +556,9 @@ function ProfileStatsLine({ creator: c }: { creator: MyCreator }) {
         return (
           <FollowersMenu key={s.network} creator={c}>
             <HugeiconsIcon icon={NETWORK_ICON[s.network]} strokeWidth={2} className="size-3.5" />
-            <span className="font-semibold text-foreground tabular-nums">{compact.format(n.followers)}</span>
+            <span className="font-semibold text-foreground tabular-nums">
+              {n.followers != null ? compact.format(n.followers) : "–"}
+            </span>
             {t("followers")}
           </FollowersMenu>
         );

@@ -98,11 +98,7 @@ export class ProviderError extends Error {
   }
 }
 
-/** Averages over posts that actually report the metric. */
-export function average(values: (number | null | undefined)[]): number | null {
-  const nums = values.filter((v): v is number => typeof v === "number" && Number.isFinite(v));
-  return nums.length ? Math.round(nums.reduce((a, b) => a + b, 0) / nums.length) : null;
-}
+export { average, cleanPostCounts, cleanProfileCounts, count } from "./counts";
 
 export async function fetchJson<T>(
   provider: string,

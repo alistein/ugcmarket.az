@@ -344,7 +344,9 @@ export async function addPortfolioItem(user: SessionUser, item: PortfolioItem) {
     .select("id, url, network, title, position")
     .single();
   if (error) throw error;
-  if (check.status === "ok") await savePostStats(data.id, check);
+  if (check.status === "ok")
+    // The item is already saved: a failed stats write is logged and left to the cron, not a 500.
+    await savePostStats(data.id, check).catch((e) => console.error("[social-stats] post save failed", e));
   else if (check.status === "age_restricted")
     // 18+ Reels count as portfolio, without numbers (founders, 2026-12-09): providers can't read
     // them, so no retry now. Ownership can't be checked either; the attempt is noted for the cron.
