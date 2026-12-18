@@ -26,6 +26,7 @@ import { SettingsPage } from "@/features/me/components/settings-page";
 import { InviteView } from "@/features/team/components/invite-view";
 import { TeamPage } from "@/features/team/components/team-page";
 import { type InvitePreview, type Team, teamKeys } from "@/features/team/hooks";
+import { creatorKeys } from "@/features/creators/hooks";
 import { meKeys } from "@/features/me/keys";
 
 /**
@@ -246,6 +247,37 @@ function seeded() {
     });
   }
   qc.setQueryData(applicationKeys.brand, APPLICATIONS);
+  // The applicant sheet reads the portfolio from the public profile: every second creator has one.
+  APPLICATIONS.forEach((a, i) => {
+    const c = a.creator;
+    if (!c) return;
+    const own = c.creator_socials[0]!.handle;
+    qc.setQueryData(creatorKeys.public(c.handle, "u1"), {
+      ...c,
+      bio: "Bakıda yemək və kafe məkanları haqqında Reels çəkirəm. Montajı özüm edirəm, təhvil 3 gün ərzində",
+      paid_open: true,
+      barter_open: i % 3 !== 0,
+      repost_open: false,
+      portfolio_items:
+        i % 2
+          ? []
+          : [190200, 64300, 12800, 5400, 48100].map((views, n) => ({
+              id: `p${i}-${n}`,
+              url: "https://www.instagram.com/reel/demo/",
+              network: "instagram",
+              title: `Reels ${n + 1}`,
+              position: n,
+              portfolio_item_stats: {
+                owner_handle: own,
+                views,
+                likes: Math.round(views * 0.031),
+                comments: Math.round(views * 0.002),
+                posted_at: day(-n * 9),
+                fetched_at: day(-1),
+              },
+            })),
+    });
+  });
   for (const p of BRAND_PERIODS) qc.setQueryData([...brandOverviewKey, p], OVERVIEW);
   qc.setQueryData(teamKeys.mine, TEAM);
   qc.setQueryData(teamKeys.invite("demo"), INVITE);
@@ -283,7 +315,7 @@ const APPLICATIONS = Array.from({ length: 17 }, (_, i): BrandApplication => {
       skills: [],
       shoot_options: ["at_home", "at_brand_location"],
       city,
-      categories: ["food", "lifestyle"],
+      categories: ["lifestyle", "beauty", "fashion", "food", "travel", "tech"],
       creator_socials: [{ network: "instagram", handle, followers, avg_views: views }],
       creator_social_stats: null,
     },
@@ -291,6 +323,7 @@ const APPLICATIONS = Array.from({ length: 17 }, (_, i): BrandApplication => {
     campaign: {
       id: c.id,
       title: c.title,
+      category: c.category,
       compensation_type: c.compensation_type,
       published_at: c.published_at,
     },

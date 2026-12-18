@@ -6,6 +6,7 @@ import type {
   CreatorProfileUpdate,
   CreatorPriceInput,
   CreatorSocialInput,
+  CreatorViewSource,
 } from "@/schemas";
 import { CREATOR_SHOWCASE_SIZE, isEnabledNetwork } from "@/schemas";
 import { creatorCompleteness } from "@/lib/creator-completeness";
@@ -54,10 +55,15 @@ export async function getPublicCreator(handle: string) {
  * a pending one also for a member of a brand it applied to, since creators can apply before review
  * (founders, 2026-12-08: browse now, apply at 100%). Rejected profiles stay hidden.
  */
-export async function getCreatorForViewer(user: SessionUser | null, handle: string) {
+export async function getCreatorForViewer(
+  user: SessionUser | null,
+  handle: string,
+  from: CreatorViewSource = "profile",
+) {
   const creator = await findCreatorForViewer(user, handle);
   // A brand member looking at a creator is a signal the creator hears about (spec "Creator interest").
-  if (creator) signal(user, creator.id, "profile_viewed");
+  // The applicant sheet shows the whole profile, so opening it counts the same (founders, 2026-12-18).
+  if (creator) signal(user, creator.id, "profile_viewed", null, from);
   return creator;
 }
 
@@ -378,7 +384,11 @@ export async function removePortfolioItem(user: SessionUser, id: string) {
  * a brand with a brand profile, and the creator must have applied to one of its listings. Contacts are read with the service role (never public) and every
  * reveal is tracked.
  */
-export async function getCreatorContactsForBrand(user: SessionUser, handle: string) {
+export async function getCreatorContactsForBrand(
+  user: SessionUser,
+  handle: string,
+  from: CreatorViewSource = "profile",
+) {
   const supabase = await createUserClient();
   const brand = await findMembership(user);
   if (!brand) throw new ApiError(403, "brand_profile_required", "errors.brand_profile_required");
@@ -409,7 +419,7 @@ export async function getCreatorContactsForBrand(user: SessionUser, handle: stri
     contacts?.instagram ?? creator.creator_socials.find((s) => s.network === "instagram")?.handle ?? null;
   const { data: auth } = await db.auth.admin.getUserById(creator.profile_id);
 
-  await track(user.id, "contact_revealed", { creator_id: creator.id, from: "profile" });
-  signal(user, creator.id, "contacts_opened");
+  await track(user.id, "contact_revealed", { creator_id: creator.id, from });
+  signal(user, creator.id, "contacts_opened", null, from);
   return { instagram, phone: contacts?.phone ?? null, email: auth?.user?.email ?? null };
 }

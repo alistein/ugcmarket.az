@@ -151,7 +151,14 @@ export function useApplicants(campaignId: string) {
 /** One row of the brand's inbox: the application, its listing, the creator and the team's review. */
 export type BrandApplication = Omit<Applicant, "creator"> & {
   creator: Applicant["creator"];
-  campaign: { id: string; title: string | null; compensation_type: string; published_at: string | null };
+  campaign: {
+    id: string;
+    title: string | null;
+    /** The listing's direction: the creator's matching directions are shown first in the inbox. */
+    category?: string | null;
+    compensation_type: string;
+    published_at: string | null;
+  };
   /** The team's private status (the creator never sees it). */
   brand_status: BrandApplicationStatus;
   brand_note: string | null;

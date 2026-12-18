@@ -22,7 +22,6 @@ import { formatDate, formatMoney, formatNumber } from "@/components/dashboard/fo
 import { useT } from "@/components/dashboard/i18n";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { SearchInput } from "@/components/dashboard/search-input";
-import { SegmentedControl } from "@/components/dashboard/segmented-control";
 import { StatusPill } from "@/components/dashboard/status-pill";
 import { ApiClientError } from "@/lib/api-client";
 import { useIsPhone } from "@/lib/use-is-phone";
@@ -308,7 +307,15 @@ export function ApplicationsPage() {
         onChange={(v) => refine({ status: (v || undefined) as BrandApplicationStatus | undefined })}
         pills={[
           { value: "", label: t("common.all"), count: filtered.length },
-          ...BRAND_APPLICATION_STATUSES.map((s) => ({
+          // Nothing sets "shortlisted" or "contacted" any more (founders, 2026-12-18): their tabs show
+          // only while a brand still has applications left in them from before.
+          ...BRAND_APPLICATION_STATUSES.filter(
+            (s) =>
+              (s !== "shortlisted" && s !== "contacted") ||
+              search.status === s ||
+              // Of all applications, not of the filtered ones: a search must not make a tab come and go.
+              (all ?? []).some((x) => x.brand_status === s),
+          ).map((s) => ({
             value: s,
             label: t(`applications.status.${s}`),
             count: counts[s],
@@ -344,18 +351,20 @@ export function ApplicationsPage() {
             options={cities.map((v) => ({ value: v, label: cityLabel(v) }))}
             onChange={(v) => refine({ city: v || undefined })}
           />
+          {/* Desktop has no table header to sort by: the sort is the last dropdown of the group, newest
+              first unless chosen. Phones sort from the filter sheet (`sort` above). */}
+          {!phone && (
+            <FilterSelect
+              name={t("common.sort")}
+              allLabel={t("applications.col.date")}
+              value={search.sort ?? ""}
+              options={(["followers", "bid"] as const)
+                .filter((v) => v !== "bid" || hasBids)
+                .map((v) => ({ value: v, label: t(`applications.col.${v}`) }))}
+              onChange={(v) => refine({ sort: (v || undefined) as Search["sort"], dir: undefined })}
+            />
+          )}
         </FilterBar>
-        {/* Desktop has no table header to sort by: the same three sorts as a switch, newest first by default. */}
-        {!phone && (
-          <SegmentedControl
-            label={t("common.sort")}
-            value={search.sort ?? "date"}
-            onChange={(v) => refine({ sort: v === "date" ? undefined : v, dir: undefined })}
-            segments={(["date", "followers", "bid"] as const)
-              .filter((v) => v !== "bid" || hasBids)
-              .map((v) => ({ value: v, label: t(`applications.col.${v}`) }))}
-          />
-        )}
       </div>
 
       {phone ? (
@@ -388,9 +397,6 @@ export function ApplicationsPage() {
             selectedId={search.open}
             busy={review.isPending}
             onOpen={open}
-            onShortlist={(a, on) =>
-              review.mutate({ id: a.id, brand_status: on ? "shortlisted" : "new" }, { onError })
-            }
             onResult={(a, mode) => setResult({ id: a.id, mode })}
           />
           {rows && rows.length > PAGE_SIZE && (

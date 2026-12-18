@@ -24,13 +24,14 @@ const SIZES = {
   32: "size-8 text-[13px]",
   40: "size-10 text-sm",
   48: "size-12 text-base",
+  88: "size-22 text-[32px]",
 } as const;
 
 export type AvatarProps = {
   name: string;
   /** person → round; brand → rounded tile (logo shape). */
   kind?: "person" | "brand";
-  /** 20 in filter menus, 24 in table rows, 32 in sheets and lists, 40/48 in sheet headers. */
+  /** 20 in filter menus, 24 in table rows, 32 in sheets and lists, 40/48 in sheet headers, 88 on the applicant sheet. */
   size?: keyof typeof SIZES;
   /** Image URL (avatar or logo). Falls back to the tinted initial when missing or broken. */
   src?: string | null;

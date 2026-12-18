@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import {
   type CreatorProfileInput,
   type CreatorProfileUpdate,
+  type CreatorViewSource,
   isEnabledNetwork,
   type PortfolioItemInput,
 } from "@/schemas";
@@ -276,10 +277,19 @@ export function useCreatorShowcase() {
 }
 
 /** Waits for `me`: the answer depends on who is looking (key carries the viewer id). */
-export function usePublicCreator(handle: string, viewerId: string | null, enabled = true) {
+export function usePublicCreator(
+  handle: string,
+  viewerId: string | null,
+  enabled = true,
+  /** Analytics: "sheet" when the brand's applicant sheet reads the profile. Same data, same key. */
+  from: CreatorViewSource = "profile",
+) {
   return useQuery({
     queryKey: creatorKeys.public(handle, viewerId),
-    queryFn: () => api<CreatorPublic>(`/creators/${handle}`).then(onlyEnabledNetworks),
+    queryFn: () =>
+      api<CreatorPublic>(`/creators/${handle}${from === "sheet" ? "?from=sheet" : ""}`).then(
+        onlyEnabledNetworks,
+      ),
     enabled,
   });
 }
@@ -421,10 +431,18 @@ async function resizeToWebp(file: File, size: number, area?: CropArea): Promise<
 export type CreatorContacts = { instagram: string | null; phone: string | null; email: string | null };
 
 /** Phone, email and Instagram for a signed-in brand; fetched only when the popup opens. */
-export function useCreatorContacts(handle: string, viewerId: string | undefined, enabled: boolean) {
+export function useCreatorContacts(
+  handle: string,
+  viewerId: string | undefined,
+  enabled: boolean,
+  from: CreatorViewSource = "profile",
+) {
   return useQuery({
     queryKey: creatorKeys.contacts(handle, viewerId ?? ""),
-    queryFn: () => api<CreatorContacts>(`/creators/${encodeURIComponent(handle)}/contacts`),
+    queryFn: () =>
+      api<CreatorContacts>(
+        `/creators/${encodeURIComponent(handle)}/contacts${from === "sheet" ? "?from=sheet" : ""}`,
+      ),
     enabled: enabled && !!viewerId,
     retry: false,
     staleTime: 5 * 60 * 1000,
@@ -435,14 +453,14 @@ export function useCreatorContacts(handle: string, viewerId: string | undefined,
  * A brand member clicked a creator's Instagram (spec "Creator interest notifications", D1): the creator
  * hears about it. Fire and forget, `keepalive` so it survives the new tab; only call it for brands.
  */
-export function useReportInstagramClick() {
-  const report = useMutation({
+export function useReportInstagramClick(from: CreatorViewSource = "profile") {
+  const { mutate } = useMutation({
     mutationFn: (handle: string) =>
       api<{ ok: true }>(`/creators/${encodeURIComponent(handle)}/signals`, {
         method: "POST",
-        json: { kind: "instagram_clicked" },
+        json: { kind: "instagram_clicked", from },
         keepalive: true,
       }),
   });
-  return report.mutate;
+  return mutate;
 }

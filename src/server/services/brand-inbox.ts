@@ -39,7 +39,7 @@ export async function listBrandApplications(user: SessionUser) {
   const supabase = await createUserClient();
   const brand = await getMyBrand(user);
   const FIELDS =
-    `id, message, bid_amount, created_at, campaign:campaigns!inner(id, title, compensation_type, published_at, brand_id), creator:creators(${CREATOR}), posts:post_submissions(id, url, created_at, confirmed_by_brand_at)` as const;
+    `id, message, bid_amount, created_at, campaign:campaigns!inner(id, title, category, compensation_type, published_at, brand_id), creator:creators(${CREATOR}), posts:post_submissions(id, url, created_at, confirmed_by_brand_at)` as const;
   const WITH_REVIEW = `${FIELDS}, review:application_reviews(status, note, seen_at)` as const;
   const mine = <
     Q extends {

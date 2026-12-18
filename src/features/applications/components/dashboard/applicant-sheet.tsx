@@ -1,7 +1,12 @@
 "use client";
 
+import { Dialog } from "@base-ui/react/dialog";
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
+import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
+import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CloseIcon } from "@solar-icons/react/linear/close";
+import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
 import { MapPointIcon } from "@solar-icons/react/linear/map-point";
 import { SquareArrowRightUpIcon } from "@solar-icons/react/linear/square-arrow-right-up";
 import { useTranslations } from "next-intl";
@@ -9,25 +14,38 @@ import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/dashboard/avatar";
 import { DetailSheet, type SheetMenuAction, SheetSection } from "@/components/dashboard/detail-sheet";
-import { formatDate, formatMoney, formatNumber } from "@/components/dashboard/format";
+import { formatDate, formatMoney, formatNumber, formatPercent } from "@/components/dashboard/format";
 import { useT } from "@/components/dashboard/i18n";
 import { SheetBody } from "@/components/dashboard/sheet-parts";
 import { StatusPill, type StatusTone } from "@/components/dashboard/status-pill";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { dealOpen } from "@/features/creators/form";
+import { usePublicCreator } from "@/features/creators/hooks";
+import { useCreatorWho } from "@/features/creators/who";
+import { useMe } from "@/features/me/hooks";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { useIsPhone } from "@/lib/use-is-phone";
-import { type ApplicationResult, BRAND_NOTE_MAX, type BrandApplicationStatus } from "@/schemas";
+import { type ApplicationResult, BRAND_NOTE_MAX, type BrandApplicationStatus, DEAL_FORMATS } from "@/schemas";
 import { type BrandApplication, useUpdateApplicationReview } from "../../hooks";
+import { ApplicantContacts } from "./applicant-contacts";
+import { ApplicantPortfolio } from "./applicant-portfolio";
 import { applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
 
 /**
- * One application in the inbox: who applied, their numbers and the listing, and the team's own status and
- * note. The note and the private statuses stay with the team; accepting or declining e-mails the creator
- * (spec "Application results for creators").
+ * One application in the inbox, with everything a brand needs to decide without leaving the list
+ * (founders, 2026-12-18): who applied and their numbers, the listing and what they wrote, then the whole
+ * public profile (portfolio, bio, terms, directions) and how to reach them, and the team's own status
+ * and note. Desktop: a wide sheet in two columns, the person and the decisions fixed on the left, the
+ * sections scrolling on the right. Phones: the full-screen page, one column.
+ *
+ * The profile is read from the public profile endpoint with `from=sheet`, so opening the sheet is a
+ * "profile viewed" signal for the creator, like opening their page. The note and the private statuses
+ * stay with the team; accepting or declining e-mails the creator (spec "Application results for creators").
  */
 export function ApplicantSheet({
   id,
@@ -50,10 +68,21 @@ export function ApplicantSheet({
   const te = useTranslations();
   const tm = useTranslations("campaign.mine");
   const tt = useTranslations("taxonomy");
+  const tp = useTranslations("creator.public");
+  const who = useCreatorWho();
   const phone = useIsPhone();
   const review = useUpdateApplicationReview();
+  const me = useMe();
   const c = a?.creator;
   const numbers = a ? applicantNumbers(a) : null;
+  // The whole profile, as the creator's page shows it. Loading it is the "profile viewed" signal.
+  const profile = usePublicCreator(
+    c?.handle ?? "",
+    me.data?.id ?? null,
+    !!id && !!c?.handle && !!me.data,
+    "sheet",
+  );
+  const p = profile.data;
 
   const onError = (e: unknown) => {
     const key = e instanceof ApiClientError ? e.message : "errors.unknown";
@@ -82,6 +111,8 @@ export function ApplicantSheet({
   const label = (group: "categories" | "cities" | "shootOptions", v: string) =>
     tt.has(`${group}.${v}` as never) ? tt(`${group}.${v}` as never) : v;
 
+  // The team's private steps (contacted, back to new) are the quiet actions next to the two results.
+  // Shortlisting has no control here any more (founders, 2026-12-18).
   const moreActions: SheetMenuAction[] = [
     ...(a?.brand_status === "shortlisted"
       ? [{ label: t("applications.action.contacted"), onClick: () => setStatus("contacted") }]
@@ -92,206 +123,467 @@ export function ApplicantSheet({
   ];
   const decided = a?.brand_status === "accepted" || a?.brand_status === "declined";
 
-  const stepButton =
-    "inline-flex size-11 touch-manipulation items-center justify-center rounded-full text-foreground select-none active:bg-muted disabled:opacity-40";
+  // ── The pieces both layouts share ─────────────────────────────────────────
 
+  // The same two results as on the list's rows: not a fit in white, accept in filled green.
+  const decline = a && !decided && (
+    <Button
+      variant="outline"
+      size="dash"
+      className="h-11 flex-1"
+      disabled={review.isPending}
+      onClick={() => setDialog("declined")}
+    >
+      <CloseCircleIcon aria-hidden="true" className="size-[18px]" />
+      {t("applications.action.decline")}
+    </Button>
+  );
+  const accept = a && !decided && (
+    <Button
+      variant="outline"
+      size="dash"
+      className="h-11 flex-1 border-transparent bg-mint-ink text-white hover:bg-mint-ink/90 hover:text-white"
+      disabled={review.isPending}
+      onClick={() => setDialog("accepted")}
+    >
+      <CheckCircleIcon aria-hidden="true" className="size-[18px]" />
+      {t("applications.action.accept")}
+    </Button>
+  );
+
+  const statusPill = a && (
+    <StatusPill tone={BRAND_STATUS_TONE[a.brand_status]} className="content-in">
+      {t(`applications.status.${a.brand_status}`)}
+    </StatusPill>
+  );
+  const city = c?.city && (
+    <span className="inline-flex min-w-0 content-in items-center gap-1 text-muted-foreground">
+      <MapPointIcon aria-hidden="true" className="size-4 shrink-0" />
+      <span className="truncate">{label("cities", c.city)}</span>
+    </span>
+  );
+
+  // Two columns 24px apart: name over publish date on the left, pay pill over the link on the right.
+  const listing = a && (
+    <section className="flex gap-6 rounded-[16px] bg-card px-4 py-3.5 shadow-control">
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <div className="flex flex-col gap-0.5">
+          <span className="leading-snug font-semibold text-pretty [overflow-wrap:anywhere]">
+            {a.campaign.title ?? tm("untitled")}
+          </span>
+          {a.bid_amount !== null && (
+            <span className="text-[13px] text-muted-foreground tabular-nums">
+              {t("applications.col.bid")}: {formatMoney(a.bid_amount)}
+            </span>
+          )}
+        </div>
+        <span className="text-muted-foreground">
+          {t("listings.published")}:{" "}
+          <span className="font-medium text-foreground tabular-nums">
+            {formatDate(a.campaign.published_at, lang)}
+          </span>
+        </span>
+      </div>
+      <div className="flex shrink-0 flex-col items-end justify-between gap-3">
+        <StatusPill tone={PAY_TONE[a.campaign.compensation_type] ?? "secondary"}>
+          {tt.has(`compensation.${a.campaign.compensation_type}` as never)
+            ? tt(`compensation.${a.campaign.compensation_type}` as never)
+            : a.campaign.compensation_type}
+        </StatusPill>
+        <Link
+          href={`/brand/campaigns?open=${a.campaign.id}`}
+          className="-my-2 inline-flex min-h-9 items-center font-medium hover:underline max-md:min-h-11"
+        >
+          {t("applications.viewListing")}
+        </Link>
+      </div>
+    </section>
+  );
+
+  const message = a?.message?.trim() ? (
+    <Panel title={t("applications.message")}>
+      <p className="m-0 leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">{a.message}</p>
+    </Panel>
+  ) : null;
+
+  // Desktop: the listing and what the creator wrote for it are one panel, the application itself.
+  const application = a && (
+    <section className={PANEL}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <h3 className="m-0 text-[15px] leading-snug font-semibold tracking-[-0.01em] text-pretty [overflow-wrap:anywhere]">
+            {a.campaign.title ?? tm("untitled")}
+          </h3>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-muted-foreground">
+            <StatusPill tone={PAY_TONE[a.campaign.compensation_type] ?? "secondary"}>
+              {tt.has(`compensation.${a.campaign.compensation_type}` as never)
+                ? tt(`compensation.${a.campaign.compensation_type}` as never)
+                : a.campaign.compensation_type}
+            </StatusPill>
+            {a.bid_amount !== null && (
+              <span>
+                {t("applications.col.bid")}:{" "}
+                <span className="font-medium text-foreground tabular-nums">{formatMoney(a.bid_amount)}</span>
+              </span>
+            )}
+            <span>
+              {t("listings.published")}:{" "}
+              <span className="font-medium text-foreground tabular-nums">
+                {formatDate(a.campaign.published_at, lang)}
+              </span>
+            </span>
+          </div>
+        </div>
+        <Link
+          href={`/brand/campaigns?open=${a.campaign.id}`}
+          className="-my-1.5 inline-flex min-h-9 shrink-0 items-center text-[13px] font-medium whitespace-nowrap hover:underline"
+        >
+          {t("applications.viewListing")}
+        </Link>
+      </div>
+      {a.message?.trim() && (
+        <div className="flex flex-col gap-1.5 border-t border-border pt-3.5">
+          <h4 className="m-0 text-xs font-medium text-muted-foreground">{t("applications.message")}</h4>
+          <p className="m-0 leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">{a.message}</p>
+        </div>
+      )}
+    </section>
+  );
+
+  // From the profile once it is here; the application's own copy of the lists until then.
+  const categories = (p?.categories ?? c?.categories ?? []).map((v) => label("categories", v));
+  const shoot = (p?.shoot_options ?? c?.shoot_options ?? []).map((v) => label("shootOptions", v));
+  const terms = p ? DEAL_FORMATS.filter((f) => dealOpen(p, f)).map((f) => tt(`dealFormats.${f}`)) : [];
+  const about = (p?.bio?.trim() || terms.length > 0 || categories.length > 0 || shoot.length > 0) && (
+    <Panel title={t("applications.about")}>
+      {p?.bio?.trim() && (
+        <p className="m-0 leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">{p.bio}</p>
+      )}
+      {terms.length > 0 && <Chips title={t("applications.terms")} items={terms} />}
+      {categories.length > 0 && <Chips title={t("applications.categories")} items={categories} limit={8} />}
+      {shoot.length > 0 && <Chips title={t("applications.shoot")} items={shoot} />}
+    </Panel>
+  );
+
+  const portfolio =
+    p && p.portfolio_items.length > 0 ? (
+      <Panel title={tp("portfolio")} className="content-in">
+        <ApplicantPortfolio creator={p} />
+      </Panel>
+    ) : profile.isPending && c?.handle ? (
+      // Holds the section's place while the profile loads, so the ones below do not jump.
+      <div aria-hidden="true" className={PANEL}>
+        <Skeleton className="h-3.5 w-20 rounded-full" />
+        <Skeleton className="h-10 w-full rounded-[10px]" />
+        <Skeleton className="h-[150px] w-full rounded-[14px] max-md:h-32" />
+      </div>
+    ) : null;
+
+  const contact = a && c?.handle && (
+    <Panel title={t("applications.contact")}>
+      {/* Keyed by the application: another applicant starts with the contacts closed. */}
+      <ApplicantContacts key={a.id} handle={c.handle} instagram={numbers?.handle ?? null} />
+    </Panel>
+  );
+
+  const note = a && (
+    // Keyed by the application: moving to another row starts the field afresh.
+    <div key={a.id} className="flex flex-col gap-2">
+      <Label htmlFor="applicant-note">{t("applications.note")}</Label>
+      <Textarea
+        id="applicant-note"
+        rows={3}
+        className="min-h-24"
+        placeholder={t("applications.notePh")}
+        maxLength={BRAND_NOTE_MAX}
+        defaultValue={a.brand_note ?? ""}
+        onBlur={(e) => {
+          const next = e.target.value.trim();
+          if (next === (a.brand_note ?? "")) return;
+          review.mutate(
+            { id: a.id, brand_note: next },
+            { onSuccess: () => toast.success(t("applications.noteSaved")), onError },
+          );
+        }}
+      />
+    </div>
+  );
+
+  const openProfile = c?.handle && (
+    <Link
+      href={`/creator/${c.handle}`}
+      target="_blank"
+      className="inline-flex h-9 press items-center gap-1.5 rounded-full px-3 font-medium hover:bg-muted max-md:h-11"
+    >
+      {t("applications.openProfile")}
+      <SquareArrowRightUpIcon aria-hidden="true" className="size-4" />
+    </Link>
+  );
+
+  const result = <ResultDialog mode={dialog} onClose={() => setDialog(null)} onConfirm={confirmResult} />;
+
+  // ── Phones: the full-screen page, one column ──────────────────────────────
+
+  if (phone) {
+    const stepButton =
+      "inline-flex size-11 touch-manipulation items-center justify-center rounded-full text-foreground select-none active:bg-muted disabled:opacity-40";
+    return (
+      <>
+        <DetailSheet
+          open={!!id}
+          onClose={onClose}
+          loading={loading}
+          title={a ? <span className="content-in">{c?.display_name || "–"}</span> : loading ? null : "–"}
+          avatar={
+            a && <Avatar name={c?.display_name || "?"} src={c?.avatar_url} size={48} className="content-in" />
+          }
+          meta={
+            a && (
+              <>
+                {city}
+                {statusPill}
+              </>
+            )
+          }
+          headerEnd={
+            position ? (
+              <>
+                <button
+                  type="button"
+                  aria-label={t("common.previous")}
+                  disabled={position.index === 0}
+                  onClick={() => onStep(-1)}
+                  className={stepButton}
+                >
+                  <AltArrowLeftIcon className="size-5" />
+                </button>
+                <span className="text-[13px] text-muted-foreground tabular-nums">
+                  {position.index + 1} / {position.total}
+                </span>
+                <button
+                  type="button"
+                  aria-label={t("common.next")}
+                  disabled={position.index >= position.total - 1}
+                  onClick={() => onStep(1)}
+                  className={stepButton}
+                >
+                  <AltArrowRightIcon className="size-5" />
+                </button>
+              </>
+            ) : undefined
+          }
+          moreActions={moreActions}
+          actions={
+            a && !decided ? (
+              <>
+                {decline}
+                {accept}
+              </>
+            ) : undefined
+          }
+        >
+          {a && numbers && (
+            // Keyed by the application: moving to another row starts the body afresh.
+            <SheetBody key={a.id}>
+              <div className="grid grid-cols-3 gap-2">
+                <Stat label={t("applications.col.followers")} value={formatNumber(numbers.followers)} />
+                <Stat label={t("applications.col.avgViews")} value={formatNumber(numbers.avg_views)} />
+                <Stat
+                  label={t("applications.engagement")}
+                  value={numbers.engagement === null ? "–" : formatPercent(numbers.engagement, 1)}
+                />
+              </div>
+              {listing}
+              {message}
+              {portfolio}
+              {about}
+              {contact}
+              {note}
+              {openProfile && <div className="flex justify-center">{openProfile}</div>}
+            </SheetBody>
+          )}
+        </DetailSheet>
+        {result}
+      </>
+    );
+  }
+
+  // ── Desktop: the wide sheet, the person on the left and the sections on the right ──
+
+  const name = c?.display_name || "–";
+  const line = [numbers?.handle ? `@${numbers.handle}` : null, c ? who(c) : null].filter(Boolean).join(" · ");
   return (
     <>
-      <DetailSheet
-        open={!!id}
-        onClose={onClose}
-        loading={loading}
-        title={a ? <span className="content-in">{c?.display_name || "–"}</span> : loading ? null : "–"}
-        avatar={
-          a && <Avatar name={c?.display_name || "?"} src={c?.avatar_url} size={48} className="content-in" />
-        }
-        meta={
-          a && (
-            <>
-              {c?.city && (
-                <span className="inline-flex min-w-0 content-in items-center gap-1 text-muted-foreground">
-                  <MapPointIcon aria-hidden="true" className="size-4 shrink-0" />
-                  <span className="truncate">{label("cities", c.city)}</span>
-                </span>
-              )}
-              <StatusPill tone={BRAND_STATUS_TONE[a.brand_status]} className="content-in">
-                {t(`applications.status.${a.brand_status}`)}
-              </StatusPill>
-            </>
-          )
-        }
-        headerEnd={
-          phone && position ? (
-            <>
-              <button
-                type="button"
-                aria-label={t("common.previous")}
-                disabled={position.index === 0}
-                onClick={() => onStep(-1)}
-                className={stepButton}
+      <Dialog.Root open={!!id} onOpenChange={(next) => !next && onClose()}>
+        <Dialog.Portal>
+          <Dialog.Backdrop className="fixed inset-0 z-40 bg-[oklch(0.2_0.012_50/0.2)] transition-opacity duration-500 ease-(--ease-drawer) data-ending-style:opacity-0 data-ending-style:duration-300 data-starting-style:opacity-0" />
+          {/* Same motion as DetailSheet: in from the right in 500ms, out along the same path in 300ms. */}
+          <Dialog.Popup className="fixed inset-y-0 right-0 z-50 flex w-[1040px] max-w-[calc(100vw-56px)] flex-col overflow-hidden rounded-l-[22px] bg-card text-sm shadow-(--shadow-float) transition-[translate,opacity] duration-500 ease-(--ease-drawer) outline-none data-ending-style:translate-x-full data-ending-style:duration-300 data-starting-style:translate-x-full motion-reduce:data-ending-style:opacity-0 motion-reduce:data-starting-style:opacity-0">
+            <div className="flex h-14 shrink-0 items-center justify-between gap-3 pr-3 pl-4 shadow-[inset_0_-1px_0_var(--border)]">
+              <Dialog.Close
+                aria-label={t("common.closeSheet")}
+                title={t("common.close")}
+                className="inline-flex size-9 shrink-0 press items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
               >
-                <AltArrowLeftIcon className="size-5" />
-              </button>
-              <span className="text-[13px] text-muted-foreground tabular-nums">
-                {position.index + 1} / {position.total}
-              </span>
-              <button
-                type="button"
-                aria-label={t("common.next")}
-                disabled={position.index >= position.total - 1}
-                onClick={() => onStep(1)}
-                className={stepButton}
-              >
-                <AltArrowRightIcon className="size-5" />
-              </button>
-            </>
-          ) : undefined
-        }
-        moreActions={moreActions}
-        actions={
-          a && !decided ? (
-            <>
-              {/* The two decisions share the width on every screen, 44px tall; the "…" menu keeps its own size. */}
-              <Button
-                variant="outline"
-                size="dash"
-                className="h-11 flex-1"
-                disabled={review.isPending}
-                onClick={() => setDialog("declined")}
-              >
-                {t("applications.action.decline")}
-              </Button>
-              {a.brand_status === "new" ? (
-                <Button
-                  size="dash"
-                  className="h-11 flex-1"
-                  disabled={review.isPending}
-                  onClick={() => setStatus("shortlisted")}
-                >
-                  {t("applications.action.shortlist")}
-                </Button>
-              ) : (
-                <Button
-                  size="dash"
-                  className="h-11 flex-1"
-                  disabled={review.isPending}
-                  onClick={() => setDialog("accepted")}
-                >
-                  {t("applications.action.accept")}
-                </Button>
-              )}
-            </>
-          ) : undefined
-        }
-      >
-        {a && numbers && (
-          // Keyed by the application: moving to another row starts the body (and the note field) afresh.
-          <SheetBody key={a.id}>
-            <div className="grid grid-cols-2 gap-3 max-md:gap-2">
-              <Stat label={t("applications.col.followers")} value={formatNumber(numbers.followers)} />
-              <Stat label={t("applications.col.avgViews")} value={formatNumber(numbers.avg_views)} />
+                <CloseIcon className="size-[18px]" />
+              </Dialog.Close>
+              {openProfile}
             </div>
-
-            {c?.handle && (
-              // Full width, white with a border: the one way into the creator, without competing with the coral decision.
-              <Button
-                variant="outline"
-                size="dash"
-                className="h-11 w-full border-border bg-white text-foreground shadow-none hover:bg-muted"
-                render={<Link href={`/creator/${c.handle}`} target="_blank" />}
-                nativeButton={false}
-              >
-                <SquareArrowRightUpIcon aria-hidden="true" className="size-4" />
-                {t("applications.viewProfile")}
-              </Button>
-            )}
-
-            {/* Two columns 24px apart: name over publish date on the left, pay pill over the link on the right. */}
-            <section className="flex gap-6 rounded-[16px] bg-card px-4 py-3.5 shadow-control">
-              <div className="flex min-w-0 flex-1 flex-col gap-3">
-                <div className="flex flex-col gap-0.5">
-                  <span className="leading-snug font-semibold text-pretty [overflow-wrap:anywhere]">
-                    {a.campaign.title ?? tm("untitled")}
-                  </span>
-                  {a.bid_amount !== null && (
-                    <span className="text-[13px] text-muted-foreground tabular-nums">
-                      {t("applications.col.bid")}: {formatMoney(a.bid_amount)}
-                    </span>
-                  )}
-                </div>
-                <span className="text-muted-foreground">
-                  {t("listings.published")}:{" "}
-                  <span className="font-medium text-foreground tabular-nums">
-                    {formatDate(a.campaign.published_at, lang)}
-                  </span>
-                </span>
+            <div className="flex min-h-0 flex-1">
+              <aside className="flex w-[320px] shrink-0 flex-col gap-5 overflow-y-auto px-6 pt-7 pb-6 shadow-[inset_-1px_0_0_var(--border)] [&>*]:shrink-0">
+                {a && numbers ? (
+                  <>
+                    <div className="flex flex-col items-center gap-3 text-center">
+                      <Avatar
+                        name={c?.display_name || "?"}
+                        src={c?.avatar_url}
+                        size={88}
+                        className="content-in"
+                      />
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <Dialog.Title className="m-0 content-in text-[22px] leading-tight font-semibold tracking-[-0.025em] [overflow-wrap:anywhere]">
+                          {name}
+                        </Dialog.Title>
+                        {line && <span className="content-in text-[13px] text-muted-foreground">{line}</span>}
+                      </div>
+                      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                        {city}
+                        {statusPill}
+                      </div>
+                    </div>
+                    <div className="grid content-in grid-cols-3 gap-2">
+                      <Tile label={t("applications.col.followers")} value={formatNumber(numbers.followers)} />
+                      <Tile label={t("applications.col.avgViews")} value={formatNumber(numbers.avg_views)} />
+                      <Tile
+                        label={t("applications.engagement")}
+                        value={numbers.engagement === null ? "–" : formatPercent(numbers.engagement, 1)}
+                      />
+                    </div>
+                    {(!decided || moreActions.length > 0) && (
+                      <div className="flex flex-col gap-2">
+                        {!decided && (
+                          // Full width each, the good outcome on top.
+                          <>
+                            <div className="flex">{accept}</div>
+                            <div className="flex">{decline}</div>
+                          </>
+                        )}
+                        {moreActions.length > 0 && (
+                          <div className="flex flex-wrap justify-center gap-x-4">
+                            {moreActions.map((m) => (
+                              <button
+                                key={m.label}
+                                type="button"
+                                disabled={review.isPending}
+                                onClick={m.onClick}
+                                className="h-9 press px-1 text-[13px] font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
+                              >
+                                {m.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {/* Reaching the creator sits with the decision, not at the end of the profile. */}
+                    {c?.handle && (
+                      <ContactAccordion key={a.id} handle={c.handle} instagram={numbers?.handle ?? null} />
+                    )}
+                  </>
+                ) : loading ? (
+                  <div aria-hidden="true" className="flex flex-col items-center gap-3">
+                    <Skeleton className="size-22 rounded-full" />
+                    <Skeleton className="h-6 w-40 rounded-full" />
+                    <Skeleton className="h-4 w-28 rounded-full" />
+                    <Skeleton className="mt-3 h-16 w-full rounded-[14px]" />
+                  </div>
+                ) : (
+                  <Dialog.Title className="m-0 text-center text-xl font-semibold">–</Dialog.Title>
+                )}
+              </aside>
+              <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background px-6 pt-6 pb-8">
+                {a ? (
+                  // Keyed by the application: another row starts at the top, and fades in once.
+                  <div key={a.id} className="flex content-in flex-col gap-4">
+                    {application}
+                    {portfolio}
+                    {about}
+                    <div className={PANEL}>{note}</div>
+                  </div>
+                ) : loading ? (
+                  <div aria-hidden="true" className="flex flex-col gap-4">
+                    <Skeleton className="h-24 w-full rounded-[18px]" />
+                    <Skeleton className="h-56 w-full rounded-[18px]" />
+                  </div>
+                ) : null}
               </div>
-              <div className="flex shrink-0 flex-col items-end justify-between gap-3">
-                <StatusPill tone={PAY_TONE[a.campaign.compensation_type] ?? "secondary"}>
-                  {tt.has(`compensation.${a.campaign.compensation_type}` as never)
-                    ? tt(`compensation.${a.campaign.compensation_type}` as never)
-                    : a.campaign.compensation_type}
-                </StatusPill>
-                <Link
-                  href={`/brand/campaigns?open=${a.campaign.id}`}
-                  className="-my-2 inline-flex min-h-9 items-center font-medium hover:underline max-md:min-h-11"
-                >
-                  {t("applications.viewListing")}
-                </Link>
-              </div>
-            </section>
-
-            {a.message?.trim() && (
-              // A card with an edge, not a filled box: filled grey reads as a field, and the team note
-              // below is one.
-              <section className="flex flex-col gap-1.5 rounded-[16px] bg-card px-4 py-3.5 shadow-control">
-                <h3 className="m-0 text-xs font-medium tracking-normal text-muted-foreground">
-                  {t("applications.message")}
-                </h3>
-                <p className="m-0 leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">
-                  {a.message}
-                </p>
-              </section>
-            )}
-
-            {!!c?.categories.length && (
-              <Chips
-                title={t("applications.categories")}
-                items={c.categories.map((v) => label("categories", v))}
-                limit={5}
-              />
-            )}
-            {!!c?.shoot_options.length && (
-              <Chips
-                title={t("applications.shoot")}
-                items={c.shoot_options.map((v) => label("shootOptions", v))}
-              />
-            )}
-
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="applicant-note">{t("applications.note")}</Label>
-              <Textarea
-                id="applicant-note"
-                rows={3}
-                className="min-h-24"
-                placeholder={t("applications.notePh")}
-                maxLength={BRAND_NOTE_MAX}
-                defaultValue={a.brand_note ?? ""}
-                onBlur={(e) => {
-                  const next = e.target.value.trim();
-                  if (next === (a.brand_note ?? "")) return;
-                  review.mutate(
-                    { id: a.id, brand_note: next },
-                    { onSuccess: () => toast.success(t("applications.noteSaved")), onError },
-                  );
-                }}
-              />
             </div>
-          </SheetBody>
-        )}
-      </DetailSheet>
-      <ResultDialog mode={dialog} onClose={() => setDialog(null)} onConfirm={confirmResult} />
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      {result}
     </>
+  );
+}
+
+/** A section of the sheet: a white card with a hairline edge (a filled grey box would read as a field). */
+const PANEL =
+  "flex flex-col gap-3.5 rounded-[18px] bg-card px-5 py-4 shadow-control max-md:rounded-[16px] max-md:px-4 max-md:py-3.5";
+
+function Panel({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
+  return (
+    <section className={className ? `${PANEL} ${className}` : PANEL}>
+      <h3 className="m-0 text-[15px] font-semibold tracking-[-0.01em]">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Əlaqə in the left column, closed until asked for. Opening it is the ask for the contacts, so it
+ * loads phone and e-mail at once (the "contacts opened" signal) with no second button inside.
+ * Nothing animates: the dashboard opens and closes in place. Keyed by the application by the caller.
+ */
+function ContactAccordion({ handle, instagram }: { handle: string; instagram: string | null }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="flex flex-col rounded-[16px] bg-card shadow-control">
+      <h3 className="m-0">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="applicant-contact"
+          onClick={() => setOpen((v) => !v)}
+          className="flex h-12 w-full items-center justify-between gap-3 rounded-[16px] px-4 text-[15px] font-semibold tracking-[-0.01em] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          {t("applications.contact")}
+          <AltArrowDownIcon
+            aria-hidden="true"
+            className={
+              open
+                ? "size-4 shrink-0 rotate-180 text-muted-foreground"
+                : "size-4 shrink-0 text-muted-foreground"
+            }
+          />
+        </button>
+      </h3>
+      {open && (
+        <div id="applicant-contact" className="px-4 pb-3.5">
+          <ApplicantContacts handle={handle} instagram={instagram} reveal />
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** One of the three numbers under the name (desktop): number over label, centred. */
+function Tile({ label: text, value }: { label: ReactNode; value: ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col items-center gap-0.5 rounded-[14px] px-1.5 py-2.5 text-center shadow-control">
+      <span className="text-[17px] leading-tight font-semibold tracking-[-0.02em] tabular-nums">{value}</span>
+      <span className="text-xs leading-tight [overflow-wrap:anywhere] text-muted-foreground">{text}</span>
+    </div>
   );
 }
 
@@ -309,7 +601,7 @@ function Stat({ label: text, value }: { label: ReactNode; value: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <span className="text-[13px] [overflow-wrap:anywhere] text-muted-foreground">{text}</span>
-      <span className="text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] tabular-nums max-md:text-2xl">
+      <span className="text-[28px] leading-[1.1] font-semibold tracking-[-0.025em] tabular-nums max-md:text-xl">
         {value}
       </span>
     </div>

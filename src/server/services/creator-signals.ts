@@ -1,6 +1,6 @@
 import "server-only";
 import { after } from "next/server";
-import type { CreatorSignalKind } from "@/schemas";
+import type { CreatorSignalKind, CreatorViewSource } from "@/schemas";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { missing } from "@/server/db/missing";
@@ -23,9 +23,10 @@ export function signal(
   creatorId: string,
   kind: CreatorSignalKind,
   campaignId: string | null = null,
+  from?: CreatorViewSource,
 ) {
   if (!user || user.role !== "brand") return;
-  after(() => recordSignal(user.id, creatorId, kind, campaignId));
+  after(() => recordSignal(user.id, creatorId, kind, campaignId, from));
 }
 
 export async function recordSignal(
@@ -33,6 +34,8 @@ export async function recordSignal(
   creatorId: string,
   kind: CreatorSignalKind,
   campaignId: string | null = null,
+  /** Analytics only: the screen the brand was on (profile page or applicant sheet). */
+  from?: CreatorViewSource,
 ): Promise<boolean> {
   try {
     const admin = createAdminClient();
@@ -88,7 +91,7 @@ export async function recordSignal(
       campaign_id: campaign,
     });
     if (error) throw error;
-    await track(actorId, "creator_signal_recorded", { kind, creator_id: creatorId });
+    await track(actorId, "creator_signal_recorded", { kind, creator_id: creatorId, ...(from && { from }) });
     return true;
   } catch (e) {
     console.warn("[signal] not recorded", kind, e instanceof Error ? e.message : "unknown");
@@ -113,7 +116,12 @@ export function signalApplicationsOpened(user: SessionUser, applicationIds: stri
 }
 
 /** A brand member clicked the creator's Instagram (the one signal the browser reports, D1). */
-export async function reportCreatorClick(user: SessionUser, handle: string, kind: "instagram_clicked") {
+export async function reportCreatorClick(
+  user: SessionUser,
+  handle: string,
+  kind: "instagram_clicked",
+  from: CreatorViewSource = "profile",
+) {
   const { data, error } = await createAdminClient()
     .from("creators")
     .select("id")
@@ -122,6 +130,6 @@ export async function reportCreatorClick(user: SessionUser, handle: string, kind
     .maybeSingle();
   if (error) throw error;
   // Unknown handle: nothing to record, and nothing to tell the caller either.
-  if (data) signal(user, data.id, kind);
+  if (data) signal(user, data.id, kind, null, from);
   return { ok: true };
 }

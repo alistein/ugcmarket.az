@@ -7,5 +7,5 @@ import { reportCreatorClick } from "@/server/services/creator-signals";
 export const POST = handler<{ handle: string }>(async (req, { params }) => {
   const input = await parseBody(req, CreatorSignalInput);
   const user = await requireRole("brand");
-  return ok(await reportCreatorClick(user, (await params).handle, input.kind));
+  return ok(await reportCreatorClick(user, (await params).handle, input.kind, input.from));
 });

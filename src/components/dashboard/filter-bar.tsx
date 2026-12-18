@@ -307,6 +307,7 @@ export function FilterSelect({
   value,
   options,
   onChange,
+  allLabel,
 }: {
   /** Dimension name shown when nothing is chosen ("Status", "Şəhər"). */
   name: string;
@@ -315,14 +316,21 @@ export function FilterSelect({
   value: string;
   options: FilterOption[];
   onChange: (value: string) => void;
+  /** Name of the "" choice when it is not "all": a sort's default order ("Tarix"). Default "Hamısı". */
+  allLabel?: string;
 }) {
   const { t } = useT();
   const mode = useContext(FilterMode);
   const current = options.find((o) => o.value === value);
-  const items: FilterOption[] = [{ value: "", label: t("common.all") }, ...options];
+  const items: FilterOption[] = [{ value: "", label: allLabel ?? t("common.all") }, ...options];
   if (mode === "sheet") {
     return (
-      <SheetGroup name={name} icon={icon} summary={current?.label ?? t("common.all")} active={!!value}>
+      <SheetGroup
+        name={name}
+        icon={icon}
+        summary={current?.label ?? allLabel ?? t("common.all")}
+        active={!!value}
+      >
         {items.map((o) => {
           const on = o.value === value;
           return (

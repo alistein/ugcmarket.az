@@ -96,8 +96,19 @@ export const CREATOR_SIGNAL_KINDS = [
 ] as const;
 export type CreatorSignalKind = (typeof CREATOR_SIGNAL_KINDS)[number];
 
+/**
+ * Where a brand looked at a creator: the public profile page, or the applicant sheet in Müraciətlər
+ * (which shows the whole profile, founders 2026-12-18). Analytics only; anything unknown is "profile".
+ */
+export const CREATOR_VIEW_SOURCES = ["profile", "sheet"] as const;
+export const CreatorViewSource = z.enum(CREATOR_VIEW_SOURCES).catch("profile");
+export type CreatorViewSource = z.infer<typeof CreatorViewSource>;
+
 /** POST /api/creators/<handle>/signals: the one signal the browser reports (a click on a link). */
-export const CreatorSignalInput = z.object({ kind: z.literal("instagram_clicked") });
+export const CreatorSignalInput = z.object({
+  kind: z.literal("instagram_clicked"),
+  from: CreatorViewSource.optional(),
+});
 export type CreatorSignalInput = z.infer<typeof CreatorSignalInput>;
 
 export const CreatorNotificationPrefsInput = CreatorNotificationPrefs.partial().refine(

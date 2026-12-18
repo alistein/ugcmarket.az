@@ -1,9 +1,9 @@
 "use client";
 
-import { HeartIcon as HeartBoldIcon } from "@solar-icons/react/bold/heart";
-import { DislikeIcon } from "@solar-icons/react/linear/dislike";
+import { CheckIcon } from "@solar-icons/react/linear/check";
+import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
-import { HeartIcon } from "@solar-icons/react/linear/heart";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/dashboard/avatar";
@@ -13,20 +13,17 @@ import { StatusPill } from "@/components/dashboard/status-pill";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import type { ApplicationResult } from "@/schemas";
+import { type ApplicationResult, normalizeCategories } from "@/schemas";
 import type { BrandApplication } from "../../hooks";
 import { type applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
 
 export type ApplicantRow = BrandApplication & ReturnType<typeof applicantNumbers>;
 
-/** Categories shown on a row; the rest fold into "+N" (all of them are in the sheet). */
-const CHIP_LIMIT = 4;
-
 /**
  * The inbox on desktop (founders, 2026-12-18): one tall row per applicant instead of a table, so a
  * creator can be judged without opening them. Who they are, their numbers, what they wrote, their
- * directions and the listing they applied to; on the right the three decisions: not a fit, shortlist
- * (the heart) and accept. The row itself opens the applicant's sheet. Nothing animates: a work list.
+ * directions and the listing they applied to; on the right the two results: not a fit and accept
+ * (shortlisting and the rest are in the sheet). The row itself opens the applicant's sheet. Nothing animates: a work list.
  */
 export function ApplicantList({
   rows,
@@ -34,7 +31,6 @@ export function ApplicantList({
   selectedId,
   busy,
   onOpen,
-  onShortlist,
   onResult,
 }: {
   rows: ApplicantRow[] | undefined;
@@ -43,8 +39,6 @@ export function ApplicantList({
   /** A status change is being saved: the row buttons wait. */
   busy: boolean;
   onOpen: (a: ApplicantRow) => void;
-  /** The heart: `on` adds to the shortlist, off puts the application back to new. */
-  onShortlist: (a: ApplicantRow, on: boolean) => void;
   /** Accepting and declining tell the creator, so the page asks first. */
   onResult: (a: ApplicantRow, result: ApplicationResult) => void;
 }) {
@@ -76,12 +70,16 @@ export function ApplicantList({
     <ul aria-label={t("nav.applications")} className="m-0 flex list-none flex-col p-0">
       {rows.map((a) => {
         const c = a.creator;
-        const saved = a.brand_status === "shortlisted" || a.brand_status === "contacted";
         const decided = a.brand_status === "accepted" || a.brand_status === "declined";
-        const categories = (c?.categories ?? []).map((v) => label("categories", v));
-        // One extra chip is not worth a "+1": show it instead.
-        const folded = categories.length > CHIP_LIMIT + 1;
-        const chips = folded ? categories.slice(0, CHIP_LIMIT) : categories;
+        // Every direction, the ones the listing asks for first: that match is why they applied here.
+        const wanted = new Set(normalizeCategories(a.campaign.category ? [a.campaign.category] : []));
+        const own = c?.categories ?? [];
+        const known = normalizeCategories(own);
+        const chips = [
+          ...known.map((v) => ({ key: v as string, match: wanted.has(v) })),
+          // Values outside today's list (old rows) still show, after the known ones.
+          ...own.filter((v) => !normalizeCategories([v]).length).map((v) => ({ key: v, match: false })),
+        ].sort((x, y) => Number(y.match) - Number(x.match));
         const stats: { key: string; value: ReactNode; label: string }[] = [
           { key: "followers", value: formatNumber(a.followers), label: t("applications.col.followers") },
           { key: "views", value: formatNumber(a.avg_views), label: t("applications.col.avgViews") },
@@ -149,35 +147,22 @@ export function ApplicantList({
                     >
                       <Button
                         variant="outline"
-                        size="icon"
-                        aria-label={t("applications.action.decline")}
-                        title={t("applications.action.decline")}
+                        size="dash"
                         disabled={busy}
                         onClick={() => onResult(a, "declined")}
                       >
-                        <DislikeIcon aria-hidden="true" className="size-[18px]" />
+                        <CloseCircleIcon aria-hidden="true" className="size-[18px]" />
+                        {t("applications.action.decline")}
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        aria-pressed={saved}
-                        aria-label={t("applications.action.shortlist")}
-                        title={t(saved ? "applications.action.backToNew" : "applications.action.shortlist")}
-                        disabled={busy}
-                        onClick={() => onShortlist(a, !saved)}
-                      >
-                        {saved ? (
-                          <HeartBoldIcon aria-hidden="true" className="size-[18px]" />
-                        ) : (
-                          <HeartIcon aria-hidden="true" className="size-[18px]" />
-                        )}
-                      </Button>
+                      {/* Filled green: the good outcome, and never mistaken for the coral main action or a reject. */}
                       <Button
                         variant="outline"
                         size="dash"
+                        className="border-transparent bg-mint-ink text-white hover:bg-mint-ink/90 hover:text-white"
                         disabled={busy}
                         onClick={() => onResult(a, "accepted")}
                       >
+                        <CheckCircleIcon aria-hidden="true" className="size-[18px]" />
                         {t("applications.action.accept")}
                       </Button>
                     </div>
@@ -201,19 +186,20 @@ export function ApplicantList({
                     aria-label={t("applications.categories")}
                     className="m-0 flex list-none flex-wrap gap-1.5 p-0"
                   >
-                    {chips.map((v) => (
+                    {chips.map((x) => (
                       <li
-                        key={v}
-                        className="inline-flex h-6 items-center rounded-full bg-secondary px-2.5 text-xs font-medium whitespace-nowrap text-secondary-foreground"
+                        key={x.key}
+                        title={x.match ? t("applications.matchesListing") : undefined}
+                        className={cn(
+                          "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium whitespace-nowrap",
+                          x.match ? "bg-mint text-mint-ink" : "bg-secondary text-secondary-foreground",
+                        )}
                       >
-                        {v}
+                        {x.match && <CheckIcon aria-hidden="true" className="-ml-0.5 size-3.5 shrink-0" />}
+                        {label("categories", x.key)}
+                        {x.match && <span className="sr-only">. {t("applications.matchesListing")}</span>}
                       </li>
                     ))}
-                    {folded && (
-                      <li className="inline-flex h-6 items-center px-1 text-xs font-medium text-muted-foreground tabular-nums">
-                        +{categories.length - chips.length}
-                      </li>
-                    )}
                   </ul>
                 )}
                 <span className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
