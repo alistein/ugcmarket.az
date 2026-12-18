@@ -74,12 +74,13 @@ export function HomePage({ ready = true }: { ready?: boolean }) {
         </p>
       )}
       <PendingBanner applications={inbox.data} />
-      {/* Two columns: four short numbers with "Son elanlar" right under them, and beside them the
-          setup guide (while it lasts) over "Bildirişlər". Phones: one column, in reading order. */}
+      {/* Two columns: four short numbers with "Gözləyənlər" (who waits for an answer) right under them,
+          and beside them the setup guide (while it lasts) over "Bildirişlər"; "Son elanlar" closes the
+          page at full width. Phones: one column, in reading order. */}
       <div className="flex flex-wrap items-stretch gap-5 max-md:flex-col max-md:flex-nowrap">
         <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-5 max-md:contents">
           <StatCards compact stats={overview.data?.stats} className="grid-cols-4 max-md:order-1" />
-          <ListingsCard />
+          <WaitingCard applications={inbox.data} loading={!inbox.data && !inbox.isError} />
         </div>
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-5 max-md:contents">
           {guide && GUIDE_STEPS.some((s) => !guide.steps[s]) && (
@@ -88,7 +89,7 @@ export function HomePage({ ready = true }: { ready?: boolean }) {
           <EventsCard ready={ready} />
         </div>
       </div>
-      <WaitingCard applications={inbox.data} loading={!inbox.data && !inbox.isError} />
+      <ListingsCard />
       {phone && <PhoneActionBar>{create}</PhoneActionBar>}
     </>
   );
@@ -363,7 +364,7 @@ function ListingsCard() {
       padding="none"
       title={t("home.latest")}
       titleId="home-latest"
-      className="min-w-0 gap-3 px-6 pt-5 pb-1 max-md:order-3 max-md:px-4 max-md:pt-4 max-md:pb-2 md:flex-1"
+      className="min-w-0 gap-3 px-6 pt-5 pb-1 max-md:px-4 max-md:pt-4 max-md:pb-2"
       actions={
         <Link href="/brand/campaigns?status=published" className={ALL_LINK}>
           {t("common.all")}
@@ -702,7 +703,7 @@ function WaitingCard({
       padding="none"
       title={t("home.waiting")}
       titleId="home-waiting"
-      className="px-6 pt-5 pb-1 max-md:px-4 max-md:pt-4 max-md:pb-2"
+      className="min-w-0 px-6 pt-5 pb-1 max-md:order-3 max-md:px-4 max-md:pt-4 max-md:pb-2 md:flex-1"
       actions={
         <Link href="/brand/applications?status=new" className={ALL_LINK}>
           {t("common.all")}
