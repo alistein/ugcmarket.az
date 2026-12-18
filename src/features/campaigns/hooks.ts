@@ -80,8 +80,8 @@ export type MyCampaign = {
   category: string | null;
   /** Rejected only: what the admin wrote when sending it back. */
   review_reason: string | null;
-  /** Public page views over the last 14 days (the owner's own views are not counted). */
-  views_14d: number;
+  /** Public page views since the listing went up (the owner's own views are not counted). */
+  views: number;
   /** Applications nobody on the brand's side has opened yet. */
   new_applications: number;
   /** What the listing asks for: [{ format: "reels", count: 3 }, …]. */
@@ -163,7 +163,7 @@ export function useArchiveCampaign() {
 /** Every column of an own listing (owner view, any status). */
 export type OwnCampaign = Omit<
   MyCampaign,
-  "applications" | "recent_applicants" | "review_reason" | "views_14d" | "new_applications"
+  "applications" | "recent_applicants" | "review_reason" | "views" | "new_applications"
 > & {
   brand_id: string;
   description: string | null;

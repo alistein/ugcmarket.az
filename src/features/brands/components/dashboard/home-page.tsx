@@ -3,10 +3,7 @@
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { CheckCircleIcon as CheckCircleBoldIcon } from "@solar-icons/react/bold/check-circle";
 import { ArrowRightIcon } from "@solar-icons/react/linear/arrow-right";
-import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
-import { EyeIcon } from "@solar-icons/react/linear/eye";
 import { InboxLineIcon } from "@solar-icons/react/linear/inbox-line";
-import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
 import { VideoFramePlayVerticalIcon } from "@solar-icons/react/linear/video-frame-play-vertical";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -14,23 +11,17 @@ import { type ReactNode, useMemo, useState } from "react";
 import { z } from "zod";
 import { Avatar } from "@/components/dashboard/avatar";
 import { Card } from "@/components/dashboard/card";
-import { DotSparkline } from "@/components/dashboard/charts";
 import { type ColumnDef, DataTable } from "@/components/dashboard/data-table";
 import { formatAge, formatDate, formatDateTime, hoursSince } from "@/components/dashboard/format";
 import { useT } from "@/components/dashboard/i18n";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PhoneActionBar } from "@/components/dashboard/phone-action-bar";
 import { SegmentedControl } from "@/components/dashboard/segmented-control";
-import { StatCard, type Tint } from "@/components/dashboard/stat-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  type BrandApplication,
-  type BrandOverview,
-  useBrandApplications,
-  useBrandOverview,
-} from "@/features/applications/hooks";
+import { type BrandApplication, useBrandApplications, useBrandOverview } from "@/features/applications/hooks";
 import { hrefFor, LOOK } from "@/features/brands/components/dashboard/notifications-page";
+import { StatCards } from "@/features/brands/components/dashboard/stat-cards";
 import { useMyBrand } from "@/features/brands/hooks";
 import { type FeedItem, useBrandFeed, useMarkFeedRead } from "@/features/brands/notification-hooks";
 import { daysLeft } from "@/features/campaigns/components/listing-card";
@@ -41,10 +32,6 @@ import { useUrlState } from "@/lib/use-url-state";
 import { cn } from "@/lib/utils";
 import { BRAND_PERIODS, BrandPeriod } from "@/schemas";
 
-/** Phone stat card: tighter padding so label and number fit half the width. */
-const PHONE_CARD = "h-full justify-between max-md:gap-2.5 max-md:p-4";
-const CARD_LINK =
-  "block h-full press rounded-[22px] outline-none focus-visible:ring-2 focus-visible:ring-ring [&>article]:transition-colors [&>article]:duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:[&>article]:bg-[color-mix(in_oklch,var(--card),var(--muted)_60%)]";
 const ALL_LINK =
   "inline-flex h-9 press items-center gap-0.5 font-medium text-muted-foreground hover:text-foreground max-md:-mr-1 max-md:h-11";
 /** ?period=7d|30d|90d; no key = all time. */
@@ -90,7 +77,7 @@ export function HomePage({ ready = true }: { ready?: boolean }) {
       {/* Numbers as a 2 × 2 grid on the left, under the same columns as "Son elanlar" and
           "Bildirişlər"; the right column is kept free for the setup guide. */}
       <div className="flex flex-wrap items-stretch gap-5">
-        <StatCards stats={overview.data?.stats} />
+        <StatCards stats={overview.data?.stats} className="flex-[2_1_520px] grid-cols-2 max-md:basis-full" />
         {guide && GUIDE_STEPS.some((s) => !guide.steps[s]) ? (
           <GuideCard steps={guide.steps} profile={guide.profile} />
         ) : (
@@ -323,105 +310,6 @@ function useGuideSteps(applications: BrandApplication[] | undefined) {
   }, [applications, mine.data, brand.data]);
 }
 
-/** Four numbers; each card opens the screen behind it. Every time the page opens they count up. */
-function StatCards({ stats }: { stats: BrandOverview["stats"] | undefined }) {
-  const { t } = useT();
-  const [cold] = useState(() => !stats);
-  // Phones: a 2 × 2 grid of icon, label and number; the sparkline is dropped.
-  const phone = useIsPhone();
-  const cards: {
-    key: string;
-    label: string;
-    tint: Tint;
-    icon: ReactNode;
-    href: string;
-    value: number;
-    series?: number[];
-  }[] = stats
-    ? [
-        {
-          key: "open",
-          label: t("home.stat.open"),
-          tint: "mint",
-          icon: <DocumentTextIcon />,
-          href: "/brand/campaigns?status=published",
-          value: stats.open_listings.total,
-          series: stats.open_listings.series,
-        },
-        {
-          key: "applications",
-          label: t("nav.applications"),
-          tint: "rose",
-          icon: <UsersGroupRoundedIcon />,
-          href: "/brand/applications",
-          value: stats.applications.total,
-          series: stats.applications.series,
-        },
-        {
-          key: "new",
-          label: t("home.stat.new"),
-          tint: "sun",
-          icon: <InboxLineIcon />,
-          href: "/brand/applications?status=new",
-          value: stats.new_applications.total,
-          series: stats.new_applications.series,
-        },
-        {
-          key: "views",
-          label: t("home.stat.views"),
-          tint: "sky",
-          icon: <EyeIcon />,
-          href: "/brand/campaigns",
-          value: stats.views.total,
-          series: stats.views.series,
-        },
-      ]
-    : [];
-  return (
-    <section
-      aria-label={t("home.stats")}
-      className={cn(
-        "grid min-w-0 flex-[2_1_520px] grid-cols-2 gap-5 max-md:basis-full max-md:gap-3",
-        cold && stats && "content-in",
-      )}
-    >
-      {stats
-        ? cards.map((c) => (
-            <Link key={c.key} href={c.href} className={CARD_LINK}>
-              <StatCard
-                icon={c.icon}
-                tint={c.tint}
-                label={c.label}
-                value={c.value}
-                countUp
-                className={PHONE_CARD}
-                chart={
-                  phone || !c.series ? undefined : (
-                    <DotSparkline fill data={c.series} color={`var(--${c.tint}-ink)`} />
-                  )
-                }
-              />
-            </Link>
-          ))
-        : Array.from({ length: 4 }, (_, i) => (
-            <Card
-              key={i}
-              as="article"
-              padding="none"
-              aria-hidden="true"
-              className={cn("gap-3.5 px-[22px] py-5", PHONE_CARD)}
-            >
-              <div className="flex items-center gap-2.5">
-                <Skeleton className="size-8 rounded-[10px]" />
-                <Skeleton className="h-3.5 w-24 rounded-full" />
-              </div>
-              <Skeleton className="h-8 w-16 rounded-full" />
-            </Card>
-          ))}
-    </section>
-  );
-}
-
 const LISTINGS = 5;
 /** "Son elanlar" rows on one grid (listing, applications, action) so counts line up. Phones drop the action. */
 const LIST_ROW = "grid grid-cols-[minmax(0,1fr)_168px_112px] max-sm:grid-cols-[minmax(0,1fr)_auto]";
@@ -551,7 +439,7 @@ function ListingsCard() {
                         {!!c.creators_needed && (
                           <Fact>{t("home.listing.needed", { n: c.creators_needed })}</Fact>
                         )}
-                        <Fact>{t("home.listing.views", { n: c.views_14d })}</Fact>
+                        <Fact>{t("home.listing.views", { n: c.views })}</Fact>
                       </span>
                     </span>
                     <span className={LIST_CELL}>

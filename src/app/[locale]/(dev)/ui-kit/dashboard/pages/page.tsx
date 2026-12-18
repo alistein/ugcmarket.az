@@ -113,7 +113,7 @@ function listing(i: number, p: Partial<MyCampaign>): MyCampaign {
     status: "published",
     category: "food",
     review_reason: null,
-    views_14d: 0,
+    views: 0,
     new_applications: 0,
     deliverables: [{ format: "reels", count: 1 }],
     compensation_type: "money",
@@ -136,7 +136,7 @@ const LISTINGS: MyCampaign[] = [
   listing(1, {
     applications: [{ count: 14 }],
     deadline: date(2),
-    views_14d: 912,
+    views: 912,
     new_applications: 3,
     creators_needed: 3,
     recent_applicants: [

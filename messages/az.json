@@ -1552,7 +1552,12 @@
       "unreadNotifications": "{count} oxunmamış bildiriş"
     },
     "listings": {
-      "new": "Yeni elan",
+      "new": "Yeni elan yaradın",
+      "toApplicants": "Müraciətlərə baxın",
+      "er": {
+        "label": "ER nədir?",
+        "text": "ER (engagement rate): elanı görənlərin neçə faizi müraciət edib. Müraciətlər baxışlara bölünür: 100 baxışa 10 müraciət 10% edir"
+      },
       "searchLabel": "Elan adı ilə axtarın",
       "archived": "Arxivdə",
       "ended": "Bitib",
@@ -1570,7 +1575,8 @@
         "applications": "Müraciətlər",
         "deadline": "Son tarix",
         "created": "Yaradılıb",
-        "views": "Baxışlar, 14 gün"
+        "views": "Baxışlar",
+        "engagement": "ER"
       },
       "tab": {
         "overview": "Ümumi",
@@ -1588,7 +1594,12 @@
       "noApplications": "Hələ müraciət yoxdur",
       "allApplications": "Bütün müraciətlər ({n})",
       "newCount": "{n} yeni",
-      "newApplications": "Yeni müraciətlər"
+      "newApplications": "Yeni müraciətlər",
+      "view": {
+        "label": "Görünüş",
+        "list": "Siyahı",
+        "grid": "Kartlar"
+      }
     },
     "profile": {
       "brand": "Brend",

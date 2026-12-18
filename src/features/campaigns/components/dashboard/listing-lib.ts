@@ -30,6 +30,13 @@ export const payKind = (c: Pick<MyCampaign, "compensation_type">): PayKind | nul
 export const applicationsOf = (c: Pick<MyCampaign, "applications">) => c.applications[0]?.count ?? 0;
 
 /**
+ * Engagement rate: applications per view, 10 applications on 100 views → 0.1 (10%), both all time.
+ * null without views (nothing to divide by).
+ */
+export const engagementOf = (c: Pick<MyCampaign, "applications" | "views">) =>
+  c.views > 0 ? applicationsOf(c) / c.views : null;
+
+/**
  * Days until the deadline for a listing creators can still see (live or paused): 0 on the last day,
  * negative once it passed. null for every other status (the deadline is then just a date).
  */

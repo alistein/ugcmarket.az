@@ -170,24 +170,14 @@ export async function markApplicationsSeen(user: SessionUser, ids: string[]) {
 }
 
 const DAY = 86_400_000;
-/** The last `n` Baku days as YYYY-MM-DD, oldest first, today last. */
-function lastDays(n: number) {
-  const now = Date.now();
-  return Array.from({ length: n }, (_, i) => bakuToday(new Date(now - (n - 1 - i) * DAY)));
-}
-
-/** Views per listing over the last 14 days, and applications nobody opened yet (for Elanlar). */
+/** Views per listing since it went up, and applications nobody opened yet (for Elanlar). */
 export async function listingExtras(campaignIds: string[]) {
   const views = new Map<string, number>();
   const unseen = new Map<string, number>();
   if (campaignIds.length === 0) return { views, unseen };
   const supabase = await createUserClient();
   const [v, a] = await Promise.all([
-    supabase
-      .from("campaign_daily_views")
-      .select("campaign_id, views")
-      .in("campaign_id", campaignIds)
-      .gte("day", lastDays(14)[0]!),
+    supabase.from("campaign_daily_views").select("campaign_id, views").in("campaign_id", campaignIds),
     supabase
       .from("applications")
       .select("campaign_id, review:application_reviews(seen_at)")

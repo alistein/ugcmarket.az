@@ -18,12 +18,16 @@ export type SortDir = "asc" | "desc";
 export type ColumnMeta = {
   /** CSS grid track, e.g. "minmax(200px, 1fr)" or "84px". Default "minmax(0, 1fr)". */
   width?: string;
-  /** Right-align numbers and dates (header and cells). */
-  align?: "left" | "right";
+  /** Right-align numbers and dates, or centre them (header and cells). */
+  align?: "left" | "center" | "right";
   /** Shows the sort button in the header; the sort key sent to the API is the column id. */
   sortable?: boolean;
   /** Extra classes for the cells of this column. */
   className?: string;
+  /** A small control after the header (sort button), e.g. an `<InfoPopover>` explaining the column. */
+  info?: ReactNode;
+  /** Shades the whole column, header to last row, to make it the one to read first (Elanlar: Müraciətlər). */
+  highlight?: boolean;
 };
 
 /**
@@ -81,6 +85,8 @@ export type DataTableProps<T> = {
   skeletonRows?: number;
   /** Below this width the table scrolls sideways inside the card. */
   minWidth?: number;
+  /** Roomy rows for cells with two or more lines (Elanlar): at least 72px tall, growing with their content, 24px between columns. */
+  tall?: boolean;
   /** Server-side sort, owned by the URL. Clicking: new column → desc, same column → flips. */
   sort?: TableSort | null;
   onSortChange?: (sort: TableSort) => void;
@@ -133,6 +139,7 @@ export function DataTable<T>({
   refreshing = false,
   skeletonRows = 8,
   minWidth = 640,
+  tall = false,
   sort,
   onSortChange,
   onRowClick,
@@ -307,7 +314,8 @@ export function DataTable<T>({
                 role="row"
                 style={grid}
                 className={cn(
-                  "grid items-center gap-3 text-xs font-medium text-muted-foreground",
+                  "grid items-center text-xs font-medium text-muted-foreground",
+                  tall ? "gap-6" : "gap-3",
                   "h-10 border-b border-border/70 bg-muted/60 px-6 max-md:px-4",
                 )}
               >
@@ -339,7 +347,12 @@ export function DataTable<T>({
                             : "none"
                           : undefined
                       }
-                      className={cn("flex min-w-0 items-center", right && "justify-end text-right")}
+                      className={cn(
+                        "flex min-w-0 items-center",
+                        right && "justify-end text-right",
+                        meta?.align === "center" && "justify-center text-center",
+                        meta?.highlight && cn(HIGHLIGHT_HEAD, tall ? "-mx-3 px-3" : "-mx-1.5 px-1.5"),
+                      )}
                     >
                       {sortable ? (
                         <button
@@ -367,6 +380,7 @@ export function DataTable<T>({
                       ) : (
                         <span className="truncate">{content}</span>
                       )}
+                      {meta?.info && <span className="ml-0.5 inline-flex">{meta.info}</span>}
                     </div>
                   );
                 })}
@@ -392,13 +406,22 @@ export function DataTable<T>({
                   aria-hidden="true"
                   style={grid}
                   className={cn(
-                    "grid items-center gap-3",
-                    "h-12 border-b border-border/70 px-6 last:border-b-0 max-md:px-4",
+                    "grid items-center",
+                    tall ? "gap-6" : "gap-3",
+                    "border-b border-border/70 px-6 last:border-b-0 max-md:px-4",
+                    tall ? "min-h-[72px] py-3" : "h-12",
                   )}
                 >
                   {selection && <Skeleton className="size-4 rounded-[5px]" />}
                   {columns.map((c, j) => (
-                    <div key={c.id} className={cn("flex", c.meta?.align === "right" && "justify-end")}>
+                    <div
+                      key={c.id}
+                      className={cn(
+                        "flex",
+                        c.meta?.align === "right" && "justify-end",
+                        c.meta?.align === "center" && "justify-center",
+                      )}
+                    >
                       <Skeleton className={cn("h-3.5 rounded-full", j === 0 ? "w-2/3" : "w-1/2")} />
                     </div>
                   ))}
@@ -424,8 +447,10 @@ export function DataTable<T>({
                   onClick={clickable ? () => onRowClick(row.original) : undefined}
                   onKeyDown={clickable ? (e) => onKey(e, row.original) : undefined}
                   className={cn(
-                    "grid items-center gap-3",
-                    "h-12 border-b border-border/70 px-6 last:border-b-0 hover:bg-muted/50 max-md:px-4",
+                    "grid items-center",
+                    tall ? "gap-6" : "gap-3",
+                    "border-b border-border/70 px-6 last:border-b-0 hover:bg-muted/50 max-md:px-4",
+                    tall ? "min-h-[72px] py-3" : "h-12",
                     clickable && "cursor-pointer",
                     (selected || (selection?.ids.has(row.id) ?? false)) && "bg-muted",
                   )}
@@ -448,6 +473,9 @@ export function DataTable<T>({
                         className={cn(
                           "min-w-0 truncate",
                           meta?.align === "right" && "text-right tabular-nums",
+                          meta?.align === "center" && "justify-center text-center tabular-nums",
+                          meta?.highlight &&
+                            cn(HIGHLIGHT_CELL, tall ? "-mx-3 -my-3 px-3 py-3" : "-mx-1.5 px-1.5"),
                           meta?.className,
                         )}
                       >
@@ -468,6 +496,10 @@ export function DataTable<T>({
 }
 
 /** Phone list item: hairline separator inset by the row padding, none under the last row. */
+/** A shaded column: it spills into half the grid gap on each side and fills the row height. */
+const HIGHLIGHT_HEAD = "self-stretch bg-foreground/[0.05]";
+const HIGHLIGHT_CELL = "flex items-center self-stretch bg-foreground/[0.03]";
+
 const phoneItem =
   "relative after:pointer-events-none after:absolute after:inset-x-3 after:bottom-0 after:h-px after:bg-border/70 last:after:hidden";
 

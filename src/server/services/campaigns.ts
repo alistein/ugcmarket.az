@@ -367,7 +367,7 @@ export async function listMyCampaigns(user: SessionUser) {
     description: excerpt(c.description),
     barter_value: barterValueOf(c, c.compensation_details),
     review_reason: reasons.get(c.id) ?? null,
-    views_14d: extras.views.get(c.id) ?? 0,
+    views: extras.views.get(c.id) ?? 0,
     new_applications: extras.unseen.get(c.id) ?? 0,
   }));
 }

@@ -1552,7 +1552,12 @@
       "unreadNotifications": "{count, plural, one {# unread notification} other {# unread notifications}}"
     },
     "listings": {
-      "new": "New listing",
+      "new": "Create listing",
+      "toApplicants": "See applications",
+      "er": {
+        "label": "What is ER?",
+        "text": "ER (engagement rate): the share of people who saw the listing and applied. Applications divided by views: 10 applications on 100 views is 10%"
+      },
       "searchLabel": "Search by listing title",
       "archived": "Archived",
       "ended": "Ended",
@@ -1570,7 +1575,8 @@
         "applications": "Applications",
         "deadline": "Deadline",
         "created": "Created",
-        "views": "Views, 14 days"
+        "views": "Views",
+        "engagement": "ER"
       },
       "tab": {
         "overview": "Overview",
@@ -1588,7 +1594,12 @@
       "noApplications": "No applications yet",
       "allApplications": "All applications ({n})",
       "newCount": "{n} new",
-      "newApplications": "New applications"
+      "newApplications": "New applications",
+      "view": {
+        "label": "View",
+        "list": "List",
+        "grid": "Grid"
+      }
     },
     "profile": {
       "brand": "Brand",

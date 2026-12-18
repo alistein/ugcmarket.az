@@ -229,7 +229,7 @@ export function ListingSheet({
             <div className="grid grid-cols-3 gap-3">
               <SheetStat value={formatNumber(applicationsOf(c))} label={t("listings.col.applications")} />
               <SheetStat value={formatNumber(c.new_applications)} label={t("listings.newApplications")} />
-              <SheetStat value={formatNumber(c.views_14d)} label={t("listings.col.views")} />
+              <SheetStat value={formatNumber(c.views)} label={t("listings.col.views")} />
             </div>
 
             <UnderlineTabs
