@@ -338,6 +338,20 @@ export function DashboardKit({ bare = false }: { bare?: boolean }) {
         />
       </Card>
 
+      {/* Under a card title (Əsas → Gözləyənlər): padding none + px-6, the band starts below the title. */}
+      <Card padding="none" title="With a title" className="px-6 pt-5 pb-1 max-md:px-4 max-md:pt-4">
+        <DataTable
+          label="Listings (titled)"
+          columns={columns}
+          data={mounted ? rows.slice(0, 4) : undefined}
+          loading={!mounted}
+          skeletonRows={4}
+          getRowId={(r) => r.id}
+          minWidth={820}
+          onRowClick={(r) => setOpen(r.id)}
+        />
+      </Card>
+
       <SelectionBar count={ticked.size} onClear={() => setTicked(new Set())}>
         <Button size="sm" variant="outline" onClick={() => setConfirm(true)}>
           Archive

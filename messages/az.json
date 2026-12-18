@@ -1749,6 +1749,26 @@
         "applications": "{n} müraciət",
         "new": "{n} yeni",
         "none": "Hələ müraciət yoxdur"
+      },
+      "review": "Baxın",
+      "pending": {
+        "waiting": "müraciət gözləyir",
+        "oldest": "Ən çox gözləyən: {age}",
+        "cta": "Müraciətlərə baxın"
+      },
+      "guide": {
+        "title": "İlk əməkdaşlığınız",
+        "progress": "{done}/{total} addım tamamlandı",
+        "step": {
+          "profile": "Brend profilini doldurun",
+          "listing": "İlk elanınızı yaradın",
+          "applications": "İlk müraciətləri alın",
+          "choose": "Uyğun kreatorları seçin",
+          "contact": "Kreatorlarla əlaqə saxlayın",
+          "confirm": "Əməkdaşlığı təsdiqləyin"
+        },
+        "done": "tamamlandı",
+        "partial": "{done}/{total} tamamlanıb"
       }
     },
     "team": {

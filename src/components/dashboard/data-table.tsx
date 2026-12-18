@@ -88,8 +88,6 @@ export type DataTableProps<T> = {
   onRowClick?: (row: T) => void;
   /** Highlights the row whose sheet is open. */
   selectedId?: string | null;
-  /** 40 (tables) or 36 (feeds, Activity). */
-  rowHeight?: 36 | 40;
   footer?: TableFooter;
   /**
    * Row checkboxes (first column). The page owns the set of selected row ids (short-lived UI state) and
@@ -122,9 +120,9 @@ export function sortOptionsFrom<T>(columns: ColumnDef<T>[]): FilterOption[] {
 const EMPTY: never[] = [];
 
 /**
- * Condensed table (design rules): header 32px, rows 40px, no grid lines, no inner padding.
- * Must sit in a Card (padding "table"): the table bleeds 12px on both sides so cell text lines up with the
- * card's content edge while the hover highlight reaches past it.
+ * Dashboard table (founders, 2026-12-18): the header is a soft band, rows are 48px with a hairline between
+ * them. Must sit in a Card with 24px side padding (padding "table", or "none" + px-6 under a title): the
+ * table runs to the card's edges and the cells take the card's padding, so text lines up with the title.
  */
 export function DataTable<T>({
   columns,
@@ -139,7 +137,6 @@ export function DataTable<T>({
   onSortChange,
   onRowClick,
   selectedId,
-  rowHeight = 40,
   footer,
   selection: selectionProp,
   empty,
@@ -297,7 +294,7 @@ export function DataTable<T>({
 
   return (
     <div className="flex min-w-0 flex-col">
-      <div className="-mx-3 overflow-x-auto">
+      <div className={"-mx-6 overflow-x-auto max-md:-mx-4"}>
         <div
           role="table"
           aria-label={label}
@@ -309,7 +306,10 @@ export function DataTable<T>({
               <div
                 role="row"
                 style={grid}
-                className="grid h-8 items-center gap-3 px-3 text-xs font-medium text-muted-foreground"
+                className={cn(
+                  "grid items-center gap-3 text-xs font-medium text-muted-foreground",
+                  "h-10 border-b border-border/70 bg-muted/60 px-6 max-md:px-4",
+                )}
               >
                 {selection && (
                   <div role="columnheader" className="flex items-center">
@@ -374,7 +374,11 @@ export function DataTable<T>({
             }
           </div>
 
-          <div aria-hidden="true" data-busy={refreshing || undefined} className="table-progress mx-3" />
+          <div
+            aria-hidden="true"
+            data-busy={refreshing || undefined}
+            className={"table-progress mx-6 max-md:mx-4"}
+          />
           <div
             role="rowgroup"
             data-busy={refreshing || undefined}
@@ -387,7 +391,10 @@ export function DataTable<T>({
                   role="row"
                   aria-hidden="true"
                   style={grid}
-                  className="grid h-10 items-center gap-3 px-3"
+                  className={cn(
+                    "grid items-center gap-3",
+                    "h-12 border-b border-border/70 px-6 last:border-b-0 max-md:px-4",
+                  )}
                 >
                   {selection && <Skeleton className="size-4 rounded-[5px]" />}
                   {columns.map((c, j) => (
@@ -399,7 +406,7 @@ export function DataTable<T>({
               ))}
 
             {!loading && rows.length === 0 && (
-              <div role="row" className="flex h-10 items-center px-3 text-muted-foreground">
+              <div role="row" className={"flex h-12 items-center px-6 text-muted-foreground max-md:px-4"}>
                 <span role="cell">{empty ?? t("common.noResults")}</span>
               </div>
             )}
@@ -417,8 +424,8 @@ export function DataTable<T>({
                   onClick={clickable ? () => onRowClick(row.original) : undefined}
                   onKeyDown={clickable ? (e) => onKey(e, row.original) : undefined}
                   className={cn(
-                    "grid items-center gap-3 rounded-[10px] px-3 hover:bg-muted",
-                    rowHeight === 40 ? "h-10" : "h-9",
+                    "grid items-center gap-3",
+                    "h-12 border-b border-border/70 px-6 last:border-b-0 hover:bg-muted/50 max-md:px-4",
                     clickable && "cursor-pointer",
                     (selected || (selection?.ids.has(row.id) ?? false)) && "bg-muted",
                   )}

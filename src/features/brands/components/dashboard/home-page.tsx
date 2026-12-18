@@ -1,17 +1,16 @@
 "use client";
 
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
-import { BellIcon } from "@solar-icons/react/linear/bell";
-import { ClockCircleIcon } from "@solar-icons/react/linear/clock-circle";
+import { CheckCircleIcon as CheckCircleBoldIcon } from "@solar-icons/react/bold/check-circle";
+import { ArrowRightIcon } from "@solar-icons/react/linear/arrow-right";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { EyeIcon } from "@solar-icons/react/linear/eye";
 import { InboxLineIcon } from "@solar-icons/react/linear/inbox-line";
-import { MaximizeSquareMinimalisticIcon } from "@solar-icons/react/linear/maximize-square-minimalistic";
-import { UserCheckRoundedIcon } from "@solar-icons/react/linear/user-check-rounded";
 import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
 import { VideoFramePlayVerticalIcon } from "@solar-icons/react/linear/video-frame-play-vertical";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { type ComponentType, type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { z } from "zod";
 import { Avatar } from "@/components/dashboard/avatar";
 import { Card } from "@/components/dashboard/card";
@@ -23,7 +22,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { PhoneActionBar } from "@/components/dashboard/phone-action-bar";
 import { SegmentedControl } from "@/components/dashboard/segmented-control";
 import { StatCard, type Tint } from "@/components/dashboard/stat-card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   type BrandApplication,
@@ -32,6 +31,7 @@ import {
   useBrandOverview,
 } from "@/features/applications/hooks";
 import { hrefFor, LOOK } from "@/features/brands/components/dashboard/notifications-page";
+import { useMyBrand } from "@/features/brands/hooks";
 import { type FeedItem, useBrandFeed, useMarkFeedRead } from "@/features/brands/notification-hooks";
 import { daysLeft } from "@/features/campaigns/components/listing-card";
 import { useMyCampaigns } from "@/features/campaigns/hooks";
@@ -42,9 +42,9 @@ import { cn } from "@/lib/utils";
 import { BRAND_PERIODS, BrandPeriod } from "@/schemas";
 
 /** Phone stat card: tighter padding so label and number fit half the width. */
-const PHONE_CARD = "max-md:gap-2.5 max-md:p-4";
+const PHONE_CARD = "h-full justify-between max-md:gap-2.5 max-md:p-4";
 const CARD_LINK =
-  "block press rounded-[22px] outline-none focus-visible:ring-2 focus-visible:ring-ring [&>article]:transition-colors [&>article]:duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:[&>article]:bg-[color-mix(in_oklch,var(--card),var(--muted)_60%)]";
+  "block h-full press rounded-[22px] outline-none focus-visible:ring-2 focus-visible:ring-ring [&>article]:transition-colors [&>article]:duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:[&>article]:bg-[color-mix(in_oklch,var(--card),var(--muted)_60%)]";
 const ALL_LINK =
   "inline-flex h-9 press items-center gap-0.5 font-medium text-muted-foreground hover:text-foreground max-md:-mr-1 max-md:h-11";
 /** ?period=7d|30d|90d; no key = all time. */
@@ -62,6 +62,7 @@ export function HomePage({ ready = true }: { ready?: boolean }) {
   const period = search.period ?? "all";
   const overview = useBrandOverview(period, ready);
   const inbox = useBrandApplications(ready);
+  const guide = useGuideSteps(ready ? inbox.data : undefined);
   const create = (
     <Button size="dash" nativeButton={false} render={<Link href="/brand/campaigns/new" />}>
       {t("listings.new")}
@@ -85,7 +86,17 @@ export function HomePage({ ready = true }: { ready?: boolean }) {
           {t("common.loadFailed")}
         </p>
       )}
-      <StatCards stats={overview.data?.stats} />
+      <PendingBanner applications={inbox.data} />
+      {/* Numbers as a 2 × 2 grid on the left, under the same columns as "Son elanlar" and
+          "Bildirişlər"; the right column is kept free for the setup guide. */}
+      <div className="flex flex-wrap items-stretch gap-5">
+        <StatCards stats={overview.data?.stats} />
+        {guide && GUIDE_STEPS.some((s) => !guide.steps[s]) ? (
+          <GuideCard steps={guide.steps} profile={guide.profile} />
+        ) : (
+          <div aria-hidden="true" className="min-w-0 flex-[1_1_300px] max-md:hidden" />
+        )}
+      </div>
       <div className="flex flex-wrap items-stretch gap-5">
         <ListingsCard />
         <EventsCard ready={ready} />
@@ -94,6 +105,222 @@ export function HomePage({ ready = true }: { ready?: boolean }) {
       {phone && <PhoneActionBar>{create}</PhoneActionBar>}
     </>
   );
+}
+
+/**
+ * The one thing to do first: creators who applied and nobody has answered yet. A coral promo card
+ * (founders, 2026-12-18): white title and the longest wait, one white pill button, and on the right a
+ * mailbox illustration rising out of the bottom-right corner (decorative, aria-hidden). Shown only while
+ * something waits. Static: it appears once with the page (`content-in`), nothing loops.
+ */
+function PendingBanner({ applications }: { applications: BrandApplication[] | undefined }) {
+  const { t, lang } = useT();
+  const pending = useMemo(
+    () =>
+      applications
+        ?.filter((a) => a.brand_status === "new")
+        .sort((x, y) => x.created_at.localeCompare(y.created_at)),
+    [applications],
+  );
+  if (!pending?.length) return null;
+  return (
+    <section
+      aria-labelledby="home-pending"
+      className="relative isolate content-in overflow-hidden rounded-[22px] bg-linear-to-br from-[color-mix(in_oklch,var(--primary),black_6%)] via-primary to-[color-mix(in_oklch,var(--primary),white_28%)] p-7 text-primary-foreground shadow-card max-md:p-5"
+    >
+      {/* Glass shapes: two soft rounded slabs drifting off the right edge. */}
+      <span
+        aria-hidden="true"
+        className="absolute -top-20 right-24 -z-10 h-56 w-72 rotate-[-18deg] rounded-[56px] bg-white/10 max-md:right-[-6rem]"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute -right-16 -bottom-24 -z-10 h-56 w-80 rotate-[14deg] rounded-[64px] bg-linear-to-br from-white/25 to-white/5 ring-1 ring-white/20 ring-inset"
+      />
+
+      <div className="flex items-center gap-6">
+        <div className="flex min-w-0 flex-1 flex-col items-start">
+          <h2
+            id="home-pending"
+            className="m-0 flex flex-wrap items-baseline gap-x-3 font-bold tracking-[-0.025em]"
+          >
+            <span className="text-[64px] leading-none tracking-[-0.04em] tabular-nums max-md:text-5xl">
+              {pending.length}
+            </span>
+            <span className="text-[32px] leading-tight max-md:text-2xl">
+              {t("home.pending.waiting", { n: pending.length })}
+            </span>
+          </h2>
+          <p className="m-0 mt-1 text-sm text-white/85 tabular-nums">
+            {t("home.pending.oldest", { age: formatAge(pending[0].created_at, lang) })}
+          </p>
+          <Button
+            size="dash"
+            nativeButton={false}
+            className="mt-6 h-11 bg-white px-5 text-primary shadow-(--shadow-raised) hover:bg-white/90 has-data-[icon=inline-end]:pr-5 max-md:px-5"
+            render={<Link href="/brand/applications?status=new" />}
+          >
+            {t("home.pending.cta")}
+            <ArrowRightIcon aria-hidden="true" data-icon="inline-end" className="size-4" />
+          </Button>
+        </div>
+
+        {/* Mailbox illustration rising out of the bottom-right corner, cropped by the card's edge
+            (decorative). Phones: the text and button are enough. */}
+        <Image
+          src="/images/dashboard/mailbox.png"
+          alt=""
+          aria-hidden="true"
+          width={366}
+          height={400}
+          priority
+          className="pointer-events-none absolute -right-4 -bottom-14 h-[150%] w-auto rotate-[-6deg] select-none max-md:hidden"
+        />
+      </div>
+    </section>
+  );
+}
+
+const GUIDE_STEPS = ["profile", "listing", "applications", "choose", "contact", "confirm"] as const;
+type GuideStep = (typeof GUIDE_STEPS)[number];
+const GUIDE_HREF: Record<GuideStep, string> = {
+  profile: "/brand/profile",
+  listing: "/brand/campaigns/new",
+  applications: "/brand/campaigns",
+  choose: "/brand/applications?status=new",
+  contact: "/brand/applications?status=shortlisted",
+  confirm: "/brand/applications?status=contacted",
+};
+
+/**
+ * "İlk əməkdaşlığınız": a one-time guide through the first deal, next to the numbers. Each step is
+ * worked out from data the page already has (the brand exists, its listings, its applications and
+ * their team status); open steps link to where they are done. Gone for good once all six are done,
+ * and hidden while the data loads so it never flashes. Static: no animation (seen a few times).
+ */
+function GuideCard({
+  steps,
+  profile,
+}: {
+  steps: Record<GuideStep, boolean>;
+  /** Filled parts of the brand profile; the profile step is done when all are. */
+  profile: { done: number; total: number };
+}) {
+  const { t } = useT();
+  const done = GUIDE_STEPS.filter((s) => steps[s]).length;
+  const pct = Math.round((done / GUIDE_STEPS.length) * 100);
+  return (
+    <Card
+      padding="none"
+      title={t("home.guide.title")}
+      titleId="home-guide"
+      className="min-w-0 flex-[1_1_300px] gap-3 px-6 pt-5 pb-4 max-md:px-4 max-md:pt-4"
+    >
+      <div className="flex flex-col gap-2">
+        <span className="text-[13px] text-muted-foreground tabular-nums">
+          {t("home.guide.progress", { done, total: GUIDE_STEPS.length })}
+        </span>
+        <div className="flex items-center gap-3">
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={pct}
+            aria-labelledby="home-guide"
+            className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
+          >
+            <div className="h-full rounded-full bg-mint-ink" style={{ width: `${pct}%` }} />
+          </div>
+          <span className="w-10 text-right text-[13px] font-semibold tabular-nums">{pct}%</span>
+        </div>
+      </div>
+      <ol className="m-0 -mx-2 flex list-none flex-col p-0">
+        {GUIDE_STEPS.map((s) => {
+          const ok = steps[s];
+          // A half-filled profile: the circle fills like a pie, and the text says how far it is.
+          const partial = s === "profile" && !ok && profile.done > 0;
+          const body = (
+            <>
+              {ok ? (
+                // Solar draws its circle at 20 of 24 units: at 24px it matches the 20px circles below.
+                <CheckCircleBoldIcon aria-hidden="true" className="-m-0.5 size-6 shrink-0 text-mint-ink" />
+              ) : partial ? (
+                // A pie that fills clockwise from 12 o'clock, inside a thin ring.
+                <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0 text-mint-ink">
+                  <circle cx="10" cy="10" r="9.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                  <circle
+                    cx="10"
+                    cy="10"
+                    r="4.75"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="9.5"
+                    pathLength={100}
+                    strokeDasharray={`${(profile.done / profile.total) * 100} 100`}
+                    transform="rotate(-90 10 10)"
+                  />
+                </svg>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="size-5 shrink-0 rounded-full border-[1.5px] border-border"
+                />
+              )}
+              <span className={cn("truncate", ok && "text-muted-foreground")}>
+                {t(`home.guide.step.${s}`)}
+                {partial && (
+                  <span className="text-muted-foreground tabular-nums">
+                    {" "}
+                    ({t("home.guide.partial", { done: profile.done, total: profile.total })})
+                  </span>
+                )}
+              </span>
+              {ok && <span className="sr-only">{t("home.guide.done")}</span>}
+            </>
+          );
+          return (
+            <li key={s}>
+              {ok ? (
+                <div className="flex h-8 items-center gap-2.5 px-2">{body}</div>
+              ) : (
+                <Link
+                  href={GUIDE_HREF[s]}
+                  className="flex h-8 items-center gap-2.5 rounded-[10px] px-2 transition-colors hover:bg-muted max-md:h-11"
+                >
+                  {body}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </Card>
+  );
+}
+
+/** The guide's steps from what the page already loads; undefined while any of it is still loading. */
+function useGuideSteps(applications: BrandApplication[] | undefined) {
+  const mine = useMyCampaigns(true, true);
+  const brand = useMyBrand();
+  return useMemo(() => {
+    if (!applications || !mine.data || brand.data === undefined) return undefined;
+    const has = (...st: BrandApplication["brand_status"][]) =>
+      applications.some((a) => st.includes(a.brand_status));
+    // Name and category come with setup; the rest of the profile can wait, so it counts in parts.
+    const b = brand.data;
+    const c = b?.brand_contacts;
+    const parts = [b?.logo_url, b?.about, b?.website, c?.instagram || c?.phone || c?.email];
+    const profile = { done: parts.filter(Boolean).length, total: parts.length };
+    const steps: Record<GuideStep, boolean> = {
+      profile: profile.done === profile.total,
+      listing: mine.data.some((x) => x.status !== "draft"),
+      applications: applications.length > 0,
+      choose: has("shortlisted", "contacted", "accepted"),
+      contact: has("contacted", "accepted"),
+      confirm: has("accepted"),
+    };
+    return { steps, profile };
+  }, [applications, mine.data, brand.data]);
 }
 
 /** Four numbers; each card opens the screen behind it. Every time the page opens they count up. */
@@ -154,7 +381,7 @@ function StatCards({ stats }: { stats: BrandOverview["stats"] | undefined }) {
     <section
       aria-label={t("home.stats")}
       className={cn(
-        "grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5 max-md:grid-cols-2 max-md:gap-3",
+        "grid min-w-0 flex-[2_1_520px] grid-cols-2 gap-5 max-md:basis-full max-md:gap-3",
         cold && stats && "content-in",
       )}
     >
@@ -196,34 +423,30 @@ function StatCards({ stats }: { stats: BrandOverview["stats"] | undefined }) {
 }
 
 const LISTINGS = 5;
+/** "Son elanlar" rows on one grid (listing, applications, action) so counts line up. Phones drop the action. */
+const LIST_ROW = "grid grid-cols-[minmax(0,1fr)_168px_112px] max-sm:grid-cols-[minmax(0,1fr)_auto]";
+const LIST_CELL = "flex min-w-0 items-center px-3";
+/** Rows run to the card's edges with a hairline between them (none above the first), like Gözləyənlər. */
+const LIST_DIVIDER = "border-t border-border/70 px-3 first:border-t-0 max-md:px-1";
 
-/** One small fact under a listing title: muted icon and value, the meaning in the tooltip. */
-function Fact({
-  icon: Icon,
-  label,
-  danger,
-  children,
-}: {
-  icon: ComponentType<{ className?: string }>;
-  label: string;
-  danger?: boolean;
-  children: ReactNode;
-}) {
+/** One small fact under a listing title, as words in a soft grey chip; `title` adds detail on hover. */
+function Fact({ title, danger, children }: { title?: string; danger?: boolean; children: ReactNode }) {
   return (
     <span
-      title={label}
-      aria-label={label}
-      className={cn("inline-flex items-center gap-1", danger && "font-medium text-destructive")}
+      title={title}
+      className={cn(
+        "inline-flex h-[22px] items-center rounded-full bg-foreground/10 px-2 whitespace-nowrap",
+        danger && "font-medium text-destructive",
+      )}
     >
-      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-      <span aria-hidden="true">{children}</span>
+      {children}
     </span>
   );
 }
 
 /**
  * "Son elanlar" (in place of the admin's targets): the newest live listings. Each row: the title with
- * days left, creators wanted and views under it; on the right who applied (the newest faces), how many
+ * days left, creators wanted and views under it; on the right how many applied
  * and how many are new. Creators needed is not a cap (anyone may apply, the brand picks that many), so
  * there is no progress bar. Polled every minute with the listings list.
  */
@@ -247,7 +470,7 @@ function ListingsCard() {
       padding="none"
       title={t("home.latest")}
       titleId="home-latest"
-      className="min-w-0 flex-[2_1_520px] gap-2 px-6 pt-5 pb-3 max-md:px-4 max-md:pt-4"
+      className="min-w-0 flex-[2_1_520px] gap-3 px-6 pt-5 pb-1 max-md:px-4 max-md:pt-4 max-md:pb-2"
       actions={
         <Link href="/brand/campaigns?status=published" className={ALL_LINK}>
           {t("common.all")}
@@ -255,105 +478,118 @@ function ListingsCard() {
         </Link>
       }
     >
-      <ul className={cn("m-0 -mx-3 flex list-none flex-col p-0", cold && shown && "content-in")}>
-        {!shown ? (
-          Array.from({ length: 3 }, (_, i) => (
-            <li key={i} aria-hidden="true" className="flex h-16 items-center gap-4 px-3">
-              <div className="flex flex-1 flex-col gap-2">
-                <Skeleton className="h-3.5 w-56 max-w-full rounded-full" />
-                <Skeleton className="h-3 w-40 rounded-full" />
-              </div>
-              <Skeleton className="h-6 w-24 rounded-full" />
+      <div className={cn("-mx-6 max-md:-mx-4", cold && shown && "content-in")}>
+        {/* Column heads like the dashboard tables: a soft band with a hairline under it. Phones: none. */}
+        <div
+          aria-hidden="true"
+          className={cn(
+            LIST_ROW,
+            "h-10 border-b border-border/70 bg-muted/60 px-3 text-xs font-medium text-muted-foreground max-sm:hidden",
+          )}
+        >
+          <span className={LIST_CELL}>{t("applications.col.listing")}</span>
+          <span className={LIST_CELL}>{t("nav.applications")}</span>
+          <span className={LIST_CELL} />
+        </div>
+        <ul className="m-0 list-none p-0">
+          {!shown ? (
+            Array.from({ length: 3 }, (_, i) => (
+              <li key={i} aria-hidden="true" className={cn(LIST_ROW, LIST_DIVIDER, "h-16")}>
+                <span className={cn(LIST_CELL, "flex-col items-start justify-center gap-2")}>
+                  <Skeleton className="h-3.5 w-56 max-w-full rounded-full" />
+                  <Skeleton className="h-3 w-40 rounded-full" />
+                </span>
+                <span className={LIST_CELL}>
+                  <Skeleton className="h-4 w-24 rounded-full" />
+                </span>
+                <span className={cn(LIST_CELL, "max-sm:hidden")} />
+              </li>
+            ))
+          ) : shown.length === 0 ? (
+            <li className={cn(LIST_DIVIDER, "px-6 py-3 max-md:px-4")}>
+              <Link
+                href="/brand/campaigns/new"
+                className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground"
+              >
+                {t("home.attention.first")}
+                <AltArrowRightIcon aria-hidden="true" className="size-4" />
+              </Link>
             </li>
-          ))
-        ) : shown.length === 0 ? (
-          <li className="px-3 py-2">
-            <Link
-              href="/brand/campaigns/new"
-              className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground"
-            >
-              {t("home.attention.first")}
-              <AltArrowRightIcon aria-hidden="true" className="size-4" />
-            </Link>
-          </li>
-        ) : (
-          shown.map((c) => {
-            const left = c.deadline ? daysLeft(c.deadline) : null;
-            const count = c.applications[0]?.count ?? 0;
-            const faces = c.recent_applicants.flatMap((a) => (a.creator ? [a.creator] : []));
-            return (
-              <li key={c.id}>
-                <Link
-                  href={`/brand/campaigns?open=${c.id}`}
-                  className="flex min-h-16 items-center gap-4 rounded-[12px] px-3 py-2.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
+          ) : (
+            shown.map((c) => {
+              const left = c.deadline ? daysLeft(c.deadline) : null;
+              const count = c.applications[0]?.count ?? 0;
+              return (
+                <li
+                  key={c.id}
+                  className={cn(
+                    LIST_ROW,
+                    LIST_DIVIDER,
+                    "transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/50",
+                  )}
                 >
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate font-medium">{c.title ?? tm("untitled")}</span>
-                    {/* Facts as icon + value; the full sentence is the tooltip and the accessible name. */}
-                    <span className="flex items-center gap-3.5 text-[13px] text-muted-foreground tabular-nums">
-                      <Fact
-                        icon={ClockCircleIcon}
-                        label={
-                          left === null
+                  <Link
+                    href={`/brand/campaigns?open=${c.id}`}
+                    className="col-span-2 grid min-h-16 grid-cols-subgrid outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                  >
+                    <span className={cn(LIST_CELL, "flex-col items-start justify-center gap-0.5 py-2.5")}>
+                      <span className="max-w-full truncate text-[15px] font-medium">
+                        {c.title ?? tm("untitled")}
+                      </span>
+                      {/* Facts as icon + value; the full sentence is the tooltip and the accessible name. */}
+                      <span className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                        <Fact
+                          title={left ? formatDate(c.deadline, lang) : undefined}
+                          danger={left !== null && left <= 3}
+                        >
+                          {left === null
                             ? t("home.listing.noDeadline")
                             : left === 0
                               ? t("listings.lastDay")
-                              : `${t("home.listing.left", { n: left })}, ${formatDate(c.deadline, lang)}`
-                        }
-                        danger={left !== null && left <= 3}
-                      >
-                        {left === null
-                          ? t("home.listing.noDeadline")
-                          : left === 0
-                            ? t("listings.lastDay")
-                            : t("listings.daysLeft", { n: left })}
-                      </Fact>
-                      {!!c.creators_needed && (
-                        <Fact
-                          icon={UserCheckRoundedIcon}
-                          label={t("home.listing.needed", { n: c.creators_needed })}
-                        >
-                          {c.creators_needed}
+                              : t("home.listing.left", { n: left })}
                         </Fact>
-                      )}
-                      <Fact icon={EyeIcon} label={t("home.listing.views", { n: c.views_14d })}>
-                        {c.views_14d}
-                      </Fact>
-                    </span>
-                  </span>
-                  {count === 0 ? (
-                    <span className="shrink-0 text-[13px] text-muted-foreground">
-                      {t("home.listing.none")}
-                    </span>
-                  ) : (
-                    <span className="flex shrink-0 items-center gap-2.5">
-                      <span aria-hidden="true" className="flex max-sm:hidden">
-                        {faces.map((f, i) => (
-                          <Avatar
-                            key={i}
-                            name={f.display_name || "?"}
-                            src={f.avatar_url}
-                            size={24}
-                            className={cn("ring-2 ring-card", i > 0 && "-ml-1.5")}
-                          />
-                        ))}
-                      </span>
-                      <span className="flex flex-col items-end leading-tight tabular-nums">
-                        <span className="font-semibold">{t("home.listing.applications", { n: count })}</span>
-                        {c.new_applications > 0 && (
-                          <span className="text-xs font-medium text-destructive">
-                            {t("home.listing.new", { n: c.new_applications })}
-                          </span>
+                        {!!c.creators_needed && (
+                          <Fact>{t("home.listing.needed", { n: c.creators_needed })}</Fact>
                         )}
+                        <Fact>{t("home.listing.views", { n: c.views_14d })}</Fact>
                       </span>
                     </span>
-                  )}
-                </Link>
-              </li>
-            );
-          })
-        )}
-      </ul>
+                    <span className={LIST_CELL}>
+                      {count === 0 ? (
+                        <span className="text-[13px] text-muted-foreground">{t("home.listing.none")}</span>
+                      ) : (
+                        <>
+                          <span className="flex flex-col leading-tight tabular-nums max-sm:items-end">
+                            <span className="font-semibold whitespace-nowrap">
+                              {t("home.listing.applications", { n: count })}
+                            </span>
+                            {c.new_applications > 0 && (
+                              <span className="text-xs font-medium text-destructive">
+                                {t("home.listing.new", { n: c.new_applications })}
+                              </span>
+                            )}
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  </Link>
+                  {/* Straight to this listing's applicants (the new ones first, if any). Phones: the row is enough. */}
+                  <span className={cn(LIST_CELL, "justify-center max-sm:hidden")}>
+                    {count > 0 && (
+                      <Link
+                        href={`/brand/applications?campaign=${c.id}${c.new_applications > 0 ? "&status=new" : ""}`}
+                        className={buttonVariants({ variant: "soft", size: "sm" })}
+                      >
+                        {t("home.review")}
+                      </Link>
+                    )}
+                  </span>
+                </li>
+              );
+            })
+          )}
+        </ul>
+      </div>
     </Card>
   );
 }
@@ -363,7 +599,7 @@ const PHONE_EVENTS = 5;
 /**
  * "Son hadisələr", the admin's live feed: condensed rows (who in bold, what in grey, when on the right),
  * newest first, polled every minute. Rows that arrive after the first load enter with `feed-in`. On
- * desktop the card takes its height from "Son elanlar" and clips the rest; the expand button opens
+ * desktop the card takes its height from "Son elanlar" and clips the rest; "Hamısı" opens
  * "Bildirişlər". Opening a row marks it read.
  */
 function EventsCard({ ready }: { ready: boolean }) {
@@ -382,32 +618,21 @@ function EventsCard({ ready }: { ready: boolean }) {
       <Card
         padding="none"
         title={
-          <span className="inline-flex items-center gap-2">
-            <BellIcon aria-hidden="true" className="size-[18px] text-muted-foreground" />
+          <span className="inline-flex items-center gap-3">
             {t("nav.notifications")}
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium tracking-normal text-mint-ink">
+              <span aria-hidden="true" className="size-1.5 live-dot rounded-full bg-current" />
+              {t("home.live")}
+            </span>
           </span>
         }
         titleId="home-events"
         className="absolute inset-0 overflow-hidden px-6 pt-5 pb-0 max-md:static max-md:px-4 max-md:pb-2"
         actions={
-          <span className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-mint-ink">
-              <span aria-hidden="true" className="size-1.5 live-dot rounded-full bg-current" />
-              {t("home.live")}
-            </span>
-            <Link
-              href="/brand/notifications"
-              aria-label={t("nav.notifications")}
-              title={t("nav.notifications")}
-              className="-mr-2 inline-flex size-8 press items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground max-md:hidden"
-            >
-              <MaximizeSquareMinimalisticIcon className="size-[18px]" />
-            </Link>
-            <Link href="/brand/notifications" className={cn(ALL_LINK, "md:hidden")}>
-              {t("common.all")}
-              <AltArrowRightIcon aria-hidden="true" className="size-4" />
-            </Link>
-          </span>
+          <Link href="/brand/notifications" className={ALL_LINK}>
+            {t("common.all")}
+            <AltArrowRightIcon aria-hidden="true" className="size-4" />
+          </Link>
         }
       >
         <ol
@@ -536,23 +761,6 @@ function WaitingCard({
             <span className="flex min-w-0 items-center gap-2.5">
               <Avatar name={c?.display_name || "?"} src={c?.avatar_url} />
               <span className="min-w-0 truncate font-medium">{c?.display_name || "–"}</span>
-              {c?.handle && (
-                <span className="min-w-0 shrink truncate text-[13px] text-muted-foreground">@{c.handle}</span>
-              )}
-            </span>
-          );
-        },
-      },
-      {
-        id: "type",
-        header: t("home.col.type"),
-        meta: { width: "120px" },
-        cell: ({ row: { original: r } }) => {
-          const Icon = WAITING_ICON[r.type];
-          return (
-            <span className="inline-flex h-[22px] items-center gap-[5px] rounded-full bg-secondary pr-[9px] pl-[7px] text-xs font-medium text-secondary-foreground">
-              <Icon className="size-3.5 shrink-0" />
-              {t(`home.type.${r.type}`)}
             </span>
           );
         },
@@ -583,8 +791,13 @@ function WaitingCard({
       {
         id: "open",
         header: () => <span className="sr-only">{t("home.col.open")}</span>,
-        meta: { width: "20px" },
-        cell: () => <AltArrowRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />,
+        meta: { width: "88px", className: "justify-end" },
+        // The whole row opens the applicant; this only says so (a span, not a second control).
+        cell: () => (
+          <span aria-hidden="true" className={buttonVariants({ variant: "soft", size: "sm" })}>
+            {t("home.review")}
+          </span>
+        ),
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -596,7 +809,7 @@ function WaitingCard({
       padding="none"
       title={t("home.waiting")}
       titleId="home-waiting"
-      className="px-6 pt-5 pb-3.5 max-md:px-4 max-md:pt-4 max-md:pb-2"
+      className="px-6 pt-5 pb-1 max-md:px-4 max-md:pt-4 max-md:pb-2"
       actions={
         <Link href="/brand/applications?status=new" className={ALL_LINK}>
           {t("common.all")}

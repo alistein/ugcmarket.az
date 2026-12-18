@@ -1749,6 +1749,26 @@
         "applications": "{n, plural, one {# application} other {# applications}}",
         "new": "{n} new",
         "none": "No applications yet"
+      },
+      "review": "Review",
+      "pending": {
+        "waiting": "{n, plural, one {application waiting} other {applications waiting}}",
+        "oldest": "Longest wait: {age}",
+        "cta": "Review applications"
+      },
+      "guide": {
+        "title": "Your first collaboration",
+        "progress": "{done} of {total} steps",
+        "step": {
+          "profile": "Fill in your brand profile",
+          "listing": "Create your first listing",
+          "applications": "Get your first applications",
+          "choose": "Pick the right creators",
+          "contact": "Contact the creators",
+          "confirm": "Confirm the collaboration"
+        },
+        "done": "done",
+        "partial": "{done} of {total} done"
       }
     },
     "team": {
