@@ -178,11 +178,20 @@ const GUIDE_HREF: Record<GuideStep, string> = {
   contact: "/brand/applications?status=shortlisted",
   confirm: "/brand/applications?status=contacted",
 };
+/** A finished step stays a link: it opens what the step produced, not the place to do it again. */
+const GUIDE_DONE_HREF: Record<GuideStep, string> = {
+  profile: "/brand/profile",
+  listing: "/brand/campaigns",
+  applications: "/brand/applications",
+  choose: "/brand/applications",
+  contact: "/brand/applications",
+  confirm: "/brand/applications?status=accepted",
+};
 
 /**
  * "İlk əməkdaşlığınız": a one-time guide through the first deal, next to the numbers. Each step is
  * worked out from data the page already has (the brand exists, its listings, its applications and
- * their team status); open steps link to where they are done. Gone for good once all six are done,
+ * their team status); open steps link to where they are done, finished ones to their result. Gone for good once all six are done,
  * and hidden while the data loads so it never flashes. Static: no animation (seen a few times).
  */
 function GuideCard({
@@ -267,16 +276,12 @@ function GuideCard({
           );
           return (
             <li key={s}>
-              {ok ? (
-                <div className="flex h-8 items-center gap-2.5 px-2">{body}</div>
-              ) : (
-                <Link
-                  href={GUIDE_HREF[s]}
-                  className="flex h-8 items-center gap-2.5 rounded-[10px] px-2 transition-colors hover:bg-muted max-md:h-11"
-                >
-                  {body}
-                </Link>
-              )}
+              <Link
+                href={ok ? GUIDE_DONE_HREF[s] : GUIDE_HREF[s]}
+                className="flex h-8 items-center gap-2.5 rounded-[10px] px-2 transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring max-md:h-11"
+              >
+                {body}
+              </Link>
             </li>
           );
         })}
