@@ -8,7 +8,8 @@ import { type ReactNode, useState } from "react";
 import { Card } from "@/components/dashboard/card";
 import { DotSparkline } from "@/components/dashboard/charts";
 import { useT } from "@/components/dashboard/i18n";
-import { StatCard, type Tint } from "@/components/dashboard/stat-card";
+import { CountUp } from "@/components/dashboard/count-up";
+import { IconTile, StatCard, type Tint } from "@/components/dashboard/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BrandOverview } from "@/features/applications/hooks";
 import { Link } from "@/i18n/navigation";
@@ -19,13 +20,20 @@ import { cn } from "@/lib/utils";
 const PHONE_CARD = "h-full justify-between max-md:gap-2.5 max-md:p-4";
 const CARD_LINK =
   "block h-full press rounded-[22px] outline-none focus-visible:ring-2 focus-visible:ring-ring [&>article]:transition-colors [&>article]:duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:[&>article]:bg-[color-mix(in_oklch,var(--card),var(--muted)_60%)]";
-/** Four numbers (Əsas, Elanlar); each card opens the screen behind it. Every time the page opens they count up. */
+/** Compact card (Əsas): label on top, the number and a small icon tile under it. No sparkline. */
+const COMPACT_CARD = "h-full gap-1.5 px-4 py-3.5 max-md:px-3.5 max-md:py-3";
+/**
+ * Four numbers (Əsas, Elanlar); each card opens the screen behind it. Every time the page opens they count up.
+ * `compact` (Əsas): short cards in one row, so "Son elanlar" starts right under them.
+ */
 export function StatCards({
   stats,
+  compact = false,
   className,
 }: {
   stats: BrandOverview["stats"] | undefined;
-  /** The grid's columns and how it sits in its row: Əsas puts them 2 × 2 beside the guide, Elanlar 4 in a row. */
+  compact?: boolean;
+  /** The grid's columns and how it sits on the page: 4 in a row on both Əsas and Elanlar. */
   className?: string;
 }) {
   const { t } = useT();
@@ -85,6 +93,7 @@ export function StatCards({
       aria-label={t("home.stats")}
       className={cn(
         "grid min-w-0 gap-5 max-md:grid-cols-2 max-md:gap-3",
+        compact && "gap-3",
         className,
         cold && stats && "content-in",
       )}
@@ -92,36 +101,60 @@ export function StatCards({
       {stats
         ? cards.map((c) => (
             <Link key={c.key} href={c.href} className={CARD_LINK}>
-              <StatCard
-                icon={c.icon}
-                tint={c.tint}
-                label={c.label}
-                value={c.value}
-                countUp
-                className={PHONE_CARD}
-                chart={
-                  phone || !c.series ? undefined : (
-                    <DotSparkline fill data={c.series} color={`var(--${c.tint}-ink)`} />
-                  )
-                }
-              />
+              {compact ? (
+                <Card as="article" padding="none" className={COMPACT_CARD}>
+                  <span className="truncate text-[13px] font-medium text-muted-foreground">{c.label}</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[22px] leading-7 font-semibold tracking-[-0.02em] tabular-nums">
+                      <CountUp value={c.value} />
+                    </span>
+                    <IconTile tint={c.tint} className="size-7 rounded-[9px] [&_svg]:size-4">
+                      {c.icon}
+                    </IconTile>
+                  </div>
+                </Card>
+              ) : (
+                <StatCard
+                  icon={c.icon}
+                  tint={c.tint}
+                  label={c.label}
+                  value={c.value}
+                  countUp
+                  className={PHONE_CARD}
+                  chart={
+                    phone || !c.series ? undefined : (
+                      <DotSparkline fill data={c.series} color={`var(--${c.tint}-ink)`} />
+                    )
+                  }
+                />
+              )}
             </Link>
           ))
-        : Array.from({ length: 4 }, (_, i) => (
-            <Card
-              key={i}
-              as="article"
-              padding="none"
-              aria-hidden="true"
-              className={cn("gap-3.5 px-[22px] py-5", PHONE_CARD)}
-            >
-              <div className="flex items-center gap-2.5">
-                <Skeleton className="size-8 rounded-[10px]" />
-                <Skeleton className="h-3.5 w-24 rounded-full" />
-              </div>
-              <Skeleton className="h-8 w-16 rounded-full" />
-            </Card>
-          ))}
+        : Array.from({ length: 4 }, (_, i) =>
+            compact ? (
+              <Card key={i} as="article" padding="none" aria-hidden="true" className={COMPACT_CARD}>
+                <Skeleton className="my-[3px] h-3.5 w-20 rounded-full" />
+                <div className="flex items-center justify-between gap-2">
+                  <Skeleton className="h-6 w-10 rounded-full" />
+                  <Skeleton className="size-7 rounded-[9px]" />
+                </div>
+              </Card>
+            ) : (
+              <Card
+                key={i}
+                as="article"
+                padding="none"
+                aria-hidden="true"
+                className={cn("gap-3.5 px-[22px] py-5", PHONE_CARD)}
+              >
+                <div className="flex items-center gap-2.5">
+                  <Skeleton className="size-8 rounded-[10px]" />
+                  <Skeleton className="h-3.5 w-24 rounded-full" />
+                </div>
+                <Skeleton className="h-8 w-16 rounded-full" />
+              </Card>
+            ),
+          )}
     </section>
   );
 }

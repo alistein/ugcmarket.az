@@ -415,7 +415,7 @@ function ListingFacts({ listing: c }: { listing: MyCampaign }) {
 }
 
 /**
- * "Müraciətlərə baxın": the one action on a row or card. Opens the listing's sheet on its applications
+ * "Müraciətlərə baxın": the one action on a table row (a card has none: the whole card opens the listing). Opens the listing's sheet on its applications
  * tab (the full Müraciətlər screen is a link from there). Nothing for a listing without applicants.
  */
 function ApplicantsButton({ listing: c, onOpen }: { listing: MyCampaign; onOpen: (c: MyCampaign) => void }) {
@@ -439,7 +439,7 @@ function ApplicantsButton({ listing: c, onOpen }: { listing: MyCampaign; onOpen:
 /**
  * Grid view (desktop): one card per listing with the same facts as the table. Title and status on top,
  * days left and creators under it, then pay, views, applications and ER in a row.
- * The card opens the listing like a table row does.
+ * The card opens the listing like a table row does; it has no button of its own (founders, 2026-12-18).
  */
 function ListingGrid({
   rows,
@@ -450,7 +450,7 @@ function ListingGrid({
   rows: MyCampaign[] | undefined;
   loading: boolean;
   selectedId: string | undefined;
-  onOpen: (c: MyCampaign, tab?: "applications") => void;
+  onOpen: (c: MyCampaign) => void;
 }) {
   const { t } = useT();
   const tm = useTranslations("campaign.mine");
@@ -528,7 +528,7 @@ function ListingGrid({
                     </span>
                   </div>
                   <ListingFacts listing={c} />
-                  {/* The arrow sits where "Müraciətlərə baxın" would, so only cards without it get one. */}
+                  {/* The arrow sits over the ER figure, so only cards without one (no applicants) get it. */}
                   {applicationsOf(c) === 0 && (
                     <AltArrowRightIcon
                       aria-hidden="true"
@@ -547,11 +547,6 @@ function ListingGrid({
                       </div>
                     ))}
                   </dl>
-                  {applicationsOf(c) > 0 && (
-                    <div className="flex justify-end">
-                      <ApplicantsButton listing={c} onOpen={(l) => onOpen(l, "applications")} />
-                    </div>
-                  )}
                 </Card>
               </li>
             );

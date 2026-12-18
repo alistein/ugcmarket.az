@@ -74,19 +74,19 @@ export function HomePage({ ready = true }: { ready?: boolean }) {
         </p>
       )}
       <PendingBanner applications={inbox.data} />
-      {/* Numbers as a 2 × 2 grid on the left, under the same columns as "Son elanlar" and
-          "Bildirişlər"; the right column is kept free for the setup guide. */}
-      <div className="flex flex-wrap items-stretch gap-5">
-        <StatCards stats={overview.data?.stats} className="flex-[2_1_520px] grid-cols-2 max-md:basis-full" />
-        {guide && GUIDE_STEPS.some((s) => !guide.steps[s]) ? (
-          <GuideCard steps={guide.steps} profile={guide.profile} />
-        ) : (
-          <div aria-hidden="true" className="min-w-0 flex-[1_1_300px] max-md:hidden" />
-        )}
-      </div>
-      <div className="flex flex-wrap items-stretch gap-5">
-        <ListingsCard />
-        <EventsCard ready={ready} />
+      {/* Two columns: four short numbers with "Son elanlar" right under them, and beside them the
+          setup guide (while it lasts) over "Bildirişlər". Phones: one column, in reading order. */}
+      <div className="flex flex-wrap items-stretch gap-5 max-md:flex-col max-md:flex-nowrap">
+        <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-5 max-md:contents">
+          <StatCards compact stats={overview.data?.stats} className="grid-cols-4 max-md:order-1" />
+          <ListingsCard />
+        </div>
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-5 max-md:contents">
+          {guide && GUIDE_STEPS.some((s) => !guide.steps[s]) && (
+            <GuideCard steps={guide.steps} profile={guide.profile} />
+          )}
+          <EventsCard ready={ready} />
+        </div>
       </div>
       <WaitingCard applications={inbox.data} loading={!inbox.data && !inbox.isError} />
       {phone && <PhoneActionBar>{create}</PhoneActionBar>}
@@ -210,7 +210,7 @@ function GuideCard({
       padding="none"
       title={t("home.guide.title")}
       titleId="home-guide"
-      className="min-w-0 flex-[1_1_300px] gap-3 px-6 pt-5 pb-4 max-md:px-4 max-md:pt-4"
+      className="min-w-0 gap-3 px-6 pt-5 pb-4 max-md:order-2 max-md:px-4 max-md:pt-4"
     >
       <div className="flex flex-col gap-2">
         <span className="text-[13px] text-muted-foreground tabular-nums">
@@ -363,7 +363,7 @@ function ListingsCard() {
       padding="none"
       title={t("home.latest")}
       titleId="home-latest"
-      className="min-w-0 flex-[2_1_520px] gap-3 px-6 pt-5 pb-1 max-md:px-4 max-md:pt-4 max-md:pb-2"
+      className="min-w-0 gap-3 px-6 pt-5 pb-1 max-md:order-3 max-md:px-4 max-md:pt-4 max-md:pb-2 md:flex-1"
       actions={
         <Link href="/brand/campaigns?status=published" className={ALL_LINK}>
           {t("common.all")}
@@ -507,7 +507,7 @@ function EventsCard({ ready }: { ready: boolean }) {
   const shown = phone ? events?.slice(0, PHONE_EVENTS) : events;
 
   return (
-    <div className="relative min-h-[272px] min-w-0 flex-[1_1_300px] max-md:min-h-0">
+    <div className="relative min-h-[272px] min-w-0 max-md:order-4 max-md:min-h-0 md:flex-1">
       <Card
         padding="none"
         title={
