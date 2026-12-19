@@ -1645,6 +1645,78 @@ export type Database = {
           },
         ];
       };
+      lead_tasks: {
+        Row: {
+          assignee_id: string;
+          body: string;
+          created_at: string;
+          created_by: string | null;
+          done_at: string | null;
+          done_by: string | null;
+          due_at: string;
+          id: string;
+          lead_id: string;
+          notified_at: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignee_id: string;
+          body: string;
+          created_at?: string;
+          created_by?: string | null;
+          done_at?: string | null;
+          done_by?: string | null;
+          due_at: string;
+          id?: string;
+          lead_id: string;
+          notified_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          assignee_id?: string;
+          body?: string;
+          created_at?: string;
+          created_by?: string | null;
+          done_at?: string | null;
+          done_by?: string | null;
+          due_at?: string;
+          id?: string;
+          lead_id?: string;
+          notified_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lead_tasks_assignee_id_fkey";
+            columns: ["assignee_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lead_tasks_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lead_tasks_done_by_fkey";
+            columns: ["done_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lead_tasks_lead_id_fkey";
+            columns: ["lead_id"];
+            isOneToOne: false;
+            referencedRelation: "leads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       leads: {
         Row: {
           about: string | null;
@@ -1983,7 +2055,7 @@ export type Database = {
           {
             foreignKeyName: "post_submissions_application_id_fkey";
             columns: ["application_id"];
-            isOneToOne: true;
+            isOneToOne: false;
             referencedRelation: "applications";
             referencedColumns: ["id"];
           },
