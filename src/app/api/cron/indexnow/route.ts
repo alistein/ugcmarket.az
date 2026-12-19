@@ -5,8 +5,8 @@ import { serverEnv } from "@/server/env";
 import { reindexRecent } from "@/server/seo/reindex";
 
 /**
- * Daily (vercel.json → crons): submits the day's changed listings to IndexNow (wiki
- * decisions/seo D6). Vercel calls it with `Authorization: Bearer $CRON_SECRET`.
+ * Daily (Supabase pg_cron, migration 20261228100000): submits the day's changed listings to IndexNow (wiki
+ * decisions/seo D6). Called with `Authorization: Bearer $CRON_SECRET`.
  */
 export const GET = handler(async (req) => {
   const expected = `Bearer ${serverEnv.cronSecret}`;

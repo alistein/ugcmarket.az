@@ -5,8 +5,8 @@ import { serverEnv } from "@/server/env";
 import { refreshStaleStats } from "@/server/services/social-stats";
 
 /**
- * Daily (vercel.json → crons). Re-checks social numbers and portfolio posts older than a week,
- * oldest first, within a time budget; the next run continues. Vercel calls it with
+ * Daily (Supabase pg_cron, migration 20261228100000). Re-checks social numbers and portfolio posts older than a week,
+ * oldest first, within a time budget; the next run continues. Called with
  * `Authorization: Bearer $CRON_SECRET`.
  */
 export const GET = handler(async (req) => {

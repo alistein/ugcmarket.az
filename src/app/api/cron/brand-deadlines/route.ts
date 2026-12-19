@@ -5,8 +5,8 @@ import { serverEnv } from "@/server/env";
 import { notifyDeadlines } from "@/server/services/brand-notifications";
 
 /**
- * Daily at 09:00 Baku (vercel.json → crons): e-mails brand teams whose live listing ends in 3 days
- * (wiki decisions/brand-dashboard, D7). Vercel calls it with `Authorization: Bearer $CRON_SECRET`.
+ * Daily at 09:00 Baku (Supabase pg_cron, migration 20261228100000): e-mails brand teams whose live listing ends in 3 days
+ * (wiki decisions/brand-dashboard, D7). Called with `Authorization: Bearer $CRON_SECRET`.
  */
 export const GET = handler(async (req) => {
   const expected = `Bearer ${serverEnv.cronSecret}`;

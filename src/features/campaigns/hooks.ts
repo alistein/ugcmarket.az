@@ -104,13 +104,13 @@ export type MyCampaign = {
   recent_applicants: { creator: { display_name: string; avatar_url: string | null } | null }[];
 };
 
-/** `poll`: the dashboard home follows its listings live (every minute). */
+/** `poll`: the dashboard home follows its listings live (every 5 minutes). */
 export function useMyCampaigns(enabled = true, poll = false) {
   return useQuery({
     queryKey: campaignKeys.mine,
     queryFn: () => api<MyCampaign[]>("/campaigns/mine"),
     enabled,
-    refetchInterval: poll ? 60_000 : false,
+    refetchInterval: poll ? 300_000 : false,
   });
 }
 

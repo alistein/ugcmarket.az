@@ -5,8 +5,8 @@ import { serverEnv } from "@/server/env";
 import { sendDailySummaries } from "@/server/services/brand-notifications";
 
 /**
- * Daily at 19:00 Baku (vercel.json → crons): the daily summary of new applications to each brand member
- * whose summary is on (spec "Brand e-mail preferences", D5–D7). Vercel calls it with
+ * Daily at 19:00 Baku (Supabase pg_cron, migration 20261228100000): the daily summary of new applications to each brand member
+ * whose summary is on (spec "Brand e-mail preferences", D5–D7). Called with
  * `Authorization: Bearer $CRON_SECRET`.
  */
 export const GET = handler(async (req) => {

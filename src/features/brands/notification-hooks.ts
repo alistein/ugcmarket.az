@@ -67,14 +67,14 @@ export type FeedItem = {
 };
 export type Feed = { items: FeedItem[]; unread: number };
 
-/** "Bildirişlər". Polled every minute: the sidebar badge stays fresh without Realtime. */
+/** "Bildirişlər". Polled every 5 minutes: the sidebar badge stays fresh without Realtime. */
 export function useBrandFeed(enabled = true) {
   const { data: me } = useMe(enabled);
   return useQuery({
     queryKey: notificationKeys.feed(me?.id),
     queryFn: () => api<Feed>("/brand/notifications/feed"),
     enabled: enabled && !!me?.brand,
-    refetchInterval: 60_000,
+    refetchInterval: 300_000,
   });
 }
 

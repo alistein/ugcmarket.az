@@ -181,13 +181,13 @@ export type BrandApplication = Omit<Applicant, "creator"> & {
   posts: ApplicationPost[];
 };
 
-/** The brand's inbox. `poll`: the dashboard keeps it fresh every minute (sidebar badge, home). */
+/** The brand's inbox. `poll`: the dashboard keeps it fresh every 5 minutes (sidebar badge, home). */
 export function useBrandApplications(enabled = true) {
   return useQuery({
     queryKey: applicationKeys.brand,
     queryFn: () => api<BrandApplication[]>("/brand/applications"),
     enabled,
-    refetchInterval: 60_000,
+    refetchInterval: 300_000,
   });
 }
 
@@ -265,6 +265,6 @@ export function useBrandOverview(period: BrandPeriod, enabled = true) {
     enabled,
     // Switching the period keeps the old numbers until the new ones arrive: no skeleton flash.
     placeholderData: keepPreviousData,
-    refetchInterval: 60_000,
+    refetchInterval: 300_000,
   });
 }
