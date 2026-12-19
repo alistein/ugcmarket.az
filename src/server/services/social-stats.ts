@@ -4,6 +4,7 @@ import type { SessionUser } from "@/server/auth";
 import { createAdminClient } from "@/server/db/supabase";
 import { ApiError } from "@/server/http/errors";
 import { isPostDue, isStale } from "@/server/social/due";
+import { globalImageUrl } from "@/server/social/image-host";
 import { postProvidersFor, providersFor } from "@/server/social/registry";
 import {
   cleanPostCounts,
@@ -360,8 +361,10 @@ const storeThumbnail = (key: string, source: string) => storeImage("portfolio-th
 export async function storeImage(bucketId: string, key: string, source: string) {
   try {
     // The CDN fails now and then (timeouts, a 5xx): one more try before giving up on the cover.
+    // A regional Instagram node that doesn't resolve from here gets the global host instead.
     let res = await fetch(source, { signal: AbortSignal.timeout(15_000) }).catch(() => null);
-    if (!res?.ok) res = await fetch(source, { signal: AbortSignal.timeout(15_000) });
+    if (!res?.ok)
+      res = await fetch(globalImageUrl(source) ?? source, { signal: AbortSignal.timeout(15_000) });
     const type = res.headers.get("content-type")?.split(";")[0] ?? "";
     if (!res.ok || !["image/jpeg", "image/png", "image/webp"].includes(type)) {
       // Said out loud: a silent null left covers missing with nothing in the logs.
