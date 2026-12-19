@@ -4,12 +4,18 @@ import { after } from "next/server";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
-import { APPLICATION_NOTE_MIN as NOTE_MIN, type ApplicationInput, type ApplicationResult } from "@/schemas";
+import {
+  APPLICATION_NOTE_MIN as NOTE_MIN,
+  type ApplicationInput,
+  type ApplicationResult,
+  type Deliverable,
+} from "@/schemas";
 import { errors } from "@/server/http/errors";
 import { buildProgress, type ProgressSignal } from "./application-progress";
 import { notifyNewApplication } from "./brand-notifications";
 import { bakuToday, creatorFollowers, getOwnCampaign, isBelowMin } from "./campaigns";
 import { getMyCreator, liveCompleteness } from "./creators";
+import { readApplicationPosts } from "./posts";
 
 /**
  * Creator applies → application is logged → brand contact is revealed.
@@ -126,12 +132,14 @@ export async function listApplicants(user: SessionUser, campaignId: string) {
 /**
  * The creator's own applications, newest first. The brand's decision shows only as the result (accepted,
  * or declined with its reason and note); the team's private status and note are never selected.
+ * The listing and its brand are read with the service role for these application ids only, so a closed,
+ * paused or past-deadline listing still shows its title and brand (spec "Collaboration video", D6).
+ * Accepted only: the brand's Instagram and the listing's terms (never phone or e-mail), and the video.
  */
 export async function listMyApplications(user: SessionUser) {
   const supabase = await createUserClient();
   const creator = await getMyCreator(user);
-  const FIELDS =
-    "id, bid_amount, created_at, campaign:campaigns(id, title, status, deadline, compensation_type, currency, brand:brands(name, logo_url)), post_submissions(*)";
+  const FIELDS = "id, campaign_id, bid_amount, created_at";
   const read = (fields: string) =>
     supabase
       .from("applications")
@@ -149,24 +157,52 @@ export async function listMyApplications(user: SessionUser) {
     result_at: null,
     ...a,
   }));
-  const facts = await progressFacts(
-    creator.id,
-    rows.map((a) => a.id),
-    rows.flatMap((a) => (a.campaign ? [a.campaign.id] : [])),
-  );
+  const ids = rows.map((a) => a.id);
+  const campaignIds = [...new Set(rows.map((a) => a.campaign_id))];
+  const [listings, posts, facts] = await Promise.all([
+    myListings(campaignIds),
+    readApplicationPosts(supabase, ids),
+    progressFacts(creator.id, ids),
+  ]);
   const today = bakuToday();
-  return rows.map((a) => {
-    const brand = a.campaign ? facts.brands.get(a.campaign.id) : undefined;
-    const open = a.campaign?.status === "published" && (!a.campaign.deadline || a.campaign.deadline >= today);
+  return rows.map(({ campaign_id, ...a }) => {
+    const c = listings.get(campaign_id);
+    const accepted = a.result === "accepted";
+    const open = c?.status === "published" && (!c.deadline || c.deadline >= today);
+    const campaign: MyApplicationCampaign | null = c
+      ? {
+          id: c.id,
+          title: c.title,
+          status: c.status,
+          deadline: c.deadline,
+          compensation_type: c.compensation_type,
+          currency: c.currency,
+          brand: c.brand
+            ? {
+                name: c.brand.name,
+                logo_url: c.brand.logo_url,
+                instagram: accepted ? c.brand.instagram : null,
+              }
+            : null,
+          // The terms the creator agreed to work on: only once the brand accepted them.
+          compensation_value: accepted ? c.compensation_value : null,
+          gift_type: accepted ? c.gift_type : null,
+          compensation_details: accepted ? c.compensation_details : null,
+          deliverables: accepted ? c.deliverables : null,
+          requirements: accepted ? c.requirements : null,
+        }
+      : null;
     return {
       ...a,
+      campaign,
+      post: accepted ? (posts.get(a.id)?.[0] ?? null) : null,
       progress: buildProgress(
         {
           created_at: a.created_at,
           result: a.result,
           result_at: a.result_at,
-          brand_id: brand?.id ?? null,
-          brand_approved: brand?.approved ?? false,
+          brand_id: c?.brand_id ?? null,
+          brand_approved: c?.brand?.approved ?? false,
           listing_open: open,
           seen_at: facts.seen.get(a.id) ?? null,
         },
@@ -178,11 +214,86 @@ export async function listMyApplications(user: SessionUser) {
 
 type MyApplicationRow = {
   id: string;
+  campaign_id: string;
+  bid_amount: number | null;
   created_at: string;
-  campaign: { id: string; status: string; deadline: string | null } | null;
   result?: ApplicationResult | null;
+  result_reason?: string | null;
+  result_note?: string | null;
   result_at?: string | null;
 };
+
+type MyApplicationCampaign = {
+  id: string;
+  title: string | null;
+  status: string;
+  deadline: string | null;
+  compensation_type: string;
+  currency: string;
+  brand: { name: string; logo_url: string | null; instagram: string | null } | null;
+  compensation_value: number | null;
+  gift_type: string | null;
+  compensation_details: string | null;
+  deliverables: Deliverable[] | null;
+  requirements: string | null;
+};
+
+type MyListing = {
+  id: string;
+  brand_id: string;
+  title: string | null;
+  status: string;
+  deadline: string | null;
+  compensation_type: string;
+  currency: string;
+  compensation_value: number | null;
+  gift_type: string;
+  compensation_details: string | null;
+  deliverables: Deliverable[];
+  requirements: string | null;
+  brand: { name: string; logo_url: string | null; approved: boolean; instagram: string | null } | null;
+};
+
+/**
+ * The listings of the creator's own applications, whatever their status (RLS would hide closed, paused
+ * and draft ones). Service role, called only with the campaign ids of the creator's applications. The
+ * brand's Instagram comes from `brand_contacts` as in `apply()`; the caller keeps it for accepted only.
+ */
+async function myListings(campaignIds: string[]) {
+  const out = new Map<string, MyListing>();
+  if (!campaignIds.length) return out;
+  const { data, error } = await createAdminClient()
+    .from("campaigns")
+    .select(
+      "id, brand_id, title, status, deadline, compensation_type, currency, compensation_value, gift_type, compensation_details, deliverables, requirements, brand:brands(name, logo_url, review_status, brand_contacts(instagram))",
+    )
+    .in("id", campaignIds);
+  if (error) throw error;
+  for (const c of data) {
+    const b = c.brand;
+    const contacts = b?.brand_contacts as
+      { instagram: string | null } | { instagram: string | null }[] | null;
+    const instagram = (Array.isArray(contacts) ? contacts[0] : contacts)?.instagram ?? null;
+    out.set(c.id, {
+      id: c.id,
+      brand_id: c.brand_id,
+      title: c.title,
+      status: c.status,
+      deadline: c.deadline,
+      compensation_type: c.compensation_type,
+      currency: c.currency,
+      compensation_value: c.compensation_value,
+      gift_type: c.gift_type,
+      compensation_details: c.compensation_details,
+      deliverables: (Array.isArray(c.deliverables) ? c.deliverables : []) as unknown as Deliverable[],
+      requirements: c.requirements,
+      brand: b
+        ? { name: b.name, logo_url: b.logo_url, approved: b.review_status === "approved", instagram }
+        : null,
+    });
+  }
+  return out;
+}
 
 /** The creator's signals with their counts; without the counts before that migration. */
 async function readSignals(creatorId: string) {
@@ -205,16 +316,14 @@ const PROGRESS_SIGNALS = ["profile_viewed", "contacts_opened", "instagram_clicke
  * cannot read these tables. Only `seen_at` of a review is selected: the team's status and note stay
  * private. A failed or missing read leaves every application at "sent"; the list still loads.
  */
-async function progressFacts(creatorId: string, applicationIds: string[], campaignIds: string[]) {
+async function progressFacts(creatorId: string, applicationIds: string[]) {
   const facts = {
-    brands: new Map<string, { id: string; approved: boolean }>(),
     seen: new Map<string, string>(),
     signals: [] as ProgressSignal[],
   };
   if (!applicationIds.length) return facts;
   const admin = createAdminClient();
-  const [campaigns, reviews, signals] = await Promise.all([
-    admin.from("campaigns").select("id, brand_id, brand:brands(review_status)").in("id", campaignIds),
+  const [reviews, signals] = await Promise.all([
     admin
       .from("application_reviews")
       .select("application_id, seen_at")
@@ -222,11 +331,8 @@ async function progressFacts(creatorId: string, applicationIds: string[], campai
       .not("seen_at", "is", null),
     readSignals(creatorId),
   ]);
-  for (const r of [campaigns, reviews, signals]) {
+  for (const r of [reviews, signals]) {
     if (r.error && !missing(r.error)) console.warn("[application progress] read failed", r.error.code);
-  }
-  for (const c of campaigns.data ?? []) {
-    facts.brands.set(c.id, { id: c.brand_id, approved: c.brand?.review_status === "approved" });
   }
   for (const r of reviews.data ?? []) if (r.seen_at) facts.seen.set(r.application_id, r.seen_at);
   facts.signals = (signals.data ?? []) as ProgressSignal[];

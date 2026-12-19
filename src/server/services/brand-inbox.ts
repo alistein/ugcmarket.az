@@ -6,6 +6,7 @@ import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
 import { missing } from "@/server/db/missing";
 import { applyResultChange } from "./application-results";
+import { readApplicationPosts } from "./posts";
 import { signalApplicationsOpened } from "./creator-signals";
 import { getMyBrand } from "./brands";
 import { bakuToday } from "./campaigns";
@@ -39,7 +40,7 @@ export async function listBrandApplications(user: SessionUser) {
   const supabase = await createUserClient();
   const brand = await getMyBrand(user);
   const FIELDS =
-    `id, message, bid_amount, created_at, campaign:campaigns!inner(id, title, category, compensation_type, published_at, brand_id), creator:creators(${CREATOR}), posts:post_submissions(id, url, created_at, confirmed_by_brand_at)` as const;
+    `id, message, bid_amount, created_at, campaign:campaigns!inner(id, title, category, compensation_type, published_at, brand_id), creator:creators(${CREATOR})` as const;
   const WITH_REVIEW = `${FIELDS}, review:application_reviews(status, note, seen_at)` as const;
   const mine = <
     Q extends {
@@ -70,9 +71,15 @@ export async function listBrandApplications(user: SessionUser) {
         .in("creator_id", creatorIds)
     : { data: [] };
   const byId = new Map((contacts ?? []).map((c) => [c.creator_id, c]));
+  // The video each accepted creator sent (one per application), with its numbers.
+  const posts = await readApplicationPosts(
+    supabase,
+    rows.map((a) => a.id),
+  );
 
   return rows.map(({ review, campaign, ...a }) => ({
     ...a,
+    posts: posts.get(a.id) ?? [],
     campaign: {
       id: campaign.id,
       title: campaign.title,

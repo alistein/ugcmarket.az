@@ -32,6 +32,8 @@ export type AnalyticsEvent =
   | "brand_deleted"
   | "contact_revealed"
   | "post_submitted"
+  | "post_replaced"
+  | "post_seen"
   | "post_confirmed"
   | "board_viewed"
   | "campaign_viewed"

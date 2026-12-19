@@ -436,8 +436,8 @@ export async function notifyNewApplication(
 }
 
 /**
- * A creator sent the link to their published video: feed for everyone, an e-mail at most once per
- * listing per day, linking to that application. Never throws.
+ * A creator sent the link to their published video: feed for everyone and an e-mail for each video
+ * (to members who left this kind on), linking to that application. Never throws.
  */
 export async function notifyPostSubmitted(applicationId: string): Promise<void> {
   try {
@@ -458,8 +458,8 @@ export async function notifyPostSubmitted(applicationId: string): Promise<void> 
       application_id: app.id,
       data: { title: l.title, ...(name && { name }) },
     });
-    if (await claim(l.id, "post_submitted"))
-      await email(team, "post_submitted", { title: l.title, name, applicationId: app.id });
+    // Every uploaded video is e-mailed (founder, 2026-12-19): one per application, so no daily cap.
+    await email(team, "post_submitted", { title: l.title, name, applicationId: app.id });
   } catch (e) {
     warn("post_submitted", e);
   }

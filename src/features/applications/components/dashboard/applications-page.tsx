@@ -30,7 +30,7 @@ import { useUrlState } from "@/lib/use-url-state";
 import { cn } from "@/lib/utils";
 import { type ApplicationResult, BRAND_APPLICATION_STATUSES, type BrandApplicationStatus } from "@/schemas";
 import { useBrandApplications, useMarkApplicationsSeen, useUpdateApplicationReview } from "../../hooks";
-import { ApplicantList, type ApplicantRow } from "./applicant-list";
+import { ApplicantList, type ApplicantRow, VideoMark } from "./applicant-list";
 import { ApplicantSheet } from "./applicant-sheet";
 import { applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
@@ -150,6 +150,7 @@ export function ApplicationsPage() {
                 className="size-1.5 shrink-0 rounded-full bg-destructive"
               />
             )}
+            {a.posts?.[0] && <VideoMark seen={!!a.posts[0].seen_by_brand_at} />}
           </span>
         ),
         meta: { width: "minmax(220px, 1.2fr)" },
@@ -235,9 +236,12 @@ export function ApplicationsPage() {
     ),
     subtitle: a.campaign.title ?? tm("untitled"),
     status: (
-      <StatusPill size="sm" tone={BRAND_STATUS_TONE[a.brand_status]}>
-        {t(`applications.status.${a.brand_status}`)}
-      </StatusPill>
+      <span className="inline-flex items-center gap-1.5">
+        {a.posts?.[0] && <VideoMark seen={!!a.posts[0].seen_by_brand_at} />}
+        <StatusPill size="sm" tone={BRAND_STATUS_TONE[a.brand_status]}>
+          {t(`applications.status.${a.brand_status}`)}
+        </StatusPill>
+      </span>
     ),
     meta: a.bid_amount !== null ? formatMoney(a.bid_amount) : formatNumber(a.followers),
   });
@@ -284,6 +288,9 @@ export function ApplicationsPage() {
               decline_reason: choice.reason,
               decline_note: choice.note || null,
             }),
+          })
+          .then(() => {
+            toast.success(t("applications.result.sent"));
           })
           .catch((e: unknown) => {
             onError(e);

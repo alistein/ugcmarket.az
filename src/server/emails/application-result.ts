@@ -15,27 +15,54 @@ import { type BuiltEmail, button, type EmailLang, escapeHtml, row, shell } from 
 
 type Vars = { brand: string; title: string };
 
+/**
+ * Accepted (spec "Collaboration video"): the deal is agreed on Instagram, and once the video is out its
+ * link goes into Müraciətlərim. The main button opens that application; the brand's Instagram is a second,
+ * plain link. Nothing is promised on the brand's behalf.
+ */
 const SELECTED: Record<
   EmailLang,
-  { subject: (v: Vars) => string; body: (v: Vars) => string; instagram: string; cta: string }
+  {
+    subject: (v: Vars) => string;
+    body: (v: Vars) => string;
+    talk: (instagram: boolean) => string;
+    video: string;
+    cta: string;
+    instagram: (handle: string) => string;
+  }
 > = {
   az: {
     subject: (v) => `${v.brand}: «${v.title}» elanı üçün sizi seçdik`,
-    body: (v) => `«${v.title}» elanına müraciətiniz qəbul edildi. Brend sizinlə əlaqə saxlayacaq`,
-    instagram: "İstəsəniz, Instagram-da ilk siz yazın",
-    cta: "Instagram-da yazın",
+    body: (v) => `Təbriklər! «${v.title}» elanına müraciətiniz qəbul edildi`,
+    talk: (ig) =>
+      ig
+        ? "Brendə Instagram-da yazın, detalları və ödənişi razılaşdırın"
+        : "Detalları və ödənişi brendlə razılaşdırın",
+    video: "Video paylaşılandan sonra linkini Müraciətlərim bölməsinə əlavə edin",
+    cta: "Müraciətə keçin",
+    instagram: (h) => `Brendin Instagram səhifəsi: @${h}`,
   },
   ru: {
     subject: (v) => `${v.brand}: мы выбрали вас для «${v.title}»`,
-    body: (v) => `Ваш отклик на «${v.title}» принят. Бренд свяжется с вами`,
-    instagram: "Можете первыми написать ему в Instagram",
-    cta: "Написать в Instagram",
+    body: (v) => `Поздравляем! Ваш отклик на «${v.title}» принят`,
+    talk: (ig) =>
+      ig
+        ? "Напишите бренду в Instagram и договоритесь о деталях и оплате"
+        : "Договоритесь с брендом о деталях и оплате",
+    video: "Когда видео выйдет, добавьте ссылку на него в разделе «Мои отклики»",
+    cta: "Открыть отклик",
+    instagram: (h) => `Instagram бренда: @${h}`,
   },
   en: {
     subject: (v) => `${v.brand}: you've been selected for “${v.title}”`,
-    body: (v) => `Your application for “${v.title}” was accepted. The brand will get in touch`,
-    instagram: "You can also message them on Instagram first",
-    cta: "Message on Instagram",
+    body: (v) => `Congratulations! Your application for “${v.title}” was accepted`,
+    talk: (ig) =>
+      ig
+        ? "Message the brand on Instagram to agree on the details and payment"
+        : "Agree on the details and payment with the brand",
+    video: "Once the video is published, add its link in My applications",
+    cta: "Open application",
+    instagram: (h) => `The brand on Instagram: @${h}`,
   },
 };
 
@@ -144,6 +171,8 @@ export type ApplicationResultVars = {
   lang: EmailLang;
   brand: { name: string; logo_url: string | null; instagram: string | null };
   title: string | null;
+  /** Accepted: the button opens Müraciətlərim on this application (`?open=<id>`). */
+  applicationId?: string;
   reason?: DeclineReason | null;
   note?: string | null;
   /** The creator's e-mail settings token: the footer link and the one-click unsubscribe header. */
@@ -165,16 +194,22 @@ export function buildApplicationResult(o: ApplicationResultVars): ApplicationRes
   if (o.result === "accepted") {
     const c = SELECTED[o.lang];
     subject = c.subject(v);
-    const body = c.body(v);
     const handle = o.brand.instagram?.replace(/^@/, "").trim();
-    url = handle
-      ? `https://www.instagram.com/${encodeURIComponent(handle)}/`
-      : `${env.siteUrl}/${o.lang}/me/applications`;
-    html.push(row(escapeHtml(body), handle ? 12 : 20));
-    text.push(body);
+    // Müraciətlərim, with this application open (the page derives it from the URL).
+    url = `${env.siteUrl}/${o.lang}/me/applications${o.applicationId ? `?open=${encodeURIComponent(o.applicationId)}` : ""}`;
+    const lines = [c.body(v), c.talk(!!handle), c.video];
+    html.push(row(escapeHtml(lines[0]), 12), row(escapeHtml(lines[1]), 12), row(escapeHtml(lines[2])));
+    html.push(row(button(c.cta, url), handle ? 16 : 24));
+    text.push(lines[0], "", lines[1], "", lines[2], "", `${c.cta}: ${url}`);
     if (handle) {
-      html.push(row(escapeHtml(c.instagram)), row(button(c.cta, url), 24));
-      text.push(c.instagram, "", `${c.cta}: ${url}`);
+      const ig = `https://www.instagram.com/${encodeURIComponent(handle)}/`;
+      html.push(
+        row(
+          `<a href="${escapeHtml(ig)}" style="font-size:14px;color:#555555;">${escapeHtml(c.instagram(handle))}</a>`,
+          24,
+        ),
+      );
+      text.push("", c.instagram(handle), ig);
     }
   } else {
     const c = DECLINED[o.lang];

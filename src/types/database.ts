@@ -1928,13 +1928,17 @@ export type Database = {
           created_at: string;
           id: string;
           likes: number | null;
+          portfolio_item_id: string | null;
           posted_at: string | null;
           saves: number | null;
           screenshot_path: string | null;
+          seen_by_brand_at: string | null;
           self_reported: boolean;
           shares: number | null;
+          stats_at: string | null;
+          thumbnail_url: string | null;
           url: string;
-          views: number;
+          views: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -1944,13 +1948,17 @@ export type Database = {
           created_at?: string;
           id?: string;
           likes?: number | null;
+          portfolio_item_id?: string | null;
           posted_at?: string | null;
           saves?: number | null;
           screenshot_path?: string | null;
+          seen_by_brand_at?: string | null;
           self_reported?: boolean;
           shares?: number | null;
+          stats_at?: string | null;
+          thumbnail_url?: string | null;
           url: string;
-          views: number;
+          views?: number | null;
         };
         Update: {
           application_id?: string;
@@ -1959,20 +1967,31 @@ export type Database = {
           created_at?: string;
           id?: string;
           likes?: number | null;
+          portfolio_item_id?: string | null;
           posted_at?: string | null;
           saves?: number | null;
           screenshot_path?: string | null;
+          seen_by_brand_at?: string | null;
           self_reported?: boolean;
           shares?: number | null;
+          stats_at?: string | null;
+          thumbnail_url?: string | null;
           url?: string;
-          views?: number;
+          views?: number | null;
         };
         Relationships: [
           {
             foreignKeyName: "post_submissions_application_id_fkey";
             columns: ["application_id"];
-            isOneToOne: false;
+            isOneToOne: true;
             referencedRelation: "applications";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "post_submissions_portfolio_item_id_fkey";
+            columns: ["portfolio_item_id"];
+            isOneToOne: false;
+            referencedRelation: "portfolio_items";
             referencedColumns: ["id"];
           },
         ];

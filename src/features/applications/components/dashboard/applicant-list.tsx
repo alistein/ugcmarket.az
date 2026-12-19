@@ -4,6 +4,7 @@ import { CheckIcon } from "@solar-icons/react/linear/check";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
+import { VideoFramePlayVerticalIcon } from "@solar-icons/react/linear/video-frame-play-vertical";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/dashboard/avatar";
@@ -133,6 +134,7 @@ export function ApplicantList({
                       <StatusPill size="sm" tone={BRAND_STATUS_TONE[a.brand_status]} className="shrink-0">
                         {t(`applications.status.${a.brand_status}`)}
                       </StatusPill>
+                      {a.posts?.[0] && <VideoMark seen={!!a.posts[0].seen_by_brand_at} />}
                     </div>
                     {who.length > 0 && (
                       <span className="truncate text-[13px] text-muted-foreground">{who.join(" · ")}</span>
@@ -215,5 +217,30 @@ export function ApplicantList({
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * The creator shared their video: a quiet mark beside the status, so a brand with several accepted
+ * creators sees who delivered. A red dot while nobody on the team has opened it, like an unseen row.
+ */
+export function VideoMark({ seen }: { seen: boolean }) {
+  const { t } = useT();
+  const label = seen ? t("applications.video.sent") : t("applications.video.unseen");
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      title={label}
+      className="relative inline-flex shrink-0 items-center text-muted-foreground"
+    >
+      <VideoFramePlayVerticalIcon aria-hidden="true" className="size-4" />
+      {!seen && (
+        <span
+          aria-hidden="true"
+          className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-destructive ring-1 ring-card"
+        />
+      )}
+    </span>
   );
 }

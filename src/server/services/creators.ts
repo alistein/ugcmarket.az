@@ -17,6 +17,7 @@ import { notifyNewRegistration } from "@/server/notify";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { ApiError, errors } from "@/server/http/errors";
+import { missing } from "@/server/db/missing";
 import {
   checkPost,
   ownsPost,
@@ -308,7 +309,25 @@ export async function updateMyCreator(user: SessionUser, input: CreatorProfileUp
   return updated;
 }
 
-export async function addPortfolioItem(user: SessionUser, item: PortfolioItem) {
+type PortfolioRow = {
+  id: string;
+  url: string;
+  network: PortfolioItem["network"];
+  title: string | null;
+  position: number;
+};
+
+/**
+ * Check a post link and add it to the creator's portfolio: the one way a post enters the portfolio, from
+ * the portfolio editor and from a collaboration video (spec "Collaboration video", D3). A share link is
+ * resolved first; the post must be the creator's own (or have them as collaborator), exist, be public and
+ * be a video. `reuse`: a link already in the portfolio is returned as it is instead of refused.
+ */
+export async function savePortfolioPost(
+  me: MyCreatorRow,
+  item: Pick<PortfolioItem, "url" | "network" | "account" | "shared"> & { title?: string },
+  { reuse = false }: { reuse?: boolean } = {},
+): Promise<{ item: PortfolioRow; created: boolean; age_restricted: boolean }> {
   // A share link from the app (/share/…) only redirects to the post: store the post's own link,
   // so duplicates, ownership and stats work as for any other link.
   let input = item;
@@ -317,9 +336,12 @@ export async function addPortfolioItem(user: SessionUser, item: PortfolioItem) {
     if (!url) throw new ApiError(422, "portfolio_share_unresolved", "errors.portfolio_share_unresolved");
     input = { ...item, url, account: null, shared: false };
   }
-  const supabase = await createUserClient();
-  const me = await getMyCreator(user);
-  if (me.portfolio_items.some((p) => p.url === input.url)) throw errors.conflict("portfolio_duplicate");
+  const existing = me.portfolio_items.find((p) => p.url === input.url);
+  if (existing) {
+    if (!reuse) throw errors.conflict("portfolio_duplicate");
+    const { id, url, network, title, position } = existing;
+    return { item: { id, url, network, title, position }, created: false, age_restricted: false };
+  }
 
   // Only the creator's own posts. When the link names the account we know without a lookup;
   // otherwise one (cached) lookup tells us, and a foreign post is refused and never stored.
@@ -337,6 +359,7 @@ export async function addPortfolioItem(user: SessionUser, item: PortfolioItem) {
     throw new ApiError(422, "portfolio_not_video", "errors.portfolio_not_video");
   if (check.status === "ok" && own && !ownsPost(check.value, own)) throw notYours();
 
+  const supabase = await createUserClient();
   const position = Math.max(-1, ...me.portfolio_items.map((p) => p.position)) + 1;
   const { data, error } = await supabase
     .from("portfolio_items")
@@ -366,17 +389,70 @@ export async function addPortfolioItem(user: SessionUser, item: PortfolioItem) {
     ...me,
     portfolio_items: [...me.portfolio_items, { ...data, portfolio_item_stats: null }],
   });
+  return { item: data, created: true, age_restricted: check.status === "age_restricted" };
+}
+
+export async function addPortfolioItem(user: SessionUser, item: PortfolioItem) {
+  const me = await getMyCreator(user);
+  const { item: data, age_restricted } = await savePortfolioPost(me, item);
   // The editor tells the creator why this one shows no views.
-  return { ...data, age_restricted: check.status === "age_restricted" };
+  return { ...data, age_restricted };
 }
 
 export async function removePortfolioItem(user: SessionUser, id: string) {
   const supabase = await createUserClient();
   const me = await getMyCreator(user);
+  // A collaboration video linked to this item keeps its link and the last numbers (spec D3).
+  await snapshotLinkedPosts(id, me.id);
   // The cover stays: it's stored per post and other creators may link the same one.
   const { error } = await supabase.from("portfolio_items").delete().eq("id", id).eq("creator_id", me.id);
   if (error) throw error;
 }
+
+/**
+ * Copy the portfolio item's latest numbers and cover into the posts linked to it, before the item goes
+ * (the link is then cleared by `on delete set null`, and the numbers stop refreshing). Service role: the
+ * post may belong to an application the brand later moved away from accepted, where the creator can no
+ * longer write; the item is checked to be this creator's first. Never blocks the removal.
+ */
+async function snapshotLinkedPosts(itemId: string, creatorId: string) {
+  try {
+    const admin = createAdminClient();
+    const { data: item } = await admin
+      .from("portfolio_items")
+      .select("id, portfolio_item_stats(views, likes, comments, posted_at, thumbnail_url, fetched_at)")
+      .eq("id", itemId)
+      .eq("creator_id", creatorId)
+      .maybeSingle();
+    if (!item) return;
+    const raw = item.portfolio_item_stats as unknown as SnapshotStats | SnapshotStats[] | null;
+    const st = (Array.isArray(raw) ? raw[0] : raw) ?? null;
+    const { error } = await admin
+      .from("post_submissions")
+      .update({
+        views: st?.views ?? null,
+        likes: st?.likes ?? null,
+        comments: st?.comments ?? null,
+        posted_at: st?.posted_at ?? null,
+        thumbnail_url: st?.thumbnail_url ?? null,
+        stats_at: st?.fetched_at ?? null,
+      })
+      .eq("portfolio_item_id", itemId);
+    // Before the migration no post is linked to an item.
+    if (error && !missing(error)) console.warn("[posts] snapshot failed", error.code);
+  } catch (e) {
+    console.warn("[posts] snapshot failed", e instanceof Error ? e.message : "unknown");
+  }
+}
+
+type SnapshotStats = {
+  views: number | null;
+  likes: number | null;
+  comments: number | null;
+  posted_at: string | null;
+  thumbnail_url: string | null;
+  fetched_at: string | null;
+};
 
 /**
  * A creator's contacts for a brand that wants to work with them (founders, 2026-11-25: brands

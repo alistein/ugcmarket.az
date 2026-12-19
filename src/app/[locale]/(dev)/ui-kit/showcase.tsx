@@ -36,7 +36,7 @@ import { CategoryIcon } from "@/components/shared/category-icon";
 import { OneRowChips } from "@/components/shared/one-row-chips";
 import { ChipGroup } from "@/features/creators/components/form-bits";
 import { SetupWaiting } from "@/features/creators/components/setup-waiting";
-import { CREATOR_CATEGORIES, type CreatorCategory } from "@/schemas";
+import { type ApplicationPost, CREATOR_CATEGORIES, type CreatorCategory } from "@/schemas";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -1248,7 +1248,13 @@ function Patterns() {
         label="Müraciətlərim: how far the brand has got (sent, seen, contact, result)"
         className="mt-4 grid items-start gap-4 md:grid-cols-2"
       >
-        <ApplicationDemos />
+        <ApplicationDemos items={applicationDemos} />
+      </Panel>
+      <Panel
+        label="Müraciətlərim: accepted (no video yet, video with numbers, numbers not read yet, closed and paused listing). Tap a card for the terms"
+        className="mt-4 grid items-start gap-4 md:grid-cols-2"
+      >
+        <ApplicationDemos items={acceptedDemos} />
       </Panel>
     </Section>
   );
@@ -1273,8 +1279,16 @@ function demoApplication(
       title,
       status: "published",
       deadline: null,
-      brand: { name: "Luhive", logo_url: null },
+      compensation_type: "money",
+      currency: "AZN",
+      brand: { name: "Luhive", logo_url: null, instagram: null },
+      compensation_value: null,
+      gift_type: null,
+      compensation_details: null,
+      deliverables: null,
+      requirements: null,
     },
+    post: null,
     result: null,
     result_reason: null,
     result_note: null,
@@ -1296,7 +1310,7 @@ function demoApplication(
 const noop = () => () => {};
 
 /** Every state of the Müraciətlərim card. After mount only: the cards read the time now. */
-function ApplicationDemos() {
+function ApplicationDemos({ items }: { items: () => MyApplication[] }) {
   const mounted = useSyncExternalStore(
     noop,
     () => true,
@@ -1305,7 +1319,7 @@ function ApplicationDemos() {
   if (!mounted) return null;
   return (
     <ul className="m-0 contents list-none p-0">
-      {applicationDemos().map((a) => (
+      {items().map((a) => (
         <ApplicationRow key={a.id} application={a} />
       ))}
     </ul>
@@ -1346,6 +1360,98 @@ const applicationDemos = (): MyApplication[] => [
     { stage: "result", latest: "declined", latest_at: daysAgo(2) },
     { result: "declined", result_reason: "filled", result_at: daysAgo(2) },
   ),
+];
+
+/** An accepted application with the listing's terms and the brand's Instagram, as the server sends it. */
+function acceptedDemo(
+  id: string,
+  title: string,
+  campaign: Partial<NonNullable<MyApplication["campaign"]>> = {},
+  rest: Partial<MyApplication> = {},
+): MyApplication {
+  const base = demoApplication(
+    id,
+    title,
+    8,
+    { stage: "result", latest: "accepted", latest_at: daysAgo(2) },
+    { result: "accepted", result_at: daysAgo(2) },
+  );
+  return {
+    ...base,
+    campaign: {
+      ...base.campaign!,
+      compensation_type: "money",
+      compensation_value: 250,
+      currency: "AZN",
+      gift_type: "product",
+      compensation_details: "Ödəniş video paylaşılandan sonra 3 gün ərzində",
+      deliverables: [
+        { format: "reels", count: 2 },
+        { format: "stories", count: 3 },
+      ],
+      requirements: "Kafedə çəkiliş, səhər saatlarında. Videoda menyudan ən azı iki yemək görünsün",
+      brand: { name: "Luhive", logo_url: null, instagram: "luhive.az" },
+      ...campaign,
+    },
+    ...rest,
+  };
+}
+
+const demoPost = (p: Partial<ApplicationPost> = {}): ApplicationPost => ({
+  id: "post-1",
+  url: "https://www.instagram.com/reel/C0ffee123/",
+  created_at: daysAgo(1),
+  thumbnail_url: "/testimonials/gulnar-habib-cover.jpg",
+  views: 18_400,
+  likes: 1_230,
+  comments: 87,
+  posted_at: daysAgo(1),
+  stats_at: daysAgo(0),
+  in_portfolio: true,
+  seen_by_brand_at: daysAgo(0),
+  ...p,
+});
+
+const acceptedDemos = (): MyApplication[] => [
+  acceptedDemo("00000000-0000-4000-8000-000000000001", "Qəbul edildi, video hələ yoxdur"),
+  acceptedDemo(
+    "00000000-0000-4000-8000-000000000002",
+    "Video əlavə olunub, rəqəmlər var",
+    {},
+    { post: demoPost() },
+  ),
+  acceptedDemo(
+    "00000000-0000-4000-8000-000000000003",
+    "Video yenicə əlavə olunub, rəqəmlər hələ oxunmayıb",
+    { compensation_type: "bid", compensation_value: null, gift_type: null, compensation_details: null },
+    {
+      bid_amount: 180,
+      post: demoPost({
+        views: null,
+        likes: null,
+        comments: null,
+        stats_at: null,
+        in_portfolio: false,
+        seen_by_brand_at: null,
+      }),
+    },
+  ),
+  acceptedDemo("00000000-0000-4000-8000-000000000004", "Обзор нового сезонного меню: объявление закрыто", {
+    status: "closed",
+    compensation_type: "barter",
+    compensation_value: null,
+    gift_type: "service",
+    deliverables: [{ format: "reels", count: 1 }],
+    requirements: null,
+    brand: {
+      name: "Международная сеть кофеен и кондитерских",
+      logo_url: null,
+      instagram: "international.coffee.house.network.official",
+    },
+  }),
+  acceptedDemo("00000000-0000-4000-8000-000000000005", "Elan dayandırılıb, video gözlənilir", {
+    status: "paused",
+  }),
 ];
 
 /** Onboarding's "Kontent istiqamətləri": every direction with its icon; picked ones fill coral. */

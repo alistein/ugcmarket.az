@@ -267,19 +267,20 @@ function Listing({
         ))}
       </dl>
 
-      {/* Creators act right after the key facts on desktop; on phones, after the brief (order). */}
-      {d.ended && !preview ? (
-        <p className="mt-6 flex items-start gap-2 text-sm text-pretty text-muted-foreground">
-          <HugeiconsIcon icon={Clock01Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" />
-          {t("ended")}
-        </p>
+      {/* Creators act right after the key facts on desktop; on phones, after the brief (order).
+          Past its deadline the listing takes no new applications, but a creator who already applied
+          still sees that and the brand's contact (the block says "ended" to everyone else). */}
+      {d.ended && !preview && (d.status !== "published" || isOwner) ? (
+        <EndedNote />
       ) : (
         d.status === "published" &&
-        !isOwner && (
-          <div className="mt-6 max-sm:order-1 max-sm:mt-8">
+        !isOwner &&
+        !preview && (
+          <div className={cn("mt-6", !d.ended && "max-sm:order-1 max-sm:mt-8")}>
             {/* Requirements live on the apply page. Not meeting them never blocks (D10). */}
             <ApplyBlock
               campaignId={d.id}
+              ended={d.ended ? <EndedNote className="mt-0" /> : undefined}
               bidCurrency={d.compensation_type === "bid" ? d.currency : undefined}
               requirements={{
                 minFollowers: d.min_followers,
@@ -336,6 +337,16 @@ function Listing({
         </div>
       )}
     </article>
+  );
+}
+
+function EndedNote({ className }: { className?: string }) {
+  const t = useTranslations("listing");
+  return (
+    <p className={cn("mt-6 flex items-start gap-2 text-sm text-pretty text-muted-foreground", className)}>
+      <HugeiconsIcon icon={Clock01Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" />
+      {t("ended")}
+    </p>
   );
 }
 

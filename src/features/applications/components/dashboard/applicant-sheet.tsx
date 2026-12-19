@@ -10,7 +10,7 @@ import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
 import { MapPointIcon } from "@solar-icons/react/linear/map-point";
 import { SquareArrowRightUpIcon } from "@solar-icons/react/linear/square-arrow-right-up";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/dashboard/avatar";
 import { DetailSheet, type SheetMenuAction, SheetSection } from "@/components/dashboard/detail-sheet";
@@ -26,6 +26,7 @@ import { dealOpen } from "@/features/creators/form";
 import { usePublicCreator } from "@/features/creators/hooks";
 import { useCreatorWho } from "@/features/creators/who";
 import { useMe } from "@/features/me/hooks";
+import { useMarkPostSeen } from "@/features/posts/hooks";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { useIsPhone } from "@/lib/use-is-phone";
@@ -33,6 +34,7 @@ import { type ApplicationResult, BRAND_NOTE_MAX, type BrandApplicationStatus, DE
 import { type BrandApplication, useUpdateApplicationReview } from "../../hooks";
 import { ApplicantContacts } from "./applicant-contacts";
 import { ApplicantPortfolio } from "./applicant-portfolio";
+import { ApplicantVideo } from "./applicant-video";
 import { applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
 
@@ -84,6 +86,18 @@ export function ApplicantSheet({
   );
   const p = profile.data;
 
+  // Opening the sheet on a video nobody on the team has opened marks it seen, once per post id
+  // (the ref survives strict mode's second effect run and every re-render; the answer updates the list).
+  const post = a?.posts?.[0];
+  const unseenPostId = id && post && !post.seen_by_brand_at ? post.id : undefined;
+  const { mutate: markPostSeen } = useMarkPostSeen();
+  const sentPosts = useRef(new Set<string>());
+  useEffect(() => {
+    if (!unseenPostId || sentPosts.current.has(unseenPostId)) return;
+    sentPosts.current.add(unseenPostId);
+    markPostSeen(unseenPostId);
+  }, [unseenPostId, markPostSeen]);
+
   const onError = (e: unknown) => {
     const key = e instanceof ApiClientError ? e.message : "errors.unknown";
     toast.error(te.has(key as never) ? te(key as never) : te("errors.unknown"));
@@ -102,6 +116,9 @@ export function ApplicantSheet({
               decline_reason: choice.reason,
               decline_note: choice.note || null,
             }),
+          })
+          .then(() => {
+            toast.success(t("applications.result.sent"));
           })
           .catch((e: unknown) => {
             onError(e);
@@ -279,6 +296,13 @@ export function ApplicantSheet({
       </div>
     ) : null;
 
+  // The accepted creator's video: first in the sheet, it is what the brand comes back for.
+  const video = post && (
+    <Panel title={t("applications.video.title")}>
+      <ApplicantVideo post={post} />
+    </Panel>
+  );
+
   const contact = a && c?.handle && (
     <Panel title={t("applications.contact")}>
       {/* Keyed by the application: another applicant starts with the contacts closed. */}
@@ -393,6 +417,7 @@ export function ApplicantSheet({
                   value={numbers.engagement === null ? "–" : formatPercent(numbers.engagement, 1)}
                 />
               </div>
+              {video}
               {listing}
               {message}
               {portfolio}
@@ -505,6 +530,7 @@ export function ApplicantSheet({
                 {a ? (
                   // Keyed by the application: another row starts at the top, and fades in once.
                   <div key={a.id} className="flex content-in flex-col gap-4">
+                    {video}
                     {application}
                     {portfolio}
                     {about}

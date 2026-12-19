@@ -3,6 +3,7 @@ import az from "../../messages/az.json";
 import en from "../../messages/en.json";
 import ru from "../../messages/ru.json";
 import { checkPortfolioUrl, PORTFOLIO_URL_ISSUES, PortfolioItemInput } from "./creator";
+import { PostLinkInput } from "./post";
 
 const ok = (raw: string, url: string) =>
   expect(checkPortfolioUrl(raw)).toMatchObject({ ok: true, network: "instagram", url });
@@ -128,5 +129,36 @@ describe("every portfolio error has copy in az, ru and en", () => {
     ["en", en],
   ])("%s", (_, msgs) => {
     for (const key of keys) expect(typeof get(msgs, key), key).toBe("string");
+  });
+});
+
+describe("collaboration video link (PostLinkInput)", () => {
+  const APP = "3f1c2b4a-8d6e-4f7a-9b2c-1d3e5f7a9b0c";
+  it("stores the portfolio form of the link", () => {
+    const parsed = PostLinkInput.parse({
+      application_id: APP,
+      url: "https://instagram.com/natgeo/reel/DgBQriHgRoa?igsh=x",
+    });
+    expect(parsed).toMatchObject({
+      application_id: APP,
+      url: "https://www.instagram.com/reel/DgBQriHgRoa/",
+      network: "instagram",
+      account: "natgeo",
+      shared: false,
+    });
+  });
+  it.each([
+    ["", "validation.portfolioEmpty"],
+    ["https://www.instagram.com/natgeo/", "validation.portfolioProfile"],
+    ["https://www.instagram.com/stories/natgeo/123/", "validation.portfolioStory"],
+  ])("%s: same issue keys as the portfolio editor, on url", (url, key) => {
+    const res = PostLinkInput.safeParse({ application_id: APP, url });
+    expect(res.success).toBe(false);
+    expect(res.error?.issues[0]).toMatchObject({ path: ["url"], message: key });
+  });
+  it("needs an application id", () => {
+    expect(PostLinkInput.safeParse({ url: "https://www.instagram.com/reel/DgBQriHgRoa/" }).success).toBe(
+      false,
+    );
   });
 });

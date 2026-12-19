@@ -40,25 +40,22 @@ const COPY: Record<BrandNotification, Record<EmailLang, Copy>> = {
   },
   post_submitted: {
     az: {
-      subject: (v) => `Video hazırdır: ${v.title}`,
+      subject: (v) => `Yüklənən video: ${v.title}`,
       body: (v) =>
-        `${v.name} «${v.title}» elanı üçün paylaşdığı videonun linkini göndərib. Videoya baxın və hər şey qaydasındadırsa, təsdiqləyin`,
+        `${v.name} «${v.title}» elanı üçün videosunu yüklədi. Videoya, baxış və bəyənmə sayına Müraciətlər bölməsində baxa bilərsiniz`,
       cta: "Videoya baxın",
-      note: "Bir elan üçün gündə ən çox bir məktub göndəririk",
     },
     ru: {
-      subject: (v) => `Видео готово: ${v.title}`,
+      subject: (v) => `Загруженное видео: ${v.title}`,
       body: (v) =>
-        `${v.name} прислал(а) ссылку на опубликованное видео по объявлению «${v.title}». Посмотрите его и подтвердите, если всё в порядке`,
+        `${v.name}: видео по объявлению «${v.title}» загружено. Само видео, просмотры и лайки доступны в разделе «Отклики»`,
       cta: "Посмотреть видео",
-      note: "По одному объявлению мы отправляем не больше одного письма в день",
     },
     en: {
-      subject: (v) => `Video is live: ${v.title}`,
+      subject: (v) => `Uploaded video: ${v.title}`,
       body: (v) =>
-        `${v.name} sent the link to their published video for “${v.title}”. Have a look and confirm it if everything is right`,
+        `${v.name} uploaded their video for “${v.title}”. You can see the video with its views and likes in Applications`,
       cta: "Watch the video",
-      note: "We send at most one email a day per listing",
     },
   },
   deadline_soon: {

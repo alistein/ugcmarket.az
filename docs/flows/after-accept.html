@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>After accept: collaboration video · BPMN</title>
+    <meta name="claude:search" content="BPMN swimlane diagrams of the UGCMarket flow after a brand accepts a creator: the accept e-mail, the accepted card, the Reels link, automatic numbers and the brand's video panel. Pick one flow from the pills; each shows User, Server, Database and Email lanes with checks and ends. Also called a process map or flowchart." />
+    <style>
+      :root {
+        --ink: #1d1d1f;
+        --muted: #6e6e73;
+        --line: #c7c7cc;
+        --lane: #f5f5f7;
+        --card: #fff;
+        --green: #34a853;
+        --red: #e5484d;
+        --purple: #7c5cff;
+        --amber: #f59e0b;
+        --coral: #ff6b5b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.4 -apple-system,
+          "Geist",
+          "Inter",
+          system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: #fafafa;
+      }
+      header {
+        padding: 24px 32px 8px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+        letter-spacing: -0.025em;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .groups {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 12px 32px 16px;
+      }
+      .group b {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .pills {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .pill {
+        border: 0;
+        background: #ececf0;
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        transition:
+          transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+          background-color 150ms ease;
+      }
+      .pill:active {
+        transform: scale(0.97);
+      }
+      .pill[aria-pressed="true"] {
+        background: var(--ink);
+        color: #fff;
+      }
+      .pill .warn {
+        color: var(--amber);
+        margin-left: 4px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 24px;
+        padding: 0 32px 40px;
+        align-items: start;
+      }
+      .canvas {
+        background: var(--card);
+        border-radius: 14px;
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.05),
+          0 0 0 1px rgba(0, 0, 0, 0.04);
+        overflow: auto;
+      }
+      .notes {
+        background: var(--card);
+        border-radius: 14px;
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.05),
+          0 0 0 1px rgba(0, 0, 0, 0.04);
+        padding: 18px 20px;
+        position: sticky;
+        top: 16px;
+      }
+      .notes h2 {
+        margin: 0 0 4px;
+        font-size: 16px;
+        letter-spacing: -0.015em;
+      }
+      .notes p {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .notes ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 10px;
+      }
+      .notes li {
+        font-size: 13px;
+        display: grid;
+        grid-template-columns: 18px 1fr;
+        gap: 6px;
+      }
+      .notes .n {
+        font-weight: 700;
+        color: var(--amber);
+      }
+      .notes .n.red {
+        color: var(--red);
+      }
+      .legend {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid #eee;
+        display: grid;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      svg text {
+        font-family: inherit;
+      }
+      @media (max-width: 1100px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        .notes {
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>After accept: the collaboration video flow</h1>
+      <div class="sub">
+        Built 2026-12-19 (spec: docs/specs/collab-video.md), traced from the code. One flow per view. Yes goes
+        down, no goes right to its own end. The «Later» group is proposed only: there a numbered badge marks
+        what does not exist and its «» texts are drafts.
+      </div>
+    </header>
+    <nav class="groups" id="groups"></nav>
+    <main>
+      <div class="canvas"><svg id="svg"></svg></div>
+      <aside class="notes" id="notes"></aside>
+    </main>
+
+    <script>
+      const LANES = ["User", "Server", "Database", "Email"];
+
+      /*
+  Node: { lane, type, label, note?, warn?, to? (flow id for "continue") , no?: { label, type: "error"|"end"|"continue", to?, warn? } }
+  type: start | end | error | continue | task | check
+*/
+      const FLOWS = [
+        {
+          "id": "accept",
+          "group": "Brand",
+          "name": "Accepts a creator",
+          "intro": "PATCH /api/applications/:id → updateApplicationReview() → applyResultChange()",
+          "nodes": [
+            {
+              "lane": "User",
+              "type": "start",
+              "label": "Taps «Qəbul edin»"
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Dialog: the creator will write on Instagram and add the video link later"
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "Member of this brand?",
+              "no": {
+                "type": "error",
+                "label": "«Bu əməliyyat üçün icazəniz yoxdur»"
+              }
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "Brand approved?",
+              "no": {
+                "type": "end",
+                "label": "Status saved, creator not told",
+                "warn": 1
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "Review status = accepted"
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "applications.result = accepted, result_at"
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Toast «Kreatora bildiriş göndərildi»"
+            },
+            {
+              "lane": "Server",
+              "type": "continue",
+              "label": "Creator told: accepted",
+              "to": "notify-accept"
+            }
+          ],
+          "notes": [
+            [
+              1,
+              "Unchanged and still open: an unapproved brand's accept writes no result and nobody is warned"
+            ]
+          ]
+        },
+        {
+          "id": "brand-video",
+          "group": "Brand",
+          "name": "Sees the video",
+          "intro": "GET /api/brand/applications (posts with numbers) and POST /api/posts/:id/seen → markPostSeen(). No confirm step",
+          "nodes": [
+            {
+              "lane": "Email",
+              "type": "start",
+              "label": "E-mail and «Bildirişlər»: the creator shared the video"
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Gözləyənlər row «Videonu paylaşıb», or the video mark on the creator's row"
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Sheet «Video»: cover, Baxış, Bəyənmə, Şərh, «Instagram-da açın»"
+            },
+            {
+              "lane": "Database",
+              "type": "check",
+              "label": "First time anyone on the team opens it?",
+              "no": {
+                "type": "end",
+                "label": "Already marked, nothing written"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "seen_by_brand_at set (trigger: brand may change only its marks)"
+            },
+            {
+              "lane": "Server",
+              "type": "task",
+              "label": "Track post_seen"
+            },
+            {
+              "lane": "User",
+              "type": "end",
+              "label": "Row leaves Gözləyənlər. Creator's card shows «Brend videoya baxdı»"
+            }
+          ],
+          "notes": [
+            [
+              "i",
+              "Numbers refresh with the portfolio stats cron. «Rəqəmlər yenilənib» shows when they were last read"
+            ]
+          ]
+        },
+        {
+          "id": "accepted-card",
+          "group": "Creator",
+          "name": "Sees the acceptance",
+          "intro": "GET /api/applications/mine → listMyApplications(). Web and mobile show the same card",
+          "nodes": [
+            {
+              "lane": "Email",
+              "type": "start",
+              "label": "Taps «Müraciətə keçin» in the e-mail"
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Müraciətlərim opens with ?open=id: that card is expanded and scrolled to"
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "Own applications: listing and brand read with service role",
+              "note": "Works when the listing is closed, paused or expired"
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "Result is accepted?",
+              "no": {
+                "type": "end",
+                "label": "No Instagram, terms or video on the card"
+              }
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Card: next step, «Şərtlər», «@brend hesabına yazın»"
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Writes to the brand on Instagram, agrees details and payment (off-platform)"
+            },
+            {
+              "lane": "User",
+              "type": "continue",
+              "label": "Sends the video link",
+              "to": "post-link"
+            }
+          ],
+          "notes": [
+            [
+              "i",
+              "The e-mail button opens the web page. The mobile app has no universal links, so it does not open the app"
+            ],
+            [
+              "i",
+              "Next step text: «Brendə Instagram-da yazın, detalları və ödənişi razılaşdırın. Video paylaşılandan sonra linkini buraya əlavə edin»"
+            ]
+          ]
+        },
+        {
+          "id": "post-link",
+          "group": "Creator",
+          "name": "Sends the video link",
+          "intro": "POST /api/posts { application_id, url } → submitPost() → savePortfolioPost(). One link per application; sending again replaces it",
+          "nodes": [
+            {
+              "lane": "User",
+              "type": "start",
+              "label": "Taps «Video linkini əlavə edin», pastes the Reel's link"
+            },
+            {
+              "lane": "User",
+              "type": "check",
+              "label": "Link is a Reel or video post?",
+              "no": {
+                "type": "error",
+                "label": "«Bu, profilin linkidir…» under the field"
+              }
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "Own application, accepted?",
+              "no": {
+                "type": "error",
+                "label": "«Bu əməliyyat üçün icazəniz yoxdur»"
+              }
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "Reel found, public, a video?",
+              "no": {
+                "type": "error",
+                "label": "Not found, private or not a video, under the field"
+              }
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "On the creator's account, or Collab with them?",
+              "no": {
+                "type": "error",
+                "label": "«Bu Reels sizin Instagram hesabınızda deyil.…» under the field"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "Portfolio item: the existing one is linked, or a new one is added"
+            },
+            {
+              "lane": "Database",
+              "type": "check",
+              "label": "RLS: own application, result accepted?",
+              "note": "Double check: the policy guards direct writes",
+              "no": {
+                "type": "error",
+                "label": "Insert refused (403)"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "check",
+              "label": "First link for this application?",
+              "note": "Unique index: two sends at once become one row",
+              "no": {
+                "type": "end",
+                "label": "Link replaced, «seen» cleared, brand not e-mailed again"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "post_submissions row linked to the portfolio item"
+            },
+            {
+              "lane": "Server",
+              "type": "task",
+              "label": "Track post_submitted"
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Card: cover, numbers, «Portfolionuza əlavə olundu»"
+            },
+            {
+              "lane": "Email",
+              "type": "task",
+              "label": "Brand team: e-mail and «Bildirişlər» (one per listing per day)"
+            },
+            {
+              "lane": "User",
+              "type": "continue",
+              "label": "Brand sees the video",
+              "to": "brand-video"
+            }
+          ],
+          "notes": [
+            [
+              "i",
+              "Known limit: a video that lives only on the brand's account cannot be added"
+            ],
+            [
+              "i",
+              "While Instagram has not been read yet the card shows «Rəqəmlər hələ yoxlanılır» and dashes"
+            ]
+          ]
+        },
+        {
+          "id": "notify-accept",
+          "group": "Server (background)",
+          "name": "Creator told: accepted",
+          "intro": "after() → emailResult() → emails/application-result.ts. Sent once per application and result",
+          "nodes": [
+            {
+              "lane": "Server",
+              "type": "start",
+              "label": "Right after the accept response"
+            },
+            {
+              "lane": "Database",
+              "type": "check",
+              "label": "Result still accepted?",
+              "no": {
+                "type": "end",
+                "label": "Nothing sent"
+              }
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "«Cavablar e-poçta gəlsin» on, profile active?",
+              "no": {
+                "type": "end",
+                "label": "Card in Müraciətlərim only"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "check",
+              "label": "First time for this application?",
+              "note": "Double check: claim row stops a second send",
+              "no": {
+                "type": "end",
+                "label": "Not sent twice"
+              }
+            },
+            {
+              "lane": "Email",
+              "type": "task",
+              "label": "«{brand}: «{title}» elanı üçün sizi seçdik»"
+            },
+            {
+              "lane": "Server",
+              "type": "task",
+              "label": "Track application_result_emailed, row in admin «Sistem»"
+            },
+            {
+              "lane": "User",
+              "type": "continue",
+              "label": "Creator sees the acceptance",
+              "to": "accepted-card"
+            }
+          ],
+          "notes": [
+            [
+              "i",
+              "Body: «Brendə Instagram-da yazın, detalları və ödənişi razılaşdırın» then «Video paylaşılandan sonra linkini Müraciətlərim bölməsinə əlavə edin». Button «Müraciətə keçin», then a plain link to the brand's Instagram"
+            ]
+          ]
+        },
+        {
+          "id": "stats",
+          "group": "Server (background)",
+          "name": "Numbers stay fresh",
+          "intro": "refreshStaleStats() cron on portfolio items; removePortfolioItem() takes a snapshot",
+          "nodes": [
+            {
+              "lane": "Server",
+              "type": "start",
+              "label": "Stats cron (the portfolio's own schedule)"
+            },
+            {
+              "lane": "Database",
+              "type": "check",
+              "label": "Reel still in the creator's portfolio?",
+              "no": {
+                "type": "end",
+                "label": "Last numbers kept on the application, no more refresh"
+              }
+            },
+            {
+              "lane": "Server",
+              "type": "task",
+              "label": "Instagram provider reads views, likes, comments, cover"
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "portfolio_item_stats updated"
+            },
+            {
+              "lane": "User",
+              "type": "end",
+              "label": "Creator's card, brand's sheet and the public portfolio show the same numbers"
+            }
+          ],
+          "notes": [
+            [
+              "i",
+              "When the creator removes the Reel from the portfolio, its numbers are copied onto the application first"
+            ]
+          ]
+        },
+        {
+          "id": "undo",
+          "group": "Later (proposed, not agreed)",
+          "name": "Takes the acceptance back",
+          "intro": "Replaces the silent «Yenilərə qaytarın». Inside 5 minutes the creator never knows",
+          "nodes": [
+            {
+              "lane": "User",
+              "type": "start",
+              "label": "Taps «Geri al» or «Qəbulu ləğv edin»"
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "Still inside 5 minutes?",
+              "no": {
+                "type": "continue",
+                "label": "Withdraws after the creator was told",
+                "to": "undo-late",
+                "warn": 1
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "Result cleared, status back to «Yeni»"
+            },
+            {
+              "lane": "Server",
+              "type": "end",
+              "label": "No e-mail, no push: the creator never hears of it"
+            }
+          ],
+          "notes": [
+            [
+              1,
+              "Today the e-mail leaves at once, so a mistaken accept always reaches the creator. Sending is delayed 5 minutes (smaller fixes)"
+            ]
+          ]
+        },
+        {
+          "id": "undo-late",
+          "group": "Later (proposed, not agreed)",
+          "name": "Withdraws after the creator was told",
+          "intro": "The creator already has «sizi seçdik», so this is a named action with a warning",
+          "nodes": [
+            {
+              "lane": "User",
+              "type": "start",
+              "label": "Taps «Qəbulu ləğv edin»"
+            },
+            {
+              "lane": "User",
+              "type": "check",
+              "label": "Confirms «Kreator bunu görəcək»?",
+              "no": {
+                "type": "end",
+                "label": "Nothing changes"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "Result cleared, a spot is free again"
+            },
+            {
+              "lane": "User",
+              "type": "end",
+              "label": "Creator's card goes back to waiting, with a line that the brand changed its answer",
+              "warn": 1
+            }
+          ],
+          "notes": [
+            [
+              1,
+              "Today the badge just disappears with no explanation. Whether to e-mail the creator here is your call (smaller fixes)"
+            ]
+          ]
+        },
+        {
+          "id": "fill",
+          "group": "Later (proposed, not agreed)",
+          "name": "Last spot filled",
+          "intro": "One step to close the listing and answer everyone who is still waiting",
+          "nodes": [
+            {
+              "lane": "User",
+              "type": "start",
+              "label": "Sees «Seçildi 3/3»"
+            },
+            {
+              "lane": "User",
+              "type": "check",
+              "label": "Taps «Elanı bağlayın, qalanlara cavab göndərin»?",
+              "no": {
+                "type": "end",
+                "label": "Listing stays open"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "Listing closed, off the board"
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "Other applications: declined, reason «Kreatorlar artıq seçilib»",
+              "warn": 1
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "That creator has result e-mails on?",
+              "no": {
+                "type": "end",
+                "label": "Sees it in Müraciətlərim only"
+              }
+            },
+            {
+              "lane": "Email",
+              "type": "task",
+              "label": "Decline e-mail, once per application"
+            },
+            {
+              "lane": "Database",
+              "type": "end",
+              "label": "Accepted creators keep their card, terms and the brand's Instagram",
+              "warn": 2
+            }
+          ],
+          "notes": [
+            [
+              1,
+              "The bulk decline texts exist but the dialog never receives a count, so today the rest hear nothing until the listing expires (phase 3)"
+            ],
+            [
+              2,
+              "Today closing the listing turns the accepted card into «Adsız elan» with no brand and a 404 on the contact (phase 1 bug)"
+            ]
+          ]
+        },
+        {
+          "id": "stages",
+          "group": "Later (proposed, not agreed)",
+          "name": "Tracks the collaboration",
+          "intro": "Stages are private to the brand's team. The creator keeps seeing «Qəbul edildi»",
+          "nodes": [
+            {
+              "lane": "User",
+              "type": "start",
+              "label": "Opens an accepted creator"
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Agrees date and terms on Instagram (off-platform)"
+            },
+            {
+              "lane": "User",
+              "type": "check",
+              "label": "Creator answered?",
+              "no": {
+                "type": "end",
+                "label": "Marks «Cavab vermədi»",
+                "warn": 1
+              }
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Marks «Razılaşdıq»",
+              "warn": 1
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "Review status = in_progress"
+            },
+            {
+              "lane": "Server",
+              "type": "task",
+              "label": "Track collaboration_stage"
+            },
+            {
+              "lane": "Server",
+              "type": "continue",
+              "label": "Creator sends the post link",
+              "to": "post-link"
+            }
+          ],
+          "notes": [
+            [
+              1,
+              "Today «Qəbul edildi» is the last state. New brand-only stages: agreed, video shared, done, no reply. Needs a migration (phase 3)"
+            ]
+          ]
+        },
+        {
+          "id": "brand-delete",
+          "group": "Later (proposed, not agreed)",
+          "name": "Deletes the brand",
+          "intro": "deleteMyBrand(). Today accepted applications vanish without a word",
+          "nodes": [
+            {
+              "lane": "User",
+              "type": "start",
+              "label": "Owner taps «Brendi silin»"
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "Owner of this brand?",
+              "no": {
+                "type": "error",
+                "label": "«Bu əməliyyat üçün icazəniz yoxdur»"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "check",
+              "label": "Creators accepted in the last 30 days?",
+              "no": {
+                "type": "end",
+                "label": "Brand deleted, nobody to tell"
+              }
+            },
+            {
+              "lane": "Email",
+              "type": "task",
+              "label": "Each accepted creator told the brand has left",
+              "warn": 1
+            },
+            {
+              "lane": "Database",
+              "type": "end",
+              "label": "Brand, listings and applications deleted"
+            }
+          ],
+          "notes": [
+            [
+              1,
+              "New. The alternative is to block deletion while fresh accepted applications exist: your call (smaller fixes)"
+            ]
+          ]
+        },
+        {
+          "id": "withdraw",
+          "group": "Later (proposed, not agreed)",
+          "name": "Withdraws",
+          "intro": "New endpoint. Today a creator who cannot deliver can only go silent",
+          "nodes": [
+            {
+              "lane": "User",
+              "type": "start",
+              "label": "Taps «Bu əməkdaşlıqdan imtina edirəm»"
+            },
+            {
+              "lane": "User",
+              "type": "check",
+              "label": "Confirms?",
+              "no": {
+                "type": "end",
+                "label": "Nothing changes"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "Application marked withdrawn, spot free again",
+              "warn": 1
+            },
+            {
+              "lane": "Email",
+              "type": "task",
+              "label": "Brand team told, row in «Bildirişlər»"
+            },
+            {
+              "lane": "User",
+              "type": "end",
+              "label": "Card shows the withdrawal"
+            }
+          ],
+          "notes": [
+            [
+              1,
+              "New flag and a small migration. No reason text goes to the brand, so it is not messaging (smaller fixes)"
+            ]
+          ]
+        },
+        {
+          "id": "nudge-brand",
+          "group": "Later (proposed, not agreed)",
+          "name": "Day 2: brand nudge",
+          "intro": "New daily cron. Nothing chases a stalled deal today",
+          "nodes": [
+            {
+              "lane": "Server",
+              "type": "start",
+              "label": "Daily cron"
+            },
+            {
+              "lane": "Database",
+              "type": "check",
+              "label": "Accepted 2+ days ago, still no stage?",
+              "no": {
+                "type": "end",
+                "label": "Nothing to do"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "check",
+              "label": "Not nudged for this creator yet?",
+              "no": {
+                "type": "end",
+                "label": "Once per application"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "Row in Gözləyənlər: accepted, not agreed yet",
+              "warn": 1
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "Brand member's e-mails on?",
+              "no": {
+                "type": "end",
+                "label": "Gözləyənlər row only"
+              }
+            },
+            {
+              "lane": "Email",
+              "type": "task",
+              "label": "One line in the daily summary"
+            },
+            {
+              "lane": "User",
+              "type": "continue",
+              "label": "Brand tracks the collaboration",
+              "to": "stages"
+            }
+          ],
+          "notes": [
+            [
+              1,
+              "New. Uses result_at and the stage from the new statuses (phase 3)"
+            ]
+          ]
+        },
+        {
+          "id": "checkin",
+          "group": "Later (proposed, not agreed)",
+          "name": "Day 7: creator check-in",
+          "intro": "New daily cron. One-tap answers, self-reported, not a rating",
+          "nodes": [
+            {
+              "lane": "Server",
+              "type": "start",
+              "label": "Daily cron"
+            },
+            {
+              "lane": "Database",
+              "type": "check",
+              "label": "Accepted 7+ days ago, no post link?",
+              "no": {
+                "type": "end",
+                "label": "Nothing to do"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "check",
+              "label": "Check-in not sent yet?",
+              "no": {
+                "type": "end",
+                "label": "Once per application"
+              }
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "Creator's result e-mails on?",
+              "no": {
+                "type": "end",
+                "label": "Card hint only: write to the brand again"
+              }
+            },
+            {
+              "lane": "Email",
+              "type": "task",
+              "label": "«{brand} ilə alındı?»: Razılaşdıq · Paylaşdım · Hələ cavab yoxdur",
+              "warn": 1
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Taps one answer (token link, no sign-in)"
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "deal_status saved with the date"
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "Answer is «Paylaşdım»?",
+              "no": {
+                "type": "end",
+                "label": "Answer shown to the founders"
+              }
+            },
+            {
+              "lane": "User",
+              "type": "continue",
+              "label": "Creator sends the post link",
+              "to": "post-link"
+            }
+          ],
+          "notes": [
+            [
+              1,
+              "New: deal_status column, a sends table and a system template. Needs a migration (phase 3)"
+            ]
+          ]
+        },
+        {
+          "id": "founders",
+          "group": "Later (proposed, not agreed)",
+          "name": "Follows accepted pairs",
+          "intro": "Admin panel, new «Əməkdaşlıqlar» view. Today founders see one brand-level lead stage",
+          "nodes": [
+            {
+              "lane": "User",
+              "type": "start",
+              "label": "Opens «Əməkdaşlıqlar» in the admin"
+            },
+            {
+              "lane": "Server",
+              "type": "check",
+              "label": "Active admin on the list?",
+              "no": {
+                "type": "error",
+                "label": "403"
+              }
+            },
+            {
+              "lane": "Database",
+              "type": "task",
+              "label": "Accepted pairs: date, contacts opened, stage, check-in answer, post link",
+              "warn": 1
+            },
+            {
+              "lane": "Database",
+              "type": "check",
+              "label": "Any pair stuck 5+ days?",
+              "no": {
+                "type": "end",
+                "label": "All moving"
+              }
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Stuck pairs flagged at the top"
+            },
+            {
+              "lane": "User",
+              "type": "task",
+              "label": "Calls the brand or adds a «Tapşırıq» on its lead"
+            },
+            {
+              "lane": "Database",
+              "type": "end",
+              "label": "Lead stage «collaborating», dated by result_at",
+              "warn": 2
+            }
+          ],
+          "notes": [
+            [
+              1,
+              "New view. It also makes H4 measurable: listings with at least one post link (phase 3)"
+            ],
+            [
+              2,
+              "Migration 20261226100000_lead_platform_stages.sql is not committed yet and is probably not applied. The stage date today comes from the review's updated_at, which moves on every note edit"
+            ]
+          ]
+        }
+      ];
+
+      // ── Layout ─────────────────────────────────────────────────────────────────
+      const LANE_W = 230,
+        HEAD = 48,
+        TOP = 84,
+        ROW = 92,
+        SIDE = 200;
+      const BOX_W = 176,
+        BOX_H = 52,
+        DIA = 66,
+        R = 18;
+      const W = LANES.length * LANE_W + SIDE;
+      const cx = (lane) => LANES.indexOf(lane) * LANE_W + LANE_W / 2;
+      const esc = (s) =>
+        String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+      function wrap(text, max) {
+        const words = text.split(" ");
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          if ((cur + " " + w).trim().length > max && cur) {
+            lines.push(cur);
+            cur = w;
+          } else cur = (cur + " " + w).trim();
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+      function textBlock(
+        x,
+        y,
+        text,
+        { max = 24, size = 13, weight = 500, fill = "var(--ink)", anchor = "middle" } = {},
+      ) {
+        const lines = wrap(text, max);
+        const lh = size + 3;
+        const y0 = y - ((lines.length - 1) * lh) / 2;
+        return `<text x="${x}" y="${y0}" text-anchor="${anchor}" dominant-baseline="middle" font-size="${size}" font-weight="${weight}" fill="${fill}">${lines.map((l, i) => `<tspan x="${x}" dy="${i ? lh : 0}">${esc(l)}</tspan>`).join("")}</text>`;
+      }
+      function badge(x, y, n) {
+        return `<g><circle cx="${x}" cy="${y}" r="10" fill="var(--amber)"/><text x="${x}" y="${y + 0.5}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="#fff">${n}</text></g>`;
+      }
+      function event(x, y, type, flowLink) {
+        const s = {
+          start: ["var(--green)", 1.5],
+          end: ["var(--ink)", 4],
+          error: ["var(--red)", 4],
+          continue: ["var(--purple)", 1.5],
+        }[type];
+        let g = `<circle cx="${x}" cy="${y}" r="${R}" fill="#fff" stroke="${s[0]}" stroke-width="${s[1]}"/>`;
+        if (type === "continue")
+          g += `<circle cx="${x}" cy="${y}" r="${R - 4}" fill="none" stroke="${s[0]}" stroke-width="1.5"/>`;
+        return flowLink ? `<g style="cursor:pointer" onclick="show('${flowLink}')">${g}</g>` : g;
+      }
+      // half-height of a node, for where arrows attach
+      const half = (n) => (n.type === "task" ? BOX_H / 2 : n.type === "check" ? DIA / 2 : R);
+
+      function render(flow) {
+        const H = TOP + flow.nodes.length * ROW + 30;
+        const svg = document.getElementById("svg");
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        svg.setAttribute("width", W);
+        svg.setAttribute("height", H);
+        let out = `<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>`;
+        LANES.forEach((l, i) => {
+          out += `<rect x="${i * LANE_W}" y="0" width="${LANE_W}" height="${H}" fill="${i % 2 ? "#fff" : "var(--lane)"}"/>`;
+          out += `<text x="${i * LANE_W + LANE_W / 2}" y="${HEAD / 2 + 6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)" letter-spacing="0.06em">${l.toUpperCase()}</text>`;
+        });
+        out += `<line x1="0" y1="${HEAD}" x2="${W}" y2="${HEAD}" stroke="#e5e5ea"/>`;
+
+        const pos = flow.nodes.map((n, i) => ({ x: cx(n.lane), y: TOP + i * ROW + ROW / 2 - 20 }));
+        // arrows first, so shapes sit on top
+        flow.nodes.forEach((n, i) => {
+          if (i === flow.nodes.length - 1) return;
+          const a = pos[i],
+            b = pos[i + 1],
+            m = flow.nodes[i + 1];
+          const y1 = a.y + half(n),
+            y2 = b.y - half(m);
+          if (a.x === b.x)
+            out += `<path d="M${a.x} ${y1}V${y2}" stroke="var(--muted)" stroke-width="1.3" fill="none" marker-end="url(#a)"/>`;
+          else {
+            const my = (y1 + y2) / 2;
+            out += `<path d="M${a.x} ${y1}V${my}H${b.x}V${y2}" stroke="var(--muted)" stroke-width="1.3" fill="none" marker-end="url(#a)"/>`;
+          }
+          if (n.type === "check")
+            out += `<text x="${a.x + 6}" y="${y1 + 13}" font-size="11" fill="var(--green)" font-weight="600">yes</text>`;
+        });
+        flow.nodes.forEach((n, i) => {
+          const { x, y } = pos[i];
+          if (n.type === "task") {
+            out += `<rect x="${x - BOX_W / 2}" y="${y - BOX_H / 2}" width="${BOX_W}" height="${BOX_H}" rx="12" fill="#fff" stroke="${n.lane === "Email" ? "var(--coral)" : "var(--line)"}" stroke-width="${n.lane === "Email" ? 1.5 : 1}"/>`;
+            out += textBlock(x, y, n.label, { max: 26 });
+          } else if (n.type === "check") {
+            const d = DIA / 2;
+            out += `<path d="M${x} ${y - d}L${x + d} ${y}L${x} ${y + d}L${x - d} ${y}z" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/>`;
+            out += `<text x="${x}" y="${y + 1}" text-anchor="middle" dominant-baseline="middle" font-size="16" fill="var(--muted)">?</text>`;
+            if (n.lane === LANES[0]) out += textBlock(x + 40, y + 34, n.label, { max: 30, size: 12, weight: 600, anchor: "start" });
+            else out += textBlock(x - d - 8, y, n.label, { max: 17, size: 12, weight: 600, anchor: "end" });
+          } else {
+            out += event(x, y, n.type, n.to);
+            const lab = n.label;
+            out += textBlock(x + R + 8, y, lab, {
+              max: 22,
+              size: 12,
+              weight: 600,
+              anchor: "start",
+              fill: n.type === "continue" ? "var(--purple)" : "var(--ink)",
+            });
+          }
+          // Notes sit left of the node, clear of the arrows (one node per row, so the row is free there).
+          if (n.note) {
+            const nx =
+              n.type === "task" ? x - BOX_W / 2 - 10 : n.type === "check" ? x - DIA / 2 - 8 : x - R - 8;
+            const ny = n.type === "check" ? y + 30 : y;
+            out += textBlock(nx, ny, n.note, {
+              max: 24,
+              size: 11,
+              weight: 400,
+              fill: "var(--muted)",
+              anchor: "end",
+            }).replace("<text", `<text font-style="italic"`);
+          }
+          if (n.warn) out += badge(x + (n.type === "task" ? BOX_W / 2 : R + 4), y - half(n), n.warn);
+          if (n.no) {
+            const ex = x + 150,
+              start = x + half(n);
+            out += `<path d="M${start} ${y}H${ex - R}" stroke="var(--muted)" stroke-width="1.3" fill="none" marker-end="url(#a)"/>`;
+            out += `<text x="${start + 8}" y="${y - 7}" font-size="11" fill="var(--red)" font-weight="600">no</text>`;
+            out += event(ex, y, n.no.type, n.no.to);
+            out += textBlock(ex + R + 8, y, n.no.label, {
+              max: 22,
+              size: 12,
+              weight: 500,
+              anchor: "start",
+              fill:
+                n.no.type === "error"
+                  ? "var(--red)"
+                  : n.no.type === "continue"
+                    ? "var(--purple)"
+                    : "var(--ink)",
+            });
+            if (n.no.warn) out += badge(ex + R, y - R, n.no.warn);
+          }
+        });
+        svg.innerHTML = out;
+
+        const notes = document.getElementById("notes");
+        const items = flow.notes
+          .map(
+            ([n, t]) =>
+              `<li><span class="n ${n === 1 && flow.id === "deadline" ? "red" : ""}">${n === "i" ? "i" : n}</span><span>${esc(t)}</span></li>`,
+          )
+          .join("");
+        notes.innerHTML = `<h2>${esc(flow.name)}</h2><p>${esc(flow.intro)}</p>${items ? `<ul>${items}</ul>` : `<p>Nothing new here</p>`}
+    <div class="legend">
+      <span><svg width="22" height="22">${event(11, 11, "start")
+        .replace(/r="18"/g, 'r="8"')
+        .replace(/r="14"/g, 'r="5"')}</svg>start</span>
+      <span><svg width="22" height="22">${event(11, 11, "end").replace(/r="18"/g, 'r="8"')}</svg>end</span>
+      <span><svg width="22" height="22">${event(11, 11, "error").replace(/r="18"/g, 'r="8"')}</svg>error end</span>
+      <span><svg width="22" height="22">${event(11, 11, "continue")
+        .replace(/r="18"/g, 'r="9"')
+        .replace(/r="14"/g, 'r="5"')}</svg>continues in another flow (click)</span>
+      <span><svg width="22" height="22"><path d="M11 2L20 11L11 20L2 11z" fill="#fff" stroke="#1d1d1f"/></svg>check</span>
+      <span><svg width="22" height="22"><rect x="2" y="5" width="18" height="12" rx="4" fill="#fff" stroke="var(--coral)" stroke-width="1.5"/></svg>e-mail sent</span>
+    </div>`;
+      }
+
+      function show(id) {
+        const flow = FLOWS.find((f) => f.id === id);
+        document
+          .querySelectorAll(".pill")
+          .forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.id === id)));
+        render(flow);
+        try { history.replaceState(null, "", `#${id}`); } catch {}
+      }
+
+      const nav = document.getElementById("groups");
+      [...new Set(FLOWS.map((f) => f.group))].forEach((g) => {
+        const pills = FLOWS.filter((f) => f.group === g)
+          .map((f) => {
+            const w = f.nodes.some((n) => n.warn || n.no?.warn) ? `<span class="warn">●</span>` : "";
+            return `<button class="pill" data-id="${f.id}" onclick="show('${f.id}')">${esc(f.name)}${w}</button>`;
+          })
+          .join("");
+        nav.insertAdjacentHTML(
+          "beforeend",
+          `<div class="group"><b>${esc(g)}</b><div class="pills">${pills}</div></div>`,
+        );
+      });
+      show(FLOWS.some((f) => f.id === location.hash.slice(1)) ? location.hash.slice(1) : "accept");
+    </script>
+  </body>
+</html>

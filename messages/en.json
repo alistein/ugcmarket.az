@@ -1693,6 +1693,17 @@
       "contact": "Contact",
       "showContacts": "Show contact details",
       "reelsViews": "Reels average",
+      "video": {
+        "title": "Uploaded video",
+        "open": "Open on Instagram",
+        "views": "Views",
+        "likes": "Likes",
+        "comments": "Comments",
+        "added": "Added",
+        "statsAt": "Numbers updated",
+        "sent": "The creator shared the video",
+        "unseen": "The creator shared the video. Not opened yet"
+      },
       "terms": "Terms",
       "copy": "Copy",
       "copyFailed": "Could not copy",
@@ -1701,7 +1712,7 @@
       "notePh": "Write your note",
       "result": {
         "acceptTitle": "Accept the application",
-        "acceptBody": "The creator will get an email with your brand's Instagram",
+        "acceptBody": "The creator will get an email. They will message you on Instagram to agree the details and payment, and add the video link here once it is published",
         "declineTitle": "Decline the application",
         "declineTitleMany": "Decline {count} applications",
         "declineBody": "The creator will get an email",
@@ -1760,8 +1771,8 @@
         "open": "Open"
       },
       "type": {
-        "application": "Application",
-        "video": "Video"
+        "application": "Applied",
+        "video": "Video shared"
       },
       "listing": {
         "left": "{n, plural, one {# day left} other {# days left}}",
@@ -1785,9 +1796,8 @@
           "profile": "Fill in your brand profile",
           "listing": "Create your first listing",
           "applications": "Get your first applications",
-          "choose": "Pick the right creators",
-          "contact": "Contact the creators",
-          "confirm": "Confirm the collaboration"
+          "choose": "Accept a creator",
+          "video": "Get the creator's video"
         },
         "done": "done",
         "partial": "{done} of {total} done"
@@ -1870,7 +1880,25 @@
     "browse": "Browse listings",
     "accepted": "Accepted",
     "declined": "Next time",
-    "acceptedHint": "The brand will get in touch",
+    "acceptedNext": "Message the brand on Instagram and agree on the details and payment. Once the video is out, add its link here",
+    "writeOnInstagram": "Message @{handle}",
+    "terms": "Terms",
+    "video": {
+      "title": "Uploaded video",
+      "add": "Add the video link",
+      "dialogTitle": "Video link",
+      "url": "Reels link",
+      "hint": "The Reel must be on your account or posted with you as a collaborator",
+      "submit": "Add",
+      "save": "Save",
+      "checking": "Checking",
+      "added": "Video added",
+      "change": "Change the link",
+      "open": "Open on Instagram",
+      "statsPending": "The numbers are still being checked",
+      "inPortfolio": "Added to your portfolio",
+      "seenByBrand": "The brand has seen the video"
+    },
     "brandNote": "A message from the brand: “{note}”",
     "declinedHint": "Every application introduces you to a new brand. Keep going, your next collaboration could be just around the corner!",
     "untitled": "Untitled listing",

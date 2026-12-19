@@ -5,12 +5,14 @@ import { campaignKeys } from "@/features/campaigns/hooks";
 import type { Network, SocialStats } from "@/features/creators/hooks";
 import { api } from "@/lib/api-client";
 import type {
+  ApplicationPost,
   ApplicationResult,
   ApplicationProgress,
   ApplicationReviewInput,
   BrandApplicationStatus,
   BrandPeriod,
   CreatorNotificationPrefs,
+  Deliverable,
   CreatorNotificationPrefsInput,
   DeclineReason,
 } from "@/schemas";
@@ -57,8 +59,19 @@ export type MyApplication = {
     title: string | null;
     status: string;
     deadline: string | null;
-    brand: { name: string; logo_url: string | null } | null;
+    compensation_type: string;
+    currency: string;
+    /** Instagram is set only when the brand accepted the creator (never phone or e-mail). */
+    brand: { name: string; logo_url: string | null; instagram: string | null } | null;
+    /** The listing's terms: set only when accepted, null otherwise. */
+    compensation_value: number | null;
+    gift_type: string | null;
+    compensation_details: string | null;
+    deliverables: Deliverable[] | null;
+    requirements: string | null;
   } | null;
+  /** The video link the creator sent (accepted only; spec "Collaboration video"). */
+  post: ApplicationPost | null;
   /** The brand's decision, once it made one (spec "Application results for creators", D9). */
   result: ApplicationResult | null;
   result_reason: DeclineReason | null;
@@ -164,8 +177,8 @@ export type BrandApplication = Omit<Applicant, "creator"> & {
   brand_note: string | null;
   /** null until someone on the brand's side opened it. */
   brand_seen_at: string | null;
-  /** Links to the published video the creator sent; confirmed by the brand or not yet. */
-  posts?: { id: string; url: string; created_at: string; confirmed_by_brand_at: string | null }[];
+  /** The video the accepted creator sent (at most one: spec "Collaboration video", D1). */
+  posts: ApplicationPost[];
 };
 
 /** The brand's inbox. `poll`: the dashboard keeps it fresh every minute (sidebar badge, home). */

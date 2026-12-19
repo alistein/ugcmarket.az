@@ -39,10 +39,16 @@ export function ApplyBlock({
   campaignId,
   bidCurrency,
   requirements,
+  ended,
 }: {
   campaignId: string;
   bidCurrency?: string;
   requirements: ApplyRequirements;
+  /**
+   * Past the deadline: what to show instead of applying. A creator who already applied still gets
+   * the applied state and the brand's contact (the server allows it for existing applications).
+   */
+  ended?: React.ReactNode;
 }) {
   const t = useTranslations("listing.apply");
   const locale = useLocale();
@@ -54,6 +60,8 @@ export function ApplyBlock({
   const application = mine.data?.find((a) => a.campaign?.id === campaignId);
   const applied = !!application;
   const [contact, setContact] = useState<ApplyResult["contact"] | undefined>(undefined);
+
+  if (ended && !applied) return ended;
 
   if (isPending) return null;
 

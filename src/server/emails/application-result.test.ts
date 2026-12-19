@@ -5,9 +5,11 @@ vi.mock("server-only", () => ({}));
 import { ApplicationReviewInput } from "@/schemas/application";
 import { brandFrom, buildApplicationResult, cleanSenderName, REASON_TEXT } from "./application-result";
 import { bakuDayStart } from "./log";
+import { env } from "@/lib/env";
 
 const LANGS = ["az", "ru", "en"] as const;
 const TOKEN = "11111111-2222-3333-4444-555555555555";
+const APP = "99999999-8888-7777-6666-555555555555";
 const BRAND = {
   name: "Nur <Kafe>",
   logo_url: "https://x.supabase.co/storage/v1/object/public/logos/a.png",
@@ -23,17 +25,23 @@ const copyRules = (mail: { subject: string; html: string; text: string }) => {
 
 describe("application result e-mails", () => {
   for (const lang of LANGS) {
-    it(`accepted (${lang}): brand header, Instagram button, no contacts`, () => {
+    it(`accepted (${lang}): brand header, button to the application, Instagram link, no contacts`, () => {
       const mail = buildApplicationResult({
         result: "accepted",
         lang,
         brand: BRAND,
         title: "Yay",
+        applicationId: APP,
         token: TOKEN,
       });
       copyRules(mail);
       expect(mail.subject).toContain("Nur Kafe");
+      // The main button opens Müraciətlərim on this application; Instagram is the second link.
+      expect(mail.url).toBe(`${env.siteUrl}/${lang}/me/applications?open=${APP}`);
+      expect(mail.html).toContain(`/${lang}/me/applications?open=${APP}`);
       expect(mail.html).toContain("https://www.instagram.com/nurkafe/");
+      expect(mail.text).toContain("@nurkafe");
+      expect(mail.text).not.toMatch(/əlaqə saxlayacaq|свяжется|get in touch/i);
       expect(mail.html).toContain(BRAND.logo_url);
       // The brand name is escaped and the UGCMarket chip is gone.
       expect(mail.html).not.toContain("<Kafe>");
@@ -72,7 +80,7 @@ describe("application result e-mails", () => {
     expect(mail.headers).toEqual({});
   });
 
-  it("accepted without Instagram has no button", () => {
+  it("accepted without Instagram has no Instagram link, still the button", () => {
     const mail = buildApplicationResult({
       result: "accepted",
       lang: "az",
@@ -80,6 +88,7 @@ describe("application result e-mails", () => {
       title: null,
     });
     expect(mail.html).not.toContain("instagram.com");
+    expect(mail.html).toContain("/az/me/applications");
     expect(mail.subject).toContain("Adsız elan");
   });
 });

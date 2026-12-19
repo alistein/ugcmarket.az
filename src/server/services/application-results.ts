@@ -110,6 +110,7 @@ export async function emailResult(applicationId: string, result: ApplicationResu
       lang,
       brand: { name: brand.name, logo_url: brand.logo_url, instagram },
       title: app.campaign.title,
+      applicationId: app.id,
       reason: app.result_reason as DeclineReason | null,
       note: app.result_note,
       token: prefs.token,

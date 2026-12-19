@@ -39,7 +39,7 @@ const SEARCH = z.object({ period: BrandPeriod.optional().catch(undefined) });
 
 /**
  * Əsas, laid out like the admin panel's İcmal: four numbers, the latest listings live next to what just
- * happened, and below them who is waiting for the brand (new applicants and videos to confirm).
+ * happened, and below them who is waiting for the brand (new applicants and videos nobody has opened).
  * `ready` is false while the brand itself still loads: the page then shows its skeletons.
  */
 export function HomePage({ ready = true }: { ready?: boolean }) {
@@ -169,30 +169,33 @@ function PendingBanner({ applications }: { applications: BrandApplication[] | un
   );
 }
 
-const GUIDE_STEPS = ["profile", "listing", "applications", "choose", "contact", "confirm"] as const;
+/**
+ * After a creator is accepted the deal is agreed on Instagram, which the platform cannot see, so the
+ * guide has no "contact" step (spec "Collaboration video"): choosing ends with an accept, and the next
+ * thing the brand can see is the creator's video link.
+ */
+const GUIDE_STEPS = ["profile", "listing", "applications", "choose", "video"] as const;
 type GuideStep = (typeof GUIDE_STEPS)[number];
 const GUIDE_HREF: Record<GuideStep, string> = {
   profile: "/brand/profile",
   listing: "/brand/campaigns/new",
   applications: "/brand/campaigns",
   choose: "/brand/applications?status=new",
-  contact: "/brand/applications?status=shortlisted",
-  confirm: "/brand/applications?status=contacted",
+  video: "/brand/applications?status=accepted",
 };
 /** A finished step stays a link: it opens what the step produced, not the place to do it again. */
 const GUIDE_DONE_HREF: Record<GuideStep, string> = {
   profile: "/brand/profile",
   listing: "/brand/campaigns",
   applications: "/brand/applications",
-  choose: "/brand/applications",
-  contact: "/brand/applications",
-  confirm: "/brand/applications?status=accepted",
+  choose: "/brand/applications?status=accepted",
+  video: "/brand/applications?status=accepted",
 };
 
 /**
  * "İlk əməkdaşlığınız": a one-time guide through the first deal, next to the numbers. Each step is
  * worked out from data the page already has (the brand exists, its listings, its applications and
- * their team status); open steps link to where they are done, finished ones to their result. Gone for good once all six are done,
+ * their videos); open steps link to where they are done, finished ones to their result. Gone for good once all five are done,
  * and hidden while the data loads so it never flashes. Static: no animation (seen a few times).
  */
 function GuideCard({
@@ -297,8 +300,6 @@ function useGuideSteps(applications: BrandApplication[] | undefined) {
   const brand = useMyBrand();
   return useMemo(() => {
     if (!applications || !mine.data || brand.data === undefined) return undefined;
-    const has = (...st: BrandApplication["brand_status"][]) =>
-      applications.some((a) => st.includes(a.brand_status));
     // Name and category come with setup; the rest of the profile can wait, so it counts in parts.
     const b = brand.data;
     const c = b?.brand_contacts;
@@ -308,9 +309,8 @@ function useGuideSteps(applications: BrandApplication[] | undefined) {
       profile: profile.done === profile.total,
       listing: mine.data.some((x) => x.status !== "draft"),
       applications: applications.length > 0,
-      choose: has("shortlisted", "contacted", "accepted"),
-      contact: has("contacted", "accepted"),
-      confirm: has("accepted"),
+      choose: applications.some((a) => a.brand_status === "accepted"),
+      video: applications.some((a) => (a.posts?.length ?? 0) > 0),
     };
     return { steps, profile };
   }, [applications, mine.data, brand.data]);
@@ -617,8 +617,9 @@ const WAITING_ICON = { application: InboxLineIcon, video: VideoFramePlayVertical
 
 /**
  * "Gözləyənlər": what waits for the brand, oldest first. Creators who applied and nobody has handled
- * yet (team status "new"), and creators who sent the link to their published video that nobody has
- * confirmed yet. The age turns red after 24 hours; a row opens the applicant in the inbox.
+ * yet (team status "new"), and accepted creators who shared their published video that nobody on the
+ * team has opened yet. The age turns red after 24 hours; a row opens the applicant's sheet in the inbox
+ * (an accepted applicant's sheet starts with the video, and opening it marks the video seen).
  */
 function WaitingCard({
   applications,
@@ -637,7 +638,7 @@ function WaitingCard({
       if (a.brand_status === "new")
         out.push({ key: `a:${a.id}`, type: "application", application: a, since: a.created_at });
       for (const p of a.posts ?? [])
-        if (!p.confirmed_by_brand_at)
+        if (!p.seen_by_brand_at)
           out.push({ key: `v:${p.id}`, type: "video", application: a, since: p.created_at });
     }
     return out.sort((x, y) => x.since.localeCompare(y.since)).slice(0, WAITING);
@@ -651,10 +652,16 @@ function WaitingCard({
         meta: { width: "minmax(240px, 1fr)" },
         cell: ({ row: { original: r } }) => {
           const c = r.application.creator;
+          const Icon = WAITING_ICON[r.type];
           return (
             <span className="flex min-w-0 items-center gap-2.5">
               <Avatar name={c?.display_name || "?"} src={c?.avatar_url} />
               <span className="min-w-0 truncate font-medium">{c?.display_name || "–"}</span>
+              {/* What waits: an application or a shared video (phones say it in the subtitle). */}
+              <span className="inline-flex shrink-0 items-center gap-1 text-[13px] text-muted-foreground">
+                <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+                {t(`home.type.${r.type}`)}
+              </span>
             </span>
           );
         },

@@ -1,6 +1,6 @@
 "use client";
 
-import { BRAND_PERIODS, type BrandNotificationPrefs } from "@/schemas";
+import { type ApplicationPost, BRAND_PERIODS, type BrandNotificationPrefs } from "@/schemas";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { notFound, useSearchParams } from "next/navigation";
@@ -291,7 +291,33 @@ const PEOPLE = [
   ["Rəşad Quliyev", "rashad", "sumgait", 7400, 2100],
   ["Leyla", "leyla_food", "baku", 31000, 9800],
 ] as const;
-const STATUSES = ["new", "new", "shortlisted", "contacted", "declined", "new"] as const;
+const STATUSES = ["new", "new", "accepted", "accepted", "declined", "new"] as const;
+
+/**
+ * The accepted creators' videos (spec "Collaboration video"): a2 with numbers and a cover, already
+ * opened; a3 just sent, the numbers not read yet; a8 with numbers, not opened. The other accepted
+ * ones have not shared a video yet.
+ */
+const VIDEOS: Record<number, Partial<ApplicationPost>> = {
+  2: {
+    thumbnail_url: "/testimonials/gulnar-habib-cover.jpg",
+    views: 48210,
+    likes: 1960,
+    comments: 84,
+    posted_at: day(-3),
+    stats_at: day(-0.2),
+    seen_by_brand_at: day(-1),
+  },
+  3: {},
+  8: {
+    thumbnail_url: "/testimonials/fidan-faraj-cover.jpg",
+    views: 12740,
+    likes: 512,
+    comments: 23,
+    posted_at: day(-1),
+    stats_at: day(-0.1),
+  },
+};
 
 const APPLICATIONS = Array.from({ length: 17 }, (_, i): BrandApplication => {
   const [name, handle, city, followers, views] = PEOPLE[i % PEOPLE.length]!;
@@ -328,16 +354,24 @@ const APPLICATIONS = Array.from({ length: 17 }, (_, i): BrandApplication => {
       published_at: c.published_at,
     },
     brand_status: status,
-    brand_note: status === "shortlisted" ? "Keçən ay bizimlə işləyib, video yaxşı alınmışdı" : null,
+    brand_note: status === "accepted" ? "Keçən ay bizimlə işləyib, video yaxşı alınmışdı" : null,
     brand_seen_at: status === "new" && i < 6 ? null : day(-i * 0.5),
     posts:
-      status === "contacted" && i % 2 === 0
+      i in VIDEOS
         ? [
             {
               id: `p${i}`,
-              url: "https://instagram.com/reel/demo",
+              url: "https://www.instagram.com/reel/demo/",
               created_at: day(-i * 0.3),
-              confirmed_by_brand_at: null,
+              thumbnail_url: null,
+              views: null,
+              likes: null,
+              comments: null,
+              posted_at: null,
+              stats_at: null,
+              in_portfolio: true,
+              seen_by_brand_at: null,
+              ...VIDEOS[i],
             },
           ]
         : [],

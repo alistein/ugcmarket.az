@@ -1693,6 +1693,17 @@
       "contact": "Əlaqə",
       "showContacts": "Əlaqə məlumatlarını göstərin",
       "reelsViews": "Reels üzrə orta",
+      "video": {
+        "title": "Yüklənən video",
+        "open": "Instagram-da açın",
+        "views": "Baxış",
+        "likes": "Bəyənmə",
+        "comments": "Şərh",
+        "added": "Əlavə edilib",
+        "statsAt": "Rəqəmlər yenilənib",
+        "sent": "Kreator videonu paylaşıb",
+        "unseen": "Kreator videonu paylaşıb. Hələ baxılmayıb"
+      },
       "terms": "Şərtlər",
       "copy": "Kopyalayın",
       "copyFailed": "Kopyalamaq alınmadı",
@@ -1701,7 +1712,7 @@
       "notePh": "Qeydinizi yazın",
       "result": {
         "acceptTitle": "Müraciəti qəbul edin",
-        "acceptBody": "Kreatora e-poçtla bildiriş gedəcək. Məktubda brendin Instagram səhifəsi olacaq",
+        "acceptBody": "Kreatora e-poçtla bildiriş gedəcək. O, şərtləri və ödənişi razılaşdırmaq üçün sizə Instagram-da yazacaq. Video paylaşılandan sonra linkini bura əlavə edəcək",
         "declineTitle": "Müraciətdən imtina edin",
         "declineTitleMany": "{count} müraciətdən imtina edin",
         "declineBody": "Kreatora e-poçtla bildiriş gedəcək",
@@ -1760,8 +1771,8 @@
         "open": "Açın"
       },
       "type": {
-        "application": "Müraciət",
-        "video": "Video"
+        "application": "Müraciət edib",
+        "video": "Videonu paylaşıb"
       },
       "listing": {
         "left": "{n} gün qalıb",
@@ -1785,9 +1796,8 @@
           "profile": "Brend profilini doldurun",
           "listing": "İlk elanınızı yaradın",
           "applications": "İlk müraciətləri alın",
-          "choose": "Uyğun kreatorları seçin",
-          "contact": "Kreatorlarla əlaqə saxlayın",
-          "confirm": "Əməkdaşlığı təsdiqləyin"
+          "choose": "Kreatoru qəbul edin",
+          "video": "Kreatorun videosunu alın"
         },
         "done": "tamamlandı",
         "partial": "{done}/{total} tamamlanıb"
@@ -1870,7 +1880,25 @@
     "browse": "Elanlara baxın",
     "accepted": "Qəbul edildi",
     "declined": "Növbəti dəfəyə",
-    "acceptedHint": "Brend sizinlə əlaqə saxlayacaq",
+    "acceptedNext": "Brendə Instagram-da yazın, detalları və ödənişi razılaşdırın. Video paylaşılandan sonra linkini buraya əlavə edin",
+    "writeOnInstagram": "@{handle} hesabına yazın",
+    "terms": "Şərtlər",
+    "video": {
+      "title": "Yüklənən video",
+      "add": "Video linkini əlavə edin",
+      "dialogTitle": "Video linki",
+      "url": "Reels linki",
+      "hint": "Reels sizin hesabınızda və ya sizinlə birgə (Collab) paylaşılmalıdır",
+      "submit": "Əlavə edin",
+      "save": "Yadda saxlayın",
+      "checking": "Yoxlanılır",
+      "added": "Video əlavə olundu",
+      "change": "Linki dəyişin",
+      "open": "Instagram-da açın",
+      "statsPending": "Rəqəmlər hələ yoxlanılır",
+      "inPortfolio": "Portfolionuza əlavə olundu",
+      "seenByBrand": "Brend videoya baxdı"
+    },
     "brandNote": "Brendin sizə mesajı: «{note}»",
     "declinedHint": "Hər müraciət sizi yeni bir brendə tanıdır. Belə davam edin, növbəti əməkdaşlığınız çox yaxın ola bilər!",
     "untitled": "Adsız elan",

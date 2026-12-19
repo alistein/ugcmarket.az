@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 import { Cancel01Icon, InstagramIcon, Search01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
 import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import {
   useMyApplications,
   useUpdateCreatorNotificationPrefs,
 } from "../hooks";
+import { AcceptedNext, AcceptedTerms } from "./accepted-application";
 import { ProgressSteps, ProgressSummary, useProgressView } from "./application-progress";
 
 /**
@@ -37,11 +39,14 @@ const fold = (s: string) =>
  * /me/applications: the creator's applications, newest first, each with the brand's result once there is
  * one (spec "Application results for creators", D9): accepted, or declined with the reason and the
  * brand's note. The team's private statuses never show here. The switch decides whether results also
- * come by e-mail (D10).
+ * come by e-mail (D10). `?open=<id>` (the accept e-mail's button) opens that card and scrolls to it
+ * (spec "Collaboration video"); it is read from the URL on every render. Uses `useSearchParams`:
+ * render it inside `<Suspense>`.
  */
 export function MyApplications() {
   const t = useTranslations();
   const list = useMyApplications();
+  const openId = useSearchParams().get("open");
   const [settings, setSettings] = useState(false);
   // Typed text, gone on leaving the page: finds an application by the listing's title or the brand.
   const [query, setQuery] = useState("");
@@ -115,7 +120,9 @@ export function MyApplications() {
           ) : (
             <ul className="m-0 flex list-none flex-col gap-3 p-0">
               {found.map((a) => (
-                <Row key={a.id} application={a} />
+                // Keyed by the link too: a card the link points to mounts afresh, open and in view,
+                // even on a kept page that comes back with a new ?open=.
+                <Row key={a.id === openId ? `${a.id}:open` : a.id} application={a} linked={a.id === openId} />
               ))}
             </ul>
           )}
@@ -180,12 +187,27 @@ function SettingsPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (o
 }
 
 /** One application card. Exported for the /ui-kit showcase. */
-export function Row({ application: a }: { application: MyApplication }) {
+export function Row({
+  application: a,
+  linked = false,
+}: {
+  application: MyApplication;
+  /** The page was opened on this card (`?open=`): it starts open and is scrolled into view once. */
+  linked?: boolean;
+}) {
   const t = useTranslations("myApplications");
   const view = useProgressView(a.progress, a.created_at);
-  // Closed at rest: the summary row says the latest step, the steps open under it.
-  const [open, setOpen] = useState(false);
+  // Closed at rest (open when linked): the summary row says the latest step, the steps open under it.
+  // Only the creator's own toggle is state; until then it follows the link.
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const open = toggled ?? linked;
+  const toggle = () => setToggled(!open);
   const panel = useId();
+  const ref = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (linked) ref.current?.scrollIntoView({ block: "start" });
+  }, [linked]);
+  const accepted = a.result === "accepted";
   const brand = a.campaign?.brand?.name ?? "";
   const title = a.campaign?.title || t("untitled");
   const reason = a.result_reason && a.result_reason !== "other" ? t(`reasons.${a.result_reason}`) : null;
@@ -193,8 +215,9 @@ export function Row({ application: a }: { application: MyApplication }) {
   return (
     // The whole card opens the steps; the summary row stays the real control for keyboard and screen readers.
     <li
-      className="flex cursor-pointer flex-col gap-3 rounded-2xl bg-card p-4 shadow-soft"
-      onClick={() => setOpen((o) => !o)}
+      ref={ref}
+      className="flex min-w-0 cursor-pointer scroll-mt-24 flex-col gap-3 rounded-2xl bg-card p-4 shadow-soft"
+      onClick={toggle}
     >
       <div className="flex items-start gap-3">
         <NamedAvatar name={brand || "?"} src={a.campaign?.brand?.logo_url} square />
@@ -220,7 +243,7 @@ export function Row({ application: a }: { application: MyApplication }) {
           controls={panel}
           onToggle={(e) => {
             e.stopPropagation();
-            setOpen((o) => !o);
+            toggle();
           }}
         />
         {/* Expands and collapses: the row height goes 0fr to 1fr, so the card grows with the steps
@@ -235,6 +258,11 @@ export function Row({ application: a }: { application: MyApplication }) {
         >
           <div className="min-h-0 overflow-hidden">
             <div className="flex flex-col gap-3 px-1 pt-3">
+              {accepted && (
+                <div className="border-b border-border pb-3">
+                  <AcceptedTerms application={a} />
+                </div>
+              )}
               <ProgressSteps progress={a.progress} closed={view.closed} />
               {view.note && (
                 <p className="m-0 flex items-start gap-2 border-t border-border pt-3 text-sm font-medium text-foreground">
@@ -247,7 +275,8 @@ export function Row({ application: a }: { application: MyApplication }) {
                   {t(`progress.${view.note}`)}
                 </p>
               )}
-              {a.campaign && (
+              {/* Only a published listing opens; a closed or paused one would be "not found". */}
+              {a.campaign?.status === "published" && (
                 <Button
                   variant="outline"
                   nativeButton={false}
@@ -262,7 +291,7 @@ export function Row({ application: a }: { application: MyApplication }) {
           </div>
         </div>
       </div>
-      {a.result === "accepted" && <p className="m-0 text-sm text-muted-foreground">{t("acceptedHint")}</p>}
+      {accepted && <AcceptedNext application={a} />}
       {a.result === "declined" && (
         <div className="flex flex-col gap-1 text-sm text-muted-foreground">
           {reason && <p className="m-0">{reason}</p>}
