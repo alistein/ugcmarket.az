@@ -195,7 +195,14 @@ function Hero() {
  * row here.
  * Ordered for rows of 6 on desktop.
  */
-const PARTNERS: { name: string; slug: string; width: number; dark?: boolean; boost?: number }[] = [
+const PARTNERS: {
+  name: string;
+  slug: string;
+  width: number;
+  dark?: boolean;
+  boost?: number;
+  maxH?: number;
+}[] = [
   // Hidden (founders, 2026-12-04). The file stays in public/partners; uncomment to bring it back.
   // { name: "Rossmann", slug: "rossmann", width: 1099 },
   { name: "Lynk & Co", slug: "lynk-co", width: 1076, dark: true },
@@ -216,18 +223,21 @@ const PARTNERS: { name: string; slug: string; width: number; dark?: boolean; boo
   { name: "Gül Təmizlik", slug: "gul-temizlik", width: 276, boost: 1.3 },
   { name: "Chameleon Nails Studio", slug: "chameleon", width: 423, dark: true, boost: 1.5 },
   { name: "Narin Flowers", slug: "narin-flowers", width: 367, dark: true },
+  // A detailed badge with small lettering: it gets the full slot height to read as large as the rest.
+  { name: "Ashrafi", slug: "ashrafi", width: 187, boost: 1.2, maxH: 56 },
 ];
 
 /**
  * Optical balance: every logo covers about the same area, so a wide wordmark sits lower than a
  * compact mark, capped to a 150×46 box inside a 160×56 slot. `boost` gives thin-stroke or airy
  * logos (script, line art, marks with a lot of empty space) more area so they don't read lighter
- * than the solid ones. Sizes are for desktop; phones scale them by 0.66.
+ * than the solid ones. `maxH` lifts the 46 cap for one logo (up to the slot's 56). Sizes are for
+ * desktop; phones scale them by 0.66.
  */
 const LOGO_AREA = 3300;
-function logoSize(width: number, boost = 1, height = 160) {
+function logoSize(width: number, boost = 1, maxH = 46, height = 160) {
   const ratio = width / height;
-  let h = Math.min(46, Math.sqrt((LOGO_AREA * boost) / ratio));
+  let h = Math.min(maxH, Math.sqrt((LOGO_AREA * boost) / ratio));
   if (h * ratio > 150) h = 150 / ratio;
   return { w: Math.round(h * ratio), h: Math.round(h) };
 }
@@ -240,7 +250,7 @@ function Partner() {
         <h2 className="font-heading text-xl font-semibold tracking-[-0.025em] sm:text-2xl">{t("label")}</h2>
         <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-8 sm:gap-x-8 sm:gap-y-10">
           {PARTNERS.map((p) => {
-            const { w, h } = logoSize(p.width, p.boost);
+            const { w, h } = logoSize(p.width, p.boost, p.maxH);
             const img =
               "h-[calc(var(--logo-h)*0.66)] w-[calc(var(--logo-w)*0.66)] object-contain sm:h-(--logo-h) sm:w-(--logo-w)";
             return (
