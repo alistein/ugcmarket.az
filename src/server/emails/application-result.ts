@@ -1,14 +1,15 @@
 import "server-only";
 import { env } from "@/lib/env";
-import type { ApplicationResult, DeclineReason } from "@/schemas";
+import { type ApplicationResult, type DeclineReason, shownSelection } from "@/schemas";
 import { serverEnv } from "@/server/env";
 import { emailSettingsUrl, unsubscribeUrl } from "./brand-notify";
+import { ruPlural } from "./creator-interest";
 import { type BuiltEmail, button, type EmailLang, escapeHtml, row, shell } from "./shell";
 
 /**
  * The e-mail a creator gets when a brand accepts or declines their application (spec "Application results
- * for creators", D1–D10). Sent in the brand's name ("{brand} via UGCMarket", D6) from our address, with no
- * Reply-To (D7): the creator writes to the brand on Instagram. Contact privacy: the brand's Instagram
+ * for creators", D1–D10). Accepted is sent in the brand's name ("{brand} via UGCMarket", D6), declined by
+ * the UGCMarket team (founders, 2026-12-21); both from our address, with no Reply-To (D7): the creator writes to the brand on Instagram. Contact privacy: the brand's Instagram
  * only, never a member's e-mail or phone.
  * Written natively per language (ugc-copywriting): no em dash, no closing period, formal siz / вы.
  */
@@ -67,52 +68,101 @@ const SELECTED: Record<
 };
 
 /**
- * Tone (founders, 2026-12-16): warm and positive, like a telecom's customer letter. Thank first, speak about
- * the listing and never about the creator's shortcomings, no "unfortunately", end on what comes next. The
- * outcome itself stays clear, and nothing is promised on the brand's behalf.
+ * Declined (founders, 2026-12-21, on their own draft): a warm letter from the UGCMarket team, not the
+ * brand. It greets the creator by name, says the brand made its choice (with the real numbers when they
+ * mean something, see `CountsVars`), keeps the brand's reason and note, then cheers them on toward the
+ * next listing. Never about the creator's shortcomings, no "unfortunately", nothing promised for the brand.
  */
-const DECLINED: Record<
-  EmailLang,
-  {
-    subject: (v: Vars) => string;
-    body: (v: Vars) => string;
-    note: (n: string) => string;
-    encourage: string;
-    next: string;
-    cta: string;
-  }
-> = {
+type DeclinedCopy = {
+  subject: string;
+  hello: (name: string | null) => string;
+  done: (v: Vars) => string;
+  /** `applied`, `chosen`: null when not shown. */
+  counts: (applied: number | null, chosen: number | null) => string;
+  note: (n: string) => string;
+  styles: string;
+  waiting: string;
+  keep: string;
+  click: string;
+  cta: string;
+  care: string;
+  signature: string;
+};
+
+const DECLINED: Record<EmailLang, DeclinedCopy> = {
   az: {
-    subject: (v) => `${v.brand}: «${v.title}» elanına cavab`,
-    body: (v) =>
-      `«${v.title}» elanına müraciət etdiyiniz üçün təşəkkür edirik. Bu elan üzrə brend başqa kreatorlarla əməkdaşlıq edəcək`,
+    subject: "Seçim tamamlandı, yeni fürsətlər sizi gözləyir!",
+    hello: (n) => (n ? `Salam, ${n}!` : "Salam!"),
+    done: (v) => `${v.brand} tərəfindən yerləşdirilən «${v.title}» elanı üzrə seçim tamamlandı`,
+    counts: (a, c) => {
+      const chose = c ? `${c} digər kreatorla` : "başqa kreatorlarla";
+      const decided = `brend bu dəfə ${chose} əməkdaşlığa qərar verib`;
+      return a
+        ? `Bu əməkdaşlığa ${a} kreator müraciət edib və ${decided}`
+        : `${decided[0].toUpperCase()}${decided.slice(1)}`;
+    },
     note: (n) => `Brendin sizə mesajı: «${n}»`,
-    encourage:
-      "Hər müraciət sizi yeni bir brendə tanıdır. Belə davam edin, növbəti əməkdaşlığınız bir müraciət qədər yaxın ola bilər!",
-    next: "Ürəyinizcə olan elanı seçin və yaradıcılığınızı göstərin",
-    cta: "Elanlara baxın",
+    styles:
+      "Hər brendin öz auditoriyası, üslubu və fərqli gözləntiləri var. Sizin yaradıcılığınız isə növbəti brendin axtardığı məhz o fərqlilik ola bilər!",
+    waiting: "UGCMarket-də sizi yeni brendlər, maraqlı layihələr və fərqli əməkdaşlıq imkanları gözləyir",
+    keep: "Profilinizi daim aktual saxlayın, portfolionuzu zənginləşdirin və sizə uyğun elanlara müraciət etməyə davam edin",
+    click: "Bəlkə də növbəti uğurlu əməkdaşlığınız bir klik məsafəsindədir!",
+    cta: "Yeni elanlara baxın",
+    care: "Sizin uğurunuz bizim üçün dəyərlidir!",
+    signature: "Sevgilərlə,\nUGCMarket komandası",
   },
   ru: {
-    subject: (v) => `${v.brand}: ответ на отклик «${v.title}»`,
-    body: (v) =>
-      `Спасибо за ваш отклик на «${v.title}». Над этим объявлением бренд будет работать с другими креаторами`,
+    subject: "Выбор сделан, вас ждут новые возможности!",
+    hello: (n) => (n ? `Здравствуйте, ${n}!` : "Здравствуйте!"),
+    done: (v) => `По объявлению «${v.title}» от ${v.brand} выбор завершён`,
+    counts: (a, c) => {
+      const chose = c
+        ? `с ${c} ${c % 10 === 1 && c % 100 !== 11 ? "другим креатором" : "другими креаторами"}`
+        : "с другими креаторами";
+      return a
+        ? `На это сотрудничество откликнулись ${a} ${ruPlural(a, "креатор", "креатора", "креаторов")}, и в этот раз бренд решил работать ${chose}`
+        : `В этот раз бренд решил работать ${chose}`;
+    },
     note: (n) => `Сообщение от бренда: «${n}»`,
-    encourage:
-      "Каждый отклик знакомит с вами новый бренд. Продолжайте в том же духе, следующее сотрудничество может быть совсем рядом!",
-    next: "Выберите объявление по душе и покажите, на что вы способны",
-    cta: "Смотреть объявления",
+    styles:
+      "У каждого бренда своя аудитория, свой стиль и свои ожидания. А ваше творчество может оказаться именно тем, что ищет следующий бренд!",
+    waiting: "В UGCMarket вас ждут новые бренды, интересные проекты и самые разные сотрудничества",
+    keep: "Обновляйте профиль, пополняйте портфолио и продолжайте откликаться на подходящие вам объявления",
+    click: "Возможно, ваше следующее удачное сотрудничество всего в одном клике!",
+    cta: "Смотреть новые объявления",
+    care: "Ваш успех важен для нас!",
+    signature: "С теплом,\nКоманда UGCMarket",
   },
   en: {
-    subject: (v) => `${v.brand}: about your application for “${v.title}”`,
-    body: (v) =>
-      `Thank you for applying for “${v.title}”. The brand will be working with other creators on this listing`,
+    subject: "Selection complete, new opportunities are waiting for you!",
+    hello: (n) => (n ? `Hi ${n}!` : "Hi there!"),
+    done: (v) => `The selection for “${v.title}” by ${v.brand} is complete`,
+    counts: (a, c) => {
+      const chose = c ? `${c} other ${c === 1 ? "creator" : "creators"}` : "other creators";
+      return a
+        ? `${a} creators applied for this collaboration, and this time the brand decided to work with ${chose}`
+        : `This time the brand decided to work with ${chose}`;
+    },
     note: (n) => `A message from the brand: “${n}”`,
-    encourage:
-      "Every application introduces you to a new brand. Keep going, your next collaboration could be just one application away!",
-    next: "Pick a listing you love and show what you can create",
-    cta: "Browse listings",
+    styles:
+      "Every brand has its own audience, style and expectations. Your creativity might be exactly what the next brand is looking for!",
+    waiting: "New brands, exciting projects and all kinds of collaborations are waiting for you on UGCMarket",
+    keep: "Keep your profile up to date, grow your portfolio and keep applying to listings that suit you",
+    click: "Your next great collaboration might be just one click away!",
+    cta: "Browse new listings",
+    care: "Your success matters to us!",
+    signature: "Warmly,\nThe UGCMarket team",
   },
 };
+
+/**
+ * The creator's first name for "Salam, {name}!": the first word of their display name when it is a
+ * plain name (letters, at most 20), else no name.
+ */
+export function firstName(displayName: string | null | undefined): string | null {
+  const word = displayName?.trim().split(/\s+/)[0] ?? "";
+  return /^\p{L}[\p{L}'’-]{0,19}$/u.test(word) ? word : null;
+}
 
 /** The reason in plain words. "other" has none: only the brand's note is shown. */
 export const REASON_TEXT: Record<Exclude<DeclineReason, "other">, Record<EmailLang, string>> = {
@@ -175,6 +225,11 @@ export type ApplicationResultVars = {
   applicationId?: string;
   reason?: DeclineReason | null;
   note?: string | null;
+  /** Declined: the creator's display name, for the greeting. */
+  creatorName?: string | null;
+  /** Declined: how many applied to the listing and how many the brand accepted, at sending time. */
+  applied?: number;
+  chosen?: number;
   /** The creator's e-mail settings token: the footer link and the one-click unsubscribe header. */
   token?: string | null;
 };
@@ -213,25 +268,26 @@ export function buildApplicationResult(o: ApplicationResultVars): ApplicationRes
     }
   } else {
     const c = DECLINED[o.lang];
-    subject = c.subject(v);
-    const body = c.body(v);
+    subject = c.subject;
     url = `${env.siteUrl}/${o.lang}/campaigns`;
+    const { applied, chosen } = shownSelection(o.applied ?? 0, o.chosen ?? 0);
     const reason = o.reason && o.reason !== "other" ? REASON_TEXT[o.reason][o.lang] : null;
     const note = o.note?.trim() ? c.note(o.note.trim()) : null;
-    const lines = [reason, note].filter((l): l is string => !!l);
-    html.push(row(escapeHtml(body), lines.length ? 12 : 20));
-    if (lines.length) html.push(row(lines.map(escapeHtml).join("<br />")));
-    html.push(row(escapeHtml(c.encourage), 12), row(escapeHtml(c.next), 12), row(button(c.cta, url), 24));
-    text.push(
-      body,
-      ...(lines.length ? ["", ...lines] : []),
-      "",
-      c.encourage,
-      "",
-      c.next,
-      "",
-      `${c.cta}: ${url}`,
-    );
+    const brandLines = [reason, note].filter((l): l is string => !!l);
+    const paragraphs = [
+      [c.hello(firstName(o.creatorName))],
+      [c.done(v), c.counts(applied, chosen)],
+      brandLines,
+      [c.styles],
+      [c.waiting, c.keep],
+      [c.click],
+    ].filter((p) => p.length);
+    for (const p of paragraphs) {
+      html.push(row(p.map(escapeHtml).join("<br />")));
+      text.push(...p, "");
+    }
+    html.push(row(button(c.cta, url), 24), row(escapeHtml(c.care)));
+    text.push(`${c.cta}: ${url}`, "", c.care);
   }
 
   let headers: Record<string, string> = {};
@@ -253,10 +309,13 @@ export function buildApplicationResult(o: ApplicationResultVars): ApplicationRes
   const mail = shell({
     lang: o.lang,
     subject,
-    preheader: o.result === "accepted" ? SELECTED[o.lang].body(v) : DECLINED[o.lang].body(v),
+    preheader: o.result === "accepted" ? SELECTED[o.lang].body(v) : DECLINED[o.lang].done(v),
     bodyHtml: html.join("\n"),
     bodyText: text.join("\n"),
-    sender: { name: v.brand, logoUrl: o.brand.logo_url, signature: SIGNATURE[o.lang](v.brand) },
+    // Accepted comes from the brand (D6); declined from the UGCMarket team (founders, 2026-12-21).
+    ...(o.result === "accepted"
+      ? { sender: { name: v.brand, logoUrl: o.brand.logo_url, signature: SIGNATURE[o.lang](v.brand) } }
+      : { signature: DECLINED[o.lang].signature }),
   });
   return { ...mail, headers, url };
 }

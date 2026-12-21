@@ -211,6 +211,12 @@ export function Row({
   const brand = a.campaign?.brand?.name ?? "";
   const title = a.campaign?.title || t("untitled");
   const reason = a.result_reason && a.result_reason !== "other" ? t(`reasons.${a.result_reason}`) : null;
+  const counts = [
+    a.selection?.applied != null && t("selection.applied", { count: a.selection.applied }),
+    a.selection?.chosen != null && t("selection.chosen", { count: a.selection.chosen }),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     // The whole card opens the steps; the summary row stays the real control for keyboard and screen readers.
@@ -292,13 +298,25 @@ export function Row({
         </div>
       </div>
       {accepted && <AcceptedNext application={a} />}
+      {/* Declined: how the selection went, then the way on (founders, 2026-12-21). */}
       {a.result === "declined" && (
         <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+          <p className="m-0 font-medium text-foreground">{t("selection.title")}</p>
+          {counts && <p className="m-0 tabular-nums">{counts}</p>}
           {reason && <p className="m-0">{reason}</p>}
           {a.result_note && (
             <p className="m-0 [overflow-wrap:anywhere]">{t("brandNote", { note: a.result_note })}</p>
           )}
-          <p className="m-0 font-medium text-foreground">{t("declinedHint")}</p>
+          <p className="m-0">
+            {t("selection.body")}{" "}
+            <Link
+              href="/campaigns"
+              className="font-medium text-foreground underline underline-offset-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {t("selection.link")}
+            </Link>
+          </p>
         </div>
       )}
     </li>

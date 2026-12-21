@@ -62,9 +62,12 @@ export function shell(opts: {
    * UGCMarket chip, and `signature` replaces the team signature. Main app only, not in the admin copy.
    */
   sender?: { name: string; logoUrl: string | null; signature: string };
+  /** Replaces the team signature under the UGCMarket chip; lines split by "\n". Main app only. */
+  signature?: string;
 }): BuiltEmail {
   const { lang, subject, preheader, bodyHtml, bodyText, sender } = opts;
-  const signature = sender ? escapeHtml(sender.signature) : SIGNATURE[lang];
+  const ownSignature = sender?.signature ?? opts.signature;
+  const signature = ownSignature ? escapeHtml(ownSignature).replace(/\n/g, "<br />") : SIGNATURE[lang];
   const html = `<!DOCTYPE html>
 <html lang="${lang}">
 <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>${escapeHtml(subject)}</title>
@@ -97,6 +100,6 @@ ${bodyHtml
   </table>
 </body>
 </html>`;
-  const text = [bodyText.trim(), "", sender?.signature ?? SIGNATURE[lang], "ugcmarket.az"].join("\n").trim();
+  const text = [bodyText.trim(), "", ownSignature ?? SIGNATURE[lang], "ugcmarket.az"].join("\n").trim();
   return { subject, html, text };
 }

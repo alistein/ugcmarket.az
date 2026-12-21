@@ -9,6 +9,7 @@ import {
   type ApplicationInput,
   type ApplicationResult,
   type Deliverable,
+  shownSelection,
 } from "@/schemas";
 import { errors } from "@/server/http/errors";
 import { buildProgress, type ProgressSignal } from "./application-progress";
@@ -16,6 +17,7 @@ import { notifyNewApplication } from "./brand-notifications";
 import { bakuToday, creatorFollowers, getOwnCampaign, isBelowMin } from "./campaigns";
 import { getMyCreator, liveCompleteness } from "./creators";
 import { readApplicationPosts } from "./posts";
+import { selectionCounts } from "./selection-counts";
 
 /**
  * Creator applies → application is logged → brand contact is revealed.
@@ -159,10 +161,12 @@ export async function listMyApplications(user: SessionUser) {
   }));
   const ids = rows.map((a) => a.id);
   const campaignIds = [...new Set(rows.map((a) => a.campaign_id))];
-  const [listings, posts, facts] = await Promise.all([
+  const declinedIn = [...new Set(rows.filter((a) => a.result === "declined").map((a) => a.campaign_id))];
+  const [listings, posts, facts, counts] = await Promise.all([
     myListings(campaignIds),
     readApplicationPosts(supabase, ids),
     progressFacts(creator.id, ids),
+    selectionCounts(declinedIn),
   ]);
   const today = bakuToday();
   return rows.map(({ campaign_id, ...a }) => {
@@ -196,6 +200,11 @@ export async function listMyApplications(user: SessionUser) {
       ...a,
       campaign,
       post: accepted ? (posts.get(a.id)?.[0] ?? null) : null,
+      // Declined: how the listing's selection went (numbers only when they say something).
+      selection:
+        a.result === "declined"
+          ? shownSelection(counts.get(campaign_id)?.applied ?? 0, counts.get(campaign_id)?.chosen ?? 0)
+          : null,
       progress: buildProgress(
         {
           created_at: a.created_at,

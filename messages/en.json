@@ -1900,7 +1900,13 @@
       "seenByBrand": "The brand has seen the video"
     },
     "brandNote": "A message from the brand: “{note}”",
-    "declinedHint": "Every application introduces you to a new brand. Keep going, your next collaboration could be just around the corner!",
+    "selection": {
+      "title": "Selection complete",
+      "applied": "{count, plural, one {# application} other {# applications}}",
+      "chosen": "{count, plural, one {# creator selected} other {# creators selected}}",
+      "body": "This time the brand decided to work with other creators. New opportunities are waiting for you!",
+      "link": "Browse listings"
+    },
     "untitled": "Untitled listing",
     "emailSwitch": "Email me the results",
     "emailHint": "When a brand replies to your application",

@@ -1900,7 +1900,13 @@
       "seenByBrand": "Brend videoya baxdı"
     },
     "brandNote": "Brendin sizə mesajı: «{note}»",
-    "declinedHint": "Hər müraciət sizi yeni bir brendə tanıdır. Belə davam edin, növbəti əməkdaşlığınız çox yaxın ola bilər!",
+    "selection": {
+      "title": "Seçim tamamlandı",
+      "applied": "{count} müraciət",
+      "chosen": "{count} kreator seçildi",
+      "body": "Brend bu dəfə digər kreatorlarla əməkdaşlığa qərar verdi. Sizin üçün yeni fürsətlər var!",
+      "link": "Elanlara baxın"
+    },
     "untitled": "Adsız elan",
     "emailSwitch": "Cavablar e-poçta gəlsin",
     "emailHint": "Brend müraciətinizə cavab verdikdə",

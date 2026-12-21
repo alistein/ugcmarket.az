@@ -5,6 +5,7 @@ import { campaignKeys } from "@/features/campaigns/hooks";
 import type { Network, SocialStats } from "@/features/creators/hooks";
 import { api } from "@/lib/api-client";
 import type {
+  ApplicationSelection,
   ApplicationPost,
   ApplicationResult,
   ApplicationProgress,
@@ -78,6 +79,8 @@ export type MyApplication = {
   /** The brand's note to the creator on a decline. */
   result_note: string | null;
   result_at: string | null;
+  /** Declined only: how the listing's selection went; each number null when not shown. */
+  selection: ApplicationSelection | null;
   /** How far the brand has got with it (spec "Application status for creators"). */
   progress: ApplicationProgress;
 };

@@ -3,7 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { ApplicationReviewInput } from "@/schemas/application";
-import { brandFrom, buildApplicationResult, cleanSenderName, REASON_TEXT } from "./application-result";
+import {
+  brandFrom,
+  buildApplicationResult,
+  cleanSenderName,
+  firstName,
+  REASON_TEXT,
+} from "./application-result";
 import { bakuDayStart } from "./log";
 import { env } from "@/lib/env";
 
@@ -57,12 +63,21 @@ describe("application result e-mails", () => {
         title: "Yay",
         reason: "price",
         note: "Növbəti dəfə <b>mütləq</b>",
+        creatorName: "Aysel Məmmədova",
+        applied: 350,
+        chosen: 10,
         token: TOKEN,
       });
       copyRules(mail);
       expect(mail.url).toContain(`/${lang}/campaigns`);
       expect(mail.text).toContain(REASON_TEXT.price[lang]);
       expect(mail.text).not.toMatch(/təəssüf|к сожалению|unfortunately/i);
+      // From the UGCMarket team, with its chip, not the brand's header.
+      expect(mail.html).toContain("ugcmarket-logo.png");
+      expect(mail.html).not.toContain(BRAND.logo_url);
+      expect(mail.text).toContain("Aysel");
+      expect(mail.text).toContain("350");
+      expect(mail.text).toMatch(/ 10 /);
       expect(mail.text).toContain("Növbəti dəfə <b>mütləq</b>");
       expect(mail.html).not.toContain("<b>mütləq</b>");
     });
@@ -78,6 +93,38 @@ describe("application result e-mails", () => {
     });
     for (const reason of Object.values(REASON_TEXT)) expect(mail.text).not.toContain(reason.en);
     expect(mail.headers).toEqual({});
+  });
+
+  it("declined: small numbers and odd names stay out", () => {
+    const mail = buildApplicationResult({
+      result: "declined",
+      lang: "az",
+      brand: BRAND,
+      title: "Yay",
+      creatorName: "✨ninja_99",
+      applied: 4,
+      chosen: 0,
+    });
+    expect(mail.text).toContain("Salam!");
+    expect(mail.text).toContain("Brend bu dəfə başqa kreatorlarla əməkdaşlığa qərar verib");
+    expect(mail.text).not.toContain(" 4 ");
+    expect(firstName("Aysel")).toBe("Aysel");
+    expect(firstName("Nur Kafe")).toBe("Nur");
+    expect(firstName(null)).toBeNull();
+  });
+
+  it("declined (ru): plural forms", () => {
+    const mail = buildApplicationResult({
+      result: "declined",
+      lang: "ru",
+      brand: BRAND,
+      title: "Yay",
+      applied: 21,
+      chosen: 1,
+    });
+    expect(mail.text).toContain(
+      "откликнулись 21 креатор, и в этот раз бренд решил работать с 1 другим креатором",
+    );
   });
 
   it("accepted without Instagram has no Instagram link, still the button", () => {

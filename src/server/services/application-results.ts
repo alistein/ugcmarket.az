@@ -16,6 +16,7 @@ import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { brandFrom, buildApplicationResult } from "@/server/emails/application-result";
 import { sendSystemEmail } from "@/server/emails/log";
 import { toEmailLang } from "@/server/emails/shell";
+import { selectionCounts } from "./selection-counts";
 
 /**
  * What the creator is told about their application (spec "Application results for creators", D1–D10).
@@ -73,7 +74,7 @@ export async function emailResult(applicationId: string, result: ApplicationResu
     const { data: app, error } = await admin
       .from("applications")
       .select(
-        "id, result, result_reason, result_note, creator:creators!inner(profile_id), campaign:campaigns!inner(title, brand:brands!inner(name, logo_url, review_status, brand_contacts(instagram)))",
+        "id, campaign_id, result, result_reason, result_note, creator:creators!inner(profile_id, display_name), campaign:campaigns!inner(title, brand:brands!inner(name, logo_url, review_status, brand_contacts(instagram)))",
       )
       .eq("id", applicationId)
       .maybeSingle();
@@ -105,6 +106,8 @@ export async function emailResult(applicationId: string, result: ApplicationResu
     const contacts = brand.brand_contacts;
     const instagram = (Array.isArray(contacts) ? contacts[0] : contacts)?.instagram ?? null;
     const lang = toEmailLang(profile.locale);
+    const counts =
+      result === "declined" ? (await selectionCounts([app.campaign_id])).get(app.campaign_id) : undefined;
     const mail = buildApplicationResult({
       result,
       lang,
@@ -113,6 +116,9 @@ export async function emailResult(applicationId: string, result: ApplicationResu
       applicationId: app.id,
       reason: app.result_reason as DeclineReason | null,
       note: app.result_note,
+      creatorName: app.creator.display_name,
+      applied: counts?.applied,
+      chosen: counts?.chosen,
       token: prefs.token,
     });
     const sent = await sendSystemEmail({
@@ -121,7 +127,8 @@ export async function emailResult(applicationId: string, result: ApplicationResu
       profileId,
       lang,
       mail,
-      from: brandFrom(brand.name),
+      // Declined comes from the UGCMarket team (founders, 2026-12-21): the default sender.
+      from: result === "accepted" ? brandFrom(brand.name) : undefined,
       devLink: mail.url,
     });
     // Not sent: free the claim, so the brand's next try can send it.

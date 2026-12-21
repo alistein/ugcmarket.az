@@ -102,3 +102,15 @@ export type ApplicationProgress = {
   /** False once the listing is off the board or past its deadline: nothing more will happen. */
   listing_open: boolean;
 };
+
+/**
+ * How a listing's selection went, shown to a creator the brand declined (Müraciətlərim and the decline
+ * e-mail, founders 2026-12-21). A number appears only when it says something: the applicants from
+ * `SELECTION_APPLIED_FROM`, the chosen from one. Null when not shown.
+ */
+export const SELECTION_APPLIED_FROM = 10;
+export type ApplicationSelection = { applied: number | null; chosen: number | null };
+export const shownSelection = (applied: number, chosen: number): ApplicationSelection => ({
+  applied: applied >= SELECTION_APPLIED_FROM ? applied : null,
+  chosen: chosen > 0 ? chosen : null,
+});

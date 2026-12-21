@@ -1289,6 +1289,7 @@ function demoApplication(
       requirements: null,
     },
     post: null,
+    selection: null,
     result: null,
     result_reason: null,
     result_note: null,
@@ -1358,7 +1359,12 @@ const applicationDemos = (): MyApplication[] => [
     "İmtina, səbəb ilə",
     6,
     { stage: "result", latest: "declined", latest_at: daysAgo(2) },
-    { result: "declined", result_reason: "filled", result_at: daysAgo(2) },
+    {
+      result: "declined",
+      result_reason: "filled",
+      result_at: daysAgo(2),
+      selection: { applied: 350, chosen: 10 },
+    },
   ),
 ];
 
