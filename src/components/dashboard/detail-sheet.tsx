@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 /** An action in the "…" menu of the sheet's action bar (`moreActions`). */
 export type SheetMenuAction = {
   label: string;
+  /** One short muted line under the label: what the action does (e.g. closing declines applications). */
+  hint?: string;
   onClick: () => void;
   /** Red text (delete, block). Still confirm with ConfirmDialog from `onClick`. */
   destructive?: boolean;
@@ -121,9 +123,14 @@ export function DetailSheet({
             variant={a.destructive ? "destructive" : "default"}
             disabled={a.disabled}
             onClick={a.onClick}
-            className="max-md:min-h-11"
+            className={cn("max-md:min-h-11", a.hint && "flex-col items-start gap-0.5")}
           >
             {a.label}
+            {a.hint && (
+              <span className="max-w-60 text-xs text-muted-foreground group-focus/dropdown-menu-item:text-muted-foreground">
+                {a.hint}
+              </span>
+            )}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

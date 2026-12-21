@@ -65,6 +65,53 @@ export async function applyResultChange(c: ResultChange): Promise<void> {
 }
 
 /**
+ * Closing a listing ends it for everyone the brand did not choose: every application that is not
+ * accepted (or already declined) becomes declined with the reason "filled", and each creator gets the
+ * usual result e-mail. Not marked as seen: nobody opened them. Returns how many were declined.
+ */
+export async function declineUnchosen(
+  user: SessionUser,
+  campaignId: string,
+  brandApproved: boolean,
+): Promise<number> {
+  const supabase = await createUserClient();
+  const { data, error } = await supabase
+    .from("applications")
+    .select("id, review:application_reviews(status)")
+    .eq("campaign_id", campaignId);
+  // Before the inbox migration there is no team status to write: nothing to decline.
+  if (missing(error)) return 0;
+  if (error) throw error;
+
+  const open = data
+    .map((a) => {
+      const r = Array.isArray(a.review) ? a.review[0] : a.review;
+      return { id: a.id, from: (r?.status ?? "new") as BrandApplicationStatus };
+    })
+    .filter((a) => a.from !== "accepted" && a.from !== "declined");
+  if (open.length === 0) return 0;
+
+  const { error: saveError } = await supabase.from("application_reviews").upsert(
+    open.map((a) => ({ application_id: a.id, status: "declined", status_by: user.id })),
+    { onConflict: "application_id" },
+  );
+  if (saveError) throw saveError;
+
+  for (const a of open) {
+    await applyResultChange({
+      applicationId: a.id,
+      from: a.from,
+      to: "declined",
+      reason: "filled",
+      brandApproved,
+      by: user.id,
+    });
+  }
+  await track(user.id, "applications_declined_on_close", { campaign_id: campaignId, count: open.length });
+  return open.length;
+}
+
+/**
  * The result e-mail, at most once per application and result (D5), by the creator's own setting (D10).
  * Never throws: the status is saved already.
  */

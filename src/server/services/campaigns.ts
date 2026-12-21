@@ -18,6 +18,7 @@ import { errors } from "@/server/http/errors";
 import { inAllLocales, submitToIndexNow } from "@/server/seo/indexnow";
 import { findMembership, getMyBrand, getPublicBrand } from "./brands";
 import { countCampaignView, listingExtras } from "./brand-inbox";
+import { declineUnchosen } from "./application-results";
 import { rejectReasons } from "./review-reasons";
 
 const BOARD_FIELDS =
@@ -458,6 +459,9 @@ export async function changeCampaignStatus(
   } else if (next === "pending_review") {
     await track(user.id, "campaign_submitted_for_review", listing);
   }
+  // Closing ends the listing for every creator the brand did not choose: declined, and told by e-mail.
+  if (next === "closed" && campaign.status !== "closed")
+    await declineUnchosen(user, id, brand.review_status === "approved");
   if (next !== campaign.status)
     await track(user.id, "campaign_status_changed", { ...listing, from: campaign.status, to: next });
   // Went live or came off the board: tell search engines now (after the response).

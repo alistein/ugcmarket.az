@@ -26,7 +26,8 @@ import { SheetBody } from "@/components/dashboard/sheet-parts";
 import { UnderlineTabs } from "@/components/dashboard/underline-tabs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useBrandApplications } from "@/features/applications/hooks";
+import { applicationKeys, useBrandApplications } from "@/features/applications/hooks";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -71,16 +72,24 @@ export function ListingSheet({
   const duplicate = useDuplicateCampaign();
   const archive = useArchiveCampaign();
   const [confirmClose, setConfirmClose] = useState(false);
+  const qc = useQueryClient();
+  // Closing declines everyone not accepted; the count is read from the inbox only once the dialog opens.
+  const inbox = useBrandApplications(confirmClose);
+  const unchosen = (inbox.data ?? []).filter(
+    (a) => a.campaign.id === c?.id && a.brand_status !== "accepted" && a.brand_status !== "declined",
+  ).length;
 
   const onError = (e: unknown) => {
     const key = e instanceof ApiClientError ? e.message : "errors.unknown";
     toast.error(te.has(key as never) ? te(key as never) : te("errors.unknown"));
   };
-  const change = (status: "published" | "paused" | "closed") =>
+  const change = (status: "published" | "closed") =>
     c &&
     setStatus
       .mutateAsync({ id: c.id, status })
-      .then((res) =>
+      .then((res) => {
+        // Closing declined the applications nobody chose: the inbox and this listing's list change too.
+        if (status === "closed") void qc.invalidateQueries({ queryKey: applicationKeys.all });
         toast.success(
           tm(
             status === "published"
@@ -89,8 +98,8 @@ export function ListingSheet({
                 : "toast.sentForReview"
               : `toast.${status}`,
           ),
-        ),
-      )
+        );
+      })
       .catch(onError);
 
   const isArchived = !!c?.archived_at;
@@ -126,7 +135,14 @@ export function ListingSheet({
             ]
           : []),
         ...(canClose
-          ? [{ label: tm("close"), destructive: true, onClick: () => setConfirmClose(true) }]
+          ? [
+              {
+                label: tm("close"),
+                hint: tm("closeHint"),
+                destructive: true,
+                onClick: () => setConfirmClose(true),
+              },
+            ]
           : []),
       ]
     : [];
@@ -184,7 +200,7 @@ export function ListingSheet({
         }
         moreActions={moreActions}
         actions={
-          c && (canEdit || canPublish || c.status === "paused" || c.status === "published") ? (
+          c && (canEdit || canPublish || c.status === "paused") ? (
             <>
               {canEdit && (
                 <Button
@@ -203,11 +219,6 @@ export function ListingSheet({
               {c.status === "paused" && !isArchived && (
                 <Button size="dash" disabled={busy} onClick={() => change("published")}>
                   {tm("resume")}
-                </Button>
-              )}
-              {c.status === "published" && (
-                <Button size="dash" disabled={busy} onClick={() => change("paused")}>
-                  {tm("pause")}
                 </Button>
               )}
             </>
@@ -259,7 +270,9 @@ export function ListingSheet({
         destructive
         onConfirm={() => change("closed")}
       >
-        <p className="m-0 text-muted-foreground">{tm("closeBody")}</p>
+        <p className="m-0 text-muted-foreground">
+          {inbox.isSuccess && unchosen > 0 ? tm("closeBodyDecline", { count: unchosen }) : tm("closeBody")}
+        </p>
       </ConfirmDialog>
     </>
   );

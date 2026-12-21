@@ -131,8 +131,9 @@ export type CampaignDraft = z.infer<typeof CampaignDraft>;
 /** Create and edit accept a draft; the service holds non-drafts to CampaignInput. */
 export const CampaignUpdate = CampaignDraft;
 
+// Pausing is gone (founders 2026-12-21): a listing is live or closed. Old paused ones can still be resumed or closed.
 export const CampaignStatusChange = z.object({
-  status: z.enum(["draft", "published", "paused", "closed"]),
+  status: z.enum(["draft", "published", "closed"]),
 });
 
 /** Archive (true) or restore (false) an own listing. Only finished ones: drafts, rejected, closed. */
