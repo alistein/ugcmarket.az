@@ -83,7 +83,6 @@ export function ApplicantList({
         ].sort((x, y) => Number(y.match) - Number(x.match));
         const stats: { key: string; value: ReactNode; label: string }[] = [
           { key: "followers", value: formatNumber(a.followers), label: t("applications.col.followers") },
-          { key: "views", value: formatNumber(a.avg_views), label: t("applications.col.avgViews") },
           ...(a.engagement !== null
             ? [{ key: "er", value: formatPercent(a.engagement, 1), label: t("applications.engagement") }]
             : []),

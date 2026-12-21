@@ -162,12 +162,6 @@ export function ApplicationsPage() {
         meta: { width: "92px", align: "right", sortable: true },
       },
       {
-        id: "avgViews",
-        header: t("applications.col.avgViews"),
-        cell: ({ row }) => formatNumber(row.original.avg_views),
-        meta: { width: "96px", align: "right" },
-      },
-      {
         id: "city",
         header: t("applications.col.city"),
         cell: ({ row }) => (row.original.creator?.city ? cityLabel(row.original.creator.city) : "–"),

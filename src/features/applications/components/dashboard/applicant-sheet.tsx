@@ -409,9 +409,8 @@ export function ApplicantSheet({
           {a && numbers && (
             // Keyed by the application: moving to another row starts the body afresh.
             <SheetBody key={a.id}>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <Stat label={t("applications.col.followers")} value={formatNumber(numbers.followers)} />
-                <Stat label={t("applications.col.avgViews")} value={formatNumber(numbers.avg_views)} />
                 <Stat
                   label={t("applications.engagement")}
                   value={numbers.engagement === null ? "–" : formatPercent(numbers.engagement, 1)}
@@ -476,9 +475,8 @@ export function ApplicantSheet({
                         {statusPill}
                       </div>
                     </div>
-                    <div className="grid content-in grid-cols-3 gap-2">
+                    <div className="grid content-in grid-cols-2 gap-2">
                       <Tile label={t("applications.col.followers")} value={formatNumber(numbers.followers)} />
-                      <Tile label={t("applications.col.avgViews")} value={formatNumber(numbers.avg_views)} />
                       <Tile
                         label={t("applications.engagement")}
                         value={numbers.engagement === null ? "–" : formatPercent(numbers.engagement, 1)}
