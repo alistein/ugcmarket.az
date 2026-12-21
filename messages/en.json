@@ -1880,7 +1880,8 @@
     "browse": "Browse listings",
     "accepted": "Accepted",
     "declined": "Next time",
-    "acceptedNext": "Message the brand on Instagram and agree on the details and payment. Once the video is out, add its link here",
+    "acceptedTitle": "You've been picked for a collaboration!",
+    "acceptedNext": "Congratulations! The brand picked you for a collaboration. Watch your e-mail for the next steps",
     "writeOnInstagram": "Message @{handle}",
     "terms": "Terms",
     "video": {

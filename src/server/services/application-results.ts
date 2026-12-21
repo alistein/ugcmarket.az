@@ -13,7 +13,7 @@ import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { missing } from "@/server/db/missing";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
-import { brandFrom, buildApplicationResult } from "@/server/emails/application-result";
+import { buildApplicationResult } from "@/server/emails/application-result";
 import { sendSystemEmail } from "@/server/emails/log";
 import { toEmailLang } from "@/server/emails/shell";
 import { selectionCounts } from "./selection-counts";
@@ -121,7 +121,7 @@ export async function emailResult(applicationId: string, result: ApplicationResu
     const { data: app, error } = await admin
       .from("applications")
       .select(
-        "id, campaign_id, result, result_reason, result_note, creator:creators!inner(profile_id, display_name), campaign:campaigns!inner(title, brand:brands!inner(name, logo_url, review_status, brand_contacts(instagram)))",
+        "id, campaign_id, result, result_reason, result_note, creator:creators!inner(profile_id, display_name), campaign:campaigns!inner(title, brand:brands!inner(name, logo_url, review_status, brand_contacts(instagram, phone)))",
       )
       .eq("id", applicationId)
       .maybeSingle();
@@ -151,14 +151,16 @@ export async function emailResult(applicationId: string, result: ApplicationResu
     }
 
     const contacts = brand.brand_contacts;
-    const instagram = (Array.isArray(contacts) ? contacts[0] : contacts)?.instagram ?? null;
+    const contact = Array.isArray(contacts) ? contacts[0] : contacts;
+    const instagram = contact?.instagram ?? null;
+    // The accepted creator gets the brand's contact phone (founders, 2026-12-21); never the decline.
+    const phone = result === "accepted" ? (contact?.phone ?? null) : null;
     const lang = toEmailLang(profile.locale);
-    const counts =
-      result === "declined" ? (await selectionCounts([app.campaign_id])).get(app.campaign_id) : undefined;
+    const counts = (await selectionCounts([app.campaign_id])).get(app.campaign_id);
     const mail = buildApplicationResult({
       result,
       lang,
-      brand: { name: brand.name, logo_url: brand.logo_url, instagram },
+      brand: { name: brand.name, logo_url: brand.logo_url, instagram, phone },
       title: app.campaign.title,
       applicationId: app.id,
       reason: app.result_reason as DeclineReason | null,
@@ -174,8 +176,7 @@ export async function emailResult(applicationId: string, result: ApplicationResu
       profileId,
       lang,
       mail,
-      // Declined comes from the UGCMarket team (founders, 2026-12-21): the default sender.
-      from: result === "accepted" ? brandFrom(brand.name) : undefined,
+      // Both come from the UGCMarket team (founders, 2026-12-21): the default sender.
       devLink: mail.url,
     });
     // Not sent: free the claim, so the brand's next try can send it.

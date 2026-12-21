@@ -43,7 +43,10 @@ export function AcceptedNext({ application: a }: { application: MyApplication })
       {a.post ? (
         <PostView post={a.post} onChange={() => setEditing(true)} />
       ) : (
-        <p className="m-0 text-sm text-pretty text-foreground">{t("acceptedNext")}</p>
+        <div className="flex flex-col gap-1">
+          <p className="m-0 text-sm font-semibold text-foreground">{t("acceptedTitle")}</p>
+          <p className="m-0 text-sm text-pretty text-muted-foreground">{t("acceptedNext")}</p>
+        </div>
       )}
       <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-end">
         {!a.post && (

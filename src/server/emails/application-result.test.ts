@@ -31,28 +31,53 @@ const copyRules = (mail: { subject: string; html: string; text: string }) => {
 
 describe("application result e-mails", () => {
   for (const lang of LANGS) {
-    it(`accepted (${lang}): brand header, button to the application, Instagram link, no contacts`, () => {
+    it(`accepted (${lang}): from the team, steps, button to the application, Instagram when no phone`, () => {
       const mail = buildApplicationResult({
         result: "accepted",
         lang,
         brand: BRAND,
         title: "Yay",
         applicationId: APP,
+        creatorName: "Aysel Məmmədova",
         token: TOKEN,
       });
       copyRules(mail);
-      expect(mail.subject).toContain("Nur Kafe");
-      // The main button opens Müraciətlərim on this application; Instagram is the second link.
+      expect(mail.html + mail.text).not.toMatch(/\p{Extended_Pictographic}/u);
+      // The main button opens Müraciətlərim on this application.
       expect(mail.url).toBe(`${env.siteUrl}/${lang}/me/applications?open=${APP}`);
       expect(mail.html).toContain(`/${lang}/me/applications?open=${APP}`);
+      expect(mail.text).toContain("Aysel");
+      expect(mail.text).toContain("Nur Kafe");
+      expect(mail.text).toMatch(/^1\. /m);
+      expect(mail.text).toMatch(/^3\. /m);
+      // No phone: the brand's Instagram is step 1.
       expect(mail.html).toContain("https://www.instagram.com/nurkafe/");
       expect(mail.text).toContain("@nurkafe");
-      expect(mail.text).not.toMatch(/əlaqə saxlayacaq|свяжется|get in touch/i);
-      expect(mail.html).toContain(BRAND.logo_url);
-      // The brand name is escaped and the UGCMarket chip is gone.
+      // Few applicants: no numbers.
+      expect(mail.text).not.toMatch(/kreator arasından|Из \d|Out of/);
+      // From the UGCMarket team: its chip, not the brand's header; the brand name is escaped.
+      expect(mail.html).toContain("ugcmarket-logo.png");
+      expect(mail.html).not.toContain(BRAND.logo_url);
       expect(mail.html).not.toContain("<Kafe>");
-      expect(mail.html).not.toContain("ugcmarket-logo.png");
       expect(mail.headers["List-Unsubscribe"]).toContain("kind=application_results");
+    });
+
+    it(`accepted (${lang}): the brand's phone in place of Instagram, the real numbers`, () => {
+      const mail = buildApplicationResult({
+        result: "accepted",
+        lang,
+        brand: { ...BRAND, phone: "+994 50 123 45 67" },
+        title: "Yay",
+        applicationId: APP,
+        applied: 350,
+        chosen: 10,
+      });
+      copyRules(mail);
+      expect(mail.html).toContain('href="tel:+994501234567"');
+      expect(mail.text).toContain("+994 50 123 45 67");
+      expect(mail.html).not.toContain("instagram.com");
+      expect(mail.text).toContain("350");
+      expect(mail.text).toMatch(/ 10[ ,]/);
     });
 
     it(`declined (${lang}): reason and note, link to the board`, () => {
@@ -127,7 +152,7 @@ describe("application result e-mails", () => {
     );
   });
 
-  it("accepted without Instagram has no Instagram link, still the button", () => {
+  it("accepted without phone or Instagram skips the contact step, still the button", () => {
     const mail = buildApplicationResult({
       result: "accepted",
       lang: "az",
@@ -136,7 +161,8 @@ describe("application result e-mails", () => {
     });
     expect(mail.html).not.toContain("instagram.com");
     expect(mail.html).toContain("/az/me/applications");
-    expect(mail.subject).toContain("Adsız elan");
+    expect(mail.text).toContain("Adsız elan");
+    expect(mail.text).not.toMatch(/^3\. /m);
   });
 });
 

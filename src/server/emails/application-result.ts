@@ -8,62 +8,122 @@ import { type BuiltEmail, button, type EmailLang, escapeHtml, row, shell } from 
 
 /**
  * The e-mail a creator gets when a brand accepts or declines their application (spec "Application results
- * for creators", D1–D10). Accepted is sent in the brand's name ("{brand} via UGCMarket", D6), declined by
- * the UGCMarket team (founders, 2026-12-21); both from our address, with no Reply-To (D7): the creator writes to the brand on Instagram. Contact privacy: the brand's Instagram
- * only, never a member's e-mail or phone.
+ * for creators", D1–D10). Both come from the UGCMarket team (founders, 2026-12-21; this replaced D6, the
+ * accepted one in the brand's name), with no Reply-To (D7). Contact privacy: the accepted e-mail shows
+ * the brand's contact phone, else its Instagram (founders, 2026-12-21); never a member's e-mail.
  * Written natively per language (ugc-copywriting): no em dash, no closing period, formal siz / вы.
  */
 
 type Vars = { brand: string; title: string };
 
 /**
- * Accepted (spec "Collaboration video"): the deal is agreed on Instagram, and once the video is out its
- * link goes into Müraciətlərim. The main button opens that application; the brand's Instagram is a second,
- * plain link. Nothing is promised on the brand's behalf.
+ * Accepted (founders, 2026-12-21, on their own draft): a warm letter from the UGCMarket team. The news,
+ * the real numbers when they mean something (see `shownSelection`), then three numbered steps: contact
+ * the brand (its contact phone, else its Instagram: founders, 2026-12-21), agree the terms directly, and
+ * add the content's link once it is out. The button opens Müraciətlərim on this application.
  */
-const SELECTED: Record<
-  EmailLang,
-  {
-    subject: (v: Vars) => string;
-    body: (v: Vars) => string;
-    talk: (instagram: boolean) => string;
-    video: string;
-    cta: string;
-    instagram: (handle: string) => string;
-  }
-> = {
+type SelectedCopy = {
+  subject: string;
+  hello: (name: string | null) => string;
+  news: string;
+  chosen: (v: Vars) => string;
+  /** `applied`, `chosen`: shown only when `applied` is shown. */
+  counts: (applied: number, chosen: number | null) => string;
+  next: string;
+  contact: string;
+  phone: string;
+  instagram: string;
+  terms: string;
+  termsText: string[];
+  link: string;
+  linkText: string[];
+  cta: string;
+  wish: string;
+  signature: string;
+};
+
+const SELECTED: Record<EmailLang, SelectedCopy> = {
   az: {
-    subject: (v) => `${v.brand}: «${v.title}» elanı üçün sizi seçdik`,
-    body: (v) => `Təbriklər! «${v.title}» elanına müraciətiniz qəbul edildi`,
-    talk: (ig) =>
-      ig
-        ? "Brendə Instagram-da yazın, detalları və ödənişi razılaşdırın"
-        : "Detalları və ödənişi brendlə razılaşdırın",
-    video: "Video paylaşılandan sonra linkini Müraciətlərim bölməsinə əlavə edin",
-    cta: "Müraciətə keçin",
-    instagram: (h) => `Brendin Instagram səhifəsi: @${h}`,
+    subject: "Təbriklər! Brend sizi seçdi!",
+    hello: (n) => (n ? `Salam, ${n}!` : "Salam!"),
+    news: "Sizin üçün gözəl xəbərimiz var!",
+    chosen: (v) => `${v.brand} «${v.title}» elanı üzrə əməkdaşlıq üçün sizi seçdi!`,
+    counts: (a, c) =>
+      c && c > 1
+        ? `${a} kreator arasından seçilən ${c} nəfərdən biri də sizsiniz!`
+        : `${a} kreator arasından brend məhz sizi seçdi!`,
+    next: "Növbəti addımlarınız nələrdir?",
+    contact: "Brendlə əlaqə saxlayın",
+    phone:
+      "Brend sizin üçün əlaqə nömrəsini qeyd edib. Zəhmət olmasa, iş saatları ərzində brendlə əlaqə saxlayın",
+    instagram: "Brendə Instagram-da yazın, iş saatları ərzində sizə cavab verəcəklər",
+    terms: "Əməkdaşlıq şərtlərini razılaşdırın",
+    termsText: [
+      "Kontentin hazırlanması, paylaşım tarixi və ödəniş qaydasını brendlə birbaşa razılaşdırın. Ödənişin kontentdən əvvəl və ya sonra edilməsi qarşılıqlı razılığınızdan asılıdır",
+      "Əməkdaşlıq şərtləri və öhdəliklərin icrası hər iki tərəfin məsuliyyətindədir",
+    ],
+    link: "Hazırladığınız kontentin linkini əlavə edin",
+    linkText: [
+      "Kontenti paylaşdıqdan sonra aşağıdakı düyməyə klikləyin və paylaşımın linkini əlavə edin",
+      "Beləliklə, brend kontentinizin nəticələrini izləyə biləcək, statistika isə avtomatik yenilənəcək",
+    ],
+    cta: "Kontentin linkini əlavə edin",
+    wish: "Uğurunuza çox sevinirik! Bu əməkdaşlığın sizə yeni fürsətlər qazandırmasını arzulayırıq",
+    signature: "Sevgilərlə,\nUGCMarket komandası",
   },
   ru: {
-    subject: (v) => `${v.brand}: мы выбрали вас для «${v.title}»`,
-    body: (v) => `Поздравляем! Ваш отклик на «${v.title}» принят`,
-    talk: (ig) =>
-      ig
-        ? "Напишите бренду в Instagram и договоритесь о деталях и оплате"
-        : "Договоритесь с брендом о деталях и оплате",
-    video: "Когда видео выйдет, добавьте ссылку на него в разделе «Мои отклики»",
-    cta: "Открыть отклик",
-    instagram: (h) => `Instagram бренда: @${h}`,
+    subject: "Поздравляем! Бренд выбрал вас!",
+    hello: (n) => (n ? `Здравствуйте, ${n}!` : "Здравствуйте!"),
+    news: "У нас для вас отличная новость!",
+    chosen: (v) => `${v.brand} выбрал вас для сотрудничества по объявлению «${v.title}»!`,
+    counts: (a, c) => {
+      const from = `Из ${a} ${ruPlural(a, "креатора", "креаторов", "креаторов")}`;
+      return c && c > 1 ? `${from} бренд выбрал ${c}, и вы среди них!` : `${from} бренд выбрал именно вас!`;
+    },
+    next: "Что дальше?",
+    contact: "Свяжитесь с брендом",
+    phone: "Бренд оставил для вас контактный номер. Пожалуйста, свяжитесь с брендом в рабочее время",
+    instagram: "Напишите бренду в Instagram, вам ответят в рабочее время",
+    terms: "Согласуйте условия сотрудничества",
+    termsText: [
+      "Подготовку контента, дату публикации и порядок оплаты согласуйте с брендом напрямую. Оплата до или после публикации зависит от вашей договорённости",
+      "За условия сотрудничества и выполнение обязательств отвечают обе стороны",
+    ],
+    link: "Добавьте ссылку на ваш контент",
+    linkText: [
+      "Когда опубликуете контент, нажмите на кнопку ниже и добавьте ссылку на публикацию",
+      "Так бренд сможет следить за результатами, а статистика будет обновляться автоматически",
+    ],
+    cta: "Добавить ссылку на контент",
+    wish: "Мы очень рады вашему успеху! Пусть это сотрудничество откроет для вас новые возможности",
+    signature: "С теплом,\nКоманда UGCMarket",
   },
   en: {
-    subject: (v) => `${v.brand}: you've been selected for “${v.title}”`,
-    body: (v) => `Congratulations! Your application for “${v.title}” was accepted`,
-    talk: (ig) =>
-      ig
-        ? "Message the brand on Instagram to agree on the details and payment"
-        : "Agree on the details and payment with the brand",
-    video: "Once the video is published, add its link in My applications",
-    cta: "Open application",
-    instagram: (h) => `The brand on Instagram: @${h}`,
+    subject: "Congratulations! A brand picked you!",
+    hello: (n) => (n ? `Hi ${n}!` : "Hi there!"),
+    news: "We have great news for you!",
+    chosen: (v) => `${v.brand} picked you for a collaboration on “${v.title}”!`,
+    counts: (a, c) =>
+      c && c > 1
+        ? `Out of ${a} creators, the brand picked ${c}, and you're one of them!`
+        : `Out of ${a} creators, the brand picked you!`,
+    next: "What are your next steps?",
+    contact: "Contact the brand",
+    phone: "The brand left a contact number for you. Please get in touch during working hours",
+    instagram: "Message the brand on Instagram, they will reply during working hours",
+    terms: "Agree on the terms",
+    termsText: [
+      "Agree on making the content, the posting date and how you get paid directly with the brand. Whether payment comes before or after the content is up to the two of you",
+      "Both sides are responsible for the terms and for keeping their commitments",
+    ],
+    link: "Add your content's link",
+    linkText: [
+      "Once your content is published, press the button below and add the post's link",
+      "That way the brand can follow your content's results, and the numbers update on their own",
+    ],
+    cta: "Add the content link",
+    wish: "We're so happy for you! We hope this collaboration opens new doors for you",
+    signature: "Warmly,\nThe UGCMarket team",
   },
 };
 
@@ -183,12 +243,6 @@ export const REASON_TEXT: Record<Exclude<DeclineReason, "other">, Record<EmailLa
   },
 };
 
-const SIGNATURE: Record<EmailLang, (brand: string) => string> = {
-  az: (b) => `${b}, UGCMarket vasitəsilə`,
-  ru: (b) => `${b}, через UGCMarket`,
-  en: (b) => `${b}, via UGCMarket`,
-};
-
 const SETTINGS: Record<EmailLang, string> = {
   az: "Bildiriş parametrləri",
   ru: "Настройки уведомлений",
@@ -219,15 +273,15 @@ export function brandFrom(brand: string, from = serverEnv.emailFrom): string {
 export type ApplicationResultVars = {
   result: ApplicationResult;
   lang: EmailLang;
-  brand: { name: string; logo_url: string | null; instagram: string | null };
+  brand: { name: string; logo_url: string | null; instagram: string | null; phone?: string | null };
   title: string | null;
   /** Accepted: the button opens Müraciətlərim on this application (`?open=<id>`). */
   applicationId?: string;
   reason?: DeclineReason | null;
   note?: string | null;
-  /** Declined: the creator's display name, for the greeting. */
+  /** The creator's display name, for the greeting. */
   creatorName?: string | null;
-  /** Declined: how many applied to the listing and how many the brand accepted, at sending time. */
+  /** How many applied to the listing and how many the brand accepted, at sending time. */
   applied?: number;
   chosen?: number;
   /** The creator's e-mail settings token: the footer link and the one-click unsubscribe header. */
@@ -248,24 +302,45 @@ export function buildApplicationResult(o: ApplicationResultVars): ApplicationRes
 
   if (o.result === "accepted") {
     const c = SELECTED[o.lang];
-    subject = c.subject(v);
-    const handle = o.brand.instagram?.replace(/^@/, "").trim();
+    subject = c.subject;
     // Müraciətlərim, with this application open (the page derives it from the URL).
     url = `${env.siteUrl}/${o.lang}/me/applications${o.applicationId ? `?open=${encodeURIComponent(o.applicationId)}` : ""}`;
-    const lines = [c.body(v), c.talk(!!handle), c.video];
-    html.push(row(escapeHtml(lines[0]), 12), row(escapeHtml(lines[1]), 12), row(escapeHtml(lines[2])));
-    html.push(row(button(c.cta, url), handle ? 16 : 24));
-    text.push(lines[0], "", lines[1], "", lines[2], "", `${c.cta}: ${url}`);
-    if (handle) {
-      const ig = `https://www.instagram.com/${encodeURIComponent(handle)}/`;
-      html.push(
-        row(
-          `<a href="${escapeHtml(ig)}" style="font-size:14px;color:#555555;">${escapeHtml(c.instagram(handle))}</a>`,
-          24,
-        ),
-      );
-      text.push("", c.instagram(handle), ig);
+    const { applied, chosen } = shownSelection(o.applied ?? 0, o.chosen ?? 0);
+    const intro = [c.chosen(v), applied ? c.counts(applied, chosen) : null].filter((l): l is string => !!l);
+    for (const p of [[c.hello(firstName(o.creatorName))], [c.news], intro]) {
+      html.push(row(p.map(escapeHtml).join("<br />")));
+      text.push(...p, "");
     }
+    html.push(row(`<strong>${escapeHtml(c.next)}</strong>`, 16));
+    text.push(c.next, "");
+
+    // Step 1: the brand's contact phone, else its Instagram, else no contact step.
+    const phone = o.brand.phone?.trim() || null;
+    const handle = o.brand.instagram?.replace(/^@/, "").trim() || null;
+    const link = (href: string, label: string) =>
+      `<a href="${escapeHtml(href)}" style="font-weight:bold;color:#D9472B;text-decoration:none;">${escapeHtml(label)}</a>`;
+    const steps: { title: string; lines: string[]; extra?: { html: string; text: string[] } }[] = [];
+    if (phone) {
+      const tel = `tel:${phone.replace(/[^\d+]/g, "")}`;
+      steps.push({ title: c.contact, lines: [c.phone], extra: { html: link(tel, phone), text: [phone] } });
+    } else if (handle) {
+      const ig = `https://www.instagram.com/${encodeURIComponent(handle)}/`;
+      steps.push({
+        title: c.contact,
+        lines: [c.instagram],
+        extra: { html: link(ig, `@${handle}`), text: [`@${handle}`, ig] },
+      });
+    }
+    steps.push({ title: c.terms, lines: c.termsText }, { title: c.link, lines: c.linkText });
+    steps.forEach((st, i) => {
+      const title = `${i + 1}. ${st.title}`;
+      const body = [`<strong>${escapeHtml(title)}</strong>`, ...st.lines.map(escapeHtml)];
+      if (st.extra) body.push(st.extra.html);
+      html.push(row(body.join("<br />")));
+      text.push(title, ...st.lines, ...(st.extra?.text ?? []), "");
+    });
+    html.push(row(button(c.cta, url), 24), row(escapeHtml(c.wish)));
+    text.push(`${c.cta}: ${url}`, "", c.wish);
   } else {
     const c = DECLINED[o.lang];
     subject = c.subject;
@@ -309,13 +384,11 @@ export function buildApplicationResult(o: ApplicationResultVars): ApplicationRes
   const mail = shell({
     lang: o.lang,
     subject,
-    preheader: o.result === "accepted" ? SELECTED[o.lang].body(v) : DECLINED[o.lang].done(v),
+    preheader: o.result === "accepted" ? SELECTED[o.lang].chosen(v) : DECLINED[o.lang].done(v),
     bodyHtml: html.join("\n"),
     bodyText: text.join("\n"),
-    // Accepted comes from the brand (D6); declined from the UGCMarket team (founders, 2026-12-21).
-    ...(o.result === "accepted"
-      ? { sender: { name: v.brand, logoUrl: o.brand.logo_url, signature: SIGNATURE[o.lang](v.brand) } }
-      : { signature: DECLINED[o.lang].signature }),
+    // Both come from the UGCMarket team now (founders, 2026-12-21), each with its own sign-off.
+    signature: (o.result === "accepted" ? SELECTED : DECLINED)[o.lang].signature,
   });
   return { ...mail, headers, url };
 }
