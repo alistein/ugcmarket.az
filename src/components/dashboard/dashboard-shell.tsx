@@ -8,14 +8,23 @@ import { AppShell } from "@/components/shared/app-shell";
 import { Logo } from "@/components/shared/logo";
 import { useSignOut } from "@/features/auth/hooks";
 import { useMyBrand } from "@/features/brands/hooks";
+import { useChat, useShellPath } from "@/features/chat/chat-context";
 import { useMe } from "@/features/me/hooks";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { Avatar } from "./avatar";
 import { useT } from "./i18n";
 import { LanguageSwitch } from "./language-switch";
 import { formatNumber } from "./format";
-import { APPLICATIONS, isActivePath, NAV, type NavItem, NOTIFICATIONS } from "./nav-items";
+import {
+  APPLICATIONS,
+  isActivePath,
+  MESSAGES,
+  NAV,
+  NAV_WITH_CHAT,
+  type NavItem,
+  NOTIFICATIONS,
+} from "./nav-items";
 import { useUnreadNotifications, useUnseenApplications } from "./use-unseen";
 import { TabBar } from "./tab-bar";
 
@@ -63,8 +72,10 @@ const navItemClass =
  * hidden: their effects are cleaned up, so the attribute never leaks to a public page.
  *
  * A brand account that has not created its brand yet gets the plain header frame (setup flow).
+ *
+ * `bleed`: from 768px the page gets the whole main column, edge to edge (Mesajlar). Phones keep their padding.
  */
-export function DashboardShell({ children }: { children: ReactNode }) {
+export function DashboardShell({ children, bleed = false }: { children: ReactNode; bleed?: boolean }) {
   const { data: me } = useMe();
   const noBrand = !!me && me.role === "brand" && !me.brand;
 
@@ -83,8 +94,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <Suspense fallback={<aside className="sb h-dvh shrink-0 max-md:hidden" />}>
         <Sidebar />
       </Suspense>
-      <main className="min-w-0 flex-1 px-8 pt-[max(1.75rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))] max-md:pt-[calc(1.25rem+env(safe-area-inset-top))] max-md:pr-[max(1rem,env(safe-area-inset-right))] max-md:pb-[calc(var(--tab-bar-h)+env(safe-area-inset-bottom)+1.5rem)] max-md:pl-[max(1rem,env(safe-area-inset-left))]">
-        <div className="flex max-w-[1240px] flex-col gap-5 max-md:gap-4">{children}</div>
+      <main
+        className={cn(
+          "min-w-0 flex-1 px-8 pt-[max(1.75rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))] max-md:pt-[calc(1.25rem+env(safe-area-inset-top))] max-md:pr-[max(1rem,env(safe-area-inset-right))] max-md:pb-[calc(var(--tab-bar-h)+env(safe-area-inset-bottom)+1.5rem)] max-md:pl-[max(1rem,env(safe-area-inset-left))]",
+          bleed && "md:p-0",
+        )}
+      >
+        <div className={cn("flex flex-col gap-5 max-md:gap-4", !bleed && "max-w-[1240px]")}>{children}</div>
       </main>
       <Suspense fallback={null}>
         <TabBar />
@@ -96,7 +112,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 function Sidebar() {
   const { t } = useT();
   const [collapsed, toggle] = useCollapsed();
-  const pathname = usePathname();
+  const pathname = useShellPath();
+  const chat = useChat();
   const { data: me } = useMe();
   const { data: brand } = useMyBrand(!!me?.brand);
   const signOut = useSignOut();
@@ -112,7 +129,12 @@ function Sidebar() {
         ? unseen && { count: unseen, label: t("nav.newApplications", { count: unseen }) }
         : n.to === NOTIFICATIONS.to
           ? unread && { count: unread, label: t("nav.unreadNotifications", { count: unread }) }
-          : 0;
+          : n.to === MESSAGES.to
+            ? chat?.unread && {
+                count: chat.unread,
+                label: t("nav.unreadMessages", { count: chat.unread }),
+              }
+            : 0;
     const active = isActivePath(pathname, n);
     const Ico = active ? n.active : n.icon;
     return (
@@ -167,7 +189,7 @@ function Sidebar() {
       </div>
 
       <nav aria-label={t("nav.sections")} className="flex flex-col gap-0.5">
-        {NAV.map(item)}
+        {(chat ? NAV_WITH_CHAT : NAV).map(item)}
       </nav>
 
       <div className="flex-1" />

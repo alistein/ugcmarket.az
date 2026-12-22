@@ -1,5 +1,6 @@
 import "server-only";
 import type { ApplicationReviewInput, BrandApplicationStatus } from "@/schemas";
+import { isApplicationResult } from "@/schemas";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
@@ -67,7 +68,7 @@ export async function listBrandApplications(user: SessionUser) {
   const { data: contacts } = creatorIds.length
     ? await createAdminClient()
         .from("creator_contacts")
-        .select("creator_id, instagram, phone")
+        .select("creator_id, instagram")
         .in("creator_id", creatorIds)
     : { data: [] };
   const byId = new Map((contacts ?? []).map((c) => [c.creator_id, c]));
@@ -89,7 +90,6 @@ export async function listBrandApplications(user: SessionUser) {
     contact: a.creator
       ? {
           instagram: byId.get(a.creator.id)?.instagram ?? null,
-          phone: byId.get(a.creator.id)?.phone ?? null,
         }
       : null,
     ...reviewFields(review),
@@ -148,6 +148,19 @@ export async function updateApplicationReview(user: SessionUser, id: string, inp
       brandApproved: brand.review_status === "approved",
       by: user.id,
     });
+  } else if (isApplicationResult(from) && input.brand_status === from && brand.review_status === "approved") {
+    // Chosen while the creator could not be told (the brand was not approved yet): told now.
+    const { data: app } = await supabase.from("applications").select("result").eq("id", id).maybeSingle();
+    if (app && app.result === null)
+      await applyResultChange({
+        applicationId: id,
+        from: "new",
+        to: from,
+        reason: input.decline_reason,
+        note: input.decline_note,
+        brandApproved: true,
+        by: user.id,
+      });
   }
   return { id, ...reviewFields(data) };
 }

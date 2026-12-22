@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { campaignKeys } from "@/features/campaigns/hooks";
+import { chatKeys } from "@/features/chat/keys";
 import type { Network, SocialStats } from "@/features/creators/hooks";
 import { api } from "@/lib/api-client";
 import type {
@@ -154,7 +155,7 @@ export type Applicant = {
     }[];
     creator_social_stats: SocialStats[] | null;
   } | null;
-  contact: { instagram: string | null; phone: string | null } | null;
+  contact: { instagram: string | null } | null;
 };
 
 export function useApplicants(campaignId: string) {
@@ -202,13 +203,15 @@ export function useUpdateApplicationReview() {
   return useMutation({
     mutationFn: ({ id, ...input }: { id: string } & ApplicationReviewInput) =>
       api<ReviewResult>(`/applications/${id}`, { method: "PATCH", json: input }),
-    onSuccess: (review) => {
+    onSuccess: (review, { brand_status }) => {
       qc.setQueryData<BrandApplication[]>(applicationKeys.brand, (list) =>
         list?.map((a) => (a.id === review.id ? { ...a, ...review } : a)),
       );
       // The home numbers and the listings' "new" counts read the same marks.
       void qc.invalidateQueries({ queryKey: brandOverviewKey });
       void qc.invalidateQueries({ queryKey: campaignKeys.mine });
+      // The chat says the decision too, and opens or closes with it.
+      if (brand_status) void qc.invalidateQueries({ queryKey: chatKeys.all });
     },
   });
 }

@@ -20,6 +20,13 @@ export const serverEnv = {
   youtubeApiKey: process.env.YOUTUBE_API_KEY ?? "",
   /** Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. */
   cronSecret: process.env.CRON_SECRET ?? "",
+
+  /**
+   * Web Push for chat messages (src/server/push.ts), with NEXT_PUBLIC_VAPID_PUBLIC_KEY. The subject is a
+   * contact for the push services (`mailto:` or https). Any of the three empty → no push, silently.
+   */
+  vapidPrivateKey: process.env.VAPID_PRIVATE_KEY ?? "",
+  vapidSubject: process.env.VAPID_SUBJECT ?? "",
 };
 
 /**

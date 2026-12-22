@@ -45,7 +45,10 @@ export type AnalyticsEvent =
   | "creator_email_prefs_changed"
   | "creator_signal_recorded"
   | "creator_interest_emailed"
-  | "creator_digest_emailed";
+  | "creator_digest_emailed"
+  // Chat: ids and the side only, never the text.
+  | "chat_message_sent"
+  | "chat_reported";
 
 type TrackOptions = {
   /** Person properties to set (role, city, ...), for segmenting every funnel. */

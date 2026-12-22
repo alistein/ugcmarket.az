@@ -229,6 +229,7 @@ function seeded() {
     post_submitted: true,
     deadline_soon: false,
     team_joined: true,
+    chat_messages: true,
   });
   qc.setQueryData(notificationKeys.feed("u1"), FEED);
   qc.setQueryData(campaignKeys.mine, LISTINGS);
@@ -345,7 +346,7 @@ const APPLICATIONS = Array.from({ length: 17 }, (_, i): BrandApplication => {
       creator_socials: [{ network: "instagram", handle, followers, avg_views: views }],
       creator_social_stats: null,
     },
-    contact: { instagram: handle, phone: i % 4 === 3 ? null : "+994 50 123 45 67" },
+    contact: { instagram: handle },
     campaign: {
       id: c.id,
       title: c.title,

@@ -172,7 +172,7 @@ written natively per language, same copy rules (no em dash; body sentences keep 
 
 ## Scope guard (MVP)
 
-Not building yet: catalog/search, saved lists, compare, messaging, payments, ratings, disputes, AI assistant.
+Not building yet: catalog/search, saved lists, compare, payments, ratings, disputes, AI assistant.
 Ask before adding anything from that list.
 
 <!-- BEGIN:nextjs-agent-rules -->

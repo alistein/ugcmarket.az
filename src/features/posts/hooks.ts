@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { applicationKeys } from "@/features/applications/hooks";
 import type { BrandApplication, MyApplication } from "@/features/applications/hooks";
 import { creatorKeys } from "@/features/creators/hooks";
@@ -43,6 +44,26 @@ export function useMarkPostSeen() {
       );
     },
   });
+}
+
+/**
+ * The videos on screen that nobody on the team has opened are marked seen, each post id once (the ref
+ * survives strict mode's second effect run and every re-render; the answer updates the inbox list).
+ */
+export function useSeePosts(posts: Pick<ApplicationPost, "id" | "seen_by_brand_at">[]) {
+  const { mutate } = useMarkPostSeen();
+  const sent = useRef(new Set<string>());
+  const unseen = posts
+    .filter((p) => !p.seen_by_brand_at)
+    .map((p) => p.id)
+    .join(",");
+  useEffect(() => {
+    for (const id of unseen ? unseen.split(",") : []) {
+      if (sent.current.has(id)) continue;
+      sent.current.add(id);
+      mutate(id);
+    }
+  }, [unseen, mutate]);
 }
 
 /** Unused since the collaboration video (D4): the brand no longer confirms. Kept for the old endpoint. */

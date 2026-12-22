@@ -1,11 +1,12 @@
 import "server-only";
 import type { EmailSettingsInput, EmailSettingsKind, EmailSettingsView } from "@/schemas";
-import { BRAND_SWITCHES, CREATOR_NOTIFICATION_DEFAULTS, CREATOR_SWITCHES } from "@/schemas";
+import { BRAND_SWITCHES, CREATOR_SWITCHES } from "@/schemas";
 import type { CreatorNotificationPrefs } from "@/schemas";
 import { track } from "@/server/analytics";
 import { missing } from "@/server/db/missing";
 import { createAdminClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
+import { pickSwitches } from "./application-results";
 import { toPrefs } from "./brand-notifications";
 
 /**
@@ -52,13 +53,6 @@ async function requireRow(token: string) {
 const table = (f: Found) =>
   f.audience === "brand" ? ("brand_notification_prefs" as const) : ("creator_notification_prefs" as const);
 
-/** The creator's switches from their row; a column not there yet (before a migration) reads as on. */
-function creatorPrefsOf(row: Partial<CreatorNotificationPrefs>): CreatorNotificationPrefs {
-  const prefs = { ...CREATOR_NOTIFICATION_DEFAULTS };
-  for (const k of CREATOR_SWITCHES) if (typeof row[k] === "boolean") prefs[k] = row[k];
-  return prefs;
-}
-
 /** "aysel@example.com" → "a***@example.com": the reader sees whose settings these are, a finder little. */
 export function maskEmail(email: string): string {
   const at = email.lastIndexOf("@");
@@ -69,7 +63,7 @@ export function maskEmail(email: string): string {
 function view(f: Found, email: string): EmailSettingsView {
   return f.audience === "brand"
     ? { audience: "brand", email, prefs: toPrefs(f.row) }
-    : { audience: "creator", email, prefs: creatorPrefsOf(f.row) };
+    : { audience: "creator", email, prefs: pickSwitches(f.row) };
 }
 
 export async function getEmailSettings(token: string): Promise<EmailSettingsView> {
@@ -90,7 +84,10 @@ function own(f: Found, input: EmailSettingsInput) {
   return change;
 }
 
-async function save(f: Found, change: Record<string, unknown>, via: Via) {
+async function save(f: Found, input: Record<string, unknown>, via: Via) {
+  const change = { ...input };
+  // Before the chat migration its switch has nowhere to go; the others are saved as before.
+  if (!("chat_messages" in f.row)) delete change.chat_messages;
   if (Object.keys(change).length === 0) return view(f, "").prefs;
   const { data, error } = await createAdminClient()
     .from(table(f))

@@ -14,6 +14,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Link } from "@/i18n/navigation";
+import { useChat } from "@/features/chat/chat-context";
 import { useIsPhone } from "@/lib/use-is-phone";
 import {
   type MyApplication,
@@ -133,7 +134,7 @@ export function MyApplications() {
 }
 
 /**
- * The page's settings: whether results also come by e-mail (on unless the creator turned it off).
+ * The page's settings: whether results and chat messages also come by e-mail (on unless turned off).
  * A bottom sheet on phones, a centred modal from 768px.
  */
 function SettingsPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -142,24 +143,32 @@ function SettingsPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (o
   const prefs = useCreatorNotificationPrefs();
   const save = useUpdateCreatorNotificationPrefs();
 
-  const body = (
+  const row = (name: "application_results" | "chat_messages", label: string, hint: string) => (
     <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
       <span className="flex min-w-0 flex-col">
-        <span id="notify-application_results" className="text-base">
-          {t("emailSwitch")}
+        <span id={`notify-${name}`} className="text-base">
+          {label}
         </span>
-        <span className="text-xs text-muted-foreground">{t("emailHint")}</span>
+        <span className="text-xs text-muted-foreground">{hint}</span>
       </span>
       {prefs.data ? (
         <Switch
-          aria-labelledby="notify-application_results"
-          checked={prefs.data.application_results}
-          onCheckedChange={(on) => save.mutate({ application_results: on })}
+          aria-labelledby={`notify-${name}`}
+          checked={prefs.data[name]}
+          onCheckedChange={(on) => save.mutate({ [name]: on })}
         />
       ) : (
         <Skeleton className="h-6 w-10 shrink-0 rounded-full" />
       )}
     </label>
+  );
+  const body = (
+    <div className="flex flex-col gap-4">
+      {row("application_results", t("emailSwitch"), t("emailHint"))}
+      {/* Left out of the answer until the chat is in the database. */}
+      {prefs.data?.chat_messages !== undefined &&
+        row("chat_messages", t("emailChatSwitch"), t("emailChatHint"))}
+    </div>
   );
 
   if (phone) {
@@ -196,6 +205,8 @@ export function Row({
   linked?: boolean;
 }) {
   const t = useTranslations("myApplications");
+  const tc = useTranslations("chat");
+  const chat = useChat();
   const view = useProgressView(a.progress, a.created_at);
   // Closed at rest (open when linked): the summary row says the latest step, the steps open under it.
   // Only the creator's own toggle is state; until then it follows the link.
@@ -298,6 +309,21 @@ export function Row({
         </div>
       </div>
       {accepted && <AcceptedNext application={a} />}
+      {/* Not decided yet: the brand may have written already, otherwise when the chat opens. */}
+      {chat && !a.result && (
+        <div className="flex cursor-auto flex-col gap-3" onClick={(e) => e.stopPropagation()}>
+          {chat.has(a.id) ? (
+            <>
+              <p className="m-0 text-sm font-semibold">{tc("brandWrote")}</p>
+              <Button className="w-full sm:w-auto sm:self-start" onClick={() => chat.open(a.id)}>
+                {tc("open")}
+              </Button>
+            </>
+          ) : (
+            <p className="m-0 text-sm text-pretty text-muted-foreground">{tc("waiting")}</p>
+          )}
+        </div>
+      )}
       {/* Declined: how the selection went, then the way on (founders, 2026-12-21). */}
       {a.result === "declined" && (
         <div className="flex flex-col gap-1 text-sm text-muted-foreground">

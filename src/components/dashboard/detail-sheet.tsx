@@ -57,6 +57,7 @@ export function DetailSheet({
   loading = false,
   children,
   className,
+  bodyClassName,
 }: {
   open: boolean;
   onClose: () => void;
@@ -86,6 +87,8 @@ export function DetailSheet({
   loading?: boolean;
   children?: ReactNode;
   className?: string;
+  /** The scrolling part: a body that scrolls inside itself (a chat) turns this one's scrolling off. */
+  bodyClassName?: string;
 }) {
   const { t } = useT();
   const phone = useIsPhone();
@@ -158,7 +161,12 @@ export function DetailSheet({
               {headerEnd && <div className="ml-auto flex items-center gap-0.5 pr-1">{headerEnd}</div>}
             </div>
           )}
-          <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-6 pt-5 pb-6 max-md:gap-5 max-md:overscroll-contain max-md:px-4 max-md:pt-1">
+          <div
+            className={cn(
+              "flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-6 pt-5 pb-6 max-md:gap-5 max-md:overscroll-contain max-md:px-4 max-md:pt-1",
+              bodyClassName,
+            )}
+          >
             <div className="flex flex-col gap-2.5">
               <div className={cn("flex gap-3", avatar ? "items-center" : "items-start")}>
                 {avatar ? (

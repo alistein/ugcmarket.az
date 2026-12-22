@@ -63,7 +63,7 @@ const searchSchema = z.object({
   sort: z.enum(SORTS).optional().catch(undefined),
   dir: z.enum(["asc", "desc"]).optional().catch(undefined),
   open: z.string().optional().catch(undefined),
-  tab: z.enum(["applications"]).optional().catch(undefined),
+  tab: z.enum(["applications", "videos"]).optional().catch(undefined),
   /** Desktop layout: the table (no key) or a grid of cards. */
   view: z.enum(["grid"]).optional().catch(undefined),
 });

@@ -474,6 +474,7 @@ export type Database = {
       };
       brand_notification_prefs: {
         Row: {
+          chat_messages: boolean;
           daily_summary: boolean;
           deadline_soon: boolean;
           email_token: string;
@@ -486,6 +487,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          chat_messages?: boolean;
           daily_summary?: boolean;
           deadline_soon?: boolean;
           email_token?: string;
@@ -497,6 +499,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          chat_messages?: boolean;
           daily_summary?: boolean;
           deadline_soon?: boolean;
           email_token?: string;
@@ -828,6 +831,7 @@ export type Database = {
       };
       creator_notification_prefs: {
         Row: {
+          chat_messages: boolean;
           application_results: boolean;
           brand_interest: boolean;
           email_token: string;
@@ -837,6 +841,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          chat_messages?: boolean;
           application_results?: boolean;
           brand_interest?: boolean;
           email_token?: string;
@@ -845,6 +850,7 @@ export type Database = {
           weekly_digest?: boolean;
         };
         Update: {
+          chat_messages?: boolean;
           application_results?: boolean;
           brand_interest?: boolean;
           email_token?: string;
@@ -2240,6 +2246,390 @@ export type Database = {
         };
         Relationships: [];
       };
+      chat_blocks: {
+        Row: {
+          blocked_by: string;
+          brand_id: string;
+          created_at: string;
+          creator_id: string;
+        };
+        Insert: {
+          blocked_by: string;
+          brand_id: string;
+          created_at?: string;
+          creator_id: string;
+        };
+        Update: {
+          blocked_by?: string;
+          brand_id?: string;
+          created_at?: string;
+          creator_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_blocks_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chat_blocks_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      chat_messages: {
+        Row: {
+          chat_id: string;
+          client_id: string | null;
+          created_at: string;
+          email: boolean;
+          id: number;
+          kind: string;
+          sender_id: string | null;
+          side: string;
+          text: string;
+        };
+        Insert: {
+          chat_id: string;
+          client_id?: string | null;
+          created_at?: string;
+          email?: boolean;
+          id?: never;
+          kind: string;
+          sender_id?: string | null;
+          side: string;
+          text?: string;
+        };
+        Update: {
+          chat_id?: string;
+          client_id?: string | null;
+          created_at?: string;
+          email?: boolean;
+          id?: never;
+          kind?: string;
+          sender_id?: string | null;
+          side?: string;
+          text?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_chat_id_fkey";
+            columns: ["chat_id"];
+            isOneToOne: false;
+            referencedRelation: "chats";
+            referencedColumns: ["application_id"];
+          },
+          {
+            foreignKeyName: "chat_messages_sender_id_fkey";
+            columns: ["sender_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      chat_notifications: {
+        Row: {
+          channel: string;
+          chat_id: string;
+          created_at: string;
+          id: number;
+          message_id: number;
+          profile_id: string;
+        };
+        Insert: {
+          channel: string;
+          chat_id: string;
+          created_at?: string;
+          id?: never;
+          message_id: number;
+          profile_id: string;
+        };
+        Update: {
+          channel?: string;
+          chat_id?: string;
+          created_at?: string;
+          id?: never;
+          message_id?: number;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_notifications_chat_id_fkey";
+            columns: ["chat_id"];
+            isOneToOne: false;
+            referencedRelation: "chats";
+            referencedColumns: ["application_id"];
+          },
+          {
+            foreignKeyName: "chat_notifications_message_id_fkey";
+            columns: ["message_id"];
+            isOneToOne: false;
+            referencedRelation: "chat_messages";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chat_notifications_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      chat_replies: {
+        Row: {
+          chat_id: string;
+          id: number;
+          minutes: number;
+          owner_id: string;
+          replied_at: string;
+          side: string;
+          waited_from: string;
+        };
+        Insert: {
+          chat_id: string;
+          id?: never;
+          minutes: number;
+          owner_id: string;
+          replied_at?: string;
+          side: string;
+          waited_from: string;
+        };
+        Update: {
+          chat_id?: string;
+          id?: never;
+          minutes?: number;
+          owner_id?: string;
+          replied_at?: string;
+          side?: string;
+          waited_from?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_replies_chat_id_fkey";
+            columns: ["chat_id"];
+            isOneToOne: false;
+            referencedRelation: "chats";
+            referencedColumns: ["application_id"];
+          },
+        ];
+      };
+      chat_reports: {
+        Row: {
+          blocked: boolean;
+          brand_id: string | null;
+          brand_name: string;
+          chat_id: string | null;
+          closed_at: string | null;
+          closed_by: string | null;
+          created_at: string;
+          creator_id: string | null;
+          creator_name: string;
+          id: string;
+          listing_title: string | null;
+          messages: Json;
+          reason: string;
+          reporter_id: string | null;
+          reporter_side: string;
+          status: string;
+        };
+        Insert: {
+          blocked?: boolean;
+          brand_id?: string | null;
+          brand_name: string;
+          chat_id?: string | null;
+          closed_at?: string | null;
+          closed_by?: string | null;
+          created_at?: string;
+          creator_id?: string | null;
+          creator_name: string;
+          id?: string;
+          listing_title?: string | null;
+          messages?: Json;
+          reason: string;
+          reporter_id?: string | null;
+          reporter_side: string;
+          status?: string;
+        };
+        Update: {
+          blocked?: boolean;
+          brand_id?: string | null;
+          brand_name?: string;
+          chat_id?: string | null;
+          closed_at?: string | null;
+          closed_by?: string | null;
+          created_at?: string;
+          creator_id?: string | null;
+          creator_name?: string;
+          id?: string;
+          listing_title?: string | null;
+          messages?: Json;
+          reason?: string;
+          reporter_id?: string | null;
+          reporter_side?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chat_reports_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chat_reports_chat_id_fkey";
+            columns: ["chat_id"];
+            isOneToOne: false;
+            referencedRelation: "chats";
+            referencedColumns: ["application_id"];
+          },
+          {
+            foreignKeyName: "chat_reports_closed_by_fkey";
+            columns: ["closed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chat_reports_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chat_reports_reporter_id_fkey";
+            columns: ["reporter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      chats: {
+        Row: {
+          application_id: string;
+          blocked_at: string | null;
+          blocked_by: string | null;
+          brand_id: string;
+          brand_read_at: string | null;
+          brand_read_id: number;
+          created_at: string;
+          creator_id: string;
+          creator_read_at: string | null;
+          creator_read_id: number;
+          last_message_at: string;
+          opened_at: string | null;
+          started_by: string;
+          waiting_side: string | null;
+          waiting_since: string | null;
+        };
+        Insert: {
+          application_id: string;
+          blocked_at?: string | null;
+          blocked_by?: string | null;
+          brand_id: string;
+          brand_read_at?: string | null;
+          brand_read_id?: number;
+          created_at?: string;
+          creator_id: string;
+          creator_read_at?: string | null;
+          creator_read_id?: number;
+          last_message_at?: string;
+          opened_at?: string | null;
+          started_by: string;
+          waiting_side?: string | null;
+          waiting_since?: string | null;
+        };
+        Update: {
+          application_id?: string;
+          blocked_at?: string | null;
+          blocked_by?: string | null;
+          brand_id?: string;
+          brand_read_at?: string | null;
+          brand_read_id?: number;
+          created_at?: string;
+          creator_id?: string;
+          creator_read_at?: string | null;
+          creator_read_id?: number;
+          last_message_at?: string;
+          opened_at?: string | null;
+          started_by?: string;
+          waiting_side?: string | null;
+          waiting_since?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chats_application_id_fkey";
+            columns: ["application_id"];
+            isOneToOne: true;
+            referencedRelation: "applications";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chats_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chats_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      web_push_subscriptions: {
+        Row: {
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          id: string;
+          last_seen_at: string;
+          locale: string;
+          p256dh: string;
+          profile_id: string;
+        };
+        Insert: {
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          id?: string;
+          last_seen_at?: string;
+          locale?: string;
+          p256dh: string;
+          profile_id: string;
+        };
+        Update: {
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          id?: string;
+          last_seen_at?: string;
+          locale?: string;
+          p256dh?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "web_push_subscriptions_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       email_link_stats: {
@@ -2284,6 +2674,93 @@ export type Database = {
       };
     };
     Functions: {
+      chat_inbox: {
+        Args: { p_side: string; p_owner: string; p_application?: string; p_limit?: number };
+        Returns: {
+          application_id: string;
+          chat_exists: boolean;
+          opened: boolean;
+          closed: boolean;
+          applied_at: string;
+          applied_text: string | null;
+          bid_amount: number | null;
+          result: string | null;
+          post_url: string | null;
+          campaign_id: string;
+          title: string | null;
+          compensation_type: string;
+          compensation_value: number | null;
+          currency: string;
+          gift_type: string;
+          deliverables: Json;
+          deadline: string | null;
+          name: string;
+          avatar_url: string | null;
+          instagram: string | null;
+          reply_chats: number;
+          reply_minutes: number | null;
+          other_read_at: string | null;
+          unread: number;
+          can_ask_video: boolean;
+          last_id: number | null;
+          last_kind: string | null;
+          last_side: string | null;
+          last_text: string | null;
+          last_author: string | null;
+          last_at: string | null;
+        }[];
+      };
+      chat_no_answer: { Args: { p_application: string }; Returns: boolean };
+      chat_post: {
+        Args: {
+          p_application: string;
+          p_side: string;
+          p_sender: string;
+          p_kind: string;
+          p_text?: string;
+          p_client?: string;
+          p_seen?: number;
+        };
+        Returns: Database["public"]["Tables"]["chat_messages"]["Row"];
+      };
+      chat_read: { Args: { p_application: string; p_side: string; p_up_to: number }; Returns: boolean };
+      chat_emails_due: {
+        Args: { p_sides: string[]; p_limit?: number };
+        Returns: {
+          chat_id: string;
+          side: string;
+          profile_id: string;
+          email: string;
+          locale: string;
+          first_id: number;
+          first_at: string;
+          message_id: number;
+        }[];
+      };
+      chat_reply_stats: {
+        Args: { owners: string[] };
+        Returns: { owner_id: string; chats: number; minutes: number }[];
+      };
+      chat_report: {
+        Args: {
+          p_application: string;
+          p_side: string;
+          p_reporter: string;
+          p_reason: string;
+          p_block: boolean;
+        };
+        Returns: string;
+      };
+      chat_result: {
+        Args: {
+          p_application: string;
+          p_result: string;
+          p_sender: string;
+          p_text?: string;
+          p_start?: boolean;
+        };
+        Returns: Database["public"]["Tables"]["chat_messages"]["Row"][];
+      };
       accept_brand_invite: { Args: { h: string }; Returns: string };
       application_is_my_brands: { Args: { app: string }; Returns: boolean };
       brand_email_release: {

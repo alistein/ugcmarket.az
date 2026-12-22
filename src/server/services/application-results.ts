@@ -16,6 +16,7 @@ import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { buildApplicationResult } from "@/server/emails/application-result";
 import { sendSystemEmail } from "@/server/emails/log";
 import { toEmailLang } from "@/server/emails/shell";
+import { hasOpenChat, postChatResult } from "./chats";
 import { selectionCounts } from "./selection-counts";
 
 /**
@@ -34,11 +35,14 @@ export type ResultChange = {
   /** Only approved brands send results (D8). */
   brandApproved: boolean;
   by: string;
+  /** False: the chat gets the result only when it is there already (a listing closed). Default: started. */
+  startChat?: boolean;
 };
 
 /**
- * Writes or clears the creator-visible result after a status change, and e-mails the creator after the
- * response is sent. Moving back to a private status clears the result; nothing is e-mailed for it (D5).
+ * Writes or clears the creator-visible result after a status change, puts it in the chat, and e-mails the
+ * creator after the response is sent. Moving back to a private status clears the result; nothing is e-mailed or written
+ * in the chat for it (D5).
  */
 export async function applyResultChange(c: ResultChange): Promise<void> {
   if (c.from === c.to || !c.brandApproved) return;
@@ -60,6 +64,14 @@ export async function applyResultChange(c: ResultChange): Promise<void> {
 
   if (toResult) {
     const result = c.to as ApplicationResult;
+    // Before the answer: the brand's screen opens the chat right after accepting. Never throws.
+    await postChatResult({
+      applicationId: c.applicationId,
+      result,
+      by: c.by,
+      note: c.note,
+      start: c.startChat ?? true,
+    });
     after(() => emailResult(c.applicationId, result, c.by));
   }
 }
@@ -97,16 +109,21 @@ export async function declineUnchosen(
   );
   if (saveError) throw saveError;
 
-  for (const a of open) {
-    await applyResultChange({
-      applicationId: a.id,
-      from: a.from,
-      to: "declined",
-      reason: "filled",
-      brandApproved,
-      by: user.id,
-    });
-  }
+  // A few at a time: a listing can have hundreds of applications.
+  for (let i = 0; i < open.length; i += 10)
+    await Promise.all(
+      open.slice(i, i + 10).map((a) =>
+        applyResultChange({
+          applicationId: a.id,
+          from: a.from,
+          to: "declined",
+          reason: "filled",
+          brandApproved,
+          by: user.id,
+          startChat: false,
+        }),
+      ),
+    );
   await track(user.id, "applications_declined_on_close", { campaign_id: campaignId, count: open.length });
   return open.length;
 }
@@ -121,7 +138,7 @@ export async function emailResult(applicationId: string, result: ApplicationResu
     const { data: app, error } = await admin
       .from("applications")
       .select(
-        "id, campaign_id, result, result_reason, result_note, creator:creators!inner(profile_id, display_name), campaign:campaigns!inner(title, brand:brands!inner(name, logo_url, review_status, brand_contacts(instagram, phone)))",
+        "id, campaign_id, result, result_reason, result_note, creator:creators!inner(profile_id, display_name), campaign:campaigns!inner(title, brand:brands!inner(name, logo_url, review_status, brand_contacts(instagram)))",
       )
       .eq("id", applicationId)
       .maybeSingle();
@@ -153,16 +170,16 @@ export async function emailResult(applicationId: string, result: ApplicationResu
     const contacts = brand.brand_contacts;
     const contact = Array.isArray(contacts) ? contacts[0] : contacts;
     const instagram = contact?.instagram ?? null;
-    // The accepted creator gets the brand's contact phone (founders, 2026-12-21); never the decline.
-    const phone = result === "accepted" ? (contact?.phone ?? null) : null;
     const lang = toEmailLang(profile.locale);
     const counts = (await selectionCounts([app.campaign_id])).get(app.campaign_id);
+    const chat = result === "accepted" && (await hasOpenChat(app.id));
     const mail = buildApplicationResult({
       result,
       lang,
-      brand: { name: brand.name, logo_url: brand.logo_url, instagram, phone },
+      brand: { name: brand.name, logo_url: brand.logo_url, instagram },
       title: app.campaign.title,
       applicationId: app.id,
+      chat,
       reason: app.result_reason as DeclineReason | null,
       note: app.result_note,
       creatorName: app.creator.display_name,
@@ -213,9 +230,13 @@ export async function creatorPrefs(
   return { ...pickSwitches(data), token: data?.email_token ?? null };
 }
 
-/** The switches from a prefs row; a column not there yet reads as on. */
-function pickSwitches(row: Partial<Record<CreatorSwitch, unknown>> | null): CreatorNotificationPrefs {
+/**
+ * The switches from a prefs row; a column not there yet reads as on. `chat_messages` is left out when a row
+ * was read without it, so the settings do not show a switch that cannot be saved.
+ */
+export function pickSwitches(row: Partial<Record<CreatorSwitch, unknown>> | null): CreatorNotificationPrefs {
   const prefs = { ...CREATOR_NOTIFICATION_DEFAULTS };
+  if (row && !("chat_messages" in row)) delete prefs.chat_messages;
   for (const k of CREATOR_SWITCHES) if (typeof row?.[k] === "boolean") prefs[k] = row[k] as boolean;
   return prefs;
 }
@@ -226,18 +247,21 @@ function pickSwitches(row: Partial<Record<CreatorSwitch, unknown>> | null): Crea
  * What the signed-in creator may read of their own row. Never `*`: `email_token` is not granted to
  * `authenticated`, and one column without the grant fails the whole request (42501).
  */
-const OWN_COLUMNS = "application_results, brand_interest, weekly_digest";
+const OWN_COLUMNS = "application_results, brand_interest, weekly_digest, chat_messages";
+/** Before the chat migration (20261229100000): no "Mesajlar". */
+const OWN_COLUMNS_BEFORE_CHAT = "application_results, brand_interest, weekly_digest";
 
 /** The signed-in creator's e-mail switches. No row yet: the defaults. */
 export async function getCreatorNotificationPrefs(user: SessionUser): Promise<CreatorNotificationPrefs> {
   const supabase = await createUserClient();
-  const { data, error } = await supabase
-    .from("creator_notification_prefs")
-    .select(OWN_COLUMNS)
-    .eq("profile_id", user.id)
-    .maybeSingle();
+  const read = (columns: string) =>
+    supabase.from("creator_notification_prefs").select(columns).eq("profile_id", user.id).maybeSingle();
+  let { data, error } = await read(OWN_COLUMNS);
+  const chat = !missing(error);
+  if (!chat) ({ data, error } = await read(OWN_COLUMNS_BEFORE_CHAT));
   if (error && !missing(error)) throw error;
-  return pickSwitches(data);
+  // Read without the chat's column: an empty row says so (no row at all would read as "on").
+  return pickSwitches((data as Partial<Record<CreatorSwitch, unknown>> | null) ?? (chat ? null : {}));
 }
 
 export async function updateCreatorNotificationPrefs(
@@ -248,25 +272,33 @@ export async function updateCreatorNotificationPrefs(
   const change: Partial<CreatorNotificationPrefs> = {};
   for (const k of CREATOR_SWITCHES) if (input[k] !== undefined) change[k] = input[k];
   // Update, then insert: an upsert would also write profile_id, which members may not update.
-  const update = () =>
-    supabase
-      .from("creator_notification_prefs")
-      .update(change)
-      .eq("profile_id", user.id)
-      .select(OWN_COLUMNS)
-      .maybeSingle();
-  let saved = await update();
-  if (!saved.error && !saved.data) {
+  const save = async (columns: string) => {
+    const update = () =>
+      supabase
+        .from("creator_notification_prefs")
+        .update(change)
+        .eq("profile_id", user.id)
+        .select(columns)
+        .maybeSingle();
+    const updated = await update();
+    if (updated.error || updated.data) return updated;
     const inserted = await supabase
       .from("creator_notification_prefs")
       .insert({ profile_id: user.id, ...change })
-      .select(OWN_COLUMNS)
+      .select(columns)
       .single();
-    saved = inserted.error?.code === "23505" ? await update() : inserted;
+    return inserted.error?.code === "23505" ? update() : inserted;
+  };
+  let saved = await save(OWN_COLUMNS);
+  if (missing(saved.error)) {
+    // Before the chat migration: everything but its switch is saved as before.
+    delete change.chat_messages;
+    if (Object.keys(change).length === 0) return getCreatorNotificationPrefs(user);
+    saved = await save(OWN_COLUMNS_BEFORE_CHAT);
   }
   // Before the migration nothing can be saved: the answer is what it would be.
-  if (missing(saved.error)) return { ...CREATOR_NOTIFICATION_DEFAULTS, ...change };
+  if (missing(saved.error)) return { ...pickSwitches({}), ...change };
   if (saved.error) throw saved.error;
   await track(user.id, "creator_email_prefs_changed", { via: "settings", ...change });
-  return { ...pickSwitches(saved.data), ...change };
+  return { ...pickSwitches(saved.data as Partial<Record<CreatorSwitch, unknown>> | null), ...change };
 }

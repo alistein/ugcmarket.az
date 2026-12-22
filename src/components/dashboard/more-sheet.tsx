@@ -5,14 +5,15 @@ import { VideoFramePlayVerticalIcon } from "@solar-icons/react/linear/video-fram
 import { Button } from "@/components/ui/button";
 import { useSignOut } from "@/features/auth/hooks";
 import { useMyBrand } from "@/features/brands/hooks";
+import { useChat, useShellPath } from "@/features/chat/chat-context";
 import { useMe } from "@/features/me/hooks";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { Avatar } from "./avatar";
 import { BottomSheet } from "./bottom-sheet";
 import { useT } from "./i18n";
 import { LanguageSwitch } from "./language-switch";
 import { formatNumber } from "./format";
-import { isActivePath, MORE, NOTIFICATIONS } from "./nav-items";
+import { isActivePath, MORE, MORE_WITH_CHAT, NOTIFICATIONS } from "./nav-items";
 import { useUnreadNotifications } from "./use-unseen";
 
 /** 48px rows; the pressed highlight bleeds 8px past the text edge. */
@@ -25,7 +26,8 @@ const rowClass =
  */
 export function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useT();
-  const pathname = usePathname();
+  const pathname = useShellPath();
+  const chat = useChat();
   const { data: me } = useMe();
   const { data: brand } = useMyBrand(!!me?.brand);
   const signOut = useSignOut();
@@ -61,7 +63,7 @@ export function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
       }
     >
       <nav aria-label={t("nav.other")} className="tap-list flex flex-col">
-        {MORE.map((n) => {
+        {(chat ? MORE_WITH_CHAT : MORE).map((n) => {
           const active = isActivePath(pathname, n);
           const Ico = active ? n.active : n.icon;
           return (

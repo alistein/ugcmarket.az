@@ -13,7 +13,13 @@ describe("brand e-mail settings", () => {
       post_submitted: true,
       deadline_soon: true,
       team_joined: true,
+      chat_messages: true,
     });
+  });
+
+  it("leaves the chat switch out when a row was read without its column", () => {
+    expect(toPrefs({ new_application_mode: "each" })).not.toHaveProperty("chat_messages");
+    expect(toPrefs({ chat_messages: false }).chat_messages).toBe(false);
   });
 
   it("reads the old switch before the migration, and the mode after it", () => {

@@ -9,8 +9,8 @@ import { type BuiltEmail, button, type EmailLang, escapeHtml, row, shell } from 
 /**
  * The e-mail a creator gets when a brand accepts or declines their application (spec "Application results
  * for creators", D1–D10). Both come from the UGCMarket team (founders, 2026-12-21; this replaced D6, the
- * accepted one in the brand's name), with no Reply-To (D7). Contact privacy: the accepted e-mail shows
- * the brand's contact phone, else its Instagram (founders, 2026-12-21); never a member's e-mail.
+ * accepted one in the brand's name), with no Reply-To (D7). Contact privacy: the accepted e-mail leads
+ * to the chat, or shows the brand's Instagram only, never a phone or an e-mail (founders, 2026-12-22: creators were calling brands).
  * Written natively per language (ugc-copywriting): no em dash, no closing period, formal siz / вы.
  */
 
@@ -19,7 +19,7 @@ type Vars = { brand: string; title: string };
 /**
  * Accepted (founders, 2026-12-21, on their own draft): a warm letter from the UGCMarket team. The news,
  * the real numbers when they mean something (see `shownSelection`), then three numbered steps: contact
- * the brand (its contact phone, else its Instagram: founders, 2026-12-21), agree the terms directly, and
+ * the brand (in our chat; on Instagram when the application has no chat), agree the terms directly, and
  * add the content's link once it is out. The button opens Müraciətlərim on this application.
  */
 type SelectedCopy = {
@@ -31,8 +31,10 @@ type SelectedCopy = {
   counts: (applied: number, chosen: number | null) => string;
   next: string;
   contact: string;
-  phone: string;
   instagram: string;
+  /** With a chat: this step leads there instead of Instagram. */
+  chat: string;
+  openChat: string;
   terms: string;
   termsText: string[];
   link: string;
@@ -54,9 +56,9 @@ const SELECTED: Record<EmailLang, SelectedCopy> = {
         : `${a} kreator arasından brend məhz sizi seçdi!`,
     next: "Növbəti addımlarınız nələrdir?",
     contact: "Brendlə əlaqə saxlayın",
-    phone:
-      "Brend sizin üçün əlaqə nömrəsini qeyd edib. Zəhmət olmasa, iş saatları ərzində brendlə əlaqə saxlayın",
     instagram: "Brendə Instagram-da yazın, iş saatları ərzində sizə cavab verəcəklər",
+    chat: "Brend sizi UGCMarket-dəki söhbətdə gözləyir. Suallarınızı orada yazın",
+    openChat: "Söhbəti açın",
     terms: "Əməkdaşlıq şərtlərini razılaşdırın",
     termsText: [
       "Kontentin hazırlanması, paylaşım tarixi və ödəniş qaydasını brendlə birbaşa razılaşdırın. Ödənişin kontentdən əvvəl və ya sonra edilməsi qarşılıqlı razılığınızdan asılıdır",
@@ -82,8 +84,9 @@ const SELECTED: Record<EmailLang, SelectedCopy> = {
     },
     next: "Что дальше?",
     contact: "Свяжитесь с брендом",
-    phone: "Бренд оставил для вас контактный номер. Пожалуйста, свяжитесь с брендом в рабочее время",
     instagram: "Напишите бренду в Instagram, вам ответят в рабочее время",
+    chat: "Бренд ждёт вас в чате на UGCMarket. Задайте свои вопросы там",
+    openChat: "Открыть чат",
     terms: "Согласуйте условия сотрудничества",
     termsText: [
       "Подготовку контента, дату публикации и порядок оплаты согласуйте с брендом напрямую. Оплата до или после публикации зависит от вашей договорённости",
@@ -109,8 +112,9 @@ const SELECTED: Record<EmailLang, SelectedCopy> = {
         : `Out of ${a} creators, the brand picked you!`,
     next: "What are your next steps?",
     contact: "Contact the brand",
-    phone: "The brand left a contact number for you. Please get in touch during working hours",
     instagram: "Message the brand on Instagram, they will reply during working hours",
+    chat: "The brand is waiting for you in the UGCMarket chat. Ask your questions there",
+    openChat: "Open the chat",
     terms: "Agree on the terms",
     termsText: [
       "Agree on making the content, the posting date and how you get paid directly with the brand. Whether payment comes before or after the content is up to the two of you",
@@ -273,10 +277,12 @@ export function brandFrom(brand: string, from = serverEnv.emailFrom): string {
 export type ApplicationResultVars = {
   result: ApplicationResult;
   lang: EmailLang;
-  brand: { name: string; logo_url: string | null; instagram: string | null; phone?: string | null };
+  brand: { name: string; logo_url: string | null; instagram: string | null };
   title: string | null;
   /** Accepted: the button opens Müraciətlərim on this application (`?open=<id>`). */
   applicationId?: string;
+  /** The application has an open chat: step 1 leads there instead of the brand's Instagram. */
+  chat?: boolean;
   reason?: DeclineReason | null;
   note?: string | null;
   /** The creator's display name, for the greeting. */
@@ -314,15 +320,18 @@ export function buildApplicationResult(o: ApplicationResultVars): ApplicationRes
     html.push(row(`<strong>${escapeHtml(c.next)}</strong>`, 16));
     text.push(c.next, "");
 
-    // Step 1: the brand's contact phone, else its Instagram, else no contact step.
-    const phone = o.brand.phone?.trim() || null;
+    // Step 1: the chat, else the brand's Instagram, else no contact step.
     const handle = o.brand.instagram?.replace(/^@/, "").trim() || null;
     const link = (href: string, label: string) =>
       `<a href="${escapeHtml(href)}" style="font-weight:bold;color:#D9472B;text-decoration:none;">${escapeHtml(label)}</a>`;
     const steps: { title: string; lines: string[]; extra?: { html: string; text: string[] } }[] = [];
-    if (phone) {
-      const tel = `tel:${phone.replace(/[^\d+]/g, "")}`;
-      steps.push({ title: c.contact, lines: [c.phone], extra: { html: link(tel, phone), text: [phone] } });
+    if (o.chat && o.applicationId) {
+      const chat = `${env.siteUrl}/${o.lang}/me/messages?chat=${encodeURIComponent(o.applicationId)}`;
+      steps.push({
+        title: c.contact,
+        lines: [c.chat],
+        extra: { html: link(chat, c.openChat), text: [`${c.openChat}: ${chat}`] },
+      });
     } else if (handle) {
       const ig = `https://www.instagram.com/${encodeURIComponent(handle)}/`;
       steps.push({

@@ -10,3 +10,4 @@ export * from "./team";
 export * from "./notifications";
 export * from "./person";
 export * from "./tools";
+export * from "./chat";

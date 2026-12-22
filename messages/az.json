@@ -47,6 +47,7 @@
     "brand_exists": "Bu hesabın artıq brend profili var",
     "role_already_set": "Rol artıq seçilib",
     "notFound": {
+      "chat": "Söhbət tapılmadı",
       "resource": "Tapılmadı",
       "creator": "Kreator tapılmadı",
       "brand": "Brend tapılmadı",
@@ -87,7 +88,12 @@
     "invite_expired": "Dəvətin vaxtı bitib və ya ləğv edilib. Yeni dəvət istəyin",
     "invite_wrong_email": "Dəvət başqa e-poçt ünvanına göndərilib. Həmin ünvanla daxil olun",
     "invite_other_role": "Bu hesab kreator hesabıdır. Komandaya qoşulmaq üçün başqa e-poçt ilə qeydiyyatdan keçin",
-    "invite_has_brand": "Bu hesab artıq bir brendə bağlıdır. Bir hesab yalnız bir brenddə ola bilər"
+    "invite_has_brand": "Bu hesab artıq bir brendə bağlıdır. Bir hesab yalnız bir brenddə ola bilər",
+    "chat_closed": "Bu söhbət bağlanıb. Mesaj göndərmək olmur",
+    "chat_waiting": "Brend sizə yazdıqda və ya sizi seçdikdə cavab yaza biləcəksiniz",
+    "chat_too_fast": "Çox tez yazırsınız. Bir dəqiqə sonra yenidən cəhd edin",
+    "chat_too_many": "Bir gündə ən çox 50 yeni söhbət başlamaq olar. Sabah davam edin",
+    "chat_asked": "Video linkini gündə bir dəfə istəmək olar. Kreatora söhbətdə yaza bilərsiniz"
   },
   "validation": {
     "handle": "Yalnız kiçik hərflər, rəqəmlər, nöqtə və alt xətt (3–30 simvol)",
@@ -569,7 +575,8 @@
     "newListing": "Elan yerləşdir",
     "brandProfile": "Brend profili",
     "myProfile": "Profilim",
-    "tabProfile": "Profil"
+    "tabProfile": "Profil",
+    "messages": "Mesajlar"
   },
   "taxonomy": {
     "categories": {
@@ -759,7 +766,7 @@
       },
       "followers": "İzləyici",
       "avgViews": "Orta baxış",
-      "contactsHint": "Gizlidir. Yalnız müraciət etdiyiniz elanın brendi görür",
+      "contactsHint": "Instagram hesabınızı yalnız müraciət etdiyiniz elanın brendi görür. Telefon nömrəniz brendlərə göstərilmir",
       "contactInstagram": "Əlaqə üçün Instagram",
       "contactPhone": "Telefon",
       "crop": {
@@ -879,7 +886,7 @@
       "portfolio": "Portfolio",
       "portfolioEmpty": "Hələ heç bir iş əlavə olunmayıb",
       "ctaTitle": "Bu kreatorla işləmək istəyirsiniz?",
-      "ctaBody": "Telefon, e-poçt və ya Instagram ilə kreatorla birbaşa əlaqə saxlayın",
+      "ctaBody": "Kreatora birbaşa Instagram-da yazın",
       "ctaButton": "Əlaqə məlumatları",
       "tagsTitle": "Xüsusiyyətlər"
     },
@@ -959,9 +966,7 @@
     },
     "contacts": {
       "title": "{name} ilə əlaqə",
-      "body": "Kreatora birbaşa yazın və ya zəng edin. Əlaqə məlumatlarını kopyalamaq üçün yanındakı düyməyə basın",
-      "phone": "Telefon",
-      "email": "E-poçt",
+      "body": "Kreatora birbaşa Instagram-da yazın. Linki kopyalamaq üçün yanındakı düyməyə basın",
       "copy": "Kopyala",
       "copied": "Kopyalandı",
       "copyFailed": "Kopyalamaq alınmadı",
@@ -974,6 +979,7 @@
     "contactEmail": "support@ugcmarket.az",
     "privacy": {
       "title": "Məxfilik siyasəti",
+      "updated": "Son yenilənmə: 22 dekabr 2026",
       "intro": "Bu səhifə UGCMarket-in hansı məlumatları topladığını, onlardan necə istifadə etdiyini və məlumatlarınızı necə idarə edə biləcəyinizi izah edir.",
       "collect": {
         "title": "Hansı məlumatları toplayırıq",
@@ -985,7 +991,11 @@
       },
       "contacts": {
         "title": "Əlaqə məlumatları",
-        "body": "Instagram hesabınız və telefon nömrəniz açıq profildə göstərilmir. Bu məlumatlar yalnız əməkdaşlıq üçün əlaqə açıldıqda qarşı tərəfə görünür."
+        "body": "Kreatorlar və brendlər bir-birinin yalnız Instagram hesabını görür. Telefon nömrəniz və e-poçtunuz qarşı tərəfə göstərilmir, onları yalnız UGCMarket komandası görür."
+      },
+      "messages": {
+        "title": "Mesajlar",
+        "body": "Brendlə kreator arasındakı mesajları müraciətlə birlikdə saxlayırıq. Müraciət silindikdə mesajlar da silinir. Onları yalnız siz və qarşı tərəf görür, brend tərəfdən isə bütün komanda oxuya bilər. UGCMarket komandası mesajları yalnız tərəflərdən biri şikayət etdikdə oxuyur. Bunun üçün şikayətlə birlikdə müraciət mesajının və söhbətin son 50 mesajının surətini saxlayırıq və şikayət bağlananda həmin surəti silirik. Yeni mesaj barədə sizə göndərdiyimiz e-poçt və bildirişdə mesajın əvvəli görünə bilər."
       },
       "stats": {
         "title": "Sosial şəbəkə statistikası",
@@ -993,7 +1003,7 @@
       },
       "processors": {
         "title": "Xidmət təminatçıları",
-        "body": "Platformanın işləməsi üçün bu xidmətlərdən istifadə edirik: Supabase (verilənlər bazası və giriş), Vercel (hostinq), Resend (e-poçt göndərişi), PostHog (statistika) və Google (Google ilə giriş). Onlar məlumatlarınızı yalnız bizim tapşırığımızla emal edir."
+        "body": "Platformanın işləməsi üçün bu xidmətlərdən istifadə edirik: Supabase (verilənlər bazası və giriş), Railway (hostinq), Resend (e-poçt göndərişi), PostHog (statistika) və Google (Google ilə giriş). Onlar məlumatlarınızı yalnız bizim tapşırığımızla emal edir."
       },
       "cookies": {
         "title": "Cookie-lər",
@@ -1051,7 +1061,7 @@
       "setupTitle": "Brend profilinizi yaradın",
       "setupBody": "Kreatorlar elanlarınızı brendinizin adı və loqosu ilə görür. Cəmi 2 qısa addım, təxminən 2 dəqiqə",
       "setupCta": "Profili yaratmağa başla",
-      "contactRule": "Əlaqə məlumatlarınızı yalnız elanınıza müraciət edən kreatorlar görür",
+      "contactRule": "Kreatorlar yalnız Instagram hesabınızı görür. Telefon və e-poçt onlara göstərilmir",
       "editProfile": "Profili redaktə et",
       "listingsTitle": "Elanlarınız",
       "emptyTitle": "Hələ elanınız yoxdur",
@@ -1090,7 +1100,7 @@
       },
       "contacts": {
         "title": "Əlaqə",
-        "subtitle": "Instagram, telefon və e-poçt. Kreatorlar sizinlə buradan əlaqə saxlayacaq"
+        "subtitle": "Kreatorlar sizə Instagram-da yazacaq"
       }
     },
     "profile": {
@@ -1115,7 +1125,7 @@
       "category": "Fəaliyyət sahəsi",
       "categoryPh": "Sahəni seçin",
       "website": "Sayt",
-      "contactsHint": "Bu məlumatları yalnız elanınıza müraciət edən kreatorlar görür",
+      "contactsHint": "Kreatorlar yalnız Instagram hesabınızı görür. Telefon və e-poçt onlara göstərilmir",
       "instagram": "Instagram",
       "phone": "Telefon",
       "email": "E-poçt",
@@ -1293,7 +1303,7 @@
     "emptyTitle": "Hələ müraciət yoxdur",
     "emptyLive": "Elan linkini paylaşın ki, daha çox kreator görsün",
     "emptyNotLive": "Elan dərc olunduqdan sonra müraciətlər burada görünəcək",
-    "contactNote": "Kreatorlarla birbaşa Instagram və ya telefonla əlaqə saxlayın. Şərtləri onlarla özünüz razılaşdırırsınız",
+    "contactNote": "Kreatorlara birbaşa Instagram-da yazın. Şərtləri onlarla özünüz razılaşdırırsınız",
     "followers": "izləyici",
     "avgViews": "orta baxış",
     "checked": "Avtomatik yoxlanılıb",
@@ -1549,7 +1559,9 @@
       "newApplications": "{count} yeni müraciət",
       "team": "Komanda",
       "notifications": "Bildirişlər",
-      "unreadNotifications": "{count} oxunmamış bildiriş"
+      "unreadNotifications": "{count} oxunmamış bildiriş",
+      "messages": "Mesajlar",
+      "unreadMessages": "{count} oxunmamış mesaj"
     },
     "listings": {
       "new": "Yeni elan yaradın",
@@ -1580,7 +1592,8 @@
       },
       "tab": {
         "overview": "Ümumi",
-        "applications": "Müraciətlər"
+        "applications": "Müraciətlər",
+        "videos": "Yüklənən videolar"
       },
       "copyLink": "Linki kopyalayın",
       "linkCopied": "Link kopyalandı",
@@ -1591,6 +1604,7 @@
       "dates": "Tarixlər",
       "published": "Dərc olunub",
       "archivedAt": "Arxivə köçürülüb",
+      "noVideos": "Hələ video yoxdur",
       "noApplications": "Hələ müraciət yoxdur",
       "allApplications": "Bütün müraciətlər ({n})",
       "newCount": "{n} yeni",
@@ -1647,7 +1661,9 @@
       "notifyBrandInterest": "Brendlərin marağı",
       "notifyBrandInterestHint": "Brend müraciətinizə, profilinizə və ya əlaqə məlumatlarınıza baxdıqda",
       "notifyWeeklyDigest": "Həftəlik xülasə",
-      "notifyWeeklyDigestHint": "Hər bazar ertəsi: brendlərin marağı, müraciətlər və yeni elanlar"
+      "notifyWeeklyDigestHint": "Hər bazar ertəsi: brendlərin marağı, müraciətlər və yeni elanlar",
+      "notifyChatMessages": "Mesajlar",
+      "notifyChatMessagesHint": "10 dəqiqə ərzində oxunmayan mesajlar"
     },
     "applications": {
       "col": {
@@ -1707,8 +1723,6 @@
       "terms": "Şərtlər",
       "copy": "Kopyalayın",
       "copyFailed": "Kopyalamaq alınmadı",
-      "email": "E-poçt",
-      "phone": "Telefon",
       "notePh": "Qeydinizi yazın",
       "result": {
         "acceptTitle": "Müraciəti qəbul edin",
@@ -1726,7 +1740,7 @@
           "other": "Başqa səbəb"
         },
         "note": "Kreatora qeyd (istəyə görə)",
-        "confirmDecline": "İmtina edin",
+        "confirmDecline": "Göndər",
         "confirmAccept": "Qəbul edin",
         "sent": "Kreatora bildiriş göndərildi"
       }
@@ -1911,6 +1925,8 @@
     "untitled": "Adsız elan",
     "emailSwitch": "Cavablar e-poçta gəlsin",
     "emailHint": "Brend müraciətinizə cavab verdikdə",
+    "emailChatSwitch": "Mesajlar e-poçta gəlsin",
+    "emailChatHint": "Brendin mesajını 10 dəqiqə ərzində oxumadıqda",
     "reasons": {
       "not_fit": "Bu elan fərqli profilli kreatorlar üçün nəzərdə tutulub",
       "filled": "Bu elan üzrə bütün yerlər artıq tutulub",
@@ -2194,6 +2210,118 @@
         "a1": "1080 × 1920 piksel, 9:16. Profil şəbəkəsində örtük 3:4 kəsildiyi üçün vacib hissəni kadrın mərkəzində saxlayın",
         "q2": "Post üçün hansı ölçünü seçmək lazımdır?",
         "a2": "1080 × 1350 piksel, 4:5. Lentdə ən çox yer tutur və profil şəbəkəsində az kəsilir"
+      }
+    }
+  },
+  "chat": {
+    "title": "Mesajlar",
+    "empty": "Hələ mesaj yoxdur",
+    "emptyCreator": "Hələ mesaj yoxdur. Brend sizə yazdıqda və ya sizi seçdikdə söhbət burada görünəcək",
+    "placeholder": "Mesaj yazın",
+    "send": "Göndərin",
+    "back": "Geri",
+    "menu": "Digər əməliyyatlar",
+    "write": "Mesaj yazın",
+    "open": "Söhbəti açın",
+    "brandWrote": "Brend sizə yazdı",
+    "waiting": "Brend sizə yazdıqda və ya sizi seçdikdə söhbət açılacaq",
+    "acceptedNext": "Şərtləri brendlə söhbətdə razılaşdırın",
+    "searchBrand": "Kreator və ya elan axtarın",
+    "searchCreator": "Brend və ya elan axtarın",
+    "all": "Hamısı",
+    "onlyUnread": "Oxunmamış",
+    "pick": "Söhbət seçin",
+    "noMatch": "Heç nə tapılmadı",
+    "person": "Kreatorun məlumatları",
+    "sent": "Göndərildi",
+    "seen": "Oxundu",
+    "sending": "Göndərilir",
+    "notSent": "Göndərilmədi",
+    "resend": "Yenidən göndərin",
+    "discard": "Silin",
+    "newMessages": "Yeni mesajlar",
+    "draftLeft": "Yazdığınız mesaj göndərilməyib",
+    "copy": "Kopyalayın",
+    "copied": "Kopyalandı",
+    "copyFailed": "Kopyalamaq mümkün olmadı",
+    "notApproved": "Brendiniz təsdiqləndikdən sonra mesaj yaza biləcəksiniz",
+    "viewListing": "Elana baxın",
+    "status": {
+      "accepted": "Qəbul edildi",
+      "declined": "İmtina",
+      "declinedCreator": "Növbəti dəfəyə"
+    },
+    "otherContacts": "Digər əlaqə məlumatları",
+    "tabVideos": "Yüklənən videolar",
+    "tabVideosShort": "Videolar",
+    "tabAbout": "Haqqında",
+    "acceptMessage": "Salam, {name}! «{listing}» elanımız üçün müraciətinizi qəbul etdik və sizinlə əməkdaşlıq etmək istəyirik. Gəlin çəkiliş vaxtını, şərtləri və ödənişi burada razılaşdıraq",
+    "askVideo": "Video linkini istəyin",
+    "application": "Müraciət mesajı",
+    "declineBody": "Kreatora söhbətdə və e-poçtla bildiriş gedəcək. Söhbət bağlanacaq və kreator cavab yaza bilməyəcək",
+    "acceptSteps": {
+      "message": "Kreatora söhbətdə <b>seçildiyi barədə mesaj</b> gedəcək",
+      "terms": "<b>Şərtləri və ödənişi</b> söhbətdə razılaşdıracaqsınız",
+      "video": "Video paylaşılandan sonra kreator <b>linkini əlavə edəcək</b> və siz <b>video statistikalarını</b> sistemdən görə biləcəksiniz"
+    },
+    "start": "İlk mesajınızı yazın",
+    "closed": "Söhbət bağlanıb",
+    "today": "Bu gün",
+    "yesterday": "Dünən",
+    "instagram": "Instagram-da açın",
+    "reply": {
+      "hour": "Bir saat ərzində cavab verir",
+      "hours": "Bir neçə saata cavab verir",
+      "day": "Bir gün ərzində cavab verir"
+    },
+    "event": {
+      "declinedCreator": "Bu dəfə alınmadı",
+      "declinedCreatorBody": "{name} bu elan üçün başqa kreatorları seçdi. Digər elanlara müraciət edə bilərsiniz",
+      "declinedBrand": "Müraciətdən imtina etdiniz",
+      "declinedBrandBody": "Kreatora bildiriş göndərildi",
+      "acceptedCreator": "Təbriklər! {name} sizi seçdi",
+      "acceptedCreatorBody": "Çəkilişi, paylaşım tarixini və ödənişi burada razılaşdırın. Videonu paylaşdıqdan sonra linkini əlavə edin",
+      "acceptedBrand": "Müraciəti qəbul etdiniz",
+      "acceptedBrandBody": "Çəkilişi, paylaşım tarixini və ödənişi burada razılaşdırın. Kreator videonu paylaşdıqdan sonra linkini əlavə edəcək",
+      "requestCreator": "{name} video linkini istəyir",
+      "requestCreatorBody": "Videonu paylaşmısınızsa, linkini əlavə edin. Hələ hazır deyilsə, brendə burada yazın",
+      "requestAdd": "Linki əlavə edin",
+      "requestBrand": "Video linkini istədiniz",
+      "requestBrandBody": "Kreator linki əlavə etdikdə video burada görünəcək",
+      "videoCreator": "Videonuz əlavə olundu",
+      "videoBrand": "Kreator videonu paylaşıb",
+      "videoOpen": "Videoya baxın"
+    },
+    "report": {
+      "action": "Şikayət edin",
+      "title": "Şikayət edin",
+      "reason": "Səbəb",
+      "reasons": {
+        "abuse": "Təhqir və ya kobud mesaj",
+        "spam": "Spam və ya reklam",
+        "fraud": "Dələduzluq şübhəsi",
+        "other": "Başqa səbəb"
+      },
+      "block": "Söhbəti bağlayın",
+      "body": "UGCMarket komandası bu söhbəti oxuyacaq",
+      "submit": "Göndərin",
+      "sent": "Şikayətiniz göndərildi"
+    },
+    "push": {
+      "title": "Brend cavab verəndə xəbər verək?",
+      "body": "Cavab gələn kimi telefonunuza bildiriş göndərəcəyik",
+      "allow": "Bildirişləri açın",
+      "later": "İndi yox",
+      "on": "Bildirişlər açıldı",
+      "titleBrand": "Kreator cavab verəndə xəbər verək?",
+      "bodyBrand": "Cavab gələn kimi bu cihaza bildiriş göndərəcəyik",
+      "off": "Bildirişlər açılmadı",
+      "install": {
+        "title": "Cavab gələndə xəbər tutmaq istəyirsiniz?",
+        "share": "Brauzerdə paylaşma düyməsinə toxunun",
+        "add": "«Add to Home Screen» seçin",
+        "open": "UGCMarket-i ekrandakı ikondan açın. Növbəti mesajınızdan sonra bildirişləri aça biləcəksiniz",
+        "done": "Aydındır"
       }
     }
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy01Icon, InstagramIcon, Mail01Icon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
+import { Copy01Icon, InstagramIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -14,8 +14,8 @@ import { useMe } from "@/features/me/hooks";
 import { useCreatorContacts, useReportInstagramClick } from "../hooks";
 
 /**
- * A brand's direct line to a creator: phone, email and Instagram, each one tap to open and one
- * to copy. Loaded only when the popup opens; the server checks the viewer is a brand.
+ * A brand's direct line to a creator: Instagram, one tap to open and one to copy
+ * (never phone or e-mail: founders, 2026-12-22). Loaded only when the popup opens; the server checks the viewer is a brand.
  */
 export function CreatorContactsDialog({
   handle,
@@ -36,18 +36,6 @@ export function CreatorContactsDialog({
 
   const rows = q.data
     ? ([
-        q.data.phone && {
-          icon: SmartPhone01Icon,
-          label: t("phone"),
-          value: q.data.phone,
-          href: `tel:${q.data.phone.replace(/[^\d+]/g, "")}`,
-        },
-        q.data.email && {
-          icon: Mail01Icon,
-          label: t("email"),
-          value: q.data.email,
-          href: `mailto:${q.data.email}`,
-        },
         q.data.instagram && {
           icon: InstagramIcon,
           label: "Instagram",
@@ -78,9 +66,7 @@ export function CreatorContactsDialog({
 
         {q.isPending && (
           <div className="grid gap-2" aria-hidden>
-            {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="h-14 rounded-2xl" />
-            ))}
+            <Skeleton className="h-14 rounded-2xl" />
           </div>
         )}
 

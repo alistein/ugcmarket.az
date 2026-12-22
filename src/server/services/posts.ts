@@ -9,6 +9,7 @@ import { errors } from "@/server/http/errors";
 import { notifyPostSubmitted } from "./brand-notifications";
 import { getMyBrand } from "./brands";
 import { type LinkedStats, type PostRow, toApplicationPost } from "./application-post";
+import { postChatVideo } from "./chats";
 import { getMyCreator, savePortfolioPost } from "./creators";
 
 /**
@@ -125,6 +126,8 @@ export async function submitPost(user: SessionUser, input: PostLink): Promise<Ap
   if (replaced) await track(user.id, "post_replaced", { application_id: applicationId });
   else {
     await track(user.id, "post_submitted", { application_id: applicationId });
+    // In the chat too, and it answers the brand's request for the link. Never throws.
+    await postChatVideo(applicationId, user.id);
     // The brand's team: in "Bildirişlər" and by e-mail (at most one per listing per day). First link only.
     after(() => notifyPostSubmitted(applicationId));
   }

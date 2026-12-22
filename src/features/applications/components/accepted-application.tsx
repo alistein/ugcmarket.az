@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowUpRight01Icon,
+  BubbleChatIcon,
   CheckmarkCircle02Icon,
   InstagramIcon,
   Link01Icon,
@@ -10,6 +11,7 @@ import {
   ViewIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -19,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useChat } from "@/features/chat/chat-context";
+import { chatKeys } from "@/features/chat/keys";
 import { FormatChips, formatAmount } from "@/features/campaigns/components/listing-card";
 import { useSubmitPost } from "@/features/posts/hooks";
 import { ApiClientError } from "@/lib/api-client";
@@ -35,6 +39,10 @@ import type { MyApplication } from "../hooks";
  */
 export function AcceptedNext({ application: a }: { application: MyApplication }) {
   const t = useTranslations("myApplications");
+  const tc = useTranslations("chat");
+  // Accepted long before there was a chat: Instagram stays the way to talk.
+  const entry = useChat();
+  const chat = entry?.has(a.id) ? entry : null;
   const [editing, setEditing] = useState(false);
   const instagram = a.campaign?.brand?.instagram;
 
@@ -45,17 +53,27 @@ export function AcceptedNext({ application: a }: { application: MyApplication })
       ) : (
         <div className="flex flex-col gap-1">
           <p className="m-0 text-sm font-semibold text-foreground">{t("acceptedTitle")}</p>
-          <p className="m-0 text-sm text-pretty text-muted-foreground">{t("acceptedNext")}</p>
+          <p className="m-0 text-sm text-pretty text-muted-foreground">
+            {chat ? tc("acceptedNext") : t("acceptedNext")}
+          </p>
         </div>
       )}
       <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-end">
+        {/* The link is the main action, with chat too; talking is the white one (founders, 2026-12-22). */}
+        {chat && (
+          <Button variant="outline" className="w-full sm:w-auto" onClick={() => chat.open(a.id)}>
+            <HugeiconsIcon icon={BubbleChatIcon} strokeWidth={2} data-icon="inline-start" />
+            {tc("open")}
+          </Button>
+        )}
         {!a.post && (
           <Button className="w-full sm:w-auto" onClick={() => setEditing(true)}>
             <HugeiconsIcon icon={Link01Icon} strokeWidth={2} data-icon="inline-start" />
             {t("video.add")}
           </Button>
         )}
-        {instagram && (
+        {/* With chat its own bar has the Instagram icon, so no third button here (founders, 2026-12-22). */}
+        {instagram && !chat && (
           <Button
             variant="outline"
             className="w-full max-w-full min-w-0 sm:w-auto"
@@ -311,6 +329,7 @@ function VideoLinkForm({
   const t = useTranslations("myApplications.video");
   const te = useTranslations();
   const submitPost = useSubmitPost();
+  const qc = useQueryClient();
   const form = useForm<PostLinkInput>({
     resolver: zodResolver(PostLinkInput) as never,
     defaultValues: { application_id: applicationId, url: current },
@@ -322,6 +341,8 @@ function VideoLinkForm({
       {
         onSuccess: () => {
           toast.success(t("added"));
+          // The chat shows the video's card.
+          void qc.invalidateQueries({ queryKey: chatKeys.all });
           onDone();
         },
         onError: (e) => {

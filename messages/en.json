@@ -47,6 +47,7 @@
     "brand_exists": "This account already has a brand profile",
     "role_already_set": "Role is already set",
     "notFound": {
+      "chat": "Chat not found",
       "resource": "Not found",
       "creator": "Creator not found",
       "brand": "Brand not found",
@@ -87,7 +88,12 @@
     "invite_expired": "This invite has expired or was cancelled. Ask for a new one",
     "invite_wrong_email": "The invite was sent to another email address. Log in with that address",
     "invite_other_role": "This is a creator account. To join the team, sign up with another email",
-    "invite_has_brand": "This account already belongs to a brand. One account can be in one brand only"
+    "invite_has_brand": "This account already belongs to a brand. One account can be in one brand only",
+    "chat_closed": "This chat is closed. You can't send messages here",
+    "chat_waiting": "You can reply once the brand writes to you or picks you",
+    "chat_too_fast": "You're writing too fast. Try again in a minute",
+    "chat_too_many": "You can start up to 50 new chats a day. Continue tomorrow",
+    "chat_asked": "You can ask for the video link once a day. You can also write to the creator in the chat"
   },
   "validation": {
     "handle": "Lowercase letters, numbers, dots and underscores only (3–30 characters)",
@@ -569,7 +575,8 @@
     "newListing": "Post a listing",
     "brandProfile": "Brand profile",
     "myProfile": "My profile",
-    "tabProfile": "Profile"
+    "tabProfile": "Profile",
+    "messages": "Messages"
   },
   "taxonomy": {
     "categories": {
@@ -759,7 +766,7 @@
       },
       "followers": "Followers",
       "avgViews": "Avg. views",
-      "contactsHint": "Private. Only the brand of a listing you apply to sees them",
+      "contactsHint": "Only the brand of a listing you apply to sees your Instagram. Your phone number is not shown to brands",
       "contactInstagram": "Instagram for contact",
       "contactPhone": "Phone",
       "crop": {
@@ -879,7 +886,7 @@
       "portfolio": "Portfolio",
       "portfolioEmpty": "No work added yet",
       "ctaTitle": "Want to work with this creator?",
-      "ctaBody": "Reach the creator directly by phone, email or Instagram",
+      "ctaBody": "Message the creator directly on Instagram",
       "ctaButton": "Contact details",
       "tagsTitle": "About them"
     },
@@ -959,9 +966,7 @@
     },
     "contacts": {
       "title": "Contact {name}",
-      "body": "Write to or call the creator directly. Tap the button next to a contact to copy it",
-      "phone": "Phone",
-      "email": "Email",
+      "body": "Message the creator directly on Instagram. Tap the button next to the link to copy it",
       "copy": "Copy",
       "copied": "Copied",
       "copyFailed": "Couldn't copy",
@@ -974,6 +979,7 @@
     "contactEmail": "support@ugcmarket.az",
     "privacy": {
       "title": "Privacy Policy",
+      "updated": "Last updated: 22 December 2026",
       "intro": "This page explains what data UGCMarket collects, how we use it and how you can control it.",
       "collect": {
         "title": "What we collect",
@@ -985,7 +991,11 @@
       },
       "contacts": {
         "title": "Contact details",
-        "body": "Your Instagram and phone number are not shown on your public profile. The other side sees them only once contact is opened for a collaboration."
+        "body": "Creators and brands see only each other's Instagram. Your phone number and email are not shown to the other side, only the UGCMarket team sees them."
+      },
+      "messages": {
+        "title": "Messages",
+        "body": "We keep the messages between a brand and a creator together with the application. When the application is deleted, so are the messages. Only you and the other side see them, and on the brand's side the whole team can read them. The UGCMarket team reads messages only after one of the sides reports the chat. For that we keep a copy of the application message and the chat's last 50 messages with the report, and delete it when the report is closed. The email or notification we send you about a new message may show how it starts."
       },
       "stats": {
         "title": "Social stats",
@@ -993,7 +1003,7 @@
       },
       "processors": {
         "title": "Service providers",
-        "body": "To run the platform we use Supabase (database and sign-in), Vercel (hosting), Resend (email delivery), PostHog (analytics) and Google (Sign in with Google). They process your data only on our behalf."
+        "body": "To run the platform we use Supabase (database and sign-in), Railway (hosting), Resend (email delivery), PostHog (analytics) and Google (Sign in with Google). They process your data only on our behalf."
       },
       "cookies": {
         "title": "Cookies",
@@ -1051,7 +1061,7 @@
       "setupTitle": "Set up your brand profile",
       "setupBody": "Creators see your listings with your brand name and logo. 2 short steps, about 2 minutes",
       "setupCta": "Start setting up",
-      "contactRule": "Only creators who apply to your listing see your contacts",
+      "contactRule": "Creators see only your Instagram. Your phone and email are not shown to them",
       "editProfile": "Edit profile",
       "listingsTitle": "Your listings",
       "emptyTitle": "No listings yet",
@@ -1090,7 +1100,7 @@
       },
       "contacts": {
         "title": "Contacts",
-        "subtitle": "Instagram, phone and email. This is how creators reach you"
+        "subtitle": "Creators will message you on Instagram"
       }
     },
     "profile": {
@@ -1115,7 +1125,7 @@
       "category": "Field",
       "categoryPh": "Choose a field",
       "website": "Website",
-      "contactsHint": "Only creators who apply to your listing see these",
+      "contactsHint": "Creators see only your Instagram. Your phone and email are not shown to them",
       "instagram": "Instagram",
       "phone": "Phone",
       "email": "Email",
@@ -1293,7 +1303,7 @@
     "emptyTitle": "No applicants yet",
     "emptyLive": "Share the listing link so more creators see it",
     "emptyNotLive": "Applicants will show up here once the listing is published",
-    "contactNote": "Reach creators directly on Instagram or by phone. You agree on the terms with them yourself",
+    "contactNote": "Message creators directly on Instagram. You agree on the terms with them yourself",
     "followers": "followers",
     "avgViews": "avg views",
     "checked": "Checked automatically",
@@ -1549,7 +1559,9 @@
       "newApplications": "{count, plural, one {# new application} other {# new applications}}",
       "team": "Team",
       "notifications": "Notifications",
-      "unreadNotifications": "{count, plural, one {# unread notification} other {# unread notifications}}"
+      "unreadNotifications": "{count, plural, one {# unread notification} other {# unread notifications}}",
+      "messages": "Messages",
+      "unreadMessages": "{count, plural, one {# unread message} other {# unread messages}}"
     },
     "listings": {
       "new": "Create listing",
@@ -1580,7 +1592,8 @@
       },
       "tab": {
         "overview": "Overview",
-        "applications": "Applications"
+        "applications": "Applications",
+        "videos": "Uploaded videos"
       },
       "copyLink": "Copy link",
       "linkCopied": "Link copied",
@@ -1591,6 +1604,7 @@
       "dates": "Dates",
       "published": "Published",
       "archivedAt": "Archived",
+      "noVideos": "No videos yet",
       "noApplications": "No applications yet",
       "allApplications": "All applications ({n})",
       "newCount": "{n} new",
@@ -1647,7 +1661,9 @@
       "notifyBrandInterest": "Brand interest",
       "notifyBrandInterestHint": "When a brand views your application, profile or contacts",
       "notifyWeeklyDigest": "Weekly digest",
-      "notifyWeeklyDigestHint": "Every Monday: brand interest, applications and new listings"
+      "notifyWeeklyDigestHint": "Every Monday: brand interest, applications and new listings",
+      "notifyChatMessages": "Messages",
+      "notifyChatMessagesHint": "When a message stays unread for 10 minutes"
     },
     "applications": {
       "col": {
@@ -1707,8 +1723,6 @@
       "terms": "Terms",
       "copy": "Copy",
       "copyFailed": "Could not copy",
-      "email": "Email",
-      "phone": "Phone",
       "notePh": "Write your note",
       "result": {
         "acceptTitle": "Accept the application",
@@ -1726,7 +1740,7 @@
           "other": "Other reason"
         },
         "note": "Note to the creator (optional)",
-        "confirmDecline": "Decline",
+        "confirmDecline": "Send",
         "confirmAccept": "Accept",
         "sent": "The creator will get an email"
       }
@@ -1911,6 +1925,8 @@
     "untitled": "Untitled listing",
     "emailSwitch": "Email me the results",
     "emailHint": "When a brand replies to your application",
+    "emailChatSwitch": "Email me new messages",
+    "emailChatHint": "When a brand's message stays unread for 10 minutes",
     "reasons": {
       "not_fit": "This listing is meant for a different creator profile",
       "filled": "All the spots for this listing are already taken",
@@ -2194,6 +2210,118 @@
         "a1": "1080 × 1920 pixels, 9:16. The profile grid crops the cover to 3:4, so keep the important part in the centre",
         "q2": "Which size should I use for a post?",
         "a2": "1080 × 1350 pixels, 4:5. It takes the most space in the feed and is barely cropped in the profile grid"
+      }
+    }
+  },
+  "chat": {
+    "title": "Messages",
+    "empty": "No messages yet",
+    "emptyCreator": "No messages yet. The chat appears here when a brand writes to you or picks you",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "back": "Back",
+    "menu": "More actions",
+    "write": "Write a message",
+    "open": "Open the chat",
+    "brandWrote": "The brand wrote to you",
+    "waiting": "The chat opens when the brand writes to you or picks you",
+    "acceptedNext": "Agree the terms with the brand in the chat",
+    "searchBrand": "Search by creator or listing",
+    "searchCreator": "Search by brand or listing",
+    "all": "All",
+    "onlyUnread": "Unread",
+    "pick": "Choose a chat",
+    "noMatch": "Nothing found",
+    "person": "Creator details",
+    "sent": "Sent",
+    "seen": "Seen",
+    "sending": "Sending",
+    "notSent": "Not sent",
+    "resend": "Send again",
+    "discard": "Delete",
+    "newMessages": "New messages",
+    "draftLeft": "Your message was not sent",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Couldn’t copy",
+    "notApproved": "You can write messages once your brand is approved",
+    "viewListing": "View listing",
+    "status": {
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "declinedCreator": "Next time"
+    },
+    "otherContacts": "Other contact details",
+    "tabVideos": "Uploaded videos",
+    "tabVideosShort": "Videos",
+    "tabAbout": "About",
+    "acceptMessage": "Hi {name}! We accepted your application for “{listing}” and would love to work with you. Let's agree the shoot time, terms and payment here",
+    "askVideo": "Ask for the video link",
+    "application": "Message from the application",
+    "declineBody": "The creator will be told in the chat and by email. The chat closes, so they cannot write back",
+    "acceptSteps": {
+      "message": "The creator will get <b>a message that you picked them</b> in the chat",
+      "terms": "You will agree <b>the terms and payment</b> there",
+      "video": "The creator <b>adds the link</b> once the video is posted, and you will see <b>the video statistics</b> in the system"
+    },
+    "start": "Write your first message",
+    "closed": "This chat is closed",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "instagram": "Open on Instagram",
+    "reply": {
+      "hour": "Replies within an hour",
+      "hours": "Replies within a few hours",
+      "day": "Replies within a day"
+    },
+    "event": {
+      "declinedCreator": "Not this time",
+      "declinedCreatorBody": "{name} picked other creators for this listing. You can apply to other listings",
+      "declinedBrand": "You declined the application",
+      "declinedBrandBody": "The creator has been told",
+      "acceptedCreator": "Congratulations! {name} picked you",
+      "acceptedCreatorBody": "Agree the shoot, the posting date and the payment here. Add the link once the video is posted",
+      "acceptedBrand": "You accepted the application",
+      "acceptedBrandBody": "Agree the shoot, the posting date and the payment here. The creator adds the link once the video is posted",
+      "requestCreator": "{name} is asking for the video link",
+      "requestCreatorBody": "If the video is posted, add its link. If it is not ready yet, tell the brand here",
+      "requestAdd": "Add the link",
+      "requestBrand": "You asked for the video link",
+      "requestBrandBody": "The video appears here once the creator adds the link",
+      "videoCreator": "Your video was added",
+      "videoBrand": "The creator posted the video",
+      "videoOpen": "Watch the video"
+    },
+    "report": {
+      "action": "Report",
+      "title": "Report",
+      "reason": "Reason",
+      "reasons": {
+        "abuse": "Abuse or rude messages",
+        "spam": "Spam or ads",
+        "fraud": "Suspected fraud",
+        "other": "Another reason"
+      },
+      "block": "Close the chat",
+      "body": "The UGCMarket team will read this chat",
+      "submit": "Send",
+      "sent": "Your report was sent"
+    },
+    "push": {
+      "title": "Want to know when the brand replies?",
+      "body": "We will send a notification to your phone as soon as a reply arrives",
+      "allow": "Turn on notifications",
+      "later": "Not now",
+      "on": "Notifications are on",
+      "titleBrand": "Want to know when the creator replies?",
+      "bodyBrand": "We will send a notification to this device as soon as a reply arrives",
+      "off": "Notifications are not on",
+      "install": {
+        "title": "Want to know when a reply arrives?",
+        "share": "Tap the share button in your browser",
+        "add": "Choose “Add to Home Screen”",
+        "open": "Open UGCMarket from its icon. After your next message you can turn on notifications",
+        "done": "Got it"
       }
     }
   }

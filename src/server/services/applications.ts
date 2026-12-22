@@ -21,7 +21,7 @@ import { selectionCounts } from "./selection-counts";
 
 /**
  * Creator applies → application is logged → brand contact is revealed.
- * The deal itself happens off-platform (Instagram/phone). See wiki: off-platform-deal-model.
+ * The deal itself happens off-platform (Instagram). See wiki: off-platform-deal-model.
  * On a "bid" listing the creator also names their price (sealed: only the brand sees it).
  */
 export async function apply(
@@ -107,7 +107,7 @@ export async function apply(
   return { application_id: applicationId, already_applied: Boolean(existing), contact };
 }
 
-/** Brand sees applicants of its own campaign, with creator contacts. */
+/** Brand sees applicants of its own campaign, with the creators' Instagram (never phone or e-mail). */
 export async function listApplicants(user: SessionUser, campaignId: string) {
   await getOwnCampaign(user, campaignId);
   const supabase = await createUserClient();
@@ -123,7 +123,7 @@ export async function listApplicants(user: SessionUser, campaignId: string) {
   const creatorIds = data.map((a) => a.creator?.id).filter((x): x is string => Boolean(x));
   const { data: contacts } = await createAdminClient()
     .from("creator_contacts")
-    .select("creator_id, instagram, phone")
+    .select("creator_id, instagram")
     .in("creator_id", creatorIds.length ? creatorIds : ["00000000-0000-0000-0000-000000000000"]);
   const byId = new Map((contacts ?? []).map((c) => [c.creator_id, c]));
   await track(user.id, "applicants_viewed", { campaign_id: campaignId, applicants: data.length });

@@ -28,6 +28,8 @@ export const SYSTEM_TEMPLATES = [
   "creator-application-declined",
   "creator-brand-interest",
   "creator-weekly-digest",
+  "chat-message-brand",
+  "chat-message-creator",
 ] as const;
 export type SystemTemplate = (typeof SYSTEM_TEMPLATES)[number];
 

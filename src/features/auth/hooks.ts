@@ -4,6 +4,7 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { useMutation } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { useCallback } from "react";
+import { forgetPushDevice } from "@/features/chat/push";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api-client";
 import { safeNext, viaOnboarding } from "@/lib/auth-routes";
@@ -193,7 +194,11 @@ export function useSignOut() {
   const locale = useLocale();
   return useMutation({
     // scope "local": this device only.
-    mutationFn: () => run(() => supabase().auth.signOut({ scope: "local" })),
+    mutationFn: async () => {
+      // While the session still works: this device must not get the last person's chat messages.
+      await forgetPushDevice();
+      return run(() => supabase().auth.signOut({ scope: "local" }));
+    },
     // Full page load: drops every cached query, kept page and cached route of the previous user.
     onSettled: () => window.location.replace(`/${locale}/login`),
   });
@@ -208,6 +213,7 @@ export function useDeleteAccount() {
   return useMutation({
     mutationFn: async () => {
       await api<void>("/me", { method: "DELETE" });
+      await forgetPushDevice();
       await supabase()
         .auth.signOut({ scope: "local" })
         .catch(() => {});

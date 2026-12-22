@@ -24,6 +24,8 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { StatusPill } from "@/components/dashboard/status-pill";
 import { ApiClientError } from "@/lib/api-client";
+import { useChat } from "@/features/chat/chat-context";
+import { UnreadBadge } from "@/features/chat/components/unread-badge";
 import { useIsPhone } from "@/lib/use-is-phone";
 import { useSheetHistory } from "@/lib/use-sheet-history";
 import { useUrlState } from "@/lib/use-url-state";
@@ -32,7 +34,7 @@ import { type ApplicationResult, BRAND_APPLICATION_STATUSES, type BrandApplicati
 import { useBrandApplications, useMarkApplicationsSeen, useUpdateApplicationReview } from "../../hooks";
 import { ApplicantList, type ApplicantRow, VideoMark } from "./applicant-list";
 import { ApplicantSheet } from "./applicant-sheet";
-import { applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
+import { applicantNumbers, BRAND_STATUS_TONE, showsStatus } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
 
 const SORTS = ["followers", "bid", "date"] as const;
@@ -48,6 +50,8 @@ const searchSchema = z.object({
   dir: z.enum(["asc", "desc"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(1000).optional().catch(undefined),
   open: z.string().optional().catch(undefined),
+  /** The open applicant's chat tab (chat-provider.tsx reads and sets it); belongs to `open`. */
+  tab: z.enum(["chat"]).optional().catch(undefined),
 });
 type Search = z.infer<typeof searchSchema>;
 
@@ -69,6 +73,7 @@ export function ApplicationsPage() {
   const markSeen = useMarkApplicationsSeen();
   const sheet = useSheetHistory();
   const phone = useIsPhone();
+  const chat = useChat()?.sheet;
 
   const cityLabel = (v: string) => (tt.has(v as never) ? tt(v as never) : v);
   const all = useMemo<Row[] | undefined>(
@@ -231,10 +236,13 @@ export function ApplicationsPage() {
     subtitle: a.campaign.title ?? tm("untitled"),
     status: (
       <span className="inline-flex items-center gap-1.5">
+        {chat && <UnreadBadge count={chat.unread(a.id)} />}
         {a.posts?.[0] && <VideoMark seen={!!a.posts[0].seen_by_brand_at} />}
-        <StatusPill size="sm" tone={BRAND_STATUS_TONE[a.brand_status]}>
-          {t(`applications.status.${a.brand_status}`)}
-        </StatusPill>
+        {showsStatus(a) && (
+          <StatusPill size="sm" tone={BRAND_STATUS_TONE[a.brand_status]}>
+            {t(`applications.status.${a.brand_status}`)}
+          </StatusPill>
+        )}
       </span>
     ),
     meta: a.bid_amount !== null ? formatMoney(a.bid_amount) : formatNumber(a.followers),
@@ -253,7 +261,7 @@ export function ApplicationsPage() {
   const opened = search.open ? all?.find((a) => a.id === search.open) : undefined;
   const go = (delta: number) => {
     const next = rows?.[openIndex + delta];
-    if (next) set({ open: next.id });
+    if (next) set({ open: next.id, tab: undefined });
   };
 
   // Opening an application marks it as seen, once per id (the answer updates the list).
@@ -268,7 +276,7 @@ export function ApplicationsPage() {
 
   const open = (a: Row) => {
     sheet.opened();
-    set({ open: a.id }, { history: sheet.history });
+    set({ open: a.id, tab: undefined }, { history: sheet.history });
   };
   // Accepting and declining tell the creator: the dialog asks first (D3, D4), also from a row's buttons.
   const [result, setResult] = useState<{ id: string; mode: ApplicationResult } | null>(null);
@@ -413,7 +421,12 @@ export function ApplicationsPage() {
         </Card>
       )}
 
-      <ResultDialog mode={result?.mode ?? null} onClose={() => setResult(null)} onConfirm={confirmResult} />
+      <ResultDialog
+        mode={result?.mode ?? null}
+        listing={all?.find((a) => a.id === result?.id)?.campaign.title}
+        onClose={() => setResult(null)}
+        onConfirm={confirmResult}
+      />
 
       <ApplicantSheet
         id={search.open}
@@ -421,7 +434,7 @@ export function ApplicationsPage() {
         loading={list.isPending}
         position={openIndex >= 0 && rows ? { index: openIndex, total: rows.length } : undefined}
         onStep={go}
-        onClose={() => sheet.close(() => set({ open: undefined }))}
+        onClose={() => sheet.close(() => set({ open: undefined, tab: undefined }))}
       />
     </>
   );

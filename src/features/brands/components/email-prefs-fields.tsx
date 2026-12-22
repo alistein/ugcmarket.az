@@ -16,7 +16,7 @@ import {
 
 /**
  * A brand member's e-mail settings (spec "Brand e-mail preferences"): how many new-application e-mails,
- * the daily summary and the three on/off e-mails. The same fields on the dashboard's Settings and on the
+ * the daily summary and the on/off e-mails. The same fields on the dashboard's Settings and on the
  * e-mail settings page opened from an e-mail. `prefs` undefined: still loading.
  */
 export function EmailPrefsFields({
@@ -66,7 +66,10 @@ export function EmailPrefsFields({
                   )}
                 </Row>
               ) : (
-                <SwitchRow key={name} name={name} prefs={prefs} onChange={onChange} />
+                // Not in the answer: its column is not in the database yet (chat).
+                (name !== "chat_messages" || prefs?.chat_messages !== undefined) && (
+                  <SwitchRow key={name} name={name} prefs={prefs} onChange={onChange} />
+                )
               ),
             )}
           </div>
@@ -86,7 +89,10 @@ export const setAll = (prefs: BrandNotificationPrefs, on: boolean): BrandNotific
       ? "capped5"
       : prefs.new_application_mode
     : "off",
-  ...(Object.fromEntries(BRAND_SWITCHES.map((k) => [k, on])) as Record<BrandSwitch, boolean>),
+  ...(Object.fromEntries(BRAND_SWITCHES.filter((k) => prefs[k] !== undefined).map((k) => [k, on])) as Record<
+    BrandSwitch,
+    boolean
+  >),
 });
 
 function SwitchRow({
@@ -133,20 +139,24 @@ function Row({ id, label, children }: { id: string; label: string; children: Rea
 const LABEL = {
   daily_summary: "settings.notifyDailySummary",
   post_submitted: "settings.notifyPostSubmitted",
+  chat_messages: "settings.notifyChatMessages",
   deadline_soon: "settings.notifyDeadlineSoon",
   team_joined: "settings.notifyTeamJoined",
 } as const satisfies Record<BrandSwitch, string>;
 
-const HINT: Partial<Record<BrandSwitch, "settings.notifyDailySummaryHint" | "settings.notifyOncePerDay">> = {
+const HINT = {
   daily_summary: "settings.notifyDailySummaryHint",
   post_submitted: "settings.notifyOncePerDay",
-};
+  chat_messages: "settings.notifyChatMessagesHint",
+  deadline_soon: null,
+  team_joined: null,
+} as const satisfies Record<BrandSwitch, string | null>;
 
 /** The settings, by what they are about. Every one appears exactly once. */
 const GROUPS = [
   {
     title: "settings.notifyGroupApplications",
-    items: ["new_application", "daily_summary", "post_submitted"],
+    items: ["new_application", "daily_summary", "chat_messages", "post_submitted"],
   },
   { title: "settings.notifyGroupListings", items: ["deadline_soon"] },
   { title: "settings.notifyGroupTeam", items: ["team_joined"] },

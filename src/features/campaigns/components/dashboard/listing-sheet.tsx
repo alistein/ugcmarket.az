@@ -26,7 +26,9 @@ import { SheetBody } from "@/components/dashboard/sheet-parts";
 import { UnderlineTabs } from "@/components/dashboard/underline-tabs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { applicationKeys, useBrandApplications } from "@/features/applications/hooks";
+import { ApplicantVideo } from "@/features/applications/components/dashboard/applicant-video";
+import { applicationKeys, type BrandApplication, useBrandApplications } from "@/features/applications/hooks";
+import { useSeePosts } from "@/features/posts/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
@@ -41,11 +43,11 @@ import {
 import { applicationsOf, deadlineLeft, rowStatus } from "./listing-lib";
 import { DeadlineText, ListingStatusPill, usePayLabel } from "./listing-bits";
 
-export type ListingTab = "overview" | "applications";
+export type ListingTab = "overview" | "applications" | "videos";
 
 /**
  * One listing in the dashboard: status and actions, the listing as creators read it, the newest
- * applications. The row comes from the list the table already has; the full text is loaded on open.
+ * applications, the videos the accepted creators shared. The row comes from the list the table already has; the full text is loaded on open.
  */
 export function ListingSheet({
   id,
@@ -73,8 +75,9 @@ export function ListingSheet({
   const archive = useArchiveCampaign();
   const [confirmClose, setConfirmClose] = useState(false);
   const qc = useQueryClient();
-  // Closing declines everyone not accepted; the count is read from the inbox only once the dialog opens.
-  const inbox = useBrandApplications(confirmClose);
+  // The inbox has the videos (their count is on the tab) and who a close would decline.
+  const inbox = useBrandApplications(!!id);
+  const videos = inbox.data?.filter((a) => a.campaign.id === c?.id && a.posts?.length > 0).length;
   const unchosen = (inbox.data ?? []).filter(
     (a) => a.campaign.id === c?.id && a.brand_status !== "accepted" && a.brand_status !== "declined",
   ).length;
@@ -254,10 +257,17 @@ export function ListingSheet({
                   label: t("listings.tab.applications"),
                   count: formatNumber(applicationsOf(c)),
                 },
+                {
+                  value: "videos",
+                  label: t("listings.tab.videos"),
+                  count: videos === undefined ? undefined : formatNumber(videos),
+                },
               ]}
             />
 
-            {tab === "overview" ? <Overview listing={c} /> : <Applications listing={c} />}
+            {tab === "overview" && <Overview listing={c} />}
+            {tab === "applications" && <Applications listing={c} />}
+            {tab === "videos" && <Videos listing={c} />}
           </SheetBody>
         )}
       </DetailSheet>
@@ -424,6 +434,63 @@ function Applications({ listing: c }: { listing: MyCampaign }) {
         {t("listings.allApplications", { n: list.length })}
       </Link>
     </div>
+  );
+}
+
+/**
+ * The videos the accepted creators shared for this listing, the newest first: who, then the Reel with the
+ * numbers read from Instagram (founders, 2026-12-22). The name opens the application in the inbox.
+ */
+function Videos({ listing: c }: { listing: MyCampaign }) {
+  const { t } = useT();
+  const inbox = useBrandApplications();
+  const list = (inbox.data ?? [])
+    .flatMap((a) => (a.campaign.id === c.id && a.posts?.[0] ? [{ a, post: a.posts[0] }] : []))
+    .sort((x, y) => y.post.created_at.localeCompare(x.post.created_at));
+  useSeePosts(list.map((v) => v.post));
+  if (inbox.isPending)
+    return (
+      <div className="flex gap-4" aria-hidden="true">
+        <Skeleton className="aspect-[3/4] w-[112px] rounded-[14px] max-md:w-24" />
+        <div className="flex flex-1 flex-col gap-3">
+          <Skeleton className="h-9 w-full rounded-full" />
+          <Skeleton className="h-4 w-2/3 rounded-full" />
+        </div>
+      </div>
+    );
+  if (inbox.isError)
+    return (
+      <p role="alert" className="m-0 text-destructive">
+        {t("common.loadFailed")}
+      </p>
+    );
+  if (list.length === 0) return <p className="m-0 text-muted-foreground">{t("listings.noVideos")}</p>;
+  return (
+    <ul className="m-0 flex content-in list-none flex-col gap-5 p-0">
+      {list.map(({ a, post }) => (
+        <li key={post.id} className="flex flex-col gap-3 border-border not-first:border-t not-first:pt-5">
+          <VideoAuthor application={a} listingId={c.id} />
+          <ApplicantVideo post={post} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function VideoAuthor({ application: a, listingId }: { application: BrandApplication; listingId: string }) {
+  return (
+    <Link
+      href={`/brand/applications?campaign=${listingId}&open=${a.id}`}
+      className="-mx-2 flex min-h-11 items-center gap-2.5 rounded-xl px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
+    >
+      <Avatar name={a.creator?.display_name || "?"} size={32} src={a.creator?.avatar_url} />
+      <span className="flex min-w-0 flex-1 flex-col leading-[1.3]">
+        <span className="truncate font-medium">{a.creator?.display_name || "–"}</span>
+        {a.creator?.handle && (
+          <span className="truncate text-[13px] text-muted-foreground">@{a.creator.handle}</span>
+        )}
+      </span>
+    </Link>
   );
 }
 

@@ -455,8 +455,8 @@ type SnapshotStats = {
 };
 
 /**
- * A creator's contacts for a brand that wants to work with them (founders, 2026-11-25: brands
- * see phone, email and Instagram from the profile). Not rejected creators; the caller must be
+ * A creator's contacts for a brand that wants to work with them (founders, 2026-12-22:
+ * Instagram only; a creator's phone and e-mail are never sent to a brand). Not rejected creators; the caller must be
  * a brand with a brand profile, and the creator must have applied to one of its listings. Contacts are read with the service role (never public) and every
  * reveal is tracked.
  */
@@ -472,7 +472,7 @@ export async function getCreatorContactsForBrand(
   const db = createAdminClient();
   const { data: creator, error } = await db
     .from("creators")
-    .select("id, profile_id, creator_socials(network, handle), creator_contacts(instagram, phone)")
+    .select("id, creator_socials(network, handle), creator_contacts(instagram)")
     .eq("handle", handle.toLowerCase())
     // Pending creators can apply too (founders, 2026-12-08); the applicant check below still gates it.
     .neq("review_status", "rejected")
@@ -493,9 +493,8 @@ export async function getCreatorContactsForBrand(
     : creator.creator_contacts;
   const instagram =
     contacts?.instagram ?? creator.creator_socials.find((s) => s.network === "instagram")?.handle ?? null;
-  const { data: auth } = await db.auth.admin.getUserById(creator.profile_id);
 
   await track(user.id, "contact_revealed", { creator_id: creator.id, from });
   signal(user, creator.id, "contacts_opened", null, from);
-  return { instagram, phone: contacts?.phone ?? null, email: auth?.user?.email ?? null };
+  return { instagram };
 }

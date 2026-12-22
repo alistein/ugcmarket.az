@@ -2,12 +2,14 @@ import type { ComponentType } from "react";
 import type { IconProps } from "@solar-icons/react/lib/types";
 import { BellIcon as BellBold } from "@solar-icons/react/bold/bell";
 import { InboxLineIcon as InboxLineBold } from "@solar-icons/react/bold/inbox-line";
+import { ChatRoundLineIcon as ChatRoundLineBold } from "@solar-icons/react/bold/chat-round-line";
 import { DocumentTextIcon as DocumentTextBold } from "@solar-icons/react/bold/document-text";
 import { SettingsIcon as SettingsBold } from "@solar-icons/react/bold/settings";
 import { ShopIcon as ShopBold } from "@solar-icons/react/bold/shop";
 import { UsersGroupRoundedIcon as UsersGroupRoundedBold } from "@solar-icons/react/bold/users-group-rounded";
 import { WidgetIcon as WidgetBold } from "@solar-icons/react/bold/widget";
 import { BellIcon } from "@solar-icons/react/linear/bell";
+import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { InboxLineIcon } from "@solar-icons/react/linear/inbox-line";
 import { SettingsIcon } from "@solar-icons/react/linear/settings";
@@ -44,6 +46,13 @@ export const APPLICATIONS: NavItem = {
   icon: InboxLineIcon,
   active: InboxLineBold,
 };
+/** Chat with creators. Shown only where there is a chat (features/chat/chat-context.tsx). */
+export const MESSAGES: NavItem = {
+  to: "/brand/messages",
+  label: "nav.messages",
+  icon: ChatRoundLineIcon,
+  active: ChatRoundLineBold,
+};
 export const NOTIFICATIONS: NavItem = {
   to: "/brand/notifications",
   label: "nav.notifications",
@@ -77,6 +86,11 @@ export const TABS: NavItem[] = [HOME, LISTINGS, APPLICATIONS, TEAM];
 
 /** Phone "Daha çox" sheet: sections that do not fit in the bar. */
 export const MORE: NavItem[] = [NOTIFICATIONS, PROFILE, SETTINGS];
+
+/** The three lists above with "Mesajlar" in them: next to Müraciətlər; on phones Komanda makes room for it. */
+export const NAV_WITH_CHAT = NAV.flatMap((n) => (n === APPLICATIONS ? [n, MESSAGES] : [n]));
+export const TABS_WITH_CHAT = [HOME, LISTINGS, APPLICATIONS, MESSAGES];
+export const MORE_WITH_CHAT = [NOTIFICATIONS, TEAM, PROFILE, SETTINGS];
 
 /** Active for the section and its detail pages. `/brand` itself only matches exactly. */
 export function isActivePath(pathname: string, item: NavItem): boolean {

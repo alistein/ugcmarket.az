@@ -57,13 +57,16 @@ const SUMMARY_HOUR_UTC = 15;
 
 // ── Preferences ────────────────────────────────────────────────────────────
 
-const COLUMNS = "new_application_mode, daily_summary, post_submitted, deadline_soon, team_joined";
+const COLUMNS =
+  "new_application_mode, daily_summary, post_submitted, deadline_soon, team_joined, chat_messages";
+/** Before the chat migration (20261229100000): no "Mesajlar". */
+const COLUMNS_BEFORE_CHAT = "new_application_mode, daily_summary, post_submitted, deadline_soon, team_joined";
 /** Before 20261215100000: one switch for new applications, no summary. */
 const LEGACY_COLUMNS = "new_application, post_submitted, deadline_soon, team_joined";
 
 /**
  * A saved row (any version of it) as settings. A column that is not there yet reads as its default; the
- * old `new_application = false` reads as "off".
+ * old `new_application = false` reads as "off". `chat_messages` is left out when a row was read without it.
  */
 export function toPrefs(row: Record<string, unknown> | null | undefined): BrandNotificationPrefs {
   const r = row ?? {};
@@ -73,9 +76,10 @@ export function toPrefs(row: Record<string, unknown> | null | undefined): BrandN
       ? "off"
       : DEFAULTS.new_application_mode;
   const on = (k: BrandSwitch) => (typeof r[k] === "boolean" ? (r[k] as boolean) : DEFAULTS[k]);
+  const switches = BRAND_SWITCHES.filter((k) => k !== "chat_messages" || !row || k in row);
   return {
     new_application_mode: mode,
-    ...(Object.fromEntries(BRAND_SWITCHES.map((k) => [k, on(k)])) as Record<BrandSwitch, boolean>),
+    ...(Object.fromEntries(switches.map((k) => [k, on(k)])) as Record<BrandSwitch, boolean>),
   };
 }
 
@@ -96,9 +100,12 @@ export async function getNotificationPrefs(user: SessionUser): Promise<BrandNoti
   const read = (columns: string) =>
     supabase.from("brand_notification_prefs").select(columns).eq("profile_id", user.id).maybeSingle();
   let { data, error } = await read(COLUMNS);
+  const chat = !missing(error);
+  if (!chat) ({ data, error } = await read(COLUMNS_BEFORE_CHAT));
   if (missing(error)) ({ data, error } = await read(LEGACY_COLUMNS));
   if (error && !missing(error)) throw error;
-  return toPrefs(data as Record<string, unknown> | null);
+  // Read without the chat's column: an empty row says so (no row at all would read as "on").
+  return toPrefs((data as Record<string, unknown> | null) ?? (chat ? null : {}));
 }
 
 /** Changes one or more settings of the signed-in person and returns all of them. */
@@ -134,11 +141,17 @@ export async function updateNotificationPrefs(
 
   let saved = await save(change, COLUMNS);
   if (missing(saved.error)) {
+    // Before the chat migration: everything but its switch is saved as before.
+    delete change.chat_messages;
+    if (Object.keys(change).length === 0) return getNotificationPrefs(user);
+    saved = await save(change, COLUMNS_BEFORE_CHAT);
+  }
+  if (missing(saved.error)) {
     const legacy = toLegacy(change);
     // Nothing the old columns can hold: nothing is saved, the answer is what it would be.
-    if (Object.keys(legacy).length === 0) return { ...DEFAULTS, ...change };
+    if (Object.keys(legacy).length === 0) return { ...toPrefs({}), ...change };
     saved = await save(legacy, LEGACY_COLUMNS);
-    if (missing(saved.error)) return { ...DEFAULTS, ...change };
+    if (missing(saved.error)) return { ...toPrefs({}), ...change };
   }
   if (saved.error) throw saved.error;
   await track(user.id, "brand_email_prefs_changed", { via: "dashboard", ...change });

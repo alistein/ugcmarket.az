@@ -8,7 +8,17 @@ import { Logo } from "@/components/shared/logo";
 import { Link } from "@/i18n/navigation";
 
 const SECTIONS = {
-  privacy: ["collect", "use", "contacts", "stats", "processors", "cookies", "retention", "contact"],
+  privacy: [
+    "collect",
+    "use",
+    "contacts",
+    "messages",
+    "stats",
+    "processors",
+    "cookies",
+    "retention",
+    "contact",
+  ],
   terms: ["about", "account", "deals", "rules", "content", "liability", "changes", "contact"],
 } as const;
 
@@ -42,7 +52,9 @@ export function LegalPage({ doc }: { doc: keyof typeof SECTIONS }) {
           {tc("back")}
         </Link>
         <h1 className="text-4xl font-semibold tracking-[-0.035em] text-balance">{t(`${doc}.title`)}</h1>
-        <p className="mt-2 text-sm text-muted-foreground tabular-nums">{t("updated")}</p>
+        <p className="mt-2 text-sm text-muted-foreground tabular-nums">
+          {t(doc === "privacy" ? "privacy.updated" : "updated")}
+        </p>
         <p className="mt-6 text-pretty">{t(`${doc}.intro`)}</p>
         {SECTIONS[doc].map((key) => (
           <section key={key} className="mt-8">

@@ -428,9 +428,9 @@ async function resizeToWebp(file: File, size: number, area?: CropArea): Promise<
   return blob;
 }
 
-export type CreatorContacts = { instagram: string | null; phone: string | null; email: string | null };
+export type CreatorContacts = { instagram: string | null };
 
-/** Phone, email and Instagram for a signed-in brand; fetched only when the popup opens. */
+/** The Instagram account for a signed-in brand; fetched only when the popup opens. */
 export function useCreatorContacts(
   handle: string,
   viewerId: string | undefined,
