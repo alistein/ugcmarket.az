@@ -15,7 +15,10 @@ import type { ApplicationPost } from "@/schemas";
 export function ApplicantVideo({ post }: { post: ApplicationPost }) {
   const { t, lang } = useT();
   const numbers = [
-    { key: "views", label: t("applications.video.views"), value: post.views },
+    // Photos and carousels have no views.
+    ...(post.views == null && post.likes != null
+      ? []
+      : [{ key: "views", label: t("applications.video.views"), value: post.views }]),
     { key: "likes", label: t("applications.video.likes"), value: post.likes },
     { key: "comments", label: t("applications.video.comments"), value: post.comments },
   ];

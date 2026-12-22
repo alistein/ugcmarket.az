@@ -193,13 +193,10 @@ export async function refreshMySocialStats(user: SessionUser, creatorId: string)
 /** What a post check found. Only "ok" posts become (or stay) portfolio items with numbers. */
 export type PostCheck =
   | { status: "ok"; value: CachedPost; source: string; fetched_at: string }
-  | { status: "not_found" | "private" | "not_video" }
+  | { status: "not_found" | "private" }
   /** 18+ on Instagram: the post is fine, but providers can't read it, so no numbers. */
   | { status: "age_restricted" }
   | { status: "unavailable"; error: string };
-
-const isVideo = (p: { media_type?: string | null }) =>
-  p.media_type !== "image" && p.media_type !== "carousel";
 
 /**
  * Look a post up (cache first, then providers in order) and say whether it can be a portfolio
@@ -208,10 +205,7 @@ const isVideo = (p: { media_type?: string | null }) =>
 export async function checkPost(network: Network, url: string): Promise<PostCheck> {
   const cached = await readPost(network, url);
   // A cached post without a cover (the copy failed) is asked again, so the cover gets another try.
-  if (cached && (cached.value.thumbnail_url || !isVideo(cached.value))) {
-    if (!isVideo(cached.value)) return { status: "not_video" };
-    return { status: "ok", ...cached };
-  }
+  if (cached?.value.thumbnail_url) return { status: "ok", ...cached };
 
   const providers = postProvidersFor(network);
   if (!providers.length) return { status: "unavailable", error: "no provider" };
@@ -231,7 +225,6 @@ export async function checkPost(network: Network, url: string): Promise<PostChec
         : null;
       const value: CachedPost = { ...numbers, thumbnail_url };
       const fetched_at = await writePost(network, url, provider.id, value);
-      if (!isVideo(value)) return { status: "not_video" };
       return { status: "ok", value, source: provider.id, fetched_at };
     } catch (e) {
       if (e instanceof PostUnavailableError) return { status: e.reason };
@@ -248,16 +241,24 @@ export function ownsPost(post: { owner_handle?: string | null; coauthors?: strin
   return post.owner_handle?.toLowerCase() === h || !!post.coauthors?.includes(h);
 }
 
-/** Store a successful check on a portfolio item. */
-export async function savePostStats(itemId: string, check: Extract<PostCheck, { status: "ok" }>) {
-  // media_type decides the gate; it isn't a column of portfolio_item_stats.
-  // media_type and coauthors decide the gates; they aren't columns of portfolio_item_stats.
+/**
+ * Store a successful check on a portfolio item. `own` is the creator's handle on that network: on a
+ * Collab post published by the other account (usually the brand's), the creator is stored as the owner.
+ * The screens, mobile included, show numbers only when `owner_handle` is the creator's.
+ */
+export async function savePostStats(
+  itemId: string,
+  check: Extract<PostCheck, { status: "ok" }>,
+  own: string | null | undefined,
+) {
+  // media_type and coauthors aren't columns of portfolio_item_stats.
   const { media_type: _media, coauthors: _co, thumbnail_url, ...numbers } = cleanPostCounts(check.value);
   void _media;
   void _co;
   await upsertOrThrow(createAdminClient(), "portfolio_item_stats", {
     portfolio_item_id: itemId,
     ...numbers,
+    ...(own && ownsPost(check.value, own) ? { owner_handle: own.toLowerCase() } : {}),
     // Keep the previous cover when this fetch didn't bring one.
     ...(thumbnail_url ? { thumbnail_url } : {}),
     source: check.source,
@@ -271,30 +272,23 @@ export async function refreshPortfolioItemStats(itemId: string) {
   const db = createAdminClient();
   const { data: item } = await db
     .from("portfolio_items")
-    .select("id, url, network, creator_id, portfolio_item_stats(owner_handle)")
+    .select("id, url, network, creator_id")
     .eq("id", itemId)
     .maybeSingle();
   if (!item) return "missing" as const;
 
-  // Someone else's post (added before the ownership gate): never sent to the provider again.
-  const raw = item.portfolio_item_stats as
-    { owner_handle: string | null } | { owner_handle: string | null }[] | null;
-  const owner = (Array.isArray(raw) ? raw[0] : raw)?.owner_handle;
-  if (owner) {
-    const { data: own } = await db
-      .from("creator_socials")
-      .select("handle")
-      .eq("creator_id", item.creator_id)
-      .eq("network", item.network)
-      .maybeSingle();
-    if (own && !ownsPost({ owner_handle: owner }, own.handle)) return "foreign" as const;
-  }
+  const { data: own } = await db
+    .from("creator_socials")
+    .select("handle")
+    .eq("creator_id", item.creator_id)
+    .eq("network", item.network)
+    .maybeSingle();
 
   const check = await checkPost(item.network as Network, item.url);
   let error: string;
   if (check.status === "ok") {
     try {
-      await savePostStats(item.id, check);
+      await savePostStats(item.id, check, own?.handle);
       return "updated" as const;
     } catch (e) {
       error = (e as Error).message;

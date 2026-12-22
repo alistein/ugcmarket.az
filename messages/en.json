@@ -70,11 +70,10 @@
     "campaign_deadline_passed": "The deadline has passed. Pick a new date and publish again",
     "campaign_archived": "An archived listing can't be changed. Restore it first",
     "campaign_not_archivable": "A live listing can't be archived. Close it first",
-    "portfolio_not_found": "We couldn't find this Reel. The link may be cut off or the post deleted. Copy the link again",
-    "portfolio_private": "The account is private, so brands can't see this Reel. Make the account public on Instagram and try again",
-    "portfolio_not_video": "That's a photo or carousel post. The portfolio needs video, so add a Reels link",
-    "portfolio_not_yours": "This Reel isn't on your Instagram account. Add Reels from your own account or ones you're credited on (Collab)",
-    "portfolio_share_unresolved": "We couldn't open the Reel from this share link. Open it in your browser, copy the address from the address bar and paste it here",
+    "portfolio_not_found": "We couldn't find this post. The link may be cut off or the post deleted. Copy the link again",
+    "portfolio_private": "The account is private, so brands can't see this post. Make the account public on Instagram and try again",
+    "portfolio_not_yours": "This post isn't on your Instagram account. If it's a Collab post, accept the invite on Instagram first, then add the link again",
+    "portfolio_share_unresolved": "We couldn't open the post from this share link. Open it in your browser, copy the address from the address bar and paste it here",
     "campaign_ended": "This listing has ended. It no longer takes applications",
     "profile_incomplete": "Your profile needs to be complete to apply",
     "brand_profile_required": "Create your brand profile first to see contact details",
@@ -93,7 +92,7 @@
     "chat_waiting": "You can reply once the brand writes to you or picks you",
     "chat_too_fast": "You're writing too fast. Try again in a minute",
     "chat_too_many": "You can start up to 50 new chats a day. Continue tomorrow",
-    "chat_asked": "You can ask for the video link once a day. You can also write to the creator in the chat"
+    "chat_asked": "You can ask for the post link once a day. You can also write to the creator in the chat"
   },
   "validation": {
     "handle": "Lowercase letters, numbers, dots and underscores only (3–30 characters)",
@@ -126,13 +125,13 @@
     "giftRequired": "Choose the gift type",
     "birthYear": "Enter a 4-digit year. You need to be between 16 and 80",
     "dealFormatsMin": "Pick at least one format",
-    "portfolioEmpty": "Paste a Reels link",
-    "portfolioNotLink": "That's not a link. Open the Reel on Instagram, tap Share, then Copy link, and paste it here",
-    "portfolioUnsupported": "For now we only accept Instagram Reels links",
-    "portfolioNetworkSoon": "TikTok and YouTube are coming soon. For now, add an Instagram Reels link",
-    "portfolioProfile": "That's a profile link. Open one specific Reel and copy its link",
-    "portfolioStory": "Stories disappear after 24 hours. Add a Reels link instead",
-    "portfolioNotPost": "This link doesn't lead to one post. Open the Reel and use Copy link",
+    "portfolioEmpty": "Paste a Reel or post link",
+    "portfolioNotLink": "That's not a link. Open the Reel or post on Instagram, tap Share, then Copy link, and paste it here",
+    "portfolioUnsupported": "For now we only accept Instagram links: a Reel or a post",
+    "portfolioNetworkSoon": "TikTok and YouTube are coming soon. For now, add an Instagram Reel or post link",
+    "portfolioProfile": "That's a profile link. Open one specific Reel or post and copy its link",
+    "portfolioStory": "Stories disappear after 24 hours. Add a Reel or post link instead",
+    "portfolioNotPost": "This link doesn't lead to one post. Open the Reel or post and use Copy link",
     "noteMin": "Write at least 20 characters"
   },
   "landing": {
@@ -796,7 +795,7 @@
       "title": "Portfolio",
       "subtitle": "Add links to your best work. Brands decide faster when you have 3 or more",
       "url": "Link",
-      "urlHint": "Open the Reel on Instagram, tap Share, then Copy link, and paste it here",
+      "urlHint": "Open the Reel or post on Instagram, tap Share, then Copy link, and paste it here",
       "detected": "{network} link",
       "titleLabel": "Title (optional)",
       "titlePh": "Reels for a café",
@@ -809,8 +808,8 @@
       },
       "checked": "Numbers checked automatically",
       "notYours": "This post belongs to @{owner}. Numbers are shown only for your own posts",
-      "ageRestricted": "Reel added. It's age-restricted (18+) on Instagram, so we can't show its views",
-      "slotEmpty": "Add a Reel",
+      "ageRestricted": "Post added. It's age-restricted (18+) on Instagram, so we can't show its numbers",
+      "slotEmpty": "Add a Reel or post",
       "addMore": "Add another piece",
       "dialogTitle": "Add to your portfolio",
       "checkingShort": "Checking",
@@ -1593,7 +1592,7 @@
       "tab": {
         "overview": "Overview",
         "applications": "Applications",
-        "videos": "Uploaded videos"
+        "videos": "Posts"
       },
       "copyLink": "Copy link",
       "linkCopied": "Link copied",
@@ -1604,7 +1603,7 @@
       "dates": "Dates",
       "published": "Published",
       "archivedAt": "Archived",
-      "noVideos": "No videos yet",
+      "noVideos": "No posts yet",
       "noApplications": "No applications yet",
       "allApplications": "All applications ({n})",
       "newCount": "{n} new",
@@ -1642,7 +1641,7 @@
       "name": "Name",
       "namePh": "Your full name",
       "notifyAll": "All",
-      "notifyPostSubmitted": "A creator sent their video link",
+      "notifyPostSubmitted": "A creator sent their post link",
       "notifyTeamJoined": "Someone joined the team",
       "notifyOncePerDay": "At most one email a day per listing",
       "notifyGroupApplications": "Applications",
@@ -1710,15 +1709,15 @@
       "showContacts": "Show contact details",
       "reelsViews": "Reels average",
       "video": {
-        "title": "Uploaded video",
+        "title": "Uploaded post",
         "open": "Open on Instagram",
         "views": "Views",
         "likes": "Likes",
         "comments": "Comments",
         "added": "Added",
         "statsAt": "Numbers updated",
-        "sent": "The creator shared the video",
-        "unseen": "The creator shared the video. Not opened yet"
+        "sent": "The creator added the post link",
+        "unseen": "The creator added the post link. Not opened yet"
       },
       "terms": "Terms",
       "copy": "Copy",
@@ -1726,7 +1725,7 @@
       "notePh": "Write your note",
       "result": {
         "acceptTitle": "Accept the application",
-        "acceptBody": "The creator will get an email. They will message you on Instagram to agree the details and payment, and add the video link here once it is published",
+        "acceptBody": "The creator will get an email. They will message you on Instagram to agree the details and payment, and add the post link here once it is live",
         "declineTitle": "Decline the application",
         "declineTitleMany": "Decline {count} applications",
         "declineBody": "The creator will get an email",
@@ -1786,7 +1785,7 @@
       },
       "type": {
         "application": "Applied",
-        "video": "Video shared"
+        "video": "Post shared"
       },
       "listing": {
         "left": "{n, plural, one {# day left} other {# days left}}",
@@ -1811,7 +1810,7 @@
           "listing": "Create your first listing",
           "applications": "Get your first applications",
           "choose": "Accept a creator",
-          "video": "Get the creator's video"
+          "video": "Get the creator's post"
         },
         "done": "done",
         "partial": "{done} of {total} done"
@@ -1871,7 +1870,7 @@
       "someMember": "A new member",
       "kind": {
         "new_application": "<b>{name}</b> applied to “{title}”",
-        "post_submitted": "<b>{name}</b> sent the link to their video for “{title}”",
+        "post_submitted": "<b>{name}</b> sent the link to their post for “{title}”",
         "team_joined": "<b>{name}</b> joined the team",
         "deadline_soon": "“{title}” ends in 3 days",
         "listing_approved": "“{title}” was approved and is on the board",
@@ -1899,20 +1898,20 @@
     "writeOnInstagram": "Message @{handle}",
     "terms": "Terms",
     "video": {
-      "title": "Uploaded video",
-      "add": "Add the video link",
-      "dialogTitle": "Video link",
-      "url": "Reels link",
-      "hint": "The Reel must be on your account or posted with you as a collaborator",
+      "title": "Uploaded post",
+      "add": "Add the post link",
+      "dialogTitle": "Post link",
+      "url": "Reel or post link",
+      "hint": "It must be on your account or a Collab post with the brand",
       "submit": "Add",
       "save": "Save",
       "checking": "Checking",
-      "added": "Video added",
+      "added": "Post added",
       "change": "Change the link",
       "open": "Open on Instagram",
       "statsPending": "The numbers are still being checked",
       "inPortfolio": "Added to your portfolio",
-      "seenByBrand": "The brand has seen the video"
+      "seenByBrand": "The brand has seen the post"
     },
     "brandNote": "A message from the brand: “{note}”",
     "selection": {
@@ -2252,17 +2251,17 @@
       "declinedCreator": "Next time"
     },
     "otherContacts": "Other contact details",
-    "tabVideos": "Uploaded videos",
-    "tabVideosShort": "Videos",
+    "tabVideos": "Uploaded posts",
+    "tabVideosShort": "Posts",
     "tabAbout": "About",
     "acceptMessage": "Hi {name}! We accepted your application for “{listing}” and would love to work with you. Let's agree the shoot time, terms and payment here",
-    "askVideo": "Ask for the video link",
+    "askVideo": "Ask for the post link",
     "application": "Message from the application",
     "declineBody": "The creator will be told in the chat and by email. The chat closes, so they cannot write back",
     "acceptSteps": {
       "message": "The creator will get <b>a message that you picked them</b> in the chat",
       "terms": "You will agree <b>the terms and payment</b> there",
-      "video": "The creator <b>adds the link</b> once the video is posted, and you will see <b>the video statistics</b> in the system"
+      "video": "The creator <b>adds the link</b> once the post is live, and you will see <b>its statistics</b> in the system"
     },
     "start": "Write your first message",
     "closed": "This chat is closed",
@@ -2280,17 +2279,17 @@
       "declinedBrand": "You declined the application",
       "declinedBrandBody": "The creator has been told",
       "acceptedCreator": "Congratulations! {name} picked you",
-      "acceptedCreatorBody": "Agree the shoot, the posting date and the payment here. Add the link once the video is posted",
+      "acceptedCreatorBody": "Agree the shoot, the posting date and the payment here. Add the link once the post is live",
       "acceptedBrand": "You accepted the application",
-      "acceptedBrandBody": "Agree the shoot, the posting date and the payment here. The creator adds the link once the video is posted",
-      "requestCreator": "{name} is asking for the video link",
-      "requestCreatorBody": "If the video is posted, add its link. If it is not ready yet, tell the brand here",
+      "acceptedBrandBody": "Agree the shoot, the posting date and the payment here. The creator adds the link once the post is live",
+      "requestCreator": "{name} is asking for the post link",
+      "requestCreatorBody": "If the post is live, add its link. If it is not ready yet, tell the brand here",
       "requestAdd": "Add the link",
-      "requestBrand": "You asked for the video link",
-      "requestBrandBody": "The video appears here once the creator adds the link",
-      "videoCreator": "Your video was added",
-      "videoBrand": "The creator posted the video",
-      "videoOpen": "Watch the video"
+      "requestBrand": "You asked for the post link",
+      "requestBrandBody": "The post appears here once the creator adds the link",
+      "videoCreator": "Your post was added",
+      "videoBrand": "The creator added the post link",
+      "videoOpen": "View the post"
     },
     "report": {
       "action": "Report",

@@ -240,7 +240,6 @@ const NETWORK_LABEL = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouT
 const LINK_ERRORS = new Set([
   "portfolio_not_found",
   "portfolio_private",
-  "portfolio_not_video",
   "portfolio_duplicate",
   "portfolio_not_yours",
   "portfolio_share_unresolved",
@@ -271,7 +270,7 @@ function AddPortfolioSheet({ open, onOpenChange }: { open: boolean; onOpenChange
           if (r?.age_restricted) toast.warning(t("ageRestricted"));
         },
         onError: (e) => {
-          // Problems with this link (gone, private account, a photo, someone else's, already
+          // Problems with this link (gone, private account, someone else's, already
           // added) reopen the panel with the link and what to do; anything else is a toast.
           if (e instanceof ApiClientError && LINK_ERRORS.has(e.code)) {
             form.reset({ url: v.url, title: v.title ?? "" });
@@ -312,7 +311,7 @@ function AddPortfolioSheet({ open, onOpenChange }: { open: boolean; onOpenChange
                   autoCorrect="off"
                   spellCheck={false}
                   autoFocus
-                  placeholder="https://www.instagram.com/reel/…"
+                  placeholder="https://www.instagram.com/…"
                 />
               )}
             </Field>

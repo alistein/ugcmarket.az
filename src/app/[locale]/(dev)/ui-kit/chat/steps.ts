@@ -126,19 +126,19 @@ export const STEPS: Step[] = [
   },
   {
     name: ["Link istəyi", "Link request"],
-    title: ["Brend video linkini istəyir", "The brand asks for the video link"],
+    title: ["Brend paylaşım linkini istəyir", "The brand asks for the post link"],
     text: [
-      "Qəbuldan sonra link hələ yoxdursa, brendin söhbətində «Video linkini istəyin» düyməsi olur. Kreator istəyin altındakı düymə ilə linki əlavə edir və ya hazır olmadığını yazır. İstək mesaj kimi çatdırılır: push və ya e-poçt. 24 saatda bir dəfə göndərmək olar.",
-      "After accepting, the brand's chat has an «Ask for the video link» button until the link is there. The creator adds it with the button under the request, or writes that it is not ready. The request is delivered like a message: push or e-mail. It can be sent once every 24 hours.",
+      "Qəbuldan sonra link hələ yoxdursa, brendin söhbətində «Paylaşım linkini istəyin» düyməsi olur. Kreator istəyin altındakı düymə ilə linki əlavə edir və ya hazır olmadığını yazır. İstək mesaj kimi çatdırılır: push və ya e-poçt. 24 saatda bir dəfə göndərmək olar.",
+      "After accepting, the brand's chat has an «Ask for the post link» button until the link is there. The creator adds it with the button under the request, or writes that it is not ready. The request is delivered like a message: push or e-mail. It can be sent once every 24 hours.",
     ],
     questions: [],
   },
   {
     name: ["Video", "Video"],
-    title: ["Video linki söhbətdə görünür", "The video link shows up in the chat"],
+    title: ["Paylaşım linki söhbətdə görünür", "The post link shows up in the chat"],
     text: [
-      "Aysel Reels linkini söhbətdən və ya Müraciətlərim bölməsindən əlavə edir. Brend videonu söhbətdə görür. Linki dəyişmək və rəqəmlər indiki kimi işləyir.",
-      "Aysel adds the Reels link from the chat or from her applications. The brand sees the video in the chat. Replacing the link and the numbers work as they do today.",
+      "Aysel paylaşım linkini söhbətdən və ya Müraciətlərim bölməsindən əlavə edir. Brend paylaşımı söhbətdə görür. Linki dəyişmək və rəqəmlər indiki kimi işləyir.",
+      "Aysel adds the post link from the chat or from her applications. The brand sees the post in the chat. Replacing the link and the numbers work as they do today.",
     ],
     questions: [["D12", "Söhbət videodan sonra da açıq qalsın", "The chat stays open after the video"]],
   },

@@ -70,11 +70,10 @@
     "campaign_deadline_passed": "Son tarix keçib. Yeni tarix seçib yenidən dərc edin",
     "campaign_archived": "Arxivdəki elanı dəyişmək olmur. Əvvəlcə onu arxivdən çıxarın",
     "campaign_not_archivable": "Aktiv elanı arxivə köçürmək olmur. Əvvəlcə elanı bağlayın",
-    "portfolio_not_found": "Bu Reels tapılmadı. Link tam kopyalanmaya bilər və ya paylaşım silinib. Linki yenidən kopyalayıb yoxlayın",
-    "portfolio_private": "Hesab gizlidir, ona görə brendlər bu Reels-i görə bilməz. Instagram-da hesabı açıq edin və yenidən cəhd edin",
-    "portfolio_not_video": "Bu, şəkil və ya karusel paylaşımıdır. Portfolioya video lazımdır, Reels linkini əlavə edin",
-    "portfolio_not_yours": "Bu Reels sizin Instagram hesabınızda deyil. Yalnız öz hesabınızda paylaşdığınız və ya birgə (Collab) paylaşdığınız Reels-i əlavə edin",
-    "portfolio_share_unresolved": "Bu paylaşım linkindən Reels-i tapmaq mümkün olmadı. Linki brauzerdə açın, ünvan sətrindəki linki kopyalayıb bura yapışdırın",
+    "portfolio_not_found": "Bu paylaşım tapılmadı. Link tam kopyalanmaya bilər və ya paylaşım silinib. Linki yenidən kopyalayıb yoxlayın",
+    "portfolio_private": "Hesab gizlidir, ona görə brendlər bu paylaşımı görə bilməz. Instagram-da hesabı açıq edin və yenidən cəhd edin",
+    "portfolio_not_yours": "Bu paylaşım sizin Instagram hesabınızda deyil. Brendlə birgə (Collab) paylaşımdırsa, əvvəlcə Instagram-da dəvəti qəbul edin, sonra linki yenidən əlavə edin",
+    "portfolio_share_unresolved": "Bu linkdən paylaşımı tapmaq mümkün olmadı. Linki brauzerdə açın, ünvan sətrindəki linki kopyalayıb bura yapışdırın",
     "campaign_ended": "Bu elanın müddəti bitib. Müraciət qəbul olunmur",
     "profile_incomplete": "Müraciət etmək üçün profiliniz tam doldurulmalıdır",
     "brand_profile_required": "Əlaqə məlumatlarını görmək üçün əvvəlcə brend profilinizi yaradın",
@@ -93,7 +92,7 @@
     "chat_waiting": "Brend sizə yazdıqda və ya sizi seçdikdə cavab yaza biləcəksiniz",
     "chat_too_fast": "Çox tez yazırsınız. Bir dəqiqə sonra yenidən cəhd edin",
     "chat_too_many": "Bir gündə ən çox 50 yeni söhbət başlamaq olar. Sabah davam edin",
-    "chat_asked": "Video linkini gündə bir dəfə istəmək olar. Kreatora söhbətdə yaza bilərsiniz"
+    "chat_asked": "Paylaşım linkini gündə bir dəfə istəmək olar. Kreatora söhbətdə yaza bilərsiniz"
   },
   "validation": {
     "handle": "Yalnız kiçik hərflər, rəqəmlər, nöqtə və alt xətt (3–30 simvol)",
@@ -126,13 +125,13 @@
     "giftRequired": "Hədiyyənin növünü seçin",
     "birthYear": "İli 4 rəqəmlə yazın. Yaşınız 16 ilə 80 arasında olmalıdır",
     "dealFormatsMin": "Ən azı bir format seçin",
-    "portfolioEmpty": "Reels linkini yapışdırın",
-    "portfolioNotLink": "Bu link deyil. Instagram-da Reels-i açın, «Paylaş» və sonra «Linki kopyala» basın, sonra bura yapışdırın",
-    "portfolioUnsupported": "Hələlik yalnız Instagram Reels linkləri qəbul olunur",
-    "portfolioNetworkSoon": "TikTok və YouTube tezliklə əlavə olunacaq. Hələlik Instagram Reels linkini əlavə edin",
-    "portfolioProfile": "Bu, profilin linkidir. Konkret Reels-i açın və onun linkini kopyalayın",
-    "portfolioStory": "Story 24 saatdan sonra silinir. Onun yerinə Reels linkini əlavə edin",
-    "portfolioNotPost": "Bu link konkret paylaşıma aparmır. Reels-i açın və «Linki kopyala» ilə linkini götürün",
+    "portfolioEmpty": "Reels və ya post linkini yapışdırın",
+    "portfolioNotLink": "Bu link deyil. Instagram-da Reels və ya postu açın, «Paylaş» və sonra «Linki kopyala» basın, sonra bura yapışdırın",
+    "portfolioUnsupported": "Hələlik yalnız Instagram linkləri qəbul olunur: Reels və ya post",
+    "portfolioNetworkSoon": "TikTok və YouTube tezliklə əlavə olunacaq. Hələlik Instagram-dan Reels və ya post linki əlavə edin",
+    "portfolioProfile": "Bu, profilin linkidir. Konkret Reels və ya postu açın və onun linkini kopyalayın",
+    "portfolioStory": "Story 24 saatdan sonra silinir. Onun yerinə Reels və ya post linki əlavə edin",
+    "portfolioNotPost": "Bu link konkret paylaşıma aparmır. Reels və ya postu açın və «Linki kopyala» ilə linkini götürün",
     "noteMin": "Ən azı 20 simvol yazın"
   },
   "landing": {
@@ -796,7 +795,7 @@
       "title": "Portfolio",
       "subtitle": "Ən yaxşı işlərinizin linklərini əlavə edin. Portfolioda 3 və daha çox iş olanda brendlər daha tez seçim edir",
       "url": "Link",
-      "urlHint": "Instagram-da Reels-i açın, «Paylaş» və sonra «Linki kopyala» basın, sonra bura yapışdırın",
+      "urlHint": "Instagram-da Reels və ya postu açın, «Paylaş» və sonra «Linki kopyala» basın, sonra bura yapışdırın",
       "detected": "{network} linki tanındı",
       "titleLabel": "Başlıq (istəyə bağlı)",
       "titlePh": "Kafe üçün Reels",
@@ -809,8 +808,8 @@
       },
       "checked": "Rəqəmlər avtomatik yoxlanılıb",
       "notYours": "Bu paylaşım @{owner} hesabına aiddir. Rəqəmlər yalnız öz paylaşımlarınız üçün göstərilir",
-      "ageRestricted": "Reels əlavə olundu. Instagram-da yaş həddi (18+) qoyulduğu üçün baxış sayını göstərə bilmirik",
-      "slotEmpty": "Reels əlavə edin",
+      "ageRestricted": "Paylaşım əlavə olundu. Instagram-da yaş həddi (18+) qoyulduğu üçün rəqəmlərini göstərə bilmirik",
+      "slotEmpty": "Reels və ya post əlavə edin",
       "addMore": "Daha bir iş əlavə edin",
       "dialogTitle": "Portfolioya iş əlavə edin",
       "checkingShort": "Yoxlanılır",
@@ -1593,7 +1592,7 @@
       "tab": {
         "overview": "Ümumi",
         "applications": "Müraciətlər",
-        "videos": "Yüklənən videolar"
+        "videos": "Paylaşımlar"
       },
       "copyLink": "Linki kopyalayın",
       "linkCopied": "Link kopyalandı",
@@ -1604,7 +1603,7 @@
       "dates": "Tarixlər",
       "published": "Dərc olunub",
       "archivedAt": "Arxivə köçürülüb",
-      "noVideos": "Hələ video yoxdur",
+      "noVideos": "Hələ paylaşım yoxdur",
       "noApplications": "Hələ müraciət yoxdur",
       "allApplications": "Bütün müraciətlər ({n})",
       "newCount": "{n} yeni",
@@ -1642,7 +1641,7 @@
       "name": "Ad",
       "namePh": "Adınız və soyadınız",
       "notifyAll": "Hamısı",
-      "notifyPostSubmitted": "Kreator videonun linkini göndərdi",
+      "notifyPostSubmitted": "Kreator paylaşımın linkini göndərdi",
       "notifyTeamJoined": "Komandaya yeni üzv qoşuldu",
       "notifyOncePerDay": "Hər elan üçün gündə ən çox bir məktub",
       "notifyGroupApplications": "Müraciətlər",
@@ -1710,15 +1709,15 @@
       "showContacts": "Əlaqə məlumatlarını göstərin",
       "reelsViews": "Reels üzrə orta",
       "video": {
-        "title": "Yüklənən video",
+        "title": "Yüklənən paylaşım",
         "open": "Instagram-da açın",
         "views": "Baxış",
         "likes": "Bəyənmə",
         "comments": "Şərh",
         "added": "Əlavə edilib",
         "statsAt": "Rəqəmlər yenilənib",
-        "sent": "Kreator videonu paylaşıb",
-        "unseen": "Kreator videonu paylaşıb. Hələ baxılmayıb"
+        "sent": "Kreator paylaşım linkini əlavə edib",
+        "unseen": "Kreator paylaşım linkini əlavə edib. Hələ baxılmayıb"
       },
       "terms": "Şərtlər",
       "copy": "Kopyalayın",
@@ -1726,7 +1725,7 @@
       "notePh": "Qeydinizi yazın",
       "result": {
         "acceptTitle": "Müraciəti qəbul edin",
-        "acceptBody": "Kreatora e-poçtla bildiriş gedəcək. O, şərtləri və ödənişi razılaşdırmaq üçün sizə Instagram-da yazacaq. Video paylaşılandan sonra linkini bura əlavə edəcək",
+        "acceptBody": "Kreatora e-poçtla bildiriş gedəcək. O, şərtləri və ödənişi razılaşdırmaq üçün sizə Instagram-da yazacaq. Paylaşımdan sonra linkini bura əlavə edəcək",
         "declineTitle": "Müraciətdən imtina edin",
         "declineTitleMany": "{count} müraciətdən imtina edin",
         "declineBody": "Kreatora e-poçtla bildiriş gedəcək",
@@ -1786,7 +1785,7 @@
       },
       "type": {
         "application": "Müraciət edib",
-        "video": "Videonu paylaşıb"
+        "video": "Paylaşım edib"
       },
       "listing": {
         "left": "{n} gün qalıb",
@@ -1811,7 +1810,7 @@
           "listing": "İlk elanınızı yaradın",
           "applications": "İlk müraciətləri alın",
           "choose": "Kreatoru qəbul edin",
-          "video": "Kreatorun videosunu alın"
+          "video": "Kreatorun paylaşımını alın"
         },
         "done": "tamamlandı",
         "partial": "{done}/{total} tamamlanıb"
@@ -1871,7 +1870,7 @@
       "someMember": "Yeni üzv",
       "kind": {
         "new_application": "<b>{name}</b> «{title}» elanınıza müraciət etdi",
-        "post_submitted": "<b>{name}</b> «{title}» üçün paylaşdığı videonun linkini göndərdi",
+        "post_submitted": "<b>{name}</b> «{title}» üçün paylaşımının linkini göndərdi",
         "team_joined": "<b>{name}</b> komandaya qoşuldu",
         "deadline_soon": "«{title}» elanının bitməsinə 3 gün qalıb",
         "listing_approved": "«{title}» elanı təsdiqləndi və lövhədədir",
@@ -1899,20 +1898,20 @@
     "writeOnInstagram": "@{handle} hesabına yazın",
     "terms": "Şərtlər",
     "video": {
-      "title": "Yüklənən video",
-      "add": "Video linkini əlavə edin",
-      "dialogTitle": "Video linki",
-      "url": "Reels linki",
-      "hint": "Reels sizin hesabınızda və ya sizinlə birgə (Collab) paylaşılmalıdır",
+      "title": "Yüklənən paylaşım",
+      "add": "Paylaşım linkini əlavə edin",
+      "dialogTitle": "Paylaşım linki",
+      "url": "Reels və ya post linki",
+      "hint": "Sizin hesabınızda və ya brendlə birgə (Collab) paylaşılmalıdır",
       "submit": "Əlavə edin",
       "save": "Yadda saxlayın",
       "checking": "Yoxlanılır",
-      "added": "Video əlavə olundu",
+      "added": "Paylaşım əlavə olundu",
       "change": "Linki dəyişin",
       "open": "Instagram-da açın",
       "statsPending": "Rəqəmlər hələ yoxlanılır",
       "inPortfolio": "Portfolionuza əlavə olundu",
-      "seenByBrand": "Brend videoya baxdı"
+      "seenByBrand": "Brend paylaşıma baxdı"
     },
     "brandNote": "Brendin sizə mesajı: «{note}»",
     "selection": {
@@ -2252,17 +2251,17 @@
       "declinedCreator": "Növbəti dəfəyə"
     },
     "otherContacts": "Digər əlaqə məlumatları",
-    "tabVideos": "Yüklənən videolar",
-    "tabVideosShort": "Videolar",
+    "tabVideos": "Yüklənən paylaşımlar",
+    "tabVideosShort": "Paylaşımlar",
     "tabAbout": "Haqqında",
     "acceptMessage": "Salam, {name}! «{listing}» elanımız üçün müraciətinizi qəbul etdik və sizinlə əməkdaşlıq etmək istəyirik. Gəlin çəkiliş vaxtını, şərtləri və ödənişi burada razılaşdıraq",
-    "askVideo": "Video linkini istəyin",
+    "askVideo": "Paylaşım linkini istəyin",
     "application": "Müraciət mesajı",
     "declineBody": "Kreatora söhbətdə və e-poçtla bildiriş gedəcək. Söhbət bağlanacaq və kreator cavab yaza bilməyəcək",
     "acceptSteps": {
       "message": "Kreatora söhbətdə <b>seçildiyi barədə mesaj</b> gedəcək",
       "terms": "<b>Şərtləri və ödənişi</b> söhbətdə razılaşdıracaqsınız",
-      "video": "Video paylaşılandan sonra kreator <b>linkini əlavə edəcək</b> və siz <b>video statistikalarını</b> sistemdən görə biləcəksiniz"
+      "video": "Kreator paylaşım edəndən sonra <b>linkini əlavə edəcək</b> və siz <b>paylaşımın statistikasını</b> sistemdən görə biləcəksiniz"
     },
     "start": "İlk mesajınızı yazın",
     "closed": "Söhbət bağlanıb",
@@ -2280,17 +2279,17 @@
       "declinedBrand": "Müraciətdən imtina etdiniz",
       "declinedBrandBody": "Kreatora bildiriş göndərildi",
       "acceptedCreator": "Təbriklər! {name} sizi seçdi",
-      "acceptedCreatorBody": "Çəkilişi, paylaşım tarixini və ödənişi burada razılaşdırın. Videonu paylaşdıqdan sonra linkini əlavə edin",
+      "acceptedCreatorBody": "Çəkilişi, paylaşım tarixini və ödənişi burada razılaşdırın. Paylaşımdan sonra linkini əlavə edin",
       "acceptedBrand": "Müraciəti qəbul etdiniz",
-      "acceptedBrandBody": "Çəkilişi, paylaşım tarixini və ödənişi burada razılaşdırın. Kreator videonu paylaşdıqdan sonra linkini əlavə edəcək",
-      "requestCreator": "{name} video linkini istəyir",
-      "requestCreatorBody": "Videonu paylaşmısınızsa, linkini əlavə edin. Hələ hazır deyilsə, brendə burada yazın",
+      "acceptedBrandBody": "Çəkilişi, paylaşım tarixini və ödənişi burada razılaşdırın. Kreator paylaşımdan sonra linkini əlavə edəcək",
+      "requestCreator": "{name} paylaşım linkini istəyir",
+      "requestCreatorBody": "Artıq paylaşmısınızsa, linkini əlavə edin. Hələ hazır deyilsə, brendə burada yazın",
       "requestAdd": "Linki əlavə edin",
-      "requestBrand": "Video linkini istədiniz",
-      "requestBrandBody": "Kreator linki əlavə etdikdə video burada görünəcək",
-      "videoCreator": "Videonuz əlavə olundu",
-      "videoBrand": "Kreator videonu paylaşıb",
-      "videoOpen": "Videoya baxın"
+      "requestBrand": "Paylaşım linkini istədiniz",
+      "requestBrandBody": "Kreator linki əlavə etdikdə paylaşım burada görünəcək",
+      "videoCreator": "Paylaşımınız əlavə olundu",
+      "videoBrand": "Kreator paylaşım linkini əlavə etdi",
+      "videoOpen": "Paylaşıma baxın"
     },
     "report": {
       "action": "Şikayət edin",

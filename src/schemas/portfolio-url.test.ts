@@ -26,7 +26,7 @@ describe("portfolio link: accepted, and stored in one form", () => {
     ["  instagram.com/reel/DgBQriHgRoa  ", "https://www.instagram.com/reel/DgBQriHgRoa/"],
     ["www.instagram.com/reel/DgBQriHgRoa/", "https://www.instagram.com/reel/DgBQriHgRoa/"],
     ["http://Instagram.com/reel/DgBQriHgRoa/", "https://www.instagram.com/reel/DgBQriHgRoa/"],
-    // /p/ links can be videos too: the server checks the type.
+    // Photos, carousels and some videos.
     ["https://www.instagram.com/p/DgIeBSXoR72/", "https://www.instagram.com/p/DgIeBSXoR72/"],
     ["https://www.instagram.com/tv/DgBQriHgRoa/", "https://www.instagram.com/reel/DgBQriHgRoa/"],
   ])("%s", (raw, url) => ok(raw, url));
@@ -84,7 +84,7 @@ describe("portfolio link: share links from the app", () => {
 });
 
 describe("portfolio link: the account in the path", () => {
-  it("is read when the link names it, so someone else's post is refused without a lookup", () => {
+  it("is read when the link names it", () => {
     expect(checkPortfolioUrl("https://www.instagram.com/NatGeo/reel/DgBQriHgRoa/")).toMatchObject({
       account: "natgeo",
     });
@@ -116,7 +116,6 @@ describe("every portfolio error has copy in az, ru and en", () => {
     ...PORTFOLIO_URL_ISSUES,
     "errors.portfolio_not_found",
     "errors.portfolio_private",
-    "errors.portfolio_not_video",
     "errors.portfolio_duplicate",
     "errors.portfolio_not_yours",
     "errors.portfolio_share_unresolved",

@@ -109,10 +109,11 @@ function PostView({ post, onChange }: { post: ApplicationPost; onChange: () => v
   const locale = useLocale();
   const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const numbers = [
-    { key: "views", value: post.views },
-    { key: "likes", value: post.likes },
-    { key: "comments", value: post.comments },
-  ] as const;
+    // Photos and carousels have no views.
+    ...(post.views == null && post.likes != null ? [] : [{ key: "views" as const, value: post.views }]),
+    { key: "likes" as const, value: post.likes },
+    { key: "comments" as const, value: post.comments },
+  ];
   const noNumbers = numbers.every((n) => n.value == null);
 
   return (
@@ -260,7 +261,6 @@ export function AcceptedTerms({ application: a }: { application: MyApplication }
 const LINK_ERRORS = new Set([
   "portfolio_not_found",
   "portfolio_private",
-  "portfolio_not_video",
   "portfolio_not_yours",
   "portfolio_share_unresolved",
 ]);
@@ -389,7 +389,7 @@ function VideoLinkForm({
               autoComplete="off"
               enterKeyHint="done"
               readOnly={pending}
-              placeholder="https://www.instagram.com/reel/…"
+              placeholder="https://www.instagram.com/…"
             />
           )}
         </Field>

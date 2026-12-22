@@ -233,8 +233,8 @@ export function checkPortfolioUrl(raw: string):
       ok: true;
       network: z.infer<typeof SocialNetwork>;
       url: string;
-      /** Account named in the link ("/natgeo/reel/…"), when there is one: lets us refuse someone
-       * else's post without looking it up. Most links copied from the app don't carry it. */
+      /** Account named in the link ("/natgeo/reel/…"), when there is one: a hint for
+       * when the post can't be looked up. A Collab post's link can name the brand's account. */
       account: string | null;
       /** An app share link (/share/…): `url` is that link, the server resolves it to the post. */
       shared: boolean;

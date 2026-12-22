@@ -98,8 +98,8 @@ export function postCover(item: CreatorPublic["portfolio_items"][number]) {
 }
 
 /**
- * Checked numbers for a portfolio post, shown only when the post was published by the
- * creator's own account on that network (stops borrowing someone else's viral Reel).
+ * Checked numbers for a portfolio post, shown only for the creator's own posts on that network
+ * (stops borrowing someone else's viral Reel). On a Collab post the server stores the creator as owner.
  */
 export function postNumbers(
   c: Pick<CreatorPublic, "creator_socials">,

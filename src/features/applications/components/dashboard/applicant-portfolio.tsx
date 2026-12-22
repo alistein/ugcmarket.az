@@ -1,6 +1,7 @@
 "use client";
 
 import { EyeIcon } from "@solar-icons/react/linear/eye";
+import { HeartIcon } from "@solar-icons/react/linear/heart";
 import { VideoFramePlayVerticalIcon } from "@solar-icons/react/linear/video-frame-play-vertical";
 import { useLocale, useTranslations } from "next-intl";
 import { useT } from "@/components/dashboard/i18n";
@@ -52,7 +53,11 @@ export function ApplicantPortfolio({
       <ul className="m-0 flex list-none flex-wrap gap-2.5 p-0 max-md:-mx-4 max-md:[scrollbar-width:none] max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4">
         {items.map((item) => {
           const cover = postCover(item);
-          const views = postNumbers(c, item)?.views;
+          const numbers = postNumbers(c, item);
+          // Photos and carousels have no views: their likes instead.
+          const views = numbers?.views;
+          const count = views ?? numbers?.likes;
+          const CountIcon = views != null ? EyeIcon : HeartIcon;
           return (
             <li key={item.id} className="shrink-0">
               <a
@@ -82,15 +87,15 @@ export function ApplicantPortfolio({
                     className="absolute top-1/2 left-1/2 size-6 -translate-1/2 text-muted-foreground"
                   />
                 )}
-                {views != null && (
+                {count != null && (
                   <span
                     className={cn(
                       "relative flex items-center gap-1 px-2 pb-2 text-xs font-medium tabular-nums",
                       cover ? "text-white" : "text-muted-foreground",
                     )}
                   >
-                    <EyeIcon aria-hidden="true" className="size-3.5 shrink-0" />
-                    {compact.format(views)}
+                    <CountIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                    {compact.format(count)}
                   </span>
                 )}
               </a>

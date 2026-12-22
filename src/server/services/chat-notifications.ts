@@ -112,14 +112,14 @@ const EVENT: Record<Exclude<ChatMessage["kind"], "text" | "declined">, Record<Em
     en: "Your application was accepted",
   },
   video_request: {
-    az: "Brend video linkini istəyir",
-    ru: "Бренд просит ссылку на видео",
-    en: "The brand is asking for your video link",
+    az: "Brend paylaşım linkini istəyir",
+    ru: "Бренд просит ссылку на публикацию",
+    en: "The brand is asking for your post link",
   },
   video: {
-    az: "Kreator videonu paylaşıb",
-    ru: "Креатор опубликовал видео",
-    en: "The creator posted the video",
+    az: "Kreator paylaşım linkini əlavə etdi",
+    ru: "Креатор добавил ссылку на публикацию",
+    en: "The creator added the post link",
   },
 };
 

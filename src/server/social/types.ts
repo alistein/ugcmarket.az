@@ -63,7 +63,7 @@ export type PostStats = {
   paid_partnership?: boolean | null;
   /** Accounts credited as co-authors (Instagram Collab posts), lowercased. */
   coauthors?: string[];
-  /** Reels and videos are "video"; photo posts and carousels can't be a video portfolio item. */
+  /** Reels and videos are "video". Photos and carousels are fine too, they only have no views. */
   media_type?: "video" | "image" | "carousel" | null;
   /** The provider's cover image URL (often short-lived). The service copies it into our storage. */
   thumbnail_source: string | null;

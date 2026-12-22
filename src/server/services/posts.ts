@@ -14,7 +14,7 @@ import { getMyCreator, savePortfolioPost } from "./creators";
 
 /**
  * The collaboration video (spec "Collaboration video", docs/specs/collab-video.md). After the brand
- * accepted them, the creator sends the Reel's link: it is checked like a portfolio link, added to the
+ * accepted them, the creator sends the link of the Reel or post: it is checked like a portfolio link, added to the
  * portfolio (or the existing item is linked) and stored as the application's one post (D1). The numbers
  * come from the portfolio stats pipeline; the brand's team opening it marks it seen (D4).
  */
@@ -86,7 +86,7 @@ export async function readApplicationPosts(db: Db, applicationIds: string[]) {
 
 /**
  * The creator sends (or replaces) the video link of an accepted application. 403: not their application,
- * or not accepted. 422: the portfolio link errors (share link, not yours, gone, private, not a video).
+ * or not accepted. 422: the portfolio link errors (share link, not yours, gone, private).
  */
 export async function submitPost(user: SessionUser, input: PostLink): Promise<ApplicationPost> {
   const supabase = await createUserClient();
@@ -104,7 +104,7 @@ export async function submitPost(user: SessionUser, input: PostLink): Promise<Ap
   if (!full.data || full.data.result !== "accepted") throw errors.forbidden();
   const applicationId = full.data.id;
 
-  // Into the portfolio first (all the link checks live there); a Reel already in it is linked as it is.
+  // Into the portfolio first (all the link checks live there); a post already in it is linked as it is.
   const { item } = await savePortfolioPost(me, input, { reuse: true });
 
   const previous = await currentPost(supabase, applicationId);

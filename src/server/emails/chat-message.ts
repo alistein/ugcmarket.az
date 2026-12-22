@@ -77,21 +77,21 @@ const MESSAGE: Record<ChatSide, Record<EmailLang, Copy>> = {
 /** To the creator: the brand asked for the video's link (D8). There are no words of the brand's to quote. */
 const VIDEO_REQUEST: Record<EmailLang, Copy> = {
   az: {
-    subject: (v) => `${v.name} video linkini istəyir`,
+    subject: (v) => `${v.name} paylaşım linkini istəyir`,
     body: (v) =>
-      `«${v.title}» elanı üçün videonu paylaşmısınızsa, linkini əlavə edin. Hələ hazır deyilsə, bunu brendə söhbətdə yazın`,
+      `«${v.title}» elanı üçün artıq paylaşım etmisinizsə, linkini əlavə edin. Hələ hazır deyilsə, bunu brendə söhbətdə yazın`,
     cta: "Söhbəti açın",
   },
   ru: {
-    subject: (v) => `${v.name}: пришлите ссылку на видео`,
+    subject: (v) => `${v.name}: пришлите ссылку на публикацию`,
     body: (v) =>
-      `Если вы уже опубликовали видео по объявлению «${v.title}», добавьте ссылку. Если оно ещё не готово, напишите об этом бренду в чате`,
+      `Если публикация по объявлению «${v.title}» уже вышла, добавьте ссылку. Если она ещё не готова, напишите об этом бренду в чате`,
     cta: "Открыть чат",
   },
   en: {
-    subject: (v) => `${v.name} is asking for your video link`,
+    subject: (v) => `${v.name} is asking for your post link`,
     body: (v) =>
-      `If you have posted the video for “${v.title}”, add its link. If it isn't ready yet, let the brand know in the chat`,
+      `If your post for “${v.title}” is live, add its link. If it isn't ready yet, let the brand know in the chat`,
     cta: "Open the chat",
   },
 };

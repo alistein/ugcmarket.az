@@ -189,11 +189,25 @@ function PostDetails({
   );
 }
 
+/** An Instagram photo or carousel: a /p/ link that was read and has neither views nor a length. */
+function isPhoto(item: Item) {
+  const st = statsOf(item);
+  return (
+    item.network === "instagram" &&
+    /\/p\//.test(item.url) &&
+    !!st?.fetched_at &&
+    st.views == null &&
+    st.duration_seconds == null
+  );
+}
+
 /** Where the network's own player for a post lives (public posts only). */
 function embedUrl(item: Item) {
   const u = item.url;
   if (item.network === "instagram") {
     const code = u.match(/instagram\.com\/(?:[\w.]+\/)?(?:reel|reels|p|tv)\/([\w-]+)/)?.[1];
+    // Photos and carousels have nothing to play: the cover is enough, the button opens the post.
+    if (isPhoto(item)) return null;
     return code ? `https://www.instagram.com/reel/${code}/embed` : null;
   }
   if (item.network === "youtube") {
@@ -214,7 +228,11 @@ function PostMedia({ item, cover }: { item: Item; cover: string | null }) {
   const src = embedUrl(item);
   // Fixed 9:16 box (26rem × 14.625rem). A max-height plus aspect-ratio let the grid row come out
   // shorter than the media, so it overlapped the numbers below.
-  const frame = "block h-[26rem] w-[14.625rem] shrink-0 overflow-hidden rounded-2xl bg-muted";
+  // Photos: 4:5, Instagram's tallest feed format.
+  const frame = cn(
+    "block shrink-0 overflow-hidden rounded-2xl bg-muted",
+    isPhoto(item) ? "h-[22rem] w-[17.6rem]" : "h-[26rem] w-[14.625rem]",
+  );
 
   if (playing && src)
     return (
