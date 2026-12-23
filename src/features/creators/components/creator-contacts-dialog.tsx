@@ -15,7 +15,7 @@ import { useCreatorContacts, useReportInstagramClick } from "../hooks";
 
 /**
  * A brand's direct line to a creator: Instagram, one tap to open and one to copy
- * (never phone or e-mail: founders, 2026-12-22). Loaded only when the popup opens; the server checks the viewer is a brand.
+ * (the phone is only in the applicant's sheet: founders, 2026-12-23). Loaded only when the popup opens; the server checks the viewer is a brand.
  */
 export function CreatorContactsDialog({
   handle,

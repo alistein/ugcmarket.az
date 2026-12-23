@@ -257,7 +257,7 @@ function seeded(s: Scenario) {
   for (const { creator: c } of brandApplications(s)) {
     if (!c) continue;
     // The window already shows their account; the endpoint has nothing to add.
-    qc.setQueryData(creatorKeys.contacts(c.handle, "u1"), { instagram: null });
+    qc.setQueryData(creatorKeys.contacts(c.handle, "u1"), { instagram: null, phone: "+994 50 123 45 67" });
     qc.setQueryData(creatorKeys.public(c.handle, "u1"), {
       ...c,
       bio: "Bakıda yemək və kafe məkanları haqqında Reels çəkirəm. Montajı özüm edirəm",

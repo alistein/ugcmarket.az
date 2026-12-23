@@ -799,7 +799,7 @@
       },
       "followers": "Followers",
       "avgViews": "Avg. views",
-      "contactsHint": "Only the brand of a listing you apply to sees your Instagram. Your phone number is not shown to brands",
+      "contactsHint": "Only the brand of a listing you apply to sees your Instagram and phone number",
       "contactInstagram": "Instagram for contact",
       "contactPhone": "Phone",
       "crop": {
@@ -1012,7 +1012,7 @@
     "contactEmail": "support@ugcmarket.az",
     "privacy": {
       "title": "Privacy Policy",
-      "updated": "Last updated: 22 December 2026",
+      "updated": "Last updated: 23 December 2026",
       "intro": "This page explains what data UGCMarket collects, how we use it and how you can control it.",
       "collect": {
         "title": "What we collect",
@@ -1024,7 +1024,7 @@
       },
       "contacts": {
         "title": "Contact details",
-        "body": "Creators and brands see only each other's Instagram. Your phone number and email are not shown to the other side, only the UGCMarket team sees them."
+        "body": "When a creator applies to a listing, that brand sees their Instagram and phone number. Creators see only the brand's Instagram. A creator's email and a brand's phone number and email are not shown to the other side, only the UGCMarket team sees them."
       },
       "messages": {
         "title": "Messages",

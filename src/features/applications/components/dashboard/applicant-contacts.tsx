@@ -3,6 +3,7 @@
 import { InstagramIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { CopyIcon } from "@solar-icons/react/linear/copy";
+import { PhoneIcon } from "@solar-icons/react/linear/phone";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
@@ -15,7 +16,7 @@ import { useMe } from "@/features/me/hooks";
 
 /**
  * How to reach the applicant, inside the sheet (founders, 2026-12-18): the brand no longer leaves for
- * the profile page to get it. Instagram only, never phone or e-mail (founders, 2026-12-22). A known
+ * the profile page to get it. Instagram and phone, never e-mail (founders, 2026-12-23). A known
  * account is there at once; the contacts endpoint (same as the profile's dialog) is asked only on request, so "contacts opened" stays a
  * real signal for the creator. An Instagram click is reported like on the profile. Mount it keyed by
  * the application: another applicant starts closed again.
@@ -55,18 +56,27 @@ export function ApplicantContacts({
           </ContactLine>
         </Row>
       ))}
-      {asked && q.isPending && !accounts.length && (
-        <Skeleton aria-hidden="true" className="h-5 w-44 rounded-full" />
+      {q.data?.phone && (
+        <Row copy={q.data.phone}>
+          <ContactLine
+            icon={<PhoneIcon />}
+            href={`tel:${q.data.phone.replace(/[^\d+]/g, "")}`}
+            className="font-medium tabular-nums"
+          >
+            {q.data.phone}
+          </ContactLine>
+        </Row>
       )}
+      {asked && q.isPending && <Skeleton aria-hidden="true" className="h-5 w-44 rounded-full" />}
       {q.isError && (
         <p role="alert" className="m-0 text-destructive">
           {te.has(q.error.message as never) ? te(q.error.message as never) : te("errors.unknown")}
         </p>
       )}
-      {q.data && !accounts.length && (
+      {q.data && !accounts.length && !q.data.phone && (
         <p className="m-0 text-muted-foreground">{te("creator.contacts.empty")}</p>
       )}
-      {!q.data && !asked && !accounts.length && (
+      {!q.data && !asked && (
         <Button
           variant="outline"
           size="dash"

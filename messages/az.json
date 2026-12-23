@@ -799,7 +799,7 @@
       },
       "followers": "İzləyici",
       "avgViews": "Orta baxış",
-      "contactsHint": "Instagram hesabınızı yalnız müraciət etdiyiniz elanın brendi görür. Telefon nömrəniz brendlərə göstərilmir",
+      "contactsHint": "Instagram hesabınızı və telefon nömrənizi yalnız müraciət etdiyiniz elanın brendi görür",
       "contactInstagram": "Əlaqə üçün Instagram",
       "contactPhone": "Telefon",
       "crop": {
@@ -1012,7 +1012,7 @@
     "contactEmail": "support@ugcmarket.az",
     "privacy": {
       "title": "Məxfilik siyasəti",
-      "updated": "Son yenilənmə: 22 dekabr 2026",
+      "updated": "Son yenilənmə: 23 dekabr 2026",
       "intro": "Bu səhifə UGCMarket-in hansı məlumatları topladığını, onlardan necə istifadə etdiyini və məlumatlarınızı necə idarə edə biləcəyinizi izah edir.",
       "collect": {
         "title": "Hansı məlumatları toplayırıq",
@@ -1024,7 +1024,7 @@
       },
       "contacts": {
         "title": "Əlaqə məlumatları",
-        "body": "Kreatorlar və brendlər bir-birinin yalnız Instagram hesabını görür. Telefon nömrəniz və e-poçtunuz qarşı tərəfə göstərilmir, onları yalnız UGCMarket komandası görür."
+        "body": "Kreator elana müraciət etdikdə həmin brend onun Instagram hesabını və telefon nömrəsini görür. Kreatorlar isə brendin yalnız Instagram hesabını görür. Kreatorun e-poçtu, brendin telefon nömrəsi və e-poçtu qarşı tərəfə göstərilmir, onları yalnız UGCMarket komandası görür."
       },
       "messages": {
         "title": "Mesajlar",
