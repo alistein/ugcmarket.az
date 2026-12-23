@@ -55,8 +55,8 @@ const searchSchema = z.object({
   dir: z.enum(["asc", "desc"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(1000).optional().catch(undefined),
   open: z.string().optional().catch(undefined),
-  /** The open applicant's chat tab (chat-provider.tsx reads and sets it); belongs to `open`. */
-  tab: z.enum(["chat"]).optional().catch(undefined),
+  /** The open applicant's chat or posts tab (chat-provider.tsx reads and sets it); belongs to `open`. */
+  tab: z.enum(["chat", "videos"]).optional().catch(undefined),
 });
 type Search = z.infer<typeof searchSchema>;
 

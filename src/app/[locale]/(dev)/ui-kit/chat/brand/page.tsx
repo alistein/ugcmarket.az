@@ -61,6 +61,8 @@ function BrandPreview({ scenario: s }: { scenario: Scenario }) {
   const view = s.brand;
   // The applicant sheet over Mesajlar. The id stays while it closes, so its content does not vanish first.
   const [person, setPerson] = useState<{ id: string; open: boolean } | null>(null);
+  /** Whose posts tab is open in the sheet. The chat's tab is `sheetChat`: it also marks messages as seen. */
+  const [postsOf, setPostsOf] = useState<string | null>(null);
 
   // The applicant's sheet is open by the URL, as on the real page.
   const run = s.run;
@@ -99,13 +101,17 @@ function BrandPreview({ scenario: s }: { scenario: Scenario }) {
         has: (id) => chatExists(s, id),
         open: openChat,
         sheet: {
-          openId: s.sheetChat,
-          show: (id) =>
-            update((now) => ({
-              sheetChat: id,
-              ...chatOpened(now, "brand", id),
-            })),
-          leave: () => update({ sheetChat: null }),
+          openId: postsOf ?? s.sheetChat,
+          tab: postsOf ? "videos" : "chat",
+          show: (id, tab = "chat") => {
+            setPostsOf(tab === "videos" ? id : null);
+            const chatId = tab === "chat" ? id : null;
+            update((now) => ({ sheetChat: chatId, ...chatOpened(now, "brand", chatId) }));
+          },
+          leave: () => {
+            setPostsOf(null);
+            update({ sheetChat: null });
+          },
           unread: (id) => brandChat(s, id).unread,
           thread: (id, action) => (
             <ChatThread
@@ -114,6 +120,10 @@ function BrandPreview({ scenario: s }: { scenario: Scenario }) {
               side="brand"
               onSend={(text) => onSend(id, text)}
               onReport={(input) => reported(id, input.block)}
+              onOpenVideo={() => {
+                setPostsOf(id);
+                update({ sheetChat: null });
+              }}
               action={action || (brandChat(s, id).can_ask_video && <AskVideo id={id} />)}
               className="flex-1"
             />
@@ -142,6 +152,10 @@ function BrandPreview({ scenario: s }: { scenario: Scenario }) {
                   onBack={() => openChat(null)}
                   onSend={(text) => onSend(open.id, text)}
                   onPerson={() => setPerson({ id: open.id, open: true })}
+                  onOpenVideo={() => {
+                    setPostsOf(open.id);
+                    setPerson({ id: open.id, open: true });
+                  }}
                   onReport={(input) => reported(open.id, input.block)}
                   action={<Decision key={open.id} listing={open.listing} canAskVideo={open.can_ask_video} />}
                   className={THREAD_PAGE}

@@ -28,6 +28,7 @@ export function LiveThread({
   onBack,
   onPerson,
   onAddVideo,
+  onOpenVideo,
   action,
   className,
 }: {
@@ -37,6 +38,7 @@ export function LiveThread({
   onBack?: () => void;
   onPerson?: () => void;
   onAddVideo?: (chat: ChatSummary) => void;
+  onOpenVideo?: () => void;
   /** The chat's one action. Brand: asking for the video's link comes when there is no other. */
   action?: (chat: ChatSummary) => ReactNode;
   className?: string;
@@ -87,6 +89,7 @@ export function LiveThread({
       onBack={onBack}
       onPerson={onPerson}
       onAddVideo={onAddVideo && (() => onAddVideo(chat))}
+      onOpenVideo={onOpenVideo}
       action={action?.(chat) || (side === "brand" && chat.can_ask_video && <AskVideoButton id={id} />)}
       className={className}
     />

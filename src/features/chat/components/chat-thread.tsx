@@ -144,6 +144,7 @@ export function ChatThread({
   onReport,
   onPerson,
   onAddVideo,
+  onOpenVideo,
   action,
   embedded = false,
   state,
@@ -166,6 +167,8 @@ export function ChatThread({
   onPerson?: () => void;
   /** Creator: the button on the brand's request for the video link. */
   onAddVideo?: () => void;
+  /** Brand: the post's card opens the applicant's posts tab. Without it the card links to Instagram. */
+  onOpenVideo?: () => void;
   /** Right of the listing's name: accept, the result, or the video link. */
   action?: ReactNode;
   /** Inside the applicant sheet, which already names the person and the listing: one slim bar on top. */
@@ -307,6 +310,7 @@ export function ChatThread({
           onDiscard={onDiscard}
           onAtEnd={onAtEnd}
           onAddVideo={chat.closed ? undefined : onAddVideo}
+          onOpenVideo={onOpenVideo}
         />
       )}
 
@@ -458,6 +462,7 @@ function Messages({
   onDiscard,
   onAtEnd,
   onAddVideo,
+  onOpenVideo,
 }: {
   chat: ChatSummary;
   side: ChatSide;
@@ -466,6 +471,7 @@ function Messages({
   onDiscard?: (clientId: string) => void;
   onAtEnd?: (atEnd: boolean) => void;
   onAddVideo?: () => void;
+  onOpenVideo?: () => void;
 }) {
   const t = useTranslations("chat");
   const lang = useLocale() as Locale;
@@ -567,6 +573,7 @@ function Messages({
                   postUrl={chat.listing.post_url}
                   // Asked twice: only the last request has the button.
                   onAddVideo={m === request ? onAddVideo : undefined}
+                  onOpenVideo={onOpenVideo}
                 />
               )}
             </div>
@@ -689,22 +696,21 @@ function EventNote({
   name,
   postUrl,
   onAddVideo,
+  onOpenVideo,
 }: {
   kind: Exclude<ChatMessage["kind"], "text">;
   side: ChatSide;
   name: string;
   postUrl?: string | null;
   onAddVideo?: () => void;
+  onOpenVideo?: () => void;
 }) {
   const t = useTranslations("chat.event");
-  if (kind === "video")
-    return (
-      <a
-        href={postUrl ?? undefined}
-        target="_blank"
-        rel="noopener noreferrer nofollow"
-        className="my-2 flex w-full max-w-sm items-center gap-3 self-center rounded-2xl bg-card p-2.5 shadow-control outline-none [transition:scale_160ms_var(--ease-out)] focus-visible:ring-4 focus-visible:ring-ring/25 active:scale-[0.97]"
-      >
+  if (kind === "video") {
+    const card =
+      "my-2 flex w-full max-w-sm items-center gap-3 self-center rounded-2xl bg-card p-2.5 text-left shadow-control outline-none [transition:scale_160ms_var(--ease-out)] focus-visible:ring-4 focus-visible:ring-ring/25 active:scale-[0.97]";
+    const content = (
+      <>
         <span className="flex h-16 w-12 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
           <Glyph name="play" side={side} />
         </span>
@@ -714,8 +720,19 @@ function EventNote({
           </span>
           <span className="truncate text-[13px] text-muted-foreground">{t("videoOpen")}</span>
         </span>
+      </>
+    );
+    // The brand stays here: the post with its numbers is in the applicant's window (founders, 2026-12-23).
+    return onOpenVideo ? (
+      <button type="button" onClick={onOpenVideo} className={cn(card, "cursor-pointer")}>
+        {content}
+      </button>
+    ) : (
+      <a href={postUrl ?? undefined} target="_blank" rel="noopener noreferrer nofollow" className={card}>
+        {content}
       </a>
     );
+  }
   if (kind === "video_request")
     return (
       <div className="mx-auto flex max-w-[360px] flex-col items-center gap-1 px-2 py-3 text-center">

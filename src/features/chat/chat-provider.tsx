@@ -16,7 +16,7 @@ import type { ChatSide } from "./types";
 
 /**
  * The applicant sheet's place in the URL: `open` on Müraciətlər, `person` on Mesajlar (where `chat` is the
- * open chat), and `tab=chat` for its chat tab.
+ * open chat), and `tab=chat` or `tab=videos` for its chat and its posts.
  */
 const sheetSchema = z.object({
   open: z.string().optional().catch(undefined),
@@ -31,7 +31,7 @@ export function BrandChatProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [{ open, person, tab }, set] = useUrlState(sheetSchema);
   const inSheet = person ?? open;
-  const onTab = tab === "chat";
+  const onTab = tab === "chat" || tab === "videos" ? tab : null;
 
   const own = useMemo<ChatEntry | null>(
     () =>
@@ -42,14 +42,23 @@ export function BrandChatProvider({ children }: { children: ReactNode }) {
             open: (id) => router.push(`/brand/messages?chat=${id}`),
             sheet: {
               openId: onTab ? (inSheet ?? null) : null,
-              show: (id) => {
+              tab: onTab ?? "chat",
+              show: (id, next = "chat") => {
                 if (!id) {
                   if (onTab) set({ tab: undefined });
-                } else set({ ...(!person && { open: id }), tab: "chat" });
+                } else set({ ...(!person && { open: id }), tab: next });
               },
               unread: (id) => inbox.chats.find((c) => c.id === id)?.unread ?? 0,
               thread: (id, action) => (
-                <LiveThread key={id} id={id} side="brand" embedded action={() => action} className="flex-1" />
+                <LiveThread
+                  key={id}
+                  id={id}
+                  side="brand"
+                  embedded
+                  onOpenVideo={() => set({ tab: "videos" })}
+                  action={() => action}
+                  className="flex-1"
+                />
               ),
             },
           }

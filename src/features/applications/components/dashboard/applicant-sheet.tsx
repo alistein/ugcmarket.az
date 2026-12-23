@@ -77,24 +77,18 @@ export function ApplicantSheet({
   const tp = useTranslations("creator.public");
   const tc = useTranslations("chat");
   const chat = useChat();
-  // The chat's tab, only where the chat exists. Another applicant, or the sheet opened again, starts on the
-  // application.
+  // The chat's and the posts' tabs, only where the chat exists. Another applicant, or the sheet opened again,
+  // starts on the application.
   const chatTab = chat?.sheet;
-  const chatOpen = !!a && chatTab?.openId === a.id;
-  // The application whose video tab is open. The chat's tab wins: accepting opens it from any other.
-  const [videoFor, setVideoFor] = useState<string | null>(null);
-  const tab: SheetTab = chatOpen ? "chat" : a && videoFor === a.id ? "videos" : "application";
-  const setTab = (next: SheetTab) => {
-    chatTab?.show(next === "chat" && a ? a.id : null);
-    setVideoFor(next === "videos" && a ? a.id : null);
-  };
+  const tab: SheetTab = a && chatTab?.openId === a.id ? chatTab.tab : "application";
+  const chatOpen = tab === "chat";
+  const setTab = (next: SheetTab) =>
+    next === "application" || !a ? chatTab?.show(null) : chatTab?.show(a.id, next);
   const onStep = (delta: 1 | -1) => {
-    setVideoFor(null);
     chatTab?.leave?.();
     step(delta);
   };
   const onClose = () => {
-    setVideoFor(null);
     chatTab?.leave?.();
     close();
   };

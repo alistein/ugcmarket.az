@@ -23,7 +23,7 @@ import { MessagesPage, THREAD_PAGE } from "./messages-page";
 /**
  * /brand/messages: the team's chats with creators. `?chat=` is the open one, and also works for an
  * application nobody has written to yet: the first message opens it. The name on top opens the applicant's
- * sheet over the page (`?person=`).
+ * sheet over the page (`?person=`); the card of the creator's post opens it on the posts (`&tab=videos`).
  */
 export function BrandMessages() {
   const { inbox, openId, onOpen, person, set } = useMessagesUrl("brand");
@@ -51,6 +51,10 @@ export function BrandMessages() {
               onPerson={() => {
                 sheet.opened();
                 set({ person: openId }, { history: sheet.history });
+              }}
+              onOpenVideo={() => {
+                sheet.opened();
+                set({ person: openId, tab: "videos" }, { history: sheet.history });
               }}
               action={(chat) => <Decision chat={chat} />}
               className={THREAD_PAGE}
