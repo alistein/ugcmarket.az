@@ -15,12 +15,12 @@ export async function GET(request: Request) {
   const locale = localeOf(request, url.searchParams.get("next"));
   const token_hash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
-  if (!token_hash || !type || !TYPES.includes(type)) return loginWithError(request, locale, "link_invalid");
+  if (!token_hash || !type || !TYPES.includes(type)) return loginWithError(locale, "link_invalid");
 
   const supabase = await createUserClient();
   const { error } = await supabase.auth.verifyOtp({ token_hash, type });
-  if (error) return loginWithError(request, locale, "link_expired");
+  if (error) return loginWithError(locale, "link_expired");
 
-  if (type === "recovery") return authRedirect(request, `/${locale}/reset-password?step=update`);
-  return authRedirect(request, nextOf(request, locale));
+  if (type === "recovery") return authRedirect(`/${locale}/reset-password?step=update`);
+  return authRedirect(nextOf(request, locale));
 }
