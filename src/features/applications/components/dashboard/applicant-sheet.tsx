@@ -38,7 +38,7 @@ import { type ApplicationResult, BRAND_NOTE_MAX, type BrandApplicationStatus, DE
 import { type BrandApplication, useCanDecide, useUpdateApplicationReview } from "../../hooks";
 import { ApplicantContacts } from "./applicant-contacts";
 import { ApplicantPortfolio } from "./applicant-portfolio";
-import { ApplicantVideo } from "./applicant-video";
+import { ApplicantVideo, VideoStatsNote } from "./applicant-video";
 import { applicantNumbers, BRAND_STATUS_TONE, isDecided } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
 
@@ -341,12 +341,14 @@ export function ApplicantSheet({
   const video = post && !chatTab && (
     <Panel title={t("applications.video.title")}>
       <ApplicantVideo post={post} />
+      <VideoStatsNote />
     </Panel>
   );
 
   const videoTab = post ? (
     <div className={`${PANEL} content-in`}>
       <ApplicantVideo post={post} />
+      <VideoStatsNote />
     </div>
   ) : (
     <p className="m-0 text-muted-foreground">{t("listings.noVideos")}</p>

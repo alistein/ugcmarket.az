@@ -1,10 +1,22 @@
 "use client";
 
+import { InfoCircleIcon } from "@solar-icons/react/linear/info-circle";
 import { SquareArrowRightUpIcon } from "@solar-icons/react/linear/square-arrow-right-up";
 import { VideoFramePlayVerticalIcon } from "@solar-icons/react/linear/video-frame-play-vertical";
 import { formatDate, formatDateTime, formatNumber } from "@/components/dashboard/format";
 import { useT } from "@/components/dashboard/i18n";
 import type { ApplicationPost } from "@/schemas";
+
+/** How fresh the numbers are (founders, 2026-12-23): weekly for now, the post itself has the latest. Once per list. */
+export function VideoStatsNote() {
+  const { t } = useT();
+  return (
+    <p className="m-0 flex items-start gap-2 text-[13px] text-pretty text-muted-foreground">
+      <InfoCircleIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      {t("applications.video.statsWeekly")}
+    </p>
+  );
+}
 
 /**
  * The video an accepted creator shared (spec "Collaboration video"): the Reel's cover, which opens it on

@@ -5,6 +5,7 @@ import {
   ArrowUpRight01Icon,
   BubbleChatIcon,
   CheckmarkCircle02Icon,
+  InformationCircleIcon,
   InstagramIcon,
   Link01Icon,
   Loading03Icon,
@@ -164,6 +165,16 @@ function PostView({ post, onChange }: { post: ApplicationPost; onChange: () => v
           </a>
         </div>
       </div>
+      {/* How fresh the numbers are (founders, 2026-12-23): weekly for now, the post has the latest. */}
+      <p className="m-0 flex items-start gap-2 text-sm text-pretty text-muted-foreground">
+        <HugeiconsIcon
+          icon={InformationCircleIcon}
+          strokeWidth={2}
+          className="mt-0.5 size-4 shrink-0"
+          aria-hidden="true"
+        />
+        {t("statsWeekly")}
+      </p>
       {(post.in_portfolio || post.seen_by_brand_at) && (
         <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-muted-foreground">
           {post.in_portfolio && (

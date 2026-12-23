@@ -26,7 +26,7 @@ import { SheetBody } from "@/components/dashboard/sheet-parts";
 import { UnderlineTabs } from "@/components/dashboard/underline-tabs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ApplicantVideo } from "@/features/applications/components/dashboard/applicant-video";
+import { ApplicantVideo, VideoStatsNote } from "@/features/applications/components/dashboard/applicant-video";
 import { isUnchosen } from "@/features/applications/components/dashboard/application-lib";
 import {
   applicationKeys,
@@ -503,14 +503,17 @@ function Videos({ listing: c }: { listing: MyCampaign }) {
     );
   if (list.length === 0) return <p className="m-0 text-muted-foreground">{t("listings.noVideos")}</p>;
   return (
-    <ul className="m-0 flex content-in list-none flex-col gap-5 p-0">
-      {list.map(({ a, post }) => (
-        <li key={post.id} className="flex flex-col gap-3 border-border not-first:border-t not-first:pt-5">
-          <VideoAuthor application={a} listingId={c.id} />
-          <ApplicantVideo post={post} />
-        </li>
-      ))}
-    </ul>
+    <div className="flex content-in flex-col gap-5">
+      <VideoStatsNote />
+      <ul className="m-0 flex list-none flex-col gap-5 p-0">
+        {list.map(({ a, post }) => (
+          <li key={post.id} className="flex flex-col gap-3 border-border not-first:border-t not-first:pt-5">
+            <VideoAuthor application={a} listingId={c.id} />
+            <ApplicantVideo post={post} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
