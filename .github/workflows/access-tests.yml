@@ -1,0 +1,30 @@
+# Database access tests (pnpm test:rls): all migrations on a throwaway Postgres 17, then who can read and write
+# what with the public key. No secrets and no real database. Railway waits for CI, so a failure stops the deploy.
+name: Access tests
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: access-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  access-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Postgres 17
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-17
+      - name: Access tests
+        run: bash scripts/test-rls.sh --prove
+        env:
+          PG_BIN: /usr/lib/postgresql/17/bin
