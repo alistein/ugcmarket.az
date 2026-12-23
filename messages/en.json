@@ -1596,8 +1596,6 @@
       "applications": "Applications",
       "newApplications": "{count, plural, one {# new application} other {# new applications}}",
       "team": "Team",
-      "notifications": "Notifications",
-      "unreadNotifications": "{count, plural, one {# unread notification} other {# unread notifications}}",
       "messages": "Messages",
       "unreadMessages": "{count, plural, one {# unread message} other {# unread messages}}"
     },
@@ -1814,7 +1812,6 @@
         "all": "All time"
       },
       "latest": "Latest listings",
-      "live": "Live",
       "waiting": "Waiting",
       "waitingNone": "Nobody is waiting on you right now",
       "col": {
@@ -1901,23 +1898,6 @@
       "home": "Go to the home page",
       "name": "Your full name",
       "namePh": "For example, Aysel Mammadova"
-    },
-    "notifications": {
-      "markAll": "Mark all as read",
-      "empty": "No notifications yet",
-      "unread": "Unread",
-      "someCreator": "A creator",
-      "someMember": "A new member",
-      "kind": {
-        "new_application": "<b>{name}</b> applied to “{title}”",
-        "post_submitted": "<b>{name}</b> sent the link to their post for “{title}”",
-        "team_joined": "<b>{name}</b> joined the team",
-        "deadline_soon": "“{title}” ends in 3 days",
-        "listing_approved": "“{title}” was approved and is on the board",
-        "listing_rejected": "“{title}” was sent back. The reason is on the listing",
-        "brand_approved": "Your brand profile was approved",
-        "brand_rejected": "Your brand profile was sent back. The reason is on the profile"
-      }
     },
     "emailSettings": {
       "for": "For {email}",

@@ -1596,8 +1596,6 @@
       "applications": "Müraciətlər",
       "newApplications": "{count} yeni müraciət",
       "team": "Komanda",
-      "notifications": "Bildirişlər",
-      "unreadNotifications": "{count} oxunmamış bildiriş",
       "messages": "Mesajlar",
       "unreadMessages": "{count} oxunmamış mesaj"
     },
@@ -1814,7 +1812,6 @@
         "all": "Hamısı"
       },
       "latest": "Son elanlar",
-      "live": "Canlı",
       "waiting": "Gözləyənlər",
       "waitingNone": "Hazırda sizi gözləyən yoxdur",
       "col": {
@@ -1901,23 +1898,6 @@
       "home": "Ana səhifəyə keçin",
       "name": "Adınız və soyadınız",
       "namePh": "Məsələn, Aysel Məmmədova"
-    },
-    "notifications": {
-      "markAll": "Hamısını oxunmuş et",
-      "empty": "Hələ bildiriş yoxdur",
-      "unread": "Oxunmayıb",
-      "someCreator": "Kreator",
-      "someMember": "Yeni üzv",
-      "kind": {
-        "new_application": "<b>{name}</b> «{title}» elanınıza müraciət etdi",
-        "post_submitted": "<b>{name}</b> «{title}» üçün paylaşımının linkini göndərdi",
-        "team_joined": "<b>{name}</b> komandaya qoşuldu",
-        "deadline_soon": "«{title}» elanının bitməsinə 3 gün qalıb",
-        "listing_approved": "«{title}» elanı təsdiqləndi və lövhədədir",
-        "listing_rejected": "«{title}» elanı geri qaytarıldı. Səbəbə elanda baxın",
-        "brand_approved": "Brend profiliniz təsdiqləndi",
-        "brand_rejected": "Brend profiliniz geri qaytarıldı. Səbəbə profildə baxın"
-      }
     },
     "emailSettings": {
       "for": "{email} üçün",

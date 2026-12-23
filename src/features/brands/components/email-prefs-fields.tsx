@@ -79,7 +79,7 @@ export function EmailPrefsFields({
   );
 }
 
-/** Everything on, or everything off (the Settings card's "Hamısı"). On brings back the default count. */
+/** Everything on, or everything off (the Settings card's "Hamısı"). On sets new applications to up to 5 a day. */
 export const allOn = (prefs: BrandNotificationPrefs) =>
   prefs.new_application_mode !== "off" || BRAND_SWITCHES.some((k) => prefs[k]);
 

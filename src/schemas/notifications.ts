@@ -43,7 +43,7 @@ export const BRAND_SWITCHES = [
 export type BrandSwitch = (typeof BRAND_SWITCHES)[number];
 
 export const BrandNotificationPrefs = z.object({
-  /** A creator applied to one of the brand's listings. Default: up to 5 a day (D1). */
+  /** A creator applied to one of the brand's listings. Off by default: the summary is enough (founders, 2026-12-23). */
   new_application_mode: z.enum(NEW_APPLICATION_MODES),
   /** One e-mail at 19:00 Baku with the day's applications per listing (D5). On by default. */
   daily_summary: z.boolean(),
@@ -62,7 +62,7 @@ export const BrandNotificationPrefs = z.object({
 export type BrandNotificationPrefs = z.infer<typeof BrandNotificationPrefs>;
 
 export const BRAND_NOTIFICATION_DEFAULTS: BrandNotificationPrefs = {
-  new_application_mode: "capped5",
+  new_application_mode: "off",
   daily_summary: true,
   post_submitted: true,
   deadline_soon: true,
@@ -154,20 +154,3 @@ export type EmailSettingsInput = z.infer<typeof EmailSettingsInput>;
  */
 export const EMAIL_SETTINGS_KINDS = [...BRAND_EMAIL_KINDS, ...CREATOR_SWITCHES] as const;
 export type EmailSettingsKind = (typeof EMAIL_SETTINGS_KINDS)[number];
-
-/** Everything that shows up in the dashboard's "Bildirişlər" (in-app; some kinds also e-mail). */
-export const BRAND_FEED_KINDS = [
-  "new_application",
-  "post_submitted",
-  "team_joined",
-  "deadline_soon",
-  "listing_approved",
-  "listing_rejected",
-  "brand_approved",
-  "brand_rejected",
-] as const;
-export type BrandFeedKind = (typeof BRAND_FEED_KINDS)[number];
-
-/** PATCH /api/brand/notifications/feed: mark some (ids) or all as read. */
-export const BrandFeedReadInput = z.object({ ids: z.array(z.uuid()).min(1).max(100).optional() });
-export type BrandFeedReadInput = z.infer<typeof BrandFeedReadInput>;

@@ -18,7 +18,7 @@ import {
   TABS,
   TABS_WITH_CHAT,
 } from "./nav-items";
-import { useUnreadNotifications, useUnseenApplications } from "./use-unseen";
+import { useUnseenApplications } from "./use-unseen";
 
 /** Each tab fills its share of the 49px bar (`--tab-bar-h`, globals.css): icon over a 12px label. */
 const tabClass =
@@ -38,7 +38,6 @@ export function TabBar() {
   // Short-lived UI state: the sheet is open only while it is on screen.
   const [moreOpen, setMoreOpen] = useState(false);
   const unseen = useUnseenApplications();
-  const unread = useUnreadNotifications();
   const moreActive = (chat ? MORE_WITH_CHAT : MORE).some((n) => isActivePath(pathname, n));
 
   return (
@@ -81,13 +80,6 @@ export function TabBar() {
           >
             <span className="relative inline-flex">
               {moreActive ? <MenuDotsBold className="size-6" /> : <MenuDotsIcon className="size-6" />}
-              {/* "Bildirişlər" lives in the sheet: a dot tells there is something unread in there. */}
-              {unread > 0 && (
-                <span
-                  aria-label={t("nav.unreadNotifications", { count: unread })}
-                  className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-destructive ring-2 ring-card"
-                />
-              )}
             </span>
             <span className="max-w-full truncate">{t("nav.more")}</span>
           </button>

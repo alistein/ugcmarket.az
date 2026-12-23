@@ -6,9 +6,9 @@ import { summaryWindowEnd, toPrefs } from "./brand-notifications";
 import { maskEmail } from "./email-settings";
 
 describe("brand e-mail settings", () => {
-  it("reads a missing row as the defaults: up to 5 a day, summary on", () => {
+  it("reads a missing row as the defaults: new applications off, summary on", () => {
     expect(toPrefs(null)).toEqual({
-      new_application_mode: "capped5",
+      new_application_mode: "off",
       daily_summary: true,
       post_submitted: true,
       deadline_soon: true,
@@ -28,7 +28,7 @@ describe("brand e-mail settings", () => {
     expect(toPrefs({ new_application: false, new_application_mode: "each" }).new_application_mode).toBe(
       "each",
     );
-    expect(toPrefs({ new_application_mode: "nonsense" }).new_application_mode).toBe("capped5");
+    expect(toPrefs({ new_application_mode: "nonsense" }).new_application_mode).toBe("off");
   });
 
   it("ends the summary window at the latest 19:00 Baku (15:00 UTC)", () => {

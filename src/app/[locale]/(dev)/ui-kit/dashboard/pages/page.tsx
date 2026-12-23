@@ -16,12 +16,11 @@ import {
 import { HomePage } from "@/features/brands/components/dashboard/home-page";
 import { DashboardProfile } from "@/features/brands/components/dashboard/profile-page";
 import { brandKeys, type MyBrand } from "@/features/brands/hooks";
-import { type Feed, notificationKeys } from "@/features/brands/notification-hooks";
+import { notificationKeys } from "@/features/brands/notification-hooks";
 import { NewCampaignPage } from "@/features/campaigns/components/campaign-form";
 import { ListingsPage } from "@/features/campaigns/components/dashboard/listings-page";
 import type { MyCampaign } from "@/features/campaigns/hooks";
 import { campaignKeys } from "@/features/campaigns/keys";
-import { NotificationsPage } from "@/features/brands/components/dashboard/notifications-page";
 import { SettingsPage } from "@/features/me/components/settings-page";
 import { InviteView } from "@/features/team/components/invite-view";
 import { TeamPage } from "@/features/team/components/team-page";
@@ -31,7 +30,7 @@ import { meKeys } from "@/features/me/keys";
 
 /**
  * The real brand dashboard pages (Əsas, Elanlar, Müraciətlər, Brend profili, Parametrlər) on sample data, without signing
- * in: `/ui-kit/dashboard/pages?page=home|listings|new|applications|notifications|team|invite|profile|settings`. Dev only, same rule as /ui-kit. The
+ * in: `/ui-kit/dashboard/pages?page=home|listings|new|applications|team|invite|profile|settings`. Dev only, same rule as /ui-kit. The
  * data sits in its own query client and never refetches, so nothing here reaches /api until a button
  * that writes is pressed (those fail with 401: nobody is signed in).
  */
@@ -71,8 +70,6 @@ function Preview() {
           <SettingsPage />
         ) : page === "new" ? (
           <NewCampaignPage />
-        ) : page === "notifications" ? (
-          <NotificationsPage />
         ) : page === "team" ? (
           <TeamPage />
         ) : page === "home" ? (
@@ -182,29 +179,6 @@ const LISTINGS: MyCampaign[] = [
   }),
 ];
 
-const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
-const FEED: Feed = {
-  unread: 3,
-  items: [
-    { kind: "new_application", data: { name: "Aysel Məmmədova", title: LISTINGS[0]!.title! }, at: 4 },
-    { kind: "post_submitted", data: { name: "Murad Həsənov", title: LISTINGS[1]!.title! }, at: 52 },
-    { kind: "team_joined", data: { name: "Leyla Quliyeva" }, at: 180 },
-    { kind: "listing_approved", data: { title: "Desert menyusu" }, at: 60 * 26, read: true },
-    { kind: "deadline_soon", data: { title: LISTINGS[0]!.title! }, at: 60 * 30, read: true },
-    { kind: "listing_rejected", data: { title: "Endirim kampaniyası" }, at: 60 * 50, read: true },
-    { kind: "new_application", data: { title: "Yay terrası" }, at: 60 * 24 * 6, read: true },
-    { kind: "brand_rejected", data: {}, at: 60 * 24 * 9, read: true },
-  ].map((n, i) => ({
-    id: `n${i}`,
-    kind: n.kind as Feed["items"][number]["kind"],
-    campaign_id: "c1",
-    application_id: null,
-    data: n.data,
-    created_at: ago(n.at),
-    read_at: n.read ? ago(n.at - 1) : null,
-  })),
-};
-
 function seeded() {
   const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
   qc.setQueryData(meKeys.all, {
@@ -224,14 +198,13 @@ function seeded() {
   });
   qc.setQueryData(brandKeys.mine, BRAND);
   qc.setQueryData<BrandNotificationPrefs>(notificationKeys.prefs("u1"), {
-    new_application_mode: "capped5",
+    new_application_mode: "off",
     daily_summary: true,
     post_submitted: true,
     deadline_soon: false,
     team_joined: true,
     chat_messages: true,
   });
-  qc.setQueryData(notificationKeys.feed("u1"), FEED);
   qc.setQueryData(campaignKeys.mine, LISTINGS);
   for (const c of LISTINGS) {
     qc.setQueryData(campaignKeys.own(c.id), {

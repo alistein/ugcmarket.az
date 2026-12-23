@@ -12,7 +12,7 @@ import { z } from "zod";
 import { Avatar } from "@/components/dashboard/avatar";
 import { Card } from "@/components/dashboard/card";
 import { type ColumnDef, DataTable } from "@/components/dashboard/data-table";
-import { formatAge, formatDate, formatDateTime, hoursSince } from "@/components/dashboard/format";
+import { formatAge, formatDate, hoursSince } from "@/components/dashboard/format";
 import { useT } from "@/components/dashboard/i18n";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PhoneActionBar } from "@/components/dashboard/phone-action-bar";
@@ -20,10 +20,8 @@ import { SegmentedControl } from "@/components/dashboard/segmented-control";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type BrandApplication, useBrandApplications, useBrandOverview } from "@/features/applications/hooks";
-import { hrefFor, LOOK } from "@/features/brands/components/dashboard/notifications-page";
 import { StatCards } from "@/features/brands/components/dashboard/stat-cards";
 import { useMyBrand } from "@/features/brands/hooks";
-import { type FeedItem, useBrandFeed, useMarkFeedRead } from "@/features/brands/notification-hooks";
 import { daysLeft } from "@/features/campaigns/components/listing-card";
 import { useMyCampaigns } from "@/features/campaigns/hooks";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -38,8 +36,8 @@ const ALL_LINK =
 const SEARCH = z.object({ period: BrandPeriod.optional().catch(undefined) });
 
 /**
- * Əsas, laid out like the admin panel's İcmal: four numbers, the latest listings live next to what just
- * happened, and below them who is waiting for the brand (new applicants and videos nobody has opened).
+ * Əsas, laid out like the admin panel's İcmal: four numbers, who is waiting for the brand (new applicants and
+ * videos nobody has opened) next to the setup guide, and the latest listings.
  * `ready` is false while the brand itself still loads: the page then shows its skeletons.
  */
 export function HomePage({ ready = true }: { ready?: boolean }) {
@@ -75,19 +73,18 @@ export function HomePage({ ready = true }: { ready?: boolean }) {
       )}
       <PendingBanner applications={inbox.data} />
       {/* Two columns: four short numbers with "Gözləyənlər" (who waits for an answer) right under them,
-          and beside them the setup guide (while it lasts) over "Bildirişlər"; "Son elanlar" closes the
-          page at full width. Phones: one column, in reading order. */}
+          and beside them the setup guide while it lasts; without it they take the full width. "Son elanlar"
+          closes the page at full width. Phones: one column, in reading order. */}
       <div className="flex flex-wrap items-stretch gap-5 max-md:flex-col max-md:flex-nowrap">
         <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-5 max-md:contents">
           <StatCards compact stats={overview.data?.stats} className="grid-cols-4 max-md:order-1" />
           <WaitingCard applications={inbox.data} loading={!inbox.data && !inbox.isError} />
         </div>
-        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-5 max-md:contents">
-          {guide && GUIDE_STEPS.some((s) => !guide.steps[s]) && (
+        {guide && GUIDE_STEPS.some((s) => !guide.steps[s]) && (
+          <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-5 max-md:contents">
             <GuideCard steps={guide.steps} profile={guide.profile} />
-          )}
-          <EventsCard ready={ready} />
-        </div>
+          </div>
+        )}
       </div>
       <ListingsCard />
       {phone && <PhoneActionBar>{create}</PhoneActionBar>}
@@ -485,123 +482,6 @@ function ListingsCard() {
         </ul>
       </div>
     </Card>
-  );
-}
-
-const PHONE_EVENTS = 5;
-
-/**
- * "Son hadisələr", the admin's live feed: condensed rows (who in bold, what in grey, when on the right),
- * newest first, polled every minute. Rows that arrive after the first load enter with `feed-in`. On
- * desktop the card takes its height from "Son elanlar" and clips the rest; "Hamısı" opens
- * "Bildirişlər". Opening a row marks it read.
- */
-function EventsCard({ ready }: { ready: boolean }) {
-  const { t } = useT();
-  const feed = useBrandFeed(ready);
-  const markRead = useMarkFeedRead();
-  const events = feed.data?.items;
-  const [baseline, setBaseline] = useState<ReadonlySet<string> | null>(null);
-  if (baseline === null && events) setBaseline(new Set(events.map((e) => e.id)));
-  const [cold] = useState(() => !events);
-  const phone = useIsPhone();
-  const shown = phone ? events?.slice(0, PHONE_EVENTS) : events;
-
-  return (
-    <div className="relative min-h-[272px] min-w-0 max-md:order-4 max-md:min-h-0 md:flex-1">
-      <Card
-        padding="none"
-        title={
-          <span className="inline-flex items-center gap-3">
-            {t("nav.notifications")}
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium tracking-normal text-mint-ink">
-              <span aria-hidden="true" className="size-1.5 live-dot rounded-full bg-current" />
-              {t("home.live")}
-            </span>
-          </span>
-        }
-        titleId="home-events"
-        className="absolute inset-0 overflow-hidden px-6 pt-5 pb-0 max-md:static max-md:px-4 max-md:pb-2"
-        actions={
-          <Link href="/brand/notifications" className={ALL_LINK}>
-            {t("common.all")}
-            <AltArrowRightIcon aria-hidden="true" className="size-4" />
-          </Link>
-        }
-      >
-        <ol
-          aria-live="polite"
-          aria-labelledby="home-events"
-          className={cn("m-0 -mx-3 flex list-none flex-col p-0", cold && events && "content-in")}
-        >
-          {!shown ? (
-            Array.from({ length: phone ? PHONE_EVENTS : 6 }, (_, i) => (
-              <li key={i} aria-hidden="true" className="flex h-9 items-center gap-2.5 px-3 max-md:h-11">
-                <Skeleton className="size-6 rounded-full" />
-                <Skeleton className="h-3.5 flex-1 rounded-full" />
-                <Skeleton className="h-3 w-10 rounded-full" />
-              </li>
-            ))
-          ) : shown.length === 0 ? (
-            <li className="px-3 text-muted-foreground">{t("notifications.empty")}</li>
-          ) : (
-            shown.map((e) => (
-              <EventRow
-                key={e.id}
-                event={e}
-                enter={!!baseline && !baseline.has(e.id)}
-                onOpen={() => !e.read_at && markRead.mutate([e.id])}
-              />
-            ))
-          )}
-        </ol>
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-10 rounded-b-[22px] bg-linear-to-t from-card to-transparent max-md:hidden"
-        />
-      </Card>
-    </div>
-  );
-}
-
-function EventRow({ event: e, enter, onOpen }: { event: FeedItem; enter: boolean; onOpen: () => void }) {
-  const { t } = useT();
-  const { icon: Icon, tone } = LOOK[e.kind];
-  const name = e.data.name;
-  return (
-    <li className={cn(enter && "feed-in")}>
-      <Link
-        href={hrefFor(e)}
-        onClick={onOpen}
-        className="flex h-9 items-center gap-2.5 rounded-[10px] px-3 transition-colors hover:bg-muted max-md:h-11"
-      >
-        {/* What happened, by its icon (the same as on "Bildirişlər"). */}
-        <span
-          aria-hidden="true"
-          className={cn("inline-flex size-6 shrink-0 items-center justify-center rounded-full", tone)}
-        >
-          <Icon className="size-3.5" />
-        </span>
-        <span className="min-w-0 flex-1 truncate text-muted-foreground">
-          {t.rich(`notifications.kind.${e.kind}`, {
-            name:
-              name || t(e.kind === "team_joined" ? "notifications.someMember" : "notifications.someCreator"),
-            title: e.data.title ?? "",
-            b: (chunks: ReactNode) => <span className="font-medium text-foreground">{chunks}</span>,
-          })}
-        </span>
-        {!e.read_at && (
-          <span
-            role="img"
-            aria-label={t("notifications.unread")}
-            className="size-1.5 shrink-0 rounded-full bg-destructive"
-          />
-        )}
-        <time dateTime={e.created_at} className="shrink-0 text-xs text-muted-foreground tabular-nums">
-          {formatDateTime(e.created_at)}
-        </time>
-      </Link>
-    </li>
   );
 }
 

@@ -383,38 +383,6 @@
   }
 }
 
-/* Live feed dot ("Canlı"): a slow pulse, off with reduced motion. */
-@keyframes live-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
-  }
-}
-@utility live-dot {
-  animation: live-pulse 1.6s ease-in-out infinite;
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-/* Live feed row entrance (the one list animation allowed). Re-triggered by a new key, so a keyframe is fine. */
-@keyframes feed-in {
-  from {
-    opacity: 0;
-    translate: 0 -8px;
-  }
-}
-@utility feed-in {
-  animation: feed-in 300ms var(--ease-out);
-  /* Reduced motion: the row still fades in, it just does not move. */
-  @media (prefers-reduced-motion: reduce) {
-    animation-name: content-in;
-  }
-}
-
 /* Page load: content that replaces a skeleton fades in once. Opacity only, because these screens are
    opened many times a day (no movement, so reduced motion needs nothing extra). Put it on the element that
    mounts when the first data arrives, never on something that re-mounts on sort, filter, page or refetch. */

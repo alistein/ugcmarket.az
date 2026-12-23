@@ -25,8 +25,8 @@ export type ApplicantRow = BrandApplication & ReturnType<typeof applicantNumbers
 
 /**
  * The inbox on desktop (founders, 2026-12-18): one tall row per applicant instead of a table, so a
- * creator can be judged without opening them. Who they are, their numbers, what they wrote, their
- * directions and the listing they applied to; on the right the chat, where it exists, and the two results: not a fit and accept
+ * creator can be judged without opening them. Who they are, their numbers, their
+ * directions and the listing they applied to (what they wrote is in the sheet and the chat); on the right the chat, where it exists, and the two results: not a fit and accept
  * (shortlisting and the rest are in the sheet). The row itself opens the applicant's sheet. Nothing animates: a work list.
  */
 export function ApplicantList({
@@ -165,6 +165,7 @@ export function ApplicantList({
                         <Button
                           variant="outline"
                           size="dash"
+                          className="relative"
                           onClick={() => {
                             onOpen(a);
                             chat.show(a.id);
@@ -173,6 +174,13 @@ export function ApplicantList({
                           <ChatRoundLineIcon aria-hidden="true" className="size-[18px]" />
                           {tc("title")}
                           <UnreadBadge count={chat.unread(a.id)} />
+                          {/* The same dot as on the photo, which already names it for screen readers. */}
+                          {!a.brand_seen_at && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute -top-0.5 -left-0.5 size-3 rounded-full bg-destructive ring-2 ring-card"
+                            />
+                          )}
                         </Button>
                       )}
                       {canDecide && !decided && (
@@ -210,11 +218,6 @@ export function ApplicantList({
                     </li>
                   ))}
                 </ul>
-                {a.message?.trim() && (
-                  <p className="m-0 line-clamp-2 max-w-[80ch] leading-relaxed [overflow-wrap:anywhere]">
-                    {a.message}
-                  </p>
-                )}
                 {chips.length > 0 && (
                   <ul
                     aria-label={t("applications.categories")}

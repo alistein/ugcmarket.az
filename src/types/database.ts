@@ -520,72 +520,6 @@ export type Database = {
           },
         ];
       };
-      brand_notifications: {
-        Row: {
-          application_id: string | null;
-          brand_id: string;
-          campaign_id: string | null;
-          created_at: string;
-          data: NonNullable<Json>;
-          id: string;
-          kind: string;
-          profile_id: string;
-          read_at: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          application_id?: string | null;
-          brand_id: string;
-          campaign_id?: string | null;
-          created_at?: string;
-          data?: NonNullable<Json>;
-          id?: string;
-          kind: string;
-          profile_id: string;
-          read_at?: string | null;
-        };
-        Update: {
-          application_id?: string | null;
-          brand_id?: string;
-          campaign_id?: string | null;
-          created_at?: string;
-          data?: NonNullable<Json>;
-          id?: string;
-          kind?: string;
-          profile_id?: string;
-          read_at?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "brand_notifications_application_id_fkey";
-            columns: ["application_id"];
-            isOneToOne: false;
-            referencedRelation: "applications";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "brand_notifications_brand_id_fkey";
-            columns: ["brand_id"];
-            isOneToOne: false;
-            referencedRelation: "brands";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "brand_notifications_campaign_id_fkey";
-            columns: ["campaign_id"];
-            isOneToOne: false;
-            referencedRelation: "campaigns";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "brand_notifications_profile_id_fkey";
-            columns: ["profile_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
       brands: {
         Row: {
           about: string | null;
@@ -2782,10 +2716,6 @@ export type Database = {
           role: string;
           state: string;
         }[];
-      };
-      brand_notify_members: {
-        Args: { b: string; c: string; d: Json; k: string };
-        Returns: undefined;
       };
       bump_campaign_view: { Args: { c: string; d: string }; Returns: undefined };
       bump_creator_signal: { Args: { signal: string }; Returns: boolean };

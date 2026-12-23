@@ -16,16 +16,8 @@ import { Avatar } from "./avatar";
 import { useT } from "./i18n";
 import { LanguageSwitch } from "./language-switch";
 import { formatNumber } from "./format";
-import {
-  APPLICATIONS,
-  isActivePath,
-  MESSAGES,
-  NAV,
-  NAV_WITH_CHAT,
-  type NavItem,
-  NOTIFICATIONS,
-} from "./nav-items";
-import { useUnreadNotifications, useUnseenApplications } from "./use-unseen";
+import { APPLICATIONS, isActivePath, MESSAGES, NAV, NAV_WITH_CHAT, type NavItem } from "./nav-items";
+import { useUnseenApplications } from "./use-unseen";
 import { TabBar } from "./tab-bar";
 
 const STORAGE_KEY = "brand.sidebar.collapsed";
@@ -121,20 +113,17 @@ function Sidebar() {
   const brandName = brand?.name ?? me?.brand?.name ?? "";
   const person = me?.full_name || me?.email || "";
   const unseen = useUnseenApplications();
-  const unread = useUnreadNotifications();
 
   const item = (n: NavItem) => {
     const badge =
       n.to === APPLICATIONS.to
         ? unseen && { count: unseen, label: t("nav.newApplications", { count: unseen }) }
-        : n.to === NOTIFICATIONS.to
-          ? unread && { count: unread, label: t("nav.unreadNotifications", { count: unread }) }
-          : n.to === MESSAGES.to
-            ? chat?.unread && {
-                count: chat.unread,
-                label: t("nav.unreadMessages", { count: chat.unread }),
-              }
-            : 0;
+        : n.to === MESSAGES.to
+          ? chat?.unread && {
+              count: chat.unread,
+              label: t("nav.unreadMessages", { count: chat.unread }),
+            }
+          : 0;
     const active = isActivePath(pathname, n);
     const Ico = active ? n.active : n.icon;
     return (

@@ -12,9 +12,7 @@ import { Avatar } from "./avatar";
 import { BottomSheet } from "./bottom-sheet";
 import { useT } from "./i18n";
 import { LanguageSwitch } from "./language-switch";
-import { formatNumber } from "./format";
-import { isActivePath, MORE, MORE_WITH_CHAT, NOTIFICATIONS } from "./nav-items";
-import { useUnreadNotifications } from "./use-unseen";
+import { isActivePath, MORE, MORE_WITH_CHAT } from "./nav-items";
 
 /** 48px rows; the pressed highlight bleeds 8px past the text edge. */
 const rowClass =
@@ -31,7 +29,6 @@ export function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
   const { data: me } = useMe();
   const { data: brand } = useMyBrand(!!me?.brand);
   const signOut = useSignOut();
-  const unread = useUnreadNotifications();
   const brandName = brand?.name ?? me?.brand?.name ?? "";
   const person = me?.full_name || me?.email || "";
   const close = () => onOpenChange(false);
@@ -76,14 +73,6 @@ export function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
             >
               <Ico className="size-6 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1 truncate">{t(n.label)}</span>
-              {n.to === NOTIFICATIONS.to && unread > 0 && (
-                <span
-                  aria-label={t("nav.unreadNotifications", { count: unread })}
-                  className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-[7px] text-xs font-semibold text-white tabular-nums"
-                >
-                  {formatNumber(unread)}
-                </span>
-              )}
             </Link>
           );
         })}

@@ -12,7 +12,6 @@ import { ApplicantSheet } from "@/features/applications/components/dashboard/app
 import { ApplicationsPage } from "@/features/applications/components/dashboard/applications-page";
 import { ResultDialog } from "@/features/applications/components/dashboard/result-dialog";
 import { brandKeys } from "@/features/brands/hooks";
-import { notificationKeys } from "@/features/brands/notification-hooks";
 import { ChatThread } from "@/features/chat/components/chat-thread";
 import { MessagesPage, THREAD_PAGE } from "@/features/chat/components/messages-page";
 import type { ChatListing } from "@/features/chat/types";
@@ -255,7 +254,6 @@ function seeded(s: Scenario) {
     created_at: new Date().toISOString(),
     brand_contacts: null,
   });
-  qc.setQueryData(notificationKeys.feed("u1"), { unread: 0, items: [] });
   for (const { creator: c } of brandApplications(s)) {
     if (!c) continue;
     // The window already shows their account; the endpoint has nothing to add.

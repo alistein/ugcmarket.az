@@ -88,10 +88,8 @@ export async function apply(
       compensation_type: campaign.compensation_type,
       ...(isBid && { bid_amount }),
     });
-    // The brand's team sees it in "Bildirişlər" and gets an e-mail (at most one per listing per day),
-    // after the response is sent.
-    const created = data.id;
-    after(() => notifyNewApplication(campaignId, created, creator.id));
+    // The team members who turned this e-mail on get it, after the response is sent.
+    after(() => notifyNewApplication(campaignId));
   }
 
   // Contacts are private (RLS); read with service role only after the application exists.

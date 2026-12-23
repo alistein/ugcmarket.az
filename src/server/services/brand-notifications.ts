@@ -1,8 +1,6 @@
 import "server-only";
 import type {
   BrandEmailKind,
-  BrandFeedKind,
-  BrandFeedReadInput,
   BrandNotification,
   BrandNotificationPrefs,
   BrandNotificationPrefsInput,
@@ -27,31 +25,27 @@ import {
   sendBrandNotification,
 } from "@/server/emails/brand-notify";
 import { type EmailLang, toEmailLang } from "@/server/emails/shell";
-import type { Json } from "@/types/database";
-import { findMembership } from "./brands";
 import { bakuToday } from "./campaigns";
 
 /**
  * Notifications for a brand's team (wiki decisions/brand-dashboard, "Notifications"; spec "Brand e-mail
  * preferences", D1–D14).
  *
- * Two channels:
- * - In-app, the dashboard's "Bildirişlər": one `brand_notifications` row per member, with its own read
- *   state. Every event lands here, review results too (written by DB triggers on the admin's change).
- * - E-mail, by each person's own settings (`brand_notification_prefs`; no row = the defaults).
- *   New applications: every one, the first 5 or 10 of the Baku day (`brand_email_take`, per person), or
- *   none; plus a daily summary at 19:00 Baku. Video and deadline e-mails stay at one per listing per day
- *   (`brand_notification_log`). Every e-mail links to the person's settings page (token, no sign-in).
+ * E-mail only, by each person's own settings (`brand_notification_prefs`; no row = the defaults). The
+ * in-app "Bildirişlər" was removed (founders, 2026-12-23).
+ * - New applications: off by default; a person can ask for every one, or the first 5 or 10 of the Baku day
+ *   (`brand_email_take`, per person).
+ * - A daily summary at 19:00 Baku, on by default.
+ * - Deadline e-mails: one per listing per day (`brand_notification_log`). Video and team e-mails: no cap.
+ * Every e-mail links to the person's settings page (token, no sign-in).
  *
- * Until the migrations are applied, settings read as the defaults (or the old switches), the feed is
- * empty and new-application e-mails fall back to one per listing per day.
+ * Until the migrations are applied, settings read as the defaults (or the old switches) and new-application
+ * e-mails fall back to one per listing per day.
  */
 
 const DAY = 86_400_000;
 /** A listing's team is told this many days before its deadline. */
 const DEADLINE_DAYS = 3;
-/** The feed shows this many latest notifications. */
-const FEED_SIZE = 50;
 /** The daily summary goes out at 19:00 Baku = 15:00 UTC (Baku has no daylight saving). */
 const SUMMARY_HOUR_UTC = 15;
 
@@ -158,91 +152,15 @@ export async function updateNotificationPrefs(
   return { ...toPrefs(saved.data as Record<string, unknown> | null), ...change };
 }
 
-// ── In-app feed ────────────────────────────────────────────────────────────
-
-export type FeedItem = {
-  id: string;
-  kind: BrandFeedKind;
-  campaign_id: string | null;
-  application_id: string | null;
-  /** Display snapshot: `title` (listing), `name` (creator or member). Never contacts. */
-  data: { title?: string; name?: string };
-  created_at: string;
-  read_at: string | null;
-};
-
-/** The signed-in member's latest notifications in their brand, and how many are unread. */
-export async function getFeed(user: SessionUser): Promise<{ items: FeedItem[]; unread: number }> {
-  const membership = await findMembership(user);
-  if (!membership) return { items: [], unread: 0 };
-  const supabase = await createUserClient();
-  const own = <Q extends { eq: (c: string, v: string) => Q }>(q: Q) =>
-    q.eq("profile_id", user.id).eq("brand_id", membership.brand_id);
-  const [list, count] = await Promise.all([
-    own(
-      supabase
-        .from("brand_notifications")
-        .select("id, kind, campaign_id, application_id, data, created_at, read_at"),
-    )
-      .order("created_at", { ascending: false })
-      .limit(FEED_SIZE),
-    own(supabase.from("brand_notifications").select("id", { count: "exact", head: true })).is(
-      "read_at",
-      null,
-    ),
-  ]);
-  if (missing(list.error)) return { items: [], unread: 0 };
-  if (list.error) throw list.error;
-  if (count.error) throw count.error;
-  return { items: list.data as FeedItem[], unread: count.count ?? 0 };
-}
-
-/** Marks the given notifications (or all of them) as read. RLS keeps it to the member's own rows. */
-export async function markFeedRead(user: SessionUser, input: BrandFeedReadInput) {
-  const supabase = await createUserClient();
-  const read_at = new Date().toISOString();
-  let q = supabase
-    .from("brand_notifications")
-    .update({ read_at })
-    .eq("profile_id", user.id)
-    .is("read_at", null);
-  if (input.ids) q = q.in("id", input.ids);
-  const { error } = await q;
-  if (error && !missing(error)) throw error;
-  return { read_at };
-}
-
-type Member = { id: string; role: string };
+type Member = { id: string };
 
 async function members(brandId: string): Promise<Member[]> {
   const { data, error } = await createAdminClient()
     .from("brand_members")
-    .select("profile_id, role")
+    .select("profile_id")
     .eq("brand_id", brandId);
   if (error) throw error;
-  return data.map((m) => ({ id: m.profile_id, role: m.role }));
-}
-
-/** One in-app row per member. Service role: members cannot write each other's notifications. */
-async function pushFeed(
-  brandId: string,
-  to: Member[],
-  event: { kind: BrandFeedKind; campaign_id?: string; application_id?: string; data: FeedItem["data"] },
-) {
-  if (!to.length) return;
-  const { error } = await createAdminClient()
-    .from("brand_notifications")
-    .insert(
-      to.map((m) => ({
-        profile_id: m.id,
-        brand_id: brandId,
-        kind: event.kind,
-        campaign_id: event.campaign_id ?? null,
-        application_id: event.application_id ?? null,
-        data: event.data as NonNullable<Json>,
-      })),
-    );
-  if (error && !missing(error)) console.warn("[brand notify] feed failed", error.code);
+  return data.map((m) => ({ id: m.profile_id }));
 }
 
 // ── E-mail ─────────────────────────────────────────────────────────────────
@@ -363,7 +281,7 @@ async function email(
   return sent;
 }
 
-const warn = (kind: BrandFeedKind | "daily_summary", e: unknown) =>
+const warn = (kind: BrandEmailKind, e: unknown) =>
   console.warn(`[brand notify] ${kind} failed`, e instanceof Error ? e.name : "unknown");
 
 async function listing(campaignId: string) {
@@ -423,25 +341,14 @@ async function emailNewApplication(team: Member[], vars: { title: string; campai
 // ── Events ─────────────────────────────────────────────────────────────────
 
 /**
- * A creator applied: every member sees it in the feed; the e-mail goes at most once per listing per
- * day and carries only the listing title and a link (contact privacy). Never throws.
+ * A creator applied: an e-mail to each member who turned this kind on (off by default). It carries only
+ * the listing title and a link (contact privacy). Never throws.
  */
-export async function notifyNewApplication(
-  campaignId: string,
-  applicationId: string,
-  creatorId: string,
-): Promise<void> {
+export async function notifyNewApplication(campaignId: string): Promise<void> {
   try {
     const l = await listing(campaignId);
     if (!l?.title) return;
     const team = await members(l.brand_id);
-    const name = await creatorName(creatorId);
-    await pushFeed(l.brand_id, team, {
-      kind: "new_application",
-      campaign_id: l.id,
-      application_id: applicationId,
-      data: { title: l.title, ...(name && { name }) },
-    });
     await emailNewApplication(team, { title: l.title, campaignId: l.id });
   } catch (e) {
     warn("new_application", e);
@@ -449,8 +356,8 @@ export async function notifyNewApplication(
 }
 
 /**
- * A creator sent the link to their published video: feed for everyone and an e-mail for each video
- * (to members who left this kind on), linking to that application. Never throws.
+ * A creator sent the link to their published video: an e-mail for each video to the
+ * members who left this kind on, linking to that application. Never throws.
  */
 export async function notifyPostSubmitted(applicationId: string): Promise<void> {
   try {
@@ -465,12 +372,6 @@ export async function notifyPostSubmitted(applicationId: string): Promise<void> 
     if (!l?.title) return;
     const team = await members(l.brand_id);
     const name = await creatorName(app.creator_id);
-    await pushFeed(l.brand_id, team, {
-      kind: "post_submitted",
-      campaign_id: l.id,
-      application_id: app.id,
-      data: { title: l.title, ...(name && { name }) },
-    });
     // Every uploaded video is e-mailed (founder, 2026-12-19): one per application, so no daily cap.
     await email(team, "post_submitted", { title: l.title, name, applicationId: app.id });
   } catch (e) {
@@ -479,8 +380,7 @@ export async function notifyPostSubmitted(applicationId: string): Promise<void> 
 }
 
 /**
- * Someone accepted an invitation: the rest of the team sees it in the feed and gets an e-mail (joins
- * are rare, no cap). The name is the one they gave, or their e-mail. Never throws.
+ * Someone accepted an invitation: the rest of the team gets an e-mail (joins are rare, no cap). The name is the one they gave, or their e-mail. Never throws.
  */
 export async function notifyTeamJoined(brandId: string, joinerId: string): Promise<void> {
   try {
@@ -492,7 +392,6 @@ export async function notifyTeamJoined(brandId: string, joinerId: string): Promi
     ]);
     const name = profile.data?.full_name || auth.data.user?.email || undefined;
     const others = team.filter((m) => m.id !== joinerId);
-    await pushFeed(brandId, others, { kind: "team_joined", data: { ...(name && { name }) } });
     await email(others, "team_joined", { name });
   } catch (e) {
     warn("team_joined", e);
@@ -518,11 +417,6 @@ export async function notifyDeadlines(): Promise<{ listings: number; emails: num
         if (!l.title || !(await claim(l.id, "deadline_soon"))) continue;
         result.listings += 1;
         const team = await members(l.brand_id);
-        await pushFeed(l.brand_id, team, {
-          kind: "deadline_soon",
-          campaign_id: l.id,
-          data: { title: l.title },
-        });
         result.emails += await email(team, "deadline_soon", { title: l.title, campaignId: l.id });
       } catch (e) {
         warn("deadline_soon", e);
