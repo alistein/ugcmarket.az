@@ -21,8 +21,38 @@ import { countCampaignView, listingExtras } from "./brand-inbox";
 import { declineUnchosen } from "./application-results";
 import { rejectReasons } from "./review-reasons";
 
+// Pay (compensation_value, compensation_details) is not in these lists on purpose: the public key and
+// signed-in users have no grant on the two columns (migration 20261230120000), so naming them, or
+// `select("*")`, fails. `readPay` adds them once the viewer may see them.
 const BOARD_FIELDS =
-  "id, slug, brand_id, title, description, category, network, collaboration_model, deliverables, compensation_type, compensation_value, compensation_details, gift_type, currency, city, min_followers, creators_needed, deadline, published_at, brand:brands(id, slug, name, logo_url, category)";
+  "id, slug, brand_id, title, description, category, network, collaboration_model, deliverables, compensation_type, gift_type, currency, city, min_followers, creators_needed, deadline, published_at, brand:brands(id, slug, name, logo_url, category)";
+
+/** Every column of a listing except pay. */
+const LISTING_FIELDS =
+  "id, slug, brand_id, title, description, category, network, collaboration_model, deliverables, compensation_type, gift_type, currency, city, min_followers, creators_needed, deadline, requirements, usage_rights, status, published_at, archived_at, created_at, updated_at";
+
+type Pay = { compensation_value: number | null; compensation_details: string | null };
+const NO_PAY: Pay = { compensation_value: null, compensation_details: null };
+
+/**
+ * Pay by listing id, read with the service role (it bypasses RLS). Call it only after the caller's right
+ * to see these listings and their pay is checked. The scope repeats that right in the query: published
+ * listings, or the caller's own brand.
+ */
+async function readPay(scope: { published: string[] } | { brandId: string; id?: string }) {
+  const pay = new Map<string, Pay>();
+  if ("published" in scope && !scope.published.length) return pay;
+  let q = createAdminClient().from("campaigns").select("id, compensation_value, compensation_details");
+  if ("published" in scope) q = q.eq("status", "published").in("id", scope.published);
+  else {
+    q = q.eq("brand_id", scope.brandId);
+    if (scope.id) q = q.eq("id", scope.id);
+  }
+  const { data, error } = await q;
+  if (error) throw error;
+  data.forEach(({ id, ...p }) => pay.set(id, p));
+  return pay;
+}
 
 /** Today in Baku (YYYY-MM-DD): deadlines are calendar days there, not UTC. */
 export function bakuToday(now = new Date()) {
@@ -57,22 +87,16 @@ export type PayHidden = "signed_out" | "brand" | null;
  * - brands: only on their own listings, never a competitor's (founders, 2026-11-24, D4);
  * - creators and admins: yes.
  */
-function payFor<
-  T extends {
-    compensation_value: number | null;
-    compensation_details: string | null;
-    brand_id: string;
-  },
->(row: T, v: BoardViewer) {
-  const hidden: PayHidden = !v.user
-    ? "signed_out"
-    : // brand_id, not the brand join: the join is empty when the brand isn't approved yet.
-      v.user.role === "brand" && row.brand_id !== v.brandId
-      ? "brand"
-      : null;
-  return hidden
-    ? { ...row, compensation_value: null, compensation_details: null, pay_hidden: hidden }
-    : { ...row, pay_hidden: null };
+function payHidden(row: { brand_id: string }, v: BoardViewer): PayHidden {
+  if (!v.user) return "signed_out";
+  // brand_id, not the brand join: the join is empty when the brand isn't approved yet.
+  return v.user.role === "brand" && row.brand_id !== v.brandId ? "brand" : null;
+}
+
+/** Published listings with pay where the viewer may see it. Hidden pay is never read. */
+async function withPay<T extends { id: string; brand_id: string }>(rows: T[], v: BoardViewer) {
+  const pay = await readPay({ published: rows.filter((r) => !payHidden(r, v)).map((r) => r.id) });
+  return rows.map((r) => ({ ...r, ...(pay.get(r.id) ?? NO_PAY), pay_hidden: payHidden(r, v) }));
 }
 
 /**
@@ -129,17 +153,14 @@ export async function listBoard(f: CampaignFilters, v: BoardViewer, distinctId: 
     });
 
   return {
-    items: data.map((c) => {
-      const row = payFor(c, v);
-      return {
-        ...row,
-        // Cards show two lines of it; the full text is on the listing page.
-        description: excerpt(c.description),
-        barter_value: barterValueOf(c, row.compensation_details),
-        applied: applied.has(c.id),
-        mine: !!v.brandId && c.brand_id === v.brandId,
-      };
-    }),
+    items: (await withPay(data, v)).map((c) => ({
+      ...c,
+      // Cards show two lines of it; the full text is on the listing page.
+      description: excerpt(c.description),
+      barter_value: barterValueOf(c, c.compensation_details),
+      applied: applied.has(c.id),
+      mine: !!v.brandId && c.brand_id === v.brandId,
+    })),
     total,
     page: f.page,
     page_size: f.page_size,
@@ -228,16 +249,13 @@ export async function viewBrandPage(slug: string, v: BoardViewer) {
   }
   return {
     brand,
-    listings: data.map((c) => {
-      const row = payFor(c, v);
-      return {
-        ...row,
-        description: excerpt(c.description),
-        barter_value: barterValueOf(c, row.compensation_details),
-        applied: applied.has(c.id),
-        mine: !!v.brandId && c.brand_id === v.brandId,
-      };
-    }),
+    listings: (await withPay(data, v)).map((c) => ({
+      ...c,
+      description: excerpt(c.description),
+      barter_value: barterValueOf(c, c.compensation_details),
+      applied: applied.has(c.id),
+      mine: !!v.brandId && c.brand_id === v.brandId,
+    })),
   };
 }
 
@@ -253,13 +271,14 @@ export async function getPublicCampaign(
 ) {
   const { data, error } = await createPublicClient()
     .from("campaigns")
-    .select("*, brand:brands(id, slug, name, logo_url, category)")
+    .select(`${LISTING_FIELDS}, brand:brands(id, slug, name, logo_url, category)`)
     .eq(UUID.test(idOrSlug) ? "id" : "slug", idOrSlug.toLowerCase())
     .eq("status", "published")
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  return { ...payFor(data, v), ended: !!data.deadline && data.deadline < bakuToday() };
+  const [campaign] = await withPay([data], v);
+  return { ...campaign!, ended: !!data.deadline && data.deadline < bakuToday() };
 }
 
 /**
@@ -333,13 +352,13 @@ export async function getOwnCampaign(user: SessionUser, id: string) {
   const brand = await getMyBrand(user);
   const { data, error } = await supabase
     .from("campaigns")
-    .select("*")
+    .select(LISTING_FIELDS)
     .eq("id", id)
     .eq("brand_id", brand.id)
     .maybeSingle();
   if (error) throw error;
   if (!data) throw errors.notFound("campaign");
-  return data;
+  return { ...data, ...((await readPay({ brandId: brand.id, id })).get(id) ?? NO_PAY) };
 }
 
 export async function listMyCampaigns(user: SessionUser) {
@@ -349,7 +368,7 @@ export async function listMyCampaigns(user: SessionUser) {
     .from("campaigns")
     // Count of applications, plus the newest three applicants for the avatar stack.
     .select(
-      "*, applications(count), recent_applicants:applications(created_at, creator:creators(display_name, avatar_url))",
+      `${LISTING_FIELDS}, applications(count), recent_applicants:applications(created_at, creator:creators(display_name, avatar_url))`,
     )
     .eq("brand_id", brand.id)
     .order("created_at", { ascending: false })
@@ -363,10 +382,13 @@ export async function listMyCampaigns(user: SessionUser) {
   );
   // The description is cut to two lines, like the board card.
   const extras = await listingExtras(data.map((c) => c.id));
+  // Their own brand's listings (getMyBrand checks the membership): the pay of all of them.
+  const pay = await readPay({ brandId: brand.id });
   return data.map((c) => ({
     ...c,
+    ...(pay.get(c.id) ?? NO_PAY),
     description: excerpt(c.description),
-    barter_value: barterValueOf(c, c.compensation_details),
+    barter_value: barterValueOf(c, pay.get(c.id)?.compensation_details ?? null),
     review_reason: reasons.get(c.id) ?? null,
     views: extras.views.get(c.id) ?? 0,
     new_applications: extras.unseen.get(c.id) ?? 0,
@@ -380,11 +402,15 @@ export async function createCampaign(user: SessionUser, input: CampaignDraft) {
   const { data, error } = await supabase
     .from("campaigns")
     .insert({ ...input, brand_id: brand.id }) // status defaults to 'draft' (brands can't set it)
-    .select()
+    .select(LISTING_FIELDS)
     .single();
   if (error) throw error;
   await track(user.id, "campaign_created", { campaign_id: data.id, brand_id: brand.id });
-  return data;
+  return {
+    ...data,
+    compensation_value: input.compensation_value ?? null,
+    compensation_details: input.compensation_details ?? null,
+  };
 }
 
 /** Drafts save as they are; any other status must stay a complete listing. */
@@ -395,9 +421,15 @@ export async function updateCampaign(user: SessionUser, id: string, input: Campa
   if (current.status === "closed") throw errors.conflict("campaign_closed");
   if (current.archived_at) throw errors.conflict("campaign_archived");
   if (current.status !== "draft") CampaignInput.parse(input); // ZodError → 422 with field errors
-  const { data, error } = await supabase.from("campaigns").update(input).eq("id", id).select().single();
+  const { data, error } = await supabase
+    .from("campaigns")
+    .update(input)
+    .eq("id", id)
+    .select(LISTING_FIELDS)
+    .single();
   if (error) throw error;
-  return data;
+  // getOwnCampaign checked that the listing is the user's brand's.
+  return { ...data, ...((await readPay({ brandId: current.brand_id, id })).get(id) ?? NO_PAY) };
 }
 
 /**
@@ -459,9 +491,6 @@ export async function changeCampaignStatus(
   } else if (next === "pending_review") {
     await track(user.id, "campaign_submitted_for_review", listing);
   }
-  // Closing ends the listing for every creator the brand did not choose: declined, and told by e-mail.
-  if (next === "closed" && campaign.status !== "closed")
-    await declineUnchosen(user, id, brand.review_status === "approved");
   if (next !== campaign.status)
     await track(user.id, "campaign_status_changed", { ...listing, from: campaign.status, to: next });
   // Went live or came off the board: tell search engines now (after the response).
@@ -471,6 +500,11 @@ export async function changeCampaignStatus(
     if (brand.slug) paths.push(`/brands/${brand.slug}`);
     after(() => submitToIndexNow(inAllLocales(paths)));
   }
+  // Closing ends the listing for every creator the brand did not choose: declined, and told by e-mail. Also when
+  // it was closed already: the call may finish what a failed one left. Last, so a failure here loses nothing else.
+  // A brand that is not approved cannot decline: its applications stay undecided, and once it is approved the
+  // same call declines them.
+  if (next === "closed" && brand.review_status === "approved") await declineUnchosen(user, id);
   return data;
 }
 
@@ -526,8 +560,12 @@ export async function duplicateCampaign(user: SessionUser, id: string) {
     .from("campaigns")
     // Same title (an English "(copy)" suffix reads wrong in az/ru); the copy is a fresh draft.
     .insert(rest)
-    .select()
+    .select(LISTING_FIELDS)
     .single();
   if (error) throw error;
-  return data;
+  return {
+    ...data,
+    compensation_value: rest.compensation_value,
+    compensation_details: rest.compensation_details,
+  };
 }

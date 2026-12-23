@@ -35,11 +35,11 @@ import { ApiClientError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useIsPhone } from "@/lib/use-is-phone";
 import { type ApplicationResult, BRAND_NOTE_MAX, type BrandApplicationStatus, DEAL_FORMATS } from "@/schemas";
-import { type BrandApplication, useUpdateApplicationReview } from "../../hooks";
+import { type BrandApplication, useCanDecide, useUpdateApplicationReview } from "../../hooks";
 import { ApplicantContacts } from "./applicant-contacts";
 import { ApplicantPortfolio } from "./applicant-portfolio";
 import { ApplicantVideo } from "./applicant-video";
-import { applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
+import { applicantNumbers, BRAND_STATUS_TONE, isDecided } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
 
 /**
@@ -155,16 +155,22 @@ export function ApplicantSheet({
     ...(a?.brand_status === "shortlisted"
       ? [{ label: t("applications.action.contacted"), onClick: () => setStatus("contacted") }]
       : []),
-    ...(a && a.brand_status !== "new"
+    ...(a && (a.brand_status !== "new" || a.result)
       ? [{ label: t("applications.action.backToNew"), onClick: () => setStatus("new") }]
       : []),
   ];
-  const decided = a?.brand_status === "accepted" || a?.brand_status === "declined";
+  // A brand that is not approved has no answers to give yet: a line says so where the buttons would be.
+  const canDecide = useCanDecide();
+  const open = !!a && !isDecided(a);
+  const deciding = open && canDecide;
+  const notApproved = open && !canDecide && (
+    <p className="m-0 text-pretty text-muted-foreground">{t("applications.notApproved")}</p>
+  );
 
   // ── The pieces both layouts share ─────────────────────────────────────────
 
   // The same two results as on the list's rows: not a fit in white, accept in filled green.
-  const decline = a && !decided && (
+  const decline = deciding && (
     <Button
       variant="outline"
       size="dash"
@@ -179,7 +185,7 @@ export function ApplicantSheet({
       {t("applications.action.decline")}
     </Button>
   );
-  const accept = a && !decided && (
+  const accept = deciding && (
     <Button
       variant="outline"
       size="dash"
@@ -473,7 +479,7 @@ export function ApplicantSheet({
           moreActions={chatOpen ? undefined : moreActions}
           bodyClassName={chatOpen ? "overflow-hidden max-md:gap-3 max-md:pb-0" : undefined}
           actions={
-            a && !decided && !chatOpen ? (
+            deciding && !chatOpen ? (
               <>
                 {chatTab ? accept : decline}
                 {chatTab ? decline : accept}
@@ -493,6 +499,7 @@ export function ApplicantSheet({
                     value={numbers.engagement === null ? "–" : formatPercent(numbers.engagement, 1)}
                   />
                 </div>
+                {notApproved}
                 {write}
                 {video}
                 {listing}
@@ -503,7 +510,7 @@ export function ApplicantSheet({
                 {note}
                 {openProfile && <div className="flex justify-center">{openProfile}</div>}
               </SheetBody>,
-              decided ? undefined : (
+              !deciding ? undefined : (
                 <Button
                   variant="outline"
                   size="dash"
@@ -571,10 +578,11 @@ export function ApplicantSheet({
                         value={numbers.engagement === null ? "–" : formatPercent(numbers.engagement, 1)}
                       />
                     </div>
-                    {decided && write}
-                    {(!decided || moreActions.length > 0) && (
+                    {!deciding && write}
+                    {notApproved}
+                    {(deciding || moreActions.length > 0) && (
                       <div className="flex flex-col gap-2">
-                        {!decided &&
+                        {deciding &&
                           // With the chat: the two answers side by side. Without: full width each, the good one on top.
                           (chatTab ? (
                             <>

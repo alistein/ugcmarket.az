@@ -1,7 +1,9 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
 import { api } from "@/lib/api-client";
+import { homeFor } from "@/lib/auth-routes";
 import type { BrandRole } from "@/schemas";
 import { meKeys } from "./keys";
 
@@ -28,6 +30,18 @@ export function useSetRole() {
   return useMutation({
     mutationFn: (role: "brand" | "creator") => api<void>("/me/role", { method: "POST", json: { role } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: meKeys.all }),
+  });
+}
+
+/**
+ * Switches an account that is still empty between brand and creator (setup screens). What the account is
+ * changes, so it ends in a full page load, like joining a brand.
+ */
+export function useChangeRole() {
+  const locale = useLocale();
+  return useMutation({
+    mutationFn: (role: "brand" | "creator") => api<void>("/me/role", { method: "PATCH", json: { role } }),
+    onSuccess: (_void, role) => window.location.replace(`/${locale}${homeFor(role)}`),
   });
 }
 

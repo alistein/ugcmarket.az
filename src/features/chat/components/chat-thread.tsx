@@ -411,7 +411,8 @@ function useFacts() {
 
 /**
  * What the two are talking about, pinned under the name like a pinned message: the listing, its pay, content
- * and deadline in one low bar that stays while the messages scroll (founders, 2026-12-22). It opens the listing.
+ * and deadline in one low bar that stays while the messages scroll (founders, 2026-12-22). It opens the
+ * listing; for a creator their application, because a closed listing has no page any more.
  */
 function PinnedListing({
   listing: l,
@@ -427,8 +428,10 @@ function PinnedListing({
   return (
     <div className="flex min-h-10 shrink-0 items-center gap-3 border-b border-border px-4 py-1.5 max-md:min-h-12">
       <Link
-        href={side === "brand" ? `/brand/campaigns?open=${l.id}` : `/campaigns/${l.id}`}
-        title={t("viewListing")}
+        href={
+          side === "brand" ? `/brand/campaigns?open=${l.id}` : `/me/applications?open=${l.application_id}`
+        }
+        title={t(side === "brand" ? "viewListing" : "viewApplication")}
         className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-md text-left text-[13px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <Glyph name="listing" side={side} className="size-[18px] shrink-0 text-muted-foreground" />

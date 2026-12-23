@@ -1,7 +1,9 @@
 import "server-only";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
+import { missing } from "@/server/db/missing";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
+import { denied } from "@/server/http/denied";
 import { errors } from "@/server/http/errors";
 import { findMembership } from "./brands";
 import { leaveBrandBeforeDelete } from "./brand-team";
@@ -27,7 +29,7 @@ export async function getMe(user: SessionUser) {
 }
 
 /**
- * Onboarding: role can be chosen once (brand or creator). Admins are set manually in the DB.
+ * Onboarding: role can be chosen once (brand or creator); an empty account may switch it (changeRole). Admins are set manually in the DB.
  * The DB enforces "once" too (set_my_role) — users can't update profiles.role directly.
  */
 export async function setRole(user: SessionUser, role: "brand" | "creator") {
@@ -48,6 +50,22 @@ export async function setRole(user: SessionUser, role: "brand" | "creator") {
   }
   if (error) throw error;
   await track(user.id, "role_selected", { role }, { set: { role } });
+}
+
+/**
+ * Setup screens: the wrong role was picked. Possible only while the account is empty (no creator
+ * profile, no brand, no team); change_my_role() checks that and switches in one transaction.
+ */
+export async function changeRole(user: SessionUser, role: "brand" | "creator") {
+  if (user.role === role) return;
+  const supabase = await createUserClient();
+  const { error } = await supabase.rpc("change_my_role", { new_role: role });
+  if (error?.message === "role_in_use") throw errors.conflict("role_in_use");
+  if (error?.code === "42501") throw denied("me.change_role", error);
+  // The migration (20261230130000_account_role_and_invites.sql) is not applied yet.
+  if (missing(error)) throw errors.notImplemented();
+  if (error) throw error;
+  await track(user.id, "role_selected", { role, changed_from: user.role }, { set: { role } });
 }
 
 /**

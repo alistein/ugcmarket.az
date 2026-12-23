@@ -3,6 +3,7 @@ import {
   homeFor,
   isGuestOnlyPath,
   isProtectedPath,
+  loginPath,
   safeNext,
   splitLocale,
   stripLocale,
@@ -82,5 +83,20 @@ describe("viaOnboarding (post-auth destination)", () => {
   it("leaves onboarding itself alone", () => {
     expect(viaOnboarding("/az/onboarding", "ru")).toBe("/az/onboarding");
     expect(viaOnboarding("/az/onboarding?role=brand", "az")).toBe("/az/onboarding?role=brand");
+  });
+});
+
+describe("loginPath (after signing out)", () => {
+  it("is the plain login page without a destination", () => {
+    expect(loginPath(undefined, "ru")).toBe("/ru/login");
+  });
+
+  it("keeps an invite, in its own language", () => {
+    expect(loginPath("/ru/invite/abc_-1", "az")).toBe("/ru/login?next=%2Fru%2Finvite%2Fabc_-1");
+  });
+
+  it("drops an unsafe destination", () => {
+    for (const next of ["//evil.com", "https://evil.com", "/api/me"])
+      expect(loginPath(next, "az")).toBe("/az/login");
   });
 });

@@ -31,7 +31,12 @@ import { useSheetHistory } from "@/lib/use-sheet-history";
 import { useUrlState } from "@/lib/use-url-state";
 import { cn } from "@/lib/utils";
 import { type ApplicationResult, BRAND_APPLICATION_STATUSES, type BrandApplicationStatus } from "@/schemas";
-import { useBrandApplications, useMarkApplicationsSeen, useUpdateApplicationReview } from "../../hooks";
+import {
+  useBrandApplications,
+  useCanDecide,
+  useMarkApplicationsSeen,
+  useUpdateApplicationReview,
+} from "../../hooks";
 import { ApplicantList, type ApplicantRow, VideoMark } from "./applicant-list";
 import { ApplicantSheet } from "./applicant-sheet";
 import { applicantNumbers, BRAND_STATUS_TONE, showsStatus } from "./application-lib";
@@ -70,6 +75,7 @@ export function ApplicationsPage() {
   const [search, set] = useUrlState(searchSchema);
   const list = useBrandApplications();
   const review = useUpdateApplicationReview();
+  const canDecide = useCanDecide();
   const markSeen = useMarkApplicationsSeen();
   const sheet = useSheetHistory();
   const phone = useIsPhone();
@@ -310,6 +316,10 @@ export function ApplicationsPage() {
         </p>
       )}
 
+      {!canDecide && !!all?.length && (
+        <p className="m-0 text-muted-foreground">{t("applications.notApproved")}</p>
+      )}
+
       <FilterPills
         label={t("applications.col.status")}
         value={search.status ?? ""}
@@ -405,6 +415,7 @@ export function ApplicationsPage() {
             loading={list.isPending}
             selectedId={search.open}
             busy={review.isPending}
+            canDecide={canDecide}
             onOpen={open}
             onResult={(a, mode) => setResult({ id: a.id, mode })}
           />

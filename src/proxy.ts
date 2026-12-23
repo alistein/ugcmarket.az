@@ -18,7 +18,20 @@ function redirectWithCookies(url: URL, from: NextResponse) {
   return res;
 }
 
+/**
+ * PostHog's proxy (/ingest, a rewrite in next.config) forwards the browser's headers as they are. The
+ * session cookies are ours: they must never leave for a third party.
+ */
+function withoutCookies(request: NextRequest) {
+  const headers = new Headers(request.headers);
+  headers.delete("cookie");
+  headers.delete("authorization");
+  return NextResponse.next({ request: { headers } });
+}
+
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/ingest/")) return withoutCookies(request);
+
   // API routes: no locale prefix, only refresh the Supabase session cookie.
   // Auth for APIs is enforced in the route (requireUser/requireRole) → JSON 401/403, never redirects.
   if (request.nextUrl.pathname.startsWith("/api")) {
@@ -48,6 +61,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, static files and the PostHog proxy (/ingest, a rewrite in next.config).
-  matcher: ["/((?!_next|_vercel|ingest|.*\\..*).*)"],
+  // Skip Next internals and static files. /ingest (PostHog) passes only to lose its cookies, files included.
+  matcher: ["/((?!_next|_vercel|ingest|.*\\..*).*)", "/ingest/:path*"],
 };

@@ -51,6 +51,7 @@ export function SignupView() {
           next={next}
           onVerified={afterAuth}
           onChangeEmail={() => setCodeEmail(null)}
+          passwordNote={mode === "password"}
         />
       </AuthCard>
     );
@@ -148,7 +149,7 @@ function PasswordSignupForm({
         else if (existing && env.authEmail) onExisting(v.email);
         // Emails off but Supabase still requires confirmation → nothing will arrive; say so.
         else if (!env.authEmail) onError("email_off");
-        else router.push({ pathname: "/verify-email", query: { email: v.email, next } });
+        else router.push({ pathname: "/verify-email", query: { email: v.email, next, from: "signup" } });
       },
       onError: (e) => onError(errorKeyOf(e)),
     });

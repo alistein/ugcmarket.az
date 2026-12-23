@@ -27,10 +27,16 @@ function VerifyEmail() {
   // copy in state would still hold the address from the previous sign-up.
   const email = Email.safeParse(params.get("email")).data ?? null;
   const rawNext = params.get("next");
+  // Sign-up sends people here too; an unconfirmed sign-in does not need the note about the password.
+  const fromSignup = params.get("from") === "signup";
   const setEmail = (value: string | null) =>
     router.replace({
       pathname: "/verify-email",
-      query: { ...(value && { email: value }), ...(rawNext && { next: rawNext }) },
+      query: {
+        ...(value && { email: value }),
+        ...(rawNext && { next: rawNext }),
+        ...(fromSignup && { from: "signup" }),
+      },
     });
 
   const footer = (
@@ -56,6 +62,7 @@ function VerifyEmail() {
         onVerified={afterAuth}
         onChangeEmail={() => setEmail(null)}
         hideSentTo
+        passwordNote={fromSignup}
       />
     </AuthCard>
   );

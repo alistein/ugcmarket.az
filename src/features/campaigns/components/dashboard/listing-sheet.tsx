@@ -27,13 +27,20 @@ import { UnderlineTabs } from "@/components/dashboard/underline-tabs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApplicantVideo } from "@/features/applications/components/dashboard/applicant-video";
-import { applicationKeys, type BrandApplication, useBrandApplications } from "@/features/applications/hooks";
+import { isUnchosen } from "@/features/applications/components/dashboard/application-lib";
+import {
+  applicationKeys,
+  type BrandApplication,
+  useBrandApplications,
+  useCanDecide,
+} from "@/features/applications/hooks";
 import { useSeePosts } from "@/features/posts/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import {
+  campaignKeys,
   type MyCampaign,
   useArchiveCampaign,
   useDuplicateCampaign,
@@ -73,43 +80,60 @@ export function ListingSheet({
   const setStatus = useSetCampaignStatus();
   const duplicate = useDuplicateCampaign();
   const archive = useArchiveCampaign();
-  const [confirmClose, setConfirmClose] = useState(false);
+  // What the open dialog asks about. Fixed when it opens: the listing changes under it while it saves.
+  const [confirm, setConfirm] = useState({ open: false, rest: false, count: 0 });
   const qc = useQueryClient();
   // The inbox has the videos (their count is on the tab) and who a close would decline.
   const inbox = useBrandApplications(!!id);
   const videos = inbox.data?.filter((a) => a.campaign.id === c?.id && a.posts?.length > 0).length;
-  const unchosen = (inbox.data ?? []).filter(
-    (a) => a.campaign.id === c?.id && a.brand_status !== "accepted" && a.brand_status !== "declined",
-  ).length;
+  // A brand that is not approved declines nobody: closing leaves its applications as they are.
+  const canDecide = useCanDecide();
+  const unchosen = canDecide
+    ? (inbox.data ?? []).filter((a) => a.campaign.id === c?.id && isUnchosen(a)).length
+    : 0;
 
   const onError = (e: unknown) => {
     const key = e instanceof ApiClientError ? e.message : "errors.unknown";
     toast.error(te.has(key as never) ? te(key as never) : te("errors.unknown"));
   };
+  const closed = c?.status === "closed";
   const change = (status: "published" | "closed") =>
     c &&
     setStatus
       .mutateAsync({ id: c.id, status })
       .then((res) => {
-        // Closing declined the applications nobody chose: the inbox and this listing's list change too.
-        if (status === "closed") void qc.invalidateQueries({ queryKey: applicationKeys.all });
         toast.success(
           tm(
             status === "published"
               ? res.status === "published"
                 ? "toast.published"
                 : "toast.sentForReview"
-              : `toast.${status}`,
+              : closed
+                ? "toast.declinedRest"
+                : "toast.closed",
           ),
         );
       })
-      .catch(onError);
+      .catch((e: unknown) => {
+        onError(e);
+        if (status !== "closed") return;
+        // The listing may be closed with some creators not told yet: show how it stands, and keep the dialog
+        // open, so the same button finishes it.
+        void qc.invalidateQueries({ queryKey: campaignKeys.all });
+        throw e;
+      })
+      .finally(() => {
+        // Closing declines the applications nobody chose: the inbox and this listing's list change too.
+        if (status === "closed") void qc.invalidateQueries({ queryKey: applicationKeys.all });
+      });
 
   const isArchived = !!c?.archived_at;
   const busy = setStatus.isPending || archive.isPending;
   const canEdit = !!c && c.status !== "closed" && !isArchived;
   const canPublish = !!c && (c.status === "draft" || c.status === "rejected") && !isArchived;
   const canClose = !!c && (c.status === "published" || c.status === "paused");
+  // Closed, but some creators have no answer: closing failed halfway, or the brand was not approved then.
+  const canDeclineRest = closed && !isArchived && unchosen > 0;
   const canArchive = !!c && ["draft", "rejected", "closed"].includes(c.status) && !isArchived;
   const path = c ? `/campaigns/${c.slug ?? c.id}` : "";
 
@@ -141,9 +165,18 @@ export function ListingSheet({
           ? [
               {
                 label: tm("close"),
-                hint: tm("closeHint"),
+                hint: canDecide ? tm("closeHint") : undefined,
                 destructive: true,
-                onClick: () => setConfirmClose(true),
+                onClick: () => setConfirm({ open: true, rest: false, count: 0 }),
+              },
+            ]
+          : []),
+        ...(canDeclineRest
+          ? [
+              {
+                label: tm("declineRest"),
+                destructive: true,
+                onClick: () => setConfirm({ open: true, rest: true, count: unchosen }),
               },
             ]
           : []),
@@ -273,15 +306,19 @@ export function ListingSheet({
       </DetailSheet>
 
       <ConfirmDialog
-        open={confirmClose}
-        onOpenChange={setConfirmClose}
-        title={tm("closeTitle")}
-        confirmLabel={tm("closeConfirm")}
+        open={confirm.open}
+        onOpenChange={(open) => setConfirm((d) => ({ ...d, open }))}
+        title={tm(confirm.rest ? "declineRestTitle" : "closeTitle")}
+        confirmLabel={tm(confirm.rest ? "declineRestConfirm" : "closeConfirm")}
         destructive
         onConfirm={() => change("closed")}
       >
         <p className="m-0 text-muted-foreground">
-          {inbox.isSuccess && unchosen > 0 ? tm("closeBodyDecline", { count: unchosen }) : tm("closeBody")}
+          {confirm.rest
+            ? tm("declineRestBody", { count: confirm.count })
+            : unchosen > 0
+              ? tm("closeBodyDecline", { count: unchosen })
+              : tm("closeBody")}
         </p>
       </ConfirmDialog>
     </>

@@ -8,7 +8,11 @@ import { StatusPill } from "@/components/dashboard/status-pill";
 import { Button } from "@/components/ui/button";
 import { ApplicantSheet } from "@/features/applications/components/dashboard/applicant-sheet";
 import { ResultDialog } from "@/features/applications/components/dashboard/result-dialog";
-import { useBrandApplications, useUpdateApplicationReview } from "@/features/applications/hooks";
+import {
+  useBrandApplications,
+  useCanDecide,
+  useUpdateApplicationReview,
+} from "@/features/applications/hooks";
 import { ApiClientError } from "@/lib/api-client";
 import { useSheetHistory } from "@/lib/use-sheet-history";
 import type { ChatSummary } from "../types";
@@ -71,6 +75,8 @@ function Decision({ chat }: { chat: ChatSummary }) {
   const te = useTranslations();
   const [asking, setAsking] = useState(false);
   const review = useUpdateApplicationReview();
+  // Not approved: no button, the thread says why nothing can be sent.
+  const canDecide = useCanDecide();
   const { listing } = chat;
   const accept = () =>
     review.mutateAsync({ id: chat.id, brand_status: "accepted" }).then(
@@ -95,6 +101,7 @@ function Decision({ chat }: { chat: ChatSummary }) {
           {chat.can_ask_video && <AskVideoButton id={chat.id} />}
         </>
       ) : (
+        canDecide &&
         !chat.closed && (
           <Button
             variant="outline"

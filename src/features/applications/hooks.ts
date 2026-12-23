@@ -178,6 +178,8 @@ export type BrandApplication = Omit<Applicant, "creator"> & {
   };
   /** The team's private status (the creator never sees it). */
   brand_status: BrandApplicationStatus;
+  /** What the creator was told; null: nothing yet. Missing before the results migration. */
+  result?: ApplicationResult | null;
   brand_note: string | null;
   /** null until someone on the brand's side opened it. */
   brand_seen_at: string | null;
@@ -195,7 +197,13 @@ export function useBrandApplications(enabled = true) {
   });
 }
 
-type ReviewResult = Pick<BrandApplication, "id" | "brand_status" | "brand_note" | "brand_seen_at">;
+/** Accepting and declining tell the creator, so only an approved brand can (the server refuses the rest). */
+export function useCanDecide() {
+  const { data: me } = useMe();
+  return !me?.brand || me.brand.review_status === "approved";
+}
+
+type ReviewResult = Pick<BrandApplication, "id" | "brand_status" | "brand_note" | "brand_seen_at" | "result">;
 
 /** Status or note of one application. The server returns the review: it goes straight into the list. */
 export function useUpdateApplicationReview() {
@@ -212,6 +220,10 @@ export function useUpdateApplicationReview() {
       void qc.invalidateQueries({ queryKey: campaignKeys.mine });
       // The chat says the decision too, and opens or closes with it.
       if (brand_status) void qc.invalidateQueries({ queryKey: chatKeys.all });
+    },
+    // The status may be saved and the creator not told: the list shows how it stands, to choose again.
+    onError: (_e, { brand_status }) => {
+      if (brand_status) void qc.invalidateQueries({ queryKey: applicationKeys.brand });
     },
   });
 }

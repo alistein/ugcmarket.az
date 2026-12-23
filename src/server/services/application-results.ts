@@ -7,7 +7,7 @@ import type {
   CreatorNotificationPrefsInput,
   DeclineReason,
 } from "@/schemas";
-import { CREATOR_NOTIFICATION_DEFAULTS, CREATOR_SWITCHES, isApplicationResult } from "@/schemas";
+import { CREATOR_NOTIFICATION_DEFAULTS, CREATOR_SWITCHES } from "@/schemas";
 import type { CreatorSwitch } from "@/schemas";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
@@ -26,106 +26,169 @@ import { selectionCounts } from "./selection-counts";
  * note stay private. Service role: the result columns are guarded against everyone else.
  */
 
-export type ResultChange = {
-  applicationId: string;
-  from: BrandApplicationStatus;
-  to: BrandApplicationStatus;
-  reason?: DeclineReason | null;
-  note?: string | null;
-  /** Only approved brands send results (D8). */
-  brandApproved: boolean;
-  by: string;
-  /** False: the chat gets the result only when it is there already (a listing closed). Default: started. */
-  startChat?: boolean;
-};
+/** Told to the creator, taken back (null), or unknown: before the migration there is nowhere to write it. */
+export type SavedResult = ApplicationResult | null | undefined;
 
 /**
- * Writes or clears the creator-visible result after a status change, puts it in the chat, and e-mails the
- * creator after the response is sent. Moving back to a private status clears the result; nothing is e-mailed or written
- * in the chat for it (D5).
+ * Tells the creator the brand's decision: writes the creator-visible result, puts it in the chat, and e-mails
+ * them after the response is sent. It goes by what the creator was told, not by the team's status, so it can be
+ * repeated: a result they already have is left alone, with no second e-mail or note in the chat. Only for an
+ * approved brand (D8): the caller checks.
  */
-export async function applyResultChange(c: ResultChange): Promise<void> {
-  if (c.from === c.to || !c.brandApproved) return;
-  const toResult = isApplicationResult(c.to);
-  if (!toResult && !isApplicationResult(c.from)) return;
-
-  const values = toResult
-    ? {
-        result: c.to,
-        result_reason: c.to === "declined" ? (c.reason ?? null) : null,
-        result_note: c.to === "declined" ? c.note?.trim() || null : null,
-        result_at: new Date().toISOString(),
-      }
-    : { result: null, result_reason: null, result_note: null, result_at: null };
-  const { error } = await createAdminClient().from("applications").update(values).eq("id", c.applicationId);
-  // Before the migration the columns are not there: the status still changes, nobody is told.
-  if (missing(error)) return;
-  if (error) throw error;
-
-  if (toResult) {
-    const result = c.to as ApplicationResult;
-    // Before the answer: the brand's screen opens the chat right after accepting. Never throws.
-    await postChatResult({
-      applicationId: c.applicationId,
+export async function tellResult(c: {
+  applicationId: string;
+  result: ApplicationResult;
+  reason?: DeclineReason | null;
+  note?: string | null;
+  by: string;
+  /**
+   * A listing closed: only for creators with no result yet, so a decision made meanwhile stays, and the chat
+   * gets it only when it is there already.
+   */
+  closing?: boolean;
+}): Promise<{ result: SavedResult; told: boolean }> {
+  const { applicationId, result, by, note, closing = false } = c;
+  const declined = result === "declined";
+  const update = createAdminClient()
+    .from("applications")
+    .update({
       result,
-      by: c.by,
-      note: c.note,
-      start: c.startChat ?? true,
-    });
-    after(() => emailResult(c.applicationId, result, c.by));
-  }
+      result_reason: declined ? (c.reason ?? null) : null,
+      result_note: declined ? note?.trim() || null : null,
+      result_at: new Date().toISOString(),
+    })
+    .eq("id", applicationId);
+  const { data, error } = await (
+    closing ? update.is("result", null) : update.or(`result.is.null,result.neq.${result}`)
+  ).select("id");
+  // Before the migration the columns are not there: the status still changes, nobody is told.
+  if (missing(error)) return { result: undefined, told: false };
+  if (error) throw error;
+  if (data.length === 0) return { result, told: false };
+
+  // Before the answer: the brand's screen opens the chat right after accepting. Never throws.
+  await postChatResult({ applicationId, result, by, note, start: !closing });
+  after(() => emailResult(applicationId, result, by));
+  return { result, told: true };
 }
 
 /**
- * Closing a listing ends it for everyone the brand did not choose: every application that is not
- * accepted (or already declined) becomes declined with the reason "filled", and each creator gets the
- * usual result e-mail. Not marked as seen: nobody opened them. Returns how many were declined.
+ * Back to a private status: the creator sees no result any more. Nothing is e-mailed or written in the chat
+ * for it (D5). Also for a brand that is not approved: the creator must not keep an answer the team took back.
  */
-export async function declineUnchosen(
-  user: SessionUser,
-  campaignId: string,
-  brandApproved: boolean,
-): Promise<number> {
-  const supabase = await createUserClient();
-  const { data, error } = await supabase
+export async function clearResult(applicationId: string): Promise<SavedResult> {
+  const { error } = await createAdminClient()
     .from("applications")
-    .select("id, review:application_reviews(status)")
-    .eq("campaign_id", campaignId);
-  // Before the inbox migration there is no team status to write: nothing to decline.
-  if (missing(error)) return 0;
+    .update({ result: null, result_reason: null, result_note: null, result_at: null })
+    .eq("id", applicationId)
+    .not("result", "is", null);
+  if (missing(error)) return undefined;
   if (error) throw error;
+  return null;
+}
 
-  const open = data
-    .map((a) => {
+type Untold = { id: string; status: BrandApplicationStatus | null };
+
+/**
+ * The listing's applications whose creator has no result yet, with the team's status (null: no review).
+ * Read by id in pages until one comes back empty: an answer holds at most 1000 rows.
+ */
+async function readUntold(db: Awaited<ReturnType<typeof createUserClient>>, campaignId: string) {
+  const rows: Untold[] = [];
+  let results = true;
+  for (let last: string | null = null; ;) {
+    let query = db
+      .from("applications")
+      .select("id, review:application_reviews(status)")
+      .eq("campaign_id", campaignId)
+      .order("id")
+      .limit(1000);
+    if (results) query = query.is("result", null);
+    if (last) query = query.gt("id", last);
+    const { data, error } = await query;
+    if (missing(error)) {
+      // Before the inbox migration there is no team status to write: nothing to decline.
+      if (!results) return [];
+      // Before the results migration only the team's status tells who is undecided.
+      results = false;
+      continue;
+    }
+    if (error) throw error;
+    if (data.length === 0) break;
+    for (const a of data) {
       const r = Array.isArray(a.review) ? a.review[0] : a.review;
-      return { id: a.id, from: (r?.status ?? "new") as BrandApplicationStatus };
-    })
-    .filter((a) => a.from !== "accepted" && a.from !== "declined");
-  if (open.length === 0) return 0;
+      rows.push({ id: a.id, status: (r?.status ?? null) as BrandApplicationStatus | null });
+    }
+    last = data[data.length - 1]!.id;
+  }
+  return results ? rows : rows.filter((a) => a.status !== "declined");
+}
 
-  const { error: saveError } = await supabase.from("application_reviews").upsert(
-    open.map((a) => ({ application_id: a.id, status: "declined", status_by: user.id })),
-    { onConflict: "application_id" },
-  );
-  if (saveError) throw saveError;
+const chunks = <T>(list: T[], size: number) =>
+  Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
 
-  // A few at a time: a listing can have hundreds of applications.
-  for (let i = 0; i < open.length; i += 10)
-    await Promise.all(
-      open.slice(i, i + 10).map((a) =>
-        applyResultChange({
-          applicationId: a.id,
-          from: a.from,
-          to: "declined",
-          reason: "filled",
-          brandApproved,
-          by: user.id,
-          startChat: false,
-        }),
+/**
+ * Closing a listing ends it for everyone the brand did not choose: every application that is not accepted
+ * and whose creator was never told becomes declined with the reason "filled", and each creator gets the usual
+ * result e-mail. Not marked as seen: nobody opened them.
+ *
+ * Safe to repeat: it starts from the creators without a result, so a second call finishes what a failed one
+ * left, also for people the team declined but nobody told. Only for an approved brand: the caller checks.
+ * Returns how many creators were told.
+ */
+export async function declineUnchosen(user: SessionUser, campaignId: string): Promise<number> {
+  const supabase = await createUserClient();
+  const untold = (await readUntold(supabase, campaignId)).filter((a) => a.status !== "accepted");
+  if (untold.length === 0) return 0;
+
+  // The team's status first. A colleague may be accepting someone right now: a row that appeared meanwhile is
+  // not overwritten, an accepted one is not touched, and only those really declined are told.
+  const declined = untold.filter((a) => a.status === "declined").map((a) => a.id);
+  const undecided = untold.filter((a) => a.status !== "declined");
+  // Ids go in the URL: a few at a time.
+  for (const part of chunks(undecided, 150)) {
+    const added = part.filter((a) => a.status === null);
+    if (added.length) {
+      const { data, error } = await supabase
+        .from("application_reviews")
+        .upsert(
+          added.map((a) => ({ application_id: a.id, status: "declined", status_by: user.id })),
+          { onConflict: "application_id", ignoreDuplicates: true },
+        )
+        .select("application_id");
+      if (error) throw error;
+      declined.push(...data.map((r) => r.application_id));
+    }
+    const { data, error } = await supabase
+      .from("application_reviews")
+      .update({ status: "declined", status_by: user.id })
+      .in(
+        "application_id",
+        part.map((a) => a.id),
+      )
+      .in("status", ["new", "shortlisted", "contacted"])
+      .select("application_id");
+    if (error) throw error;
+    declined.push(...data.map((r) => r.application_id));
+  }
+
+  // One that fails does not hold back the others; the error is thrown at the end, so the brand tries again.
+  let told = 0;
+  const failed: unknown[] = [];
+  for (const part of chunks(declined, 10)) {
+    const done = await Promise.allSettled(
+      part.map((applicationId) =>
+        tellResult({ applicationId, result: "declined", reason: "filled", by: user.id, closing: true }),
       ),
     );
-  await track(user.id, "applications_declined_on_close", { campaign_id: campaignId, count: open.length });
-  return open.length;
+    for (const d of done) {
+      if (d.status === "rejected") failed.push(d.reason);
+      else if (d.value.told) told++;
+    }
+  }
+  if (told) await track(user.id, "applications_declined_on_close", { campaign_id: campaignId, count: told });
+  if (failed.length) throw failed[0];
+  return told;
 }
 
 /**

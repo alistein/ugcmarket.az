@@ -1,5 +1,5 @@
 import { socialNumbers } from "@/features/creators/hooks";
-import { isEnabledNetwork } from "@/schemas";
+import { isApplicationResult, isEnabledNetwork } from "@/schemas";
 import type { StatusTone } from "@/components/dashboard/status-pill";
 import type { BrandApplicationStatus } from "@/schemas";
 import type { BrandApplication } from "../../hooks";
@@ -7,6 +7,17 @@ import type { BrandApplication } from "../../hooks";
 /** "New" is for applications nobody has opened yet: once opened, the badge goes (founders, 2026-12-22). */
 export const showsStatus = (a: { brand_status: string; brand_seen_at: string | null }) =>
   a.brand_status !== "new" || !a.brand_seen_at;
+
+/**
+ * Accepted or declined, and the creator knows. When telling them failed the choice is still open, so choosing
+ * again finishes it.
+ */
+export const isDecided = (a: Pick<BrandApplication, "brand_status" | "result">) =>
+  isApplicationResult(a.brand_status) && (a.result === undefined || a.result === a.brand_status);
+
+/** Closing the listing declines them: not accepted, and the creator has no answer yet. */
+export const isUnchosen = (a: Pick<BrandApplication, "brand_status" | "result">) =>
+  a.brand_status !== "accepted" && (a.result === undefined ? a.brand_status !== "declined" : !a.result);
 
 /**
  * Pill colours of the team's status: new waits (sun), the private steps are info (sky), accepted is

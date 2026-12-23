@@ -71,17 +71,45 @@ export async function track(
   flushLater(ph);
 }
 
-/** An unexpected server error (the API's 500s), into PostHog error tracking. */
-export function trackException(error: unknown, req: Request, distinctId?: string | null) {
+/**
+ * An unexpected server error, into PostHog error tracking. `req`: null where a service reports one without the
+ * request at hand. `props`: what helps find it (operation, database code), never personal data.
+ */
+export function trackException(
+  error: unknown,
+  req: Request | null,
+  distinctId?: string | null,
+  props?: Record<string, string>,
+) {
   const ph = client();
   if (!ph) return;
-  const url = new URL(req.url);
-  ph.captureException(error, distinctId ?? anonymousIdOf(req) ?? undefined, {
-    $current_url: url.href,
-    method: req.method,
-    path: url.pathname,
+  const path = req && reportedPath(req.url);
+  ph.captureException(error, distinctId ?? (req && anonymousIdOf(req)) ?? undefined, {
+    ...props,
+    ...(req && {
+      $current_url: `${env.siteUrl.replace(/\/+$/, "")}${path}`,
+      method: req.method,
+      path: path!.split("?")[0],
+    }),
   });
   flushLater(ph);
+}
+
+/** Values that open something or name a person: never reported. */
+const PRIVATE_PARAM = /token|code|secret|key|email|phone|state|hash/i;
+
+/**
+ * Path and query as they are on the public site. The host is left out: behind the proxy `req.url` has the
+ * server's internal one (https://localhost:8080). Link tokens in the path or the query are masked.
+ */
+export function reportedPath(url: string) {
+  const { pathname, searchParams } = new URL(url);
+  const path = pathname.replace(/\/(invites|email-settings)\/[^/]+/, (m, kind: string) =>
+    pathname.startsWith("/api/brand/") ? m : `/${kind}/[token]`,
+  );
+  for (const name of [...searchParams.keys()]) if (PRIVATE_PARAM.test(name)) searchParams.delete(name);
+  const query = searchParams.toString();
+  return query ? `${path}?${query}` : path;
 }
 
 function flushLater(ph: PostHog) {

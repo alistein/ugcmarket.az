@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { SetupAccount } from "@/features/auth/components/setup-account";
 import { AvatarField, FormSection } from "@/features/creators/components/form-bits";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
@@ -180,6 +181,7 @@ function CreateBrand() {
         {t("createTitle")}
       </h1>
       <p className="mt-1.5 text-pretty text-muted-foreground">{t("createSubtitle")}</p>
+      <SetupAccount className="mt-3" />
 
       <form noValidate onSubmit={submit} className="mt-8 grid grid-cols-1">
         <FormSection title={t("personTitle")} description={t("personSubtitle")}>

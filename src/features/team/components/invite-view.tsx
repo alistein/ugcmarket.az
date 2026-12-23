@@ -29,11 +29,12 @@ export function InviteView({ token }: { token: string }) {
   const invite = useInvitePreview(token);
   const { data: me, isPending: meLoading, isFetching } = useMe();
   const accept = useAcceptInvite(token);
-  const signOut = useSignOut();
   const [nameError, setNameError] = useState(false);
   // A cached "signed out" that is being refetched is not an answer yet (right after sign-in).
   const mePending = meLoading || (!me && isFetching);
   const next = `/${locale}/invite/${token}`;
+  // The usual reason to sign out here is a wrong account: come back to the invite with the right one.
+  const signOut = useSignOut(next);
   const i = invite.data;
   const problem =
     accept.error instanceof ApiClientError && te.has(accept.error.message as never)

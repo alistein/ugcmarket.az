@@ -19,7 +19,7 @@ import { UnreadBadge } from "@/features/chat/components/unread-badge";
 import { cn } from "@/lib/utils";
 import { type ApplicationResult, normalizeCategories } from "@/schemas";
 import type { BrandApplication } from "../../hooks";
-import { type applicantNumbers, BRAND_STATUS_TONE, showsStatus } from "./application-lib";
+import { type applicantNumbers, BRAND_STATUS_TONE, isDecided, showsStatus } from "./application-lib";
 
 export type ApplicantRow = BrandApplication & ReturnType<typeof applicantNumbers>;
 
@@ -34,6 +34,7 @@ export function ApplicantList({
   loading,
   selectedId,
   busy,
+  canDecide,
   onOpen,
   onResult,
 }: {
@@ -42,6 +43,8 @@ export function ApplicantList({
   selectedId: string | undefined;
   /** A status change is being saved: the row buttons wait. */
   busy: boolean;
+  /** False: the brand is not approved, so there is nothing to accept or decline yet. */
+  canDecide: boolean;
   onOpen: (a: ApplicantRow) => void;
   /** Accepting and declining tell the creator, so the page asks first. */
   onResult: (a: ApplicantRow, result: ApplicationResult) => void;
@@ -76,7 +79,7 @@ export function ApplicantList({
     <ul aria-label={t("nav.applications")} className="m-0 flex list-none flex-col p-0">
       {rows.map((a) => {
         const c = a.creator;
-        const decided = a.brand_status === "accepted" || a.brand_status === "declined";
+        const decided = isDecided(a);
         // Every direction, the ones the listing asks for first: that match is why they applied here.
         const wanted = new Set(normalizeCategories(a.campaign.category ? [a.campaign.category] : []));
         const own = c?.categories ?? [];
@@ -148,7 +151,7 @@ export function ApplicantList({
                       <span className="truncate text-[13px] text-muted-foreground">{who.join(" · ")}</span>
                     )}
                   </div>
-                  {(chat || !decided) && (
+                  {(chat || (canDecide && !decided)) && (
                     // The buttons act on their own: a click or a key on them never opens the row.
                     <div
                       className="flex shrink-0 items-center gap-2"
@@ -172,7 +175,7 @@ export function ApplicantList({
                           <UnreadBadge count={chat.unread(a.id)} />
                         </Button>
                       )}
-                      {!decided && (
+                      {canDecide && !decided && (
                         <>
                           <Button
                             variant="outline"

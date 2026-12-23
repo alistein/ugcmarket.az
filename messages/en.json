@@ -46,6 +46,7 @@
     "handle_taken": "This username is taken",
     "brand_exists": "This account already has a brand profile",
     "role_already_set": "Role is already set",
+    "role_in_use": "This account already has a profile, so its type can't be changed",
     "notFound": {
       "chat": "Chat not found",
       "resource": "Not found",
@@ -69,6 +70,7 @@
     "campaign_incomplete": "Some required fields are still empty. Edit the listing and publish it again",
     "campaign_deadline_passed": "The deadline has passed. Pick a new date and publish again",
     "campaign_archived": "An archived listing can't be changed. Restore it first",
+    "brand_not_approved": "You can answer applications once your brand is approved",
     "campaign_not_archivable": "A live listing can't be archived. Close it first",
     "portfolio_not_found": "We couldn't find this post. The link may be cut off or the post deleted. Copy the link again",
     "portfolio_private": "The account is private, so brands can't see this post. Make the account public on Instagram and try again",
@@ -86,7 +88,7 @@
     "invite_not_found": "This invite link is not valid",
     "invite_expired": "This invite has expired or was cancelled. Ask for a new one",
     "invite_wrong_email": "The invite was sent to another email address. Log in with that address",
-    "invite_other_role": "This is a creator account. To join the team, sign up with another email",
+    "invite_other_role": "This is a creator account. Ask the brand to send the invite to another email address of yours",
     "invite_has_brand": "This account already belongs to a brand. One account can be in one brand only",
     "chat_closed": "This chat is closed. You can't send messages here",
     "chat_waiting": "You can reply once the brand writes to you or picks you",
@@ -487,7 +489,8 @@
       "resendIn": "Resend in {seconds}s",
       "resent": "New code sent",
       "changeEmail": "Use another email",
-      "spamHint": "Nothing yet? Check your spam folder"
+      "spamHint": "Nothing yet? Check your spam folder",
+      "passwordNote": "If you already had an account with this email, its password was not changed"
     },
     "verify": {
       "title": "Confirm your email",
@@ -509,7 +512,7 @@
     },
     "onboarding": {
       "title": "Choose your account type",
-      "subtitle": "You can’t change this later",
+      "subtitle": "You can’t change this once you create your profile",
       "signedInAs": "Signed in as {email}",
       "continue": "Continue",
       "brand": {
@@ -525,8 +528,39 @@
       "title": "Your account is restricted",
       "body": "If you think this is a mistake, contact our team"
     },
+    "loadFailed": {
+      "title": "Couldn’t load your account",
+      "body": "Check your internet connection and try again",
+      "retry": "Try again"
+    },
+    "setupAccount": {
+      "signedInAs": "Signed in as {email}",
+      "haveProfile": "Already have a profile?",
+      "otherAccount": "Use another account",
+      "brand": {
+        "question": "Here for a brand?",
+        "action": "Switch to a brand account"
+      },
+      "creator": {
+        "question": "Are you a creator?",
+        "action": "Switch to a creator account"
+      }
+    },
+    "inviteOffer": {
+      "titleMany": "You’re invited to a team",
+      "subtitle": "Once you join, you can manage listings and applications together",
+      "skip": "Continue without joining"
+    },
+    "confirmLink": {
+      "title": "Finish signing in",
+      "titleRecovery": "Reset your password",
+      "titleEmailChange": "Confirm your email",
+      "body": "Press the button to continue",
+      "switch": "{email} is signed in on this browser. If you continue, you’ll sign in to the account this email was sent to",
+      "continue": "Continue"
+    },
     "errors": {
-      "invalid_credentials": "Wrong email or password",
+      "invalid_credentials": "Wrong email or password. If you signed up with Google, use the Google button",
       "email_not_confirmed": "Email not confirmed yet, we sent you a new code",
       "code_invalid": "The code is wrong or expired",
       "too_many_emails": "Too many attempts. Try again in a minute",
@@ -1263,11 +1297,16 @@
       "closeBody": "It comes off the board and stops taking applications. You keep the applications you already have",
       "closeBodyDecline": "It comes off the board. {count, plural, one {# application you didn't choose will be declined} other {# applications you didn't choose will be declined}}, and the creators get an email",
       "closeConfirm": "Close",
+      "declineRest": "Decline remaining applications",
+      "declineRestTitle": "Decline remaining applications?",
+      "declineRestBody": "{count, plural, one {# application you didn't choose will be declined} other {# applications you didn't choose will be declined}}, and the creators get an email",
+      "declineRestConfirm": "Decline",
       "cancel": "Cancel",
       "toast": {
         "published": "Listing published",
         "sentForReview": "Listing sent for review. It goes live once approved",
         "closed": "Listing closed",
+        "declinedRest": "Remaining applications declined",
         "duplicated": "A copy was created as a draft",
         "archived": "Listing moved to archive",
         "restored": "Listing restored from archive"
@@ -1702,6 +1741,7 @@
       "copied": "Copied",
       "showAll": "Show all",
       "viewListing": "View",
+      "notApproved": "You can answer applications once your brand is approved",
       "matchesListing": "Matches the listing's direction",
       "openProfile": "Open profile in a new window",
       "about": "About",
@@ -2245,6 +2285,7 @@
     "copyFailed": "Couldn’t copy",
     "notApproved": "You can write messages once your brand is approved",
     "viewListing": "View listing",
+    "viewApplication": "View your application",
     "status": {
       "accepted": "Accepted",
       "declined": "Declined",

@@ -34,6 +34,7 @@ Next.js 16 (App Router, Turbopack, Cache Components) · TypeScript · Tailwind v
 6. **Schemas** in `src/schemas/*` are shared by forms (react-hook-form + zodResolver) and API validation. Change both together.
 7. **Database:** `supabase/migrations/*.sql` is the source of truth. Every table has RLS. After changes: `pnpm db:push && pnpm db:types:remote` (cloud) or `pnpm db:reset && pnpm db:types` (local).
    Contact details (Instagram/phone) live in `creator_contacts` / `brand_contacts` — never select them in public queries.
+   `campaigns` has column grants: pay (`compensation_value`, `compensation_details`) is read only through `readPay`, and a new column needs `grant select (col) … to anon, authenticated` in its migration.
 8. **Analytics:** hypothesis events are fired server-side in services via `track()` (`src/server/analytics.ts`).
 9. **i18n:** every user-facing string goes in `messages/az.json` first (source of truth, type-checked), then ru/en.
    Use `Link`/`useRouter` from `@/i18n/navigation`, not `next/link`/`next/navigation` (except `useParams`).

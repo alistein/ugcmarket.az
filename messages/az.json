@@ -46,6 +46,7 @@
     "handle_taken": "Bu istifadəçi adı artıq tutulub",
     "brand_exists": "Bu hesabın artıq brend profili var",
     "role_already_set": "Rol artıq seçilib",
+    "role_in_use": "Bu hesabda artıq profil var, ona görə hesab növünü dəyişmək olmur",
     "notFound": {
       "chat": "Söhbət tapılmadı",
       "resource": "Tapılmadı",
@@ -69,6 +70,7 @@
     "campaign_incomplete": "Elanda doldurulmamış vacib sahələr var. Elanı redaktə edib yenidən dərc edin",
     "campaign_deadline_passed": "Son tarix keçib. Yeni tarix seçib yenidən dərc edin",
     "campaign_archived": "Arxivdəki elanı dəyişmək olmur. Əvvəlcə onu arxivdən çıxarın",
+    "brand_not_approved": "Brendiniz təsdiqləndikdən sonra müraciətlərə cavab verə biləcəksiniz",
     "campaign_not_archivable": "Aktiv elanı arxivə köçürmək olmur. Əvvəlcə elanı bağlayın",
     "portfolio_not_found": "Bu paylaşım tapılmadı. Link tam kopyalanmaya bilər və ya paylaşım silinib. Linki yenidən kopyalayıb yoxlayın",
     "portfolio_private": "Hesab gizlidir, ona görə brendlər bu paylaşımı görə bilməz. Instagram-da hesabı açıq edin və yenidən cəhd edin",
@@ -86,7 +88,7 @@
     "invite_not_found": "Dəvət linki etibarsızdır",
     "invite_expired": "Dəvətin vaxtı bitib və ya ləğv edilib. Yeni dəvət istəyin",
     "invite_wrong_email": "Dəvət başqa e-poçt ünvanına göndərilib. Həmin ünvanla daxil olun",
-    "invite_other_role": "Bu hesab kreator hesabıdır. Komandaya qoşulmaq üçün başqa e-poçt ilə qeydiyyatdan keçin",
+    "invite_other_role": "Bu hesab kreator hesabıdır. Brenddən dəvəti başqa e-poçt ünvanınıza göndərməyi xahiş edin",
     "invite_has_brand": "Bu hesab artıq bir brendə bağlıdır. Bir hesab yalnız bir brenddə ola bilər",
     "chat_closed": "Bu söhbət bağlanıb. Mesaj göndərmək olmur",
     "chat_waiting": "Brend sizə yazdıqda və ya sizi seçdikdə cavab yaza biləcəksiniz",
@@ -487,7 +489,8 @@
       "resendIn": "{seconds} saniyədən sonra yenidən göndərə bilərsiniz",
       "resent": "Yeni kod göndərildi",
       "changeEmail": "Başqa e-poçt",
-      "spamHint": "Məktub gəlməyibsə, spam qovluğunu yoxlayın"
+      "spamHint": "Məktub gəlməyibsə, spam qovluğunu yoxlayın",
+      "passwordNote": "Bu e-poçtla əvvəldən hesabınız varsa, şifrəniz dəyişməyib"
     },
     "verify": {
       "title": "E-poçtunuzu təsdiqləyin",
@@ -509,7 +512,7 @@
     },
     "onboarding": {
       "title": "Hesab növünü seçin",
-      "subtitle": "Bu seçimi sonradan dəyişmək mümkün olmayacaq",
+      "subtitle": "Profilinizi yaratdıqdan sonra bu seçimi dəyişmək mümkün olmayacaq",
       "signedInAs": "{email} hesabı ilə daxil olmusunuz",
       "continue": "Davam et",
       "brand": {
@@ -525,8 +528,39 @@
       "title": "Hesabınız məhdudlaşdırılıb",
       "body": "Bunun səhv olduğunu düşünürsünüzsə, komandamızla əlaqə saxlayın"
     },
+    "loadFailed": {
+      "title": "Hesabınızı yükləmək mümkün olmadı",
+      "body": "İnternet bağlantınızı yoxlayıb yenidən cəhd edin",
+      "retry": "Yenidən cəhd edin"
+    },
+    "setupAccount": {
+      "signedInAs": "{email} hesabı ilə daxil olmusunuz",
+      "haveProfile": "Profiliniz artıq var?",
+      "otherAccount": "Başqa hesabla daxil olun",
+      "brand": {
+        "question": "Brendi təmsil edirsiniz?",
+        "action": "Brend hesabına keçin"
+      },
+      "creator": {
+        "question": "Kreatorsunuz?",
+        "action": "Kreator hesabına keçin"
+      }
+    },
+    "inviteOffer": {
+      "titleMany": "Sizi komandaya dəvət edirlər",
+      "subtitle": "Qoşulsanız, elanları və müraciətləri komanda ilə birlikdə idarə edəcəksiniz",
+      "skip": "Qoşulmadan davam edin"
+    },
+    "confirmLink": {
+      "title": "Daxil olmağı tamamlayın",
+      "titleRecovery": "Şifrənin bərpası",
+      "titleEmailChange": "E-poçtunuzu təsdiqləyin",
+      "body": "Davam etmək üçün düyməyə toxunun",
+      "switch": "Bu brauzerdə {email} hesabı açıqdır. Davam etsəniz, məktubun göndərildiyi hesaba daxil olacaqsınız",
+      "continue": "Davam et"
+    },
     "errors": {
-      "invalid_credentials": "E-poçt və ya şifrə yanlışdır",
+      "invalid_credentials": "E-poçt və ya şifrə yanlışdır. Google ilə qeydiyyatdan keçmisinizsə, «Google ilə davam et» düyməsini seçin",
       "email_not_confirmed": "E-poçtunuz hələ təsdiqlənməyib. Sizə yeni kod göndərdik",
       "code_invalid": "Kod yanlışdır və ya vaxtı bitib",
       "too_many_emails": "Çox tez-tez cəhd edirsiniz. Bir dəqiqədən sonra yenidən yoxlayın",
@@ -1263,11 +1297,16 @@
       "closeBody": "Elan lövhədən çıxarılacaq və yeni müraciət qəbul etməyəcək. Gələn müraciətlər sizdə qalacaq",
       "closeBodyDecline": "Elan lövhədən çıxarılacaq. Seçmədiyiniz {count} müraciət rədd ediləcək və kreatorlara e-poçtla bildiriş gedəcək",
       "closeConfirm": "Bağla",
+      "declineRest": "Qalan müraciətləri rədd et",
+      "declineRestTitle": "Qalan müraciətlər rədd edilsin?",
+      "declineRestBody": "Seçmədiyiniz {count} müraciət rədd ediləcək və kreatorlara e-poçtla bildiriş gedəcək",
+      "declineRestConfirm": "Rədd et",
       "cancel": "Ləğv et",
       "toast": {
         "published": "Elan dərc olundu",
         "sentForReview": "Elan yoxlamaya göndərildi. Təsdiqdən sonra dərc olunacaq",
         "closed": "Elan bağlandı",
+        "declinedRest": "Qalan müraciətlər rədd edildi",
         "duplicated": "Elanın surəti qaralama kimi yaradıldı",
         "archived": "Elan arxivə köçürüldü",
         "restored": "Elan arxivdən çıxarıldı"
@@ -1702,6 +1741,7 @@
       "copied": "Kopyalandı",
       "showAll": "Hamısını göstərin",
       "viewListing": "Elana baxın",
+      "notApproved": "Brendiniz təsdiqləndikdən sonra müraciətlərə cavab verə biləcəksiniz",
       "matchesListing": "Elanın istiqamətinə uyğundur",
       "openProfile": "Profili yeni pəncərədə açın",
       "about": "Haqqında",
@@ -2245,6 +2285,7 @@
     "copyFailed": "Kopyalamaq mümkün olmadı",
     "notApproved": "Brendiniz təsdiqləndikdən sonra mesaj yaza biləcəksiniz",
     "viewListing": "Elana baxın",
+    "viewApplication": "Müraciətinizə baxın",
     "status": {
       "accepted": "Qəbul edildi",
       "declined": "İmtina",

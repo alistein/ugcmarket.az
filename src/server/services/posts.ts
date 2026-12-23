@@ -5,6 +5,7 @@ import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { missing } from "@/server/db/missing";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
+import { denied } from "@/server/http/denied";
 import { errors } from "@/server/http/errors";
 import { notifyPostSubmitted } from "./brand-notifications";
 import { getMyBrand } from "./brands";
@@ -98,8 +99,6 @@ export async function submitPost(user: SessionUser, input: PostLink): Promise<Ap
     .eq("id", input.application_id)
     .eq("creator_id", me.id)
     .maybeSingle();
-  // Before the results migration nothing is accepted yet.
-  if (missing(full.error)) throw errors.forbidden();
   if (full.error) throw full.error;
   if (!full.data || full.data.result !== "accepted") throw errors.forbidden();
   const applicationId = full.data.id;
@@ -117,7 +116,7 @@ export async function submitPost(user: SessionUser, input: PostLink): Promise<Ap
     if (inserted === "exists") {
       // Sent twice at once: the other request made the row; this one replaces it.
       const other = await currentPost(supabase, applicationId);
-      if (!other) throw errors.forbidden();
+      if (!other) throw denied("posts.submit.read_other");
       await replacePost(supabase, other, item);
       replaced = true;
     }
@@ -133,7 +132,7 @@ export async function submitPost(user: SessionUser, input: PostLink): Promise<Ap
   }
 
   const [post] = (await readApplicationPosts(supabase, [applicationId])).get(applicationId) ?? [];
-  if (!post) throw errors.forbidden();
+  if (!post) throw denied("posts.submit.read_back");
   return post;
 }
 
@@ -182,7 +181,7 @@ async function insertPost(db: Db, applicationId: string, item: { id: string; url
     .select("id")
     .single();
   if (res.error?.code === "23505") return "exists" as const;
-  if (res.error?.code === "42501") throw errors.forbidden();
+  if (res.error?.code === "42501") throw denied("posts.insert", res.error);
   if (!missing(res.error)) {
     if (res.error) throw res.error;
     return "created" as const;
@@ -193,7 +192,7 @@ async function insertPost(db: Db, applicationId: string, item: { id: string; url
     .insert({ application_id: applicationId, url: item.url, views: 0, self_reported: false })
     .select("id")
     .single();
-  if (legacy.error?.code === "42501") throw errors.forbidden();
+  if (legacy.error?.code === "42501") throw denied("posts.insert_legacy", legacy.error);
   if (legacy.error) throw legacy.error;
   return "created" as const;
 }
@@ -210,10 +209,10 @@ async function replacePost(db: Db, previous: Current, item: { id: string; url: s
     .eq("id", previous.id)
     .select("id")
     .maybeSingle();
-  if (res.error?.code === "42501") throw errors.forbidden();
+  if (res.error?.code === "42501") throw denied("posts.replace", res.error);
   if (!missing(res.error)) {
     if (res.error) throw res.error;
-    if (!res.data) throw errors.forbidden(); // RLS: not accepted any more
+    if (!res.data) throw denied("posts.replace"); // RLS: no row to update, e.g. not accepted any more
     return;
   }
   // Before the migration the creator has no update policy on posts: the server swaps the link (the

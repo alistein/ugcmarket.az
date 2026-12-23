@@ -2762,6 +2762,7 @@ export type Database = {
         Returns: Database["public"]["Tables"]["chat_messages"]["Row"][];
       };
       accept_brand_invite: { Args: { h: string }; Returns: string };
+      accept_my_brand_invite: { Args: { invite: string }; Returns: string };
       application_is_my_brands: { Args: { app: string }; Returns: boolean };
       brand_email_release: {
         Args: { d: string; k: string; p: string };
@@ -2788,6 +2789,10 @@ export type Database = {
       };
       bump_campaign_view: { Args: { c: string; d: string }; Returns: undefined };
       bump_creator_signal: { Args: { signal: string }; Returns: boolean };
+      change_my_role: {
+        Args: { new_role: Database["public"]["Enums"]["user_role"] };
+        Returns: undefined;
+      };
       claim_push_events: {
         Args: { max_rows?: number };
         Returns: {
@@ -2815,6 +2820,10 @@ export type Database = {
       is_brand_member: {
         Args: { b: string; min_role?: string };
         Returns: boolean;
+      };
+      my_brand_invites: {
+        Args: Record<PropertyKey, never>;
+        Returns: { id: string; brand_name: string; logo_url: string | null; role: string }[];
       };
       my_role: {
         Args: Record<PropertyKey, never>;

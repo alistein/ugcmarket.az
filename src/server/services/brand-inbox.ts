@@ -1,12 +1,12 @@
 import "server-only";
-import type { ApplicationReviewInput, BrandApplicationStatus } from "@/schemas";
+import type { ApplicationResult, ApplicationReviewInput, BrandApplicationStatus } from "@/schemas";
 import { isApplicationResult } from "@/schemas";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
 import { missing } from "@/server/db/missing";
-import { applyResultChange } from "./application-results";
+import { clearResult, type SavedResult, tellResult } from "./application-results";
 import { readApplicationPosts } from "./posts";
 import { signalApplicationsOpened } from "./creator-signals";
 import { getMyBrand } from "./brands";
@@ -43,6 +43,8 @@ export async function listBrandApplications(user: SessionUser) {
   const FIELDS =
     `id, message, bid_amount, created_at, campaign:campaigns!inner(id, title, category, compensation_type, published_at, brand_id), creator:creators(${CREATOR})` as const;
   const WITH_REVIEW = `${FIELDS}, review:application_reviews(status, note, seen_at)` as const;
+  // `result`: what the creator was told. It differs from the team's status when telling them failed.
+  const WITH_RESULT = `${WITH_REVIEW}, result` as const;
   const mine = <
     Q extends {
       eq: (c: string, v: string) => Q;
@@ -52,16 +54,25 @@ export async function listBrandApplications(user: SessionUser) {
   >(
     q: Q,
   ) => q.eq("campaign.brand_id", brand.id).order("created_at", { ascending: false }).limit(1000);
-  const full = await mine(supabase.from("applications").select(WITH_REVIEW));
-  let rows: (Omit<NonNullable<typeof full.data>[number], "review"> & { review?: Review | Review[] })[];
-  if (missing(full.error)) {
-    // Before the migration lands every application simply reads as new.
-    const plain = await mine(supabase.from("applications").select(FIELDS));
-    if (plain.error) throw plain.error;
-    rows = plain.data;
-  } else {
+  const full = await mine(supabase.from("applications").select(WITH_RESULT));
+  let rows: (Omit<NonNullable<typeof full.data>[number], "review" | "result"> & {
+    review?: Review | Review[];
+    result?: string | null;
+  })[];
+  if (!missing(full.error)) {
     if (full.error) throw full.error;
     rows = full.data;
+  } else {
+    // Before the results migration: no `result`. Before the inbox one every application simply reads as new.
+    const reviewed = await mine(supabase.from("applications").select(WITH_REVIEW));
+    if (!missing(reviewed.error)) {
+      if (reviewed.error) throw reviewed.error;
+      rows = reviewed.data;
+    } else {
+      const plain = await mine(supabase.from("applications").select(FIELDS));
+      if (plain.error) throw plain.error;
+      rows = plain.data;
+    }
   }
 
   const creatorIds = [...new Set(rows.map((a) => a.creator?.id).filter((x): x is string => Boolean(x)))];
@@ -111,24 +122,37 @@ async function ownApplicationIds(user: SessionUser, ids: string[]) {
 
 /**
  * Status and note. Changing either also marks the application as seen. The note and the private
- * statuses stay with the team; accepted and declined reach the creator (spec "Application results").
+ * statuses stay with the team; accepted and declined reach the creator (spec "Application results"), so only
+ * an approved brand can choose them (409 before anything is saved).
+ *
+ * Choosing the same again finishes what a failed call left: the creator is told when they were not yet. The
+ * two writes go in the order that leaves the brand its button when the second one fails: a result is told
+ * after the status, and taken back before it.
  */
 export async function updateApplicationReview(user: SessionUser, id: string, input: ApplicationReviewInput) {
   const [own] = await ownApplicationIds(user, [id]);
   if (!own) throw errors.notFound("application");
-  const brand = await getMyBrand(user);
+  const to = input.brand_status;
+  const chosen: ApplicationResult | null = to !== undefined && isApplicationResult(to) ? to : null;
+  if (chosen && (await getMyBrand(user)).review_status !== "approved")
+    throw errors.conflict("brand_not_approved");
+
   const supabase = await createUserClient();
-  const { data: before } = await supabase
+  const { data: before, error: readError } = await supabase
     .from("application_reviews")
     .select("status, seen_at")
     .eq("application_id", id)
     .maybeSingle();
+  if (readError) throw readError;
+  // Undefined: the call did not touch it.
+  let result: SavedResult;
+  if (to !== undefined && !chosen) result = await clearResult(id);
   const { data, error } = await supabase
     .from("application_reviews")
     .upsert({
       application_id: id,
       seen_at: before?.seen_at ?? new Date().toISOString(),
-      ...(input.brand_status !== undefined && { status: input.brand_status, status_by: user.id }),
+      ...(to !== undefined && { status: to, status_by: user.id }),
       ...(input.brand_note !== undefined && { note: input.brand_note }),
     })
     .select("status, note, seen_at")
@@ -137,32 +161,17 @@ export async function updateApplicationReview(user: SessionUser, id: string, inp
   // No row before: this is the first time anyone on the team opened it.
   if (!before) signalApplicationsOpened(user, [id]);
   const from = (before?.status ?? "new") as BrandApplicationStatus;
-  if (input.brand_status !== undefined && input.brand_status !== from) {
-    await track(user.id, "application_status_changed", { application_id: id, from, to: input.brand_status });
-    await applyResultChange({
+  if (to !== undefined && to !== from)
+    await track(user.id, "application_status_changed", { application_id: id, from, to });
+  if (chosen)
+    ({ result } = await tellResult({
       applicationId: id,
-      from,
-      to: input.brand_status,
+      result: chosen,
       reason: input.decline_reason,
       note: input.decline_note,
-      brandApproved: brand.review_status === "approved",
       by: user.id,
-    });
-  } else if (isApplicationResult(from) && input.brand_status === from && brand.review_status === "approved") {
-    // Chosen while the creator could not be told (the brand was not approved yet): told now.
-    const { data: app } = await supabase.from("applications").select("result").eq("id", id).maybeSingle();
-    if (app && app.result === null)
-      await applyResultChange({
-        applicationId: id,
-        from: "new",
-        to: from,
-        reason: input.decline_reason,
-        note: input.decline_note,
-        brandApproved: true,
-        by: user.id,
-      });
-  }
-  return { id, ...reviewFields(data) };
+    }));
+  return { id, ...reviewFields(data), ...(result !== undefined && { result }) };
 }
 
 /** Opening an application marks it as seen (once, for the whole brand). */

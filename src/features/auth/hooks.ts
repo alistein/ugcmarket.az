@@ -7,7 +7,7 @@ import { useCallback } from "react";
 import { forgetPushDevice } from "@/features/chat/push";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api-client";
-import { safeNext, viaOnboarding } from "@/lib/auth-routes";
+import { loginPath, safeNext, viaOnboarding } from "@/lib/auth-routes";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/client";
 import { AuthFlowError, toAuthFlowError } from "./errors";
@@ -190,8 +190,9 @@ export function useSignInWithGoogle(next: string) {
   });
 }
 
-export function useSignOut() {
-  const locale = useLocale();
+/** `next` (optional, locale-prefixed): where the next sign-in should lead, e.g. back to an invite. */
+export function useSignOut(next?: string) {
+  const locale = useLocale() as Locale;
   return useMutation({
     // scope "local": this device only.
     mutationFn: async () => {
@@ -200,7 +201,7 @@ export function useSignOut() {
       return run(() => supabase().auth.signOut({ scope: "local" }));
     },
     // Full page load: drops every cached query, kept page and cached route of the previous user.
-    onSettled: () => window.location.replace(`/${locale}/login`),
+    onSettled: () => window.location.replace(loginPath(next, locale)),
   });
 }
 
