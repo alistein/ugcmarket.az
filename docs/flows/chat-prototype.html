@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>UGCMarket chat prototype</title>
+<meta name="claude:search" content="Clickable prototype of the chat between brands and creators on UGCMarket. A brand dashboard and a creator's phone stand side by side; you step through twelve moments of the flow or type on either side and the message arrives on the other. Includes e-mail and push notifications, reporting, and an admin statistics view. Sample data, product screens in Azerbaijani.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:oklch(.945 .012 60);--ink:oklch(.2 .012 50);--mut:oklch(.5 .012 65);--card:#fff;--canvas:oklch(.975 .005 70);--fill:oklch(.96 .006 70);--line:oklch(.91 .008 70);--coral:oklch(.59 .2 32);--red:oklch(.55 .21 22);--green:oklch(.45 .09 155);--mint:oklch(.95 .045 165);--mintk:oklch(.42 .11 160);--sun:oklch(.95 .06 90);--sunk:oklch(.44 .11 75);--sky:oklch(.95 .035 240);--skyk:oklch(.45 .13 245);--rose:oklch(.95 .035 10);--rosek:oklch(.48 .18 0);--out:cubic-bezier(.23,1,.32,1);--sh:0 1px 2px oklch(.2 .02 50/.05),0 0 0 1px oklch(.2 .012 50/.07)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Geist,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:not(.row,.nav,.chip){transition:scale .16s var(--out)}
+button:not(.row,.nav,.chip):active{scale:.97}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid oklch(.59 .2 32/.35);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.02em;text-wrap:balance}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mut{color:var(--mut)}.sm{font-size:12px}.b{font-weight:600}.num{font-variant-numeric:tabular-nums}.grow{flex:1}.f{display:flex;gap:10px;align-items:center}.col{display:flex;flex-direction:column;gap:12px}.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* guide */
+.guide{max-width:1440px;margin:auto;padding:18px max(16px,2vw) 0}
+.top{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:22px;line-height:1.1;margin-right:auto}
+.seg{display:inline-flex;background:oklch(.9 .012 60);border-radius:99px;padding:3px}
+.seg button{min-height:38px;padding:0 14px;border-radius:99px;font-weight:500;color:oklch(.4 .012 60)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:14px 2px 10px;scrollbar-width:thin}
+.chip{flex:none;min-height:36px;padding:0 13px;border-radius:99px;font-weight:500;color:oklch(.42 .012 60);white-space:nowrap}
+.chip:hover{background:oklch(.91 .012 60)}
+.chip[aria-current]{background:var(--ink);color:#fff}
+.say{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:12px 32px;align-items:start;padding:8px 0 18px;min-height:112px}
+.say h2{font-size:20px;line-height:1.2;margin-bottom:5px}.say p{font-size:15px;max-width:66ch}
+.say h3{font-size:13px;letter-spacing:0;margin-bottom:3px}
+.say ul{margin:0;padding:0;list-style:none;font-size:14px;color:oklch(.36 .012 60)}.say li b{color:var(--ink);font-weight:600}
+.go{display:flex;gap:8px}
+.btn{min-height:40px;padding:0 16px;border-radius:99px;font-weight:600;background:#fff;box-shadow:var(--sh);display:inline-flex;gap:7px;align-items:center;justify-content:center;white-space:nowrap}
+.btn svg.i{width:18px;height:18px}
+.btn.p{background:var(--coral);color:#fff;box-shadow:none}.btn.g{background:var(--green);color:#fff;box-shadow:none}.btn.k{background:var(--ink);color:#fff;box-shadow:none}.btn.w{width:100%}.btn.no{color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.two .btn{padding:0 8px}
+
+/* stage */
+.stage{max-width:1440px;margin:auto;padding:0 max(16px,2vw) 16px;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
+.cap{display:flex;align-items:center;gap:10px;min-height:40px;margin-bottom:6px;font-weight:600}
+.cap .seg button{min-height:32px;padding:0 11px;font-size:13px}
+.win{height:clamp(540px,calc(100dvh - 268px),760px);background:var(--canvas);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px oklch(.2 .02 50/.08),0 18px 40px -18px oklch(.2 .02 50/.28);position:relative}
+#brand{container:brand/inline-size}
+#brand.ph{width:350px;margin:auto}
+.ph,.phone{border-radius:42px!important;border:7px solid oklch(.2 .01 50)}
+.phone{width:350px;margin:auto;background:oklch(.99 .004 75)}
+.app{display:grid;grid-template-columns:196px minmax(0,1fr);height:100%}
+.side{padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.side .who{display:flex;gap:9px;align-items:center;padding:0 6px 14px;font-weight:600;font-size:15px}
+.nav{display:flex;align-items:center;gap:9px;min-height:36px;width:100%;border-radius:10px;padding:0 10px;color:var(--mut);font-weight:500;text-align:left}
+.nav[aria-current]{background:oklch(.945 .012 50);color:var(--ink);font-weight:600}
+.nav svg.i{width:18px;height:18px}
+.cnt{margin-left:auto;background:var(--red);color:#fff;border-radius:99px;min-width:20px;height:20px;padding:0 6px;font-size:12px;font-weight:600;display:inline-grid;place-items:center}
+.av{border-radius:50%;display:inline-grid;place-items:center;font-weight:600;flex:none;width:36px;height:36px;background:var(--sky);color:var(--skyk)}
+.av.sq{border-radius:11px;background:var(--mint);color:var(--mintk)}.av.s{width:30px;height:30px;font-size:13px}.av.xl{width:76px;height:76px;font-size:28px}
+.av.y{background:var(--sun);color:var(--sunk)}.av.r{background:var(--rose);color:var(--rosek)}
+.pill{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:99px;font-size:12px;font-weight:500;background:var(--fill);white-space:nowrap}
+.pill.gr{background:var(--mint);color:var(--mintk)}.pill.y{background:var(--sun);color:var(--sunk)}
+.main{overflow:auto;height:100%}
+.tabs{display:none}
+
+/* messages */
+.msgs{display:grid;grid-template-columns:264px minmax(0,1fr);height:100%;background:#fff;border-radius:20px 0 0 0}
+.list{border-right:1px solid var(--line);overflow:auto;padding:16px 8px}
+.list h2,.mh{font-size:20px;padding:0 8px 10px}
+.row{display:flex;gap:10px;align-items:center;width:100%;padding:10px 8px;border-radius:12px;text-align:left}
+.row:hover{background:oklch(.975 .005 70)}.row[aria-current]{background:var(--fill)}
+.row .t{font-size:12px;color:var(--mut);flex:none}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none}
+.thread{display:flex;flex-direction:column;height:100%;background:#fff}
+.th{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ico{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;color:var(--mut);flex:none}.ico path[d^="M5 12h.01"]{stroke-width:2.8}.ico:hover{background:var(--fill);color:var(--ink)}
+.ctx{display:flex;gap:8px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.ctx .grow{font-weight:500}
+.log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:4px}
+.log>:first-child{margin-top:auto}
+.m{max-width:78%;align-self:flex-start;margin-top:4px}
+.m p{background:var(--fill);padding:9px 13px;border-radius:18px 18px 18px 6px;overflow-wrap:anywhere;font-size:15px;line-height:1.4}
+.m.me{align-self:flex-end}.m.me p{background:var(--ink);color:#fff;border-radius:18px 18px 6px 18px}
+.m small{display:block;font-size:12px;color:var(--mut);margin:3px 6px 0}.m.me small{text-align:right}
+.day{align-self:center;font-size:12px;color:var(--mut);margin:10px 0 4px}
+.sys{align-self:center;text-align:center;max-width:360px;font-size:13px;color:oklch(.4 .012 60);margin:12px 0;display:grid;gap:3px;justify-items:center}
+.sys b{color:var(--ink);font-size:14px}.sys svg.i{color:var(--mintk)}
+.vid{display:flex;gap:12px;align-items:center;box-shadow:var(--sh);border-radius:16px;padding:10px;margin:8px 0;align-self:stretch}
+.vid i{width:52px;height:70px;border-radius:10px;background:linear-gradient(160deg,oklch(.8 .1 60),oklch(.55 .15 35));display:grid;place-items:center;color:#fff;flex:none}
+.send{display:flex;gap:8px;padding:10px 12px;align-items:flex-end;border-top:1px solid var(--line)}
+.send textarea{flex:1;resize:none;border:0;background:var(--fill);border-radius:21px;padding:10px 15px;height:42px;font-size:16px;line-height:22px;outline-offset:0}
+.send button{width:42px;height:42px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;flex:none}
+.shut{padding:16px;text-align:center;color:var(--mut);border-top:1px solid var(--line)}
+
+/* applicant */
+.sheet{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100%;background:var(--canvas)}
+.sheet .l{background:#fff;padding:26px 20px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;border-right:1px solid var(--line)}
+.sheet .r{padding:20px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:var(--sh);text-align:left}
+.stabs{display:flex;gap:4px;padding:4px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}.stabs button{flex:1;min-height:38px;padding:0 14px;border-radius:99px;font-weight:500;color:var(--mut)}.stabs button:hover{background:var(--fill)}.stabs button[aria-selected=true]{background:var(--ink);color:#fff;font-weight:600}
+.sheet.ch{height:100%}.sheet.ch .l{overflow:auto}.sheet.ch .r{padding:12px 0 0;gap:12px;min-height:0;height:100%}.sheet.ch .stabs{margin:0 20px}.sheet.ch .thread{flex:1;height:auto;min-height:0;border-top:1px solid var(--line)}.phn{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%}.stats div{box-shadow:var(--sh);border-radius:14px;padding:9px}.stats b{display:block;font-size:17px}
+.reels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.reels i{aspect-ratio:3/4;border-radius:12px;background:var(--fill);display:grid;place-items:center;color:var(--mut)}
+
+/* phone */
+.scr{height:100%;overflow:auto;padding:22px 14px 104px}
+.scr h2{font-size:24px;margin-bottom:14px}
+.pt{position:absolute;inset:auto 0 12px;display:flex;justify-content:center;gap:7px}
+.pt button{width:75px;height:58px;border-radius:17px;background:#fff;box-shadow:0 2px 4px oklch(.2 .02 50/.06),0 12px 24px -6px oklch(.2 .02 50/.18),0 0 0 1px oklch(.2 .012 50/.06);display:grid;place-items:center;align-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--mut);position:relative}
+.pt button[aria-current]{color:var(--ink);font-weight:600}
+.pt .cnt{position:absolute;top:4px;right:16px;box-shadow:0 0 0 2px #fff}
+.phone .thread{padding-top:10px}
+.over{position:absolute;inset:0;background:oklch(.2 .02 50/.38);display:flex;align-items:flex-end;z-index:4}
+.over>div{background:#fff;border-radius:26px 26px 0 0;padding:24px 20px 26px;width:100%;display:grid;gap:12px}
+.over h3{font-size:19px}.over label:not(.opt){display:grid;gap:6px;font-weight:500}
+.over input[type=text]{border:0;background:var(--fill);border-radius:14px;padding:0 14px;height:46px;font-size:16px;width:100%}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px}.opt input{width:20px;height:20px;accent-color:var(--ink)}
+.win .over.c{align-items:center;justify-content:center}.win .over.c>div{border-radius:24px;max-width:400px;width:calc(100% - 32px)}
+.lock{height:100%;padding:64px 12px;color:#fff;background:linear-gradient(175deg,oklch(.36 .08 285),oklch(.56 .15 25) 70%,oklch(.74 .13 60));text-align:center}
+.lock time{font-size:72px;font-weight:600;letter-spacing:-.04em;line-height:1;display:block}
+.push{margin-top:44px;width:100%;background:oklch(1 0 0/.92);color:var(--ink);border-radius:20px;padding:12px;display:flex;gap:11px;text-align:left;align-items:center}
+.push i,.logo{width:40px;height:40px;border-radius:11px;background:#fff;box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink);flex:none}
+.mail{height:100%;overflow:auto;background:#fff;padding:22px 20px}
+.mail .hd{padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--line);display:grid;gap:8px}.mail h2{font-size:19px;margin:0}
+.mail .bd{max-width:520px;font:15px/1.65 Helvetica,Arial,sans-serif;display:grid;gap:16px;justify-items:start}
+.mail q{quotes:none;display:block;font-weight:700}
+.mail .btn{font-family:inherit;min-height:42px}
+
+/* admin */
+.admin{max-width:1440px;margin:auto;padding:0 max(16px,2vw) 16px}
+.admin .win{height:auto;padding:24px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}
+.g4 h3{font-size:14px;letter-spacing:-.01em;min-height:40px}.big{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.bar{height:8px;border-radius:9px;background:var(--fill);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--ink)}
+.g2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+.wl{display:flex;gap:12px;align-items:center;min-height:52px;flex-wrap:wrap;padding:5px 0}.wl .grow{min-width:130px}.wl+.wl{border-top:1px solid var(--line)}
+.txt{font-weight:600;min-height:40px;padding:0 6px}
+.note{max-width:1440px;margin:auto;padding:0 max(16px,2vw) 28px;color:oklch(.42 .012 60);font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;translate:-50% 0;background:var(--ink);color:#fff;border-radius:99px;padding:11px 18px;z-index:9;font-weight:500;max-width:90vw}
+.one{display:none}
+
+@container brand (min-width:641px) and (max-width:860px){
+ .app{grid-template-columns:58px minmax(0,1fr)}.side{padding:16px 8px}.side .who,.nav{font-size:0;gap:0;justify-content:center;padding:0}.side .who{padding-bottom:14px}.nav{position:relative;min-height:40px}.nav .cnt{position:absolute;top:0;right:0}.msgs{grid-template-columns:220px minmax(0,1fr)}.sheet{grid-template-columns:230px minmax(0,1fr)}
+}
+@container brand (max-width:640px){
+ .app{grid-template-columns:minmax(0,1fr)}.side{display:none}
+ .main{height:calc(100% - 58px)}.app.full .main{height:100%}
+ .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:absolute;inset:auto 0 0;height:58px;background:#fff;border-top:1px solid var(--line)}
+ .app.full .tabs{display:none}
+ .tabs button{display:grid;place-items:center;align-content:center;gap:2px;font-size:12px;color:var(--mut);position:relative}.tabs button[aria-current]{color:var(--ink);font-weight:600}
+ .tabs .cnt{position:absolute;top:2px;right:8px}
+ .msgs{grid-template-columns:minmax(0,1fr);border-radius:0}.list{border:0}.msgs.open .list{display:none}.msgs:not(.open) .thread{display:none}
+ .sheet{grid-template-columns:minmax(0,1fr)}.sheet .l{border:0}.sheet.ch .l{display:none}.sheet.ch .phn{display:flex!important}.back{display:inline-grid!important}
+}
+#brand .back{display:none}
+@media(max-width:1000px){
+ .stage{grid-template-columns:minmax(0,1fr)}.one{display:inline-flex}.stage[data-one=brand] .pc,.stage[data-one=creator] .pb{display:none}
+ .say{grid-template-columns:minmax(0,1fr) auto}.say>:first-child{grid-column:1/-1}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){.say{grid-template-columns:minmax(0,1fr)}.go .btn{flex:1}#brand.ph,.phone{width:100%;max-width:350px}.g4{grid-template-columns:minmax(0,1fr)}.g4 h3{min-height:0}.admin .win{padding:16px}.pt button{width:23%}.stage[data-one=brand] .cap .seg{display:none}.top h1{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="guide">
+ <div class="top">
+  <h1 id="h1"></h1>
+  <div class="seg one" role="group" aria-label="Ekran"><button data-one="brand"></button><button data-one="creator"></button></div>
+  <div class="seg" role="group" aria-label="Dil"><button data-lang="az">AZ</button><button data-lang="en">EN</button></div>
+ </div>
+ <nav class="steps" id="steps" aria-label="Addımlar"></nav>
+ <section class="say" aria-live="polite">
+  <div><h2 id="st"></h2><p id="sd"></p></div>
+  <div><h3 id="qh"></h3><ul id="sq"></ul></div>
+  <div class="go"><button class="btn" id="prev"></button><button class="btn k" id="next"></button></div>
+ </section>
+</header>
+<main>
+ <div class="stage" id="stage">
+  <section class="pb"><div class="cap"><span class="grow" id="cb"></span><div class="seg" role="group" aria-label="Brend ekranı"><button data-dev="pc"></button><button data-dev="ph"></button></div></div><div class="win" id="brand"></div></section>
+  <section class="pc"><div class="cap"><span id="cc"></span></div><div class="win phone" id="creator"></div></section>
+ </div>
+ <div class="admin" id="admin" hidden></div>
+</main>
+<p class="note" id="note"></p>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P={grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',doc:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',inbox:'M4 5h16v14H4zM4 13h5l1 2h4l1-2h5',chat:'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 10h8M8 13h5',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M18 14c2 1 3 3 3 6',shop:'M4 9l2-5h12l2 5M5 10v10h14V10M4 9h16M10 20v-5h4v5',gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2',back:'M15 5l-7 7 7 7',send:'M12 19V5M6 11l6-6 6 6',dots:'M5 12h.01M12 12h.01M19 12h.01',ig:'M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17 7h.01',check:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M8.5 12l2.5 2.5 4.5-5',play:'M9 7l8 5-8 5z',mega:'M4 10v4l11 5V5zM18 9a4 4 0 0 1 0 6M7 15l1 5h3',task:'M5 4h14v16H5zM8 9l1 1 2-2M13 9h3M8 15l1 1 2-2M13 15h3',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7',link:'M10 14l4-4M8 11l-2 2a3.5 3.5 0 0 0 5 5l2-2M16 13l2-2a3.5 3.5 0 0 0-5-5l-2 2',cam:'M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'};
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const PICK='Biz sizi seçirik';
+const LIST='Yeni səhər yeməyi menyusu üçün Reels';
+
+const T={az:{h1:'Brend və kreator söhbəti',b:'Brend',c:'Kreator',pc:'Kompüter',ph:'Telefon',q:'Müzakirə üçün',prev:'Geri',next:'Növbəti',again:'Əvvəldən',note:'Nümunə məlumatlar. İstənilən tərəfdə yazın: mesaj o biri ekranda dərhal görünəcək. Addım seçəndə söhbət həmin ana qayıdır'},
+en:{h1:'Brand and creator chat',b:'Brand',c:'Creator',pc:'Computer',ph:'Phone',q:'To discuss',prev:'Back',next:'Next',again:'Start over',note:'Sample data. Type on either side and the message appears on the other screen at once. Choosing a step resets the chat to that moment'}};
+
+const msg=(S,who,text,t,by)=>S.msgs.push({who,text,t,by});
+/* k: chip label, t: title, d: description, q: decisions; each [az, en] */
+const STEPS=[
+{k:['Müraciət','Application'],t:['Aysel müraciət edib, söhbət hələ yoxdur','Aysel has applied, there is no chat yet'],d:['Brend müraciətə baxır. Telefon və e-poçt görünmür. Kreator hələ yaza bilmir, çünki brend onu nə seçib, nə də ona yazıb.','The brand looks at the application. No phone or e-mail is shown. The creator cannot write yet, because the brand has neither accepted nor written.'],q:[['D3','Kreator müraciətdən dərhal sonra yaza bilməsin','The creator cannot write right after applying'],['D7','Instagram qalır, əsas düymə söhbətdir','Instagram stays, chat is the main button']],one:'brand',f(S){S.bv='app';S.cv='apps';S.clock='11:02'}},
+{k:['Brend yazır','Brand writes'],t:['Brend seçməzdən əvvəl sual verir','The brand asks before accepting'],d:['Telefon zəngini bu addım əvəz edir: brend sualını yazır, sonra qərar verir. Komandadakı hər kəs söhbəti görür.','This replaces the phone call: the brand asks first and decides after. Everyone in the brand team sees the chat.'],q:[['D1','Hər müraciət üçün bir söhbət','One chat per application'],['D2','Brend seçməzdən əvvəl də yaza bilsin','The brand can write before accepting']],one:'brand',f(S){S.bv='chat';msg(S,'b','Salam, Aysel! Profiliniz çox xoşumuza gəldi. Şənbə günü səhər kafedə çəkiliş edə bilərsiniz?','11:04','Nigar');S.cu=1}},
+{k:['E-poçt','E-mail'],t:['Aysel saytda deyil: 10 dəqiqə sonra e-poçt gedir','Aysel is offline: an e-mail goes out after 10 minutes'],d:['Mesaj oxunmayıbsa, bir məktub gedir. Söhbət açılana qədər həmin söhbət üçün ikinci məktub getmir. Məktubdakı düyməni basın.','If the message is still unread, one e-mail goes out. No second e-mail for that chat until it is opened. Press the button in the e-mail.'],q:[['D8','10 dəqiqə, söhbət açılana qədər bir məktub','10 minutes, one e-mail until the chat is opened']],one:'creator',f(S){S.cv='mail';S.clock='11:14'}},
+{k:['Cavab','Reply'],t:['Aysel cavab yazır','Aysel replies'],d:['Brend yazdığı üçün kreator artıq cavab verə bilir. Yuxarıda brendin adətən nə qədər tez cavab verdiyi yazılıb. Kreator brendin adını görür, əməkdaşın adını yox.','The creator can answer because the brand wrote first. The top line says how fast this brand usually replies. The creator sees the brand name, not the employee.'],q:[['D5','Əməkdaşın adını yalnız komanda görsün','Only the team sees who wrote'],['D11','Cavab müddəti hər iki tərəfə görünsün','Reply time is shown to both sides'],['D15','«Oxundu» işarəsi olmasın','No read receipts']],one:'creator',f(S){S.cv='chat';S.cu=0;msg(S,'c','Salam! Bəli, şənbə saat 10:00-dan sonra uyğundur. Kafedə bir Reels çəkə bilərəm','11:20');S.bu=0;S.clock='11:21'}},
+{k:['Bildiriş icazəsi','Push permission'],t:['İlk mesajdan sonra bildiriş təklif olunur','Notifications are offered after the first message'],d:['Sayta girən kimi yox, kreator ilk mesajını göndərəndən sonra soruşuruq. iPhone-da əvvəlcə saytı əsas ekrana əlavə etmək lazımdır, ona görə e-poçt əsas kanal olaraq qalır.','We ask after the creator sends a first message, not on arrival. On iPhone the site must first be added to the Home Screen, so e-mail stays the main channel.'],q:[['D10','İcazəni ilk mesajdan sonra istəyək','Ask only after the first message']],one:'creator',f(S){S.over='push'}},
+{k:['Qəbul','Accept'],t:['Brend Ayseli seçir, söhbətdə növbəti addımlar görünür','The brand accepts, next steps appear in the chat'],d:['«Qəbul edin» basılanda Mesajlar tabı özü açılır və kreatora «Biz sizi seçirik» mesajı avtomatik gedir. Əgər əvvəl söhbət olmayıbsa, bu an açılır. Qəbul məktubundakı «Brendlə əlaqə saxlayın» addımı da bura aparır.','Accepting switches to the Messages tab by itself and sends the creator «Biz sizi seçirik» (we are choosing you). If there was no chat before, it opens now. The contact step in the acceptance e-mail leads here too.'],q:[['D4','Qəbul ediləndə söhbət avtomatik açılsın','Accepting opens the chat automatically']],one:'brand',f(S){S.over=null;S.pushOn=true;S.acc=true;S.msgs.push({sys:'acc'});msg(S,'b',PICK,'11:30','Nigar');S.bv='app';S.tab='chat';S.clock='11:30'}},
+{k:['Şərtlər','Terms'],t:['Tarix, video və ödəniş söhbətdə razılaşdırılır','Date, video and payment are agreed in the chat'],d:['Danışıq yazılı qalır, komandada başqa əməkdaş davam edə bilir. İlk versiyada yalnız mətn və link göndərilir. Ödəniş yenə platformadan kənardadır.','Everything stays in writing and a colleague can pick it up. The first version carries text and links only. Payment still happens outside the platform.'],q:[['D6','İlk versiyada yalnız mətn və link','Text and links only in v1'],['D14','Mesajda nömrə yazmaq qadağan olmasın','Numbers typed in a message are allowed']],one:'brand',f(S){S.bv='chat';msg(S,'b','Əla! Bir Reels, 150 ₼. Ödənişi video paylaşılan gün edirik','11:32','Nigar');msg(S,'c','Razıyam. Videonu bazar ertəsi paylaşaram','11:36');msg(S,'b','Çox gözəl. Şənbə gəldikdə baristaya adınızı deyin, sizi gözləyəcəyik','11:41','Kənan');S.clock='11:42'}},
+{k:['Push','Push'],t:['Telefona bildiriş gəlir','A notification arrives on the phone'],d:['Brend yazanda bildiriş dərhal gəlir. Bildirişə toxunun, söhbət açılacaq. Söhbət açılmasa, 10 dəqiqə sonra e-poçt da gedir.','When the brand writes, the notification arrives at once. Tap it to open the chat. If it is not opened, the e-mail still follows after 10 minutes.'],q:[['D9','Bildiriş saatları: brend 09:00–20:00, kreator 09:00–22:00','Quiet hours: brand 09:00–20:00, creator 09:00–22:00']],one:'creator',f(S){msg(S,'b','Aysel, şənbə saat 11:00 sizə uyğundur?','15:10','Nigar');S.cu=1;S.cv='lock';S.clock='15:10'}},
+{k:['Brend gecikir','Brand is late'],t:['Axşam yazılan mesaj brendi narahat etmir','An evening message does not disturb the brand'],d:['Aysel saat 21:40-da yazır. Brendə məktub səhər saat 09:00-da gedir. 48 saat cavab olmasa, brend admin paneldə «cavab gözləyir» siyahısına düşür.','Aysel writes at 21:40. The brand gets the e-mail at 09:00 the next morning. After 48 hours without an answer the chat appears in the admin waiting list.'],q:[['D9','Brendə yalnız iş saatlarında yazaq','Reach brands in working hours only']],one:'brand',f(S){S.cv='chat';S.cu=0;msg(S,'c','Bəli, uyğundur. Menyudan hansı yeməkləri çəkməliyəm?','21:40');S.bu=1;S.bv='mail';S.clock='09:00'}},
+{k:['Video','Video'],t:['Video linki söhbətdə görünür','The video link shows up in the chat'],d:['Aysel Reels linkini söhbətdən və ya Müraciətlərim bölməsindən əlavə edir. Brend videonu söhbətdə görür. Linki dəyişmək və rəqəmlər indiki kimi işləyir.','Aysel adds the Reels link from the chat or from her applications. The brand sees the video in the chat. Replacing the link and the numbers work as they do today.'],q:[['D12','Söhbət videodan sonra da açıq qalsın','The chat stays open after the video']],one:'creator',f(S){S.bv='chat';S.bu=0;msg(S,'b','Pancake və avokadolu tost. Qalanı sizin zövqünüzə','09:12','Nigar');S.msgs.push({day:'Bazar ertəsi'});S.video=true;S.msgs.push({sys:'vid'});S.clock='18:05'}},
+{k:['Şikayət','Report'],t:['Problem olsa: şikayət və bloklama','If something goes wrong: report and block'],d:['Hər iki tərəf söhbətin menyusundan şikayət edə bilər. Komandamız söhbəti yalnız şikayət olduqda oxuyur və hər baxış qeydə alınır.','Either side can report from the chat menu. Our team reads a chat only after a report, and every opening is logged.'],q:[['D13','Söhbəti yalnız şikayət olduqda oxuyaq','We read a chat only when it is reported']],one:'creator',f(S){S.over='report'}},
+{k:['Admin','Admin'],t:['Admin panel: kim cavab gözləyir, söhbət işləyirmi','Admin panel: who is waiting, is chat working'],d:['Birinci yerdə hərəkət tələb edən siyahı: 48 saatdan çox cavabsız qalan söhbətlər. Mesajların mətni burada görünmür, yalnız say və vaxt.','The list that needs action comes first: chats unanswered for over 48 hours. Message text is not shown here, only counts and times.'],q:[['D11','Hər iki tərəfin cavab müddətini ölçək','Measure reply time on both sides'],['D16','Statistika admin paneldə, davranış PostHog-da','Numbers in the admin panel, behaviour in PostHog']],one:'brand',f(S){S.over=null;S.admin=true}}
+];
+let L='az',dev='pc',S,wait='b';
+const fresh=()=>({step:0,bv:'app',cv:'apps',msgs:[],bu:0,cu:0,tab:'info',acc:false,video:false,over:null,pushOn:false,admin:false,blocked:false,clock:'11:02',db:'',dc:'',bopen:true,sel:0});
+function go(n){S=fresh();for(let i=0;i<=n;i++)STEPS[i].f(S);S.step=n;one(STEPS[n].one);draw();$('#steps').children[n].scrollIntoView({block:'nearest',inline:'center'})}
+function one(v){$('#stage').dataset.one=v;document.querySelectorAll('[data-one]').forEach(b=>b.tagName=='BUTTON'&&b.setAttribute('aria-pressed',b.dataset.one==v))}
+const av=(n,c='')=>`<span class="av ${c}" aria-hidden="true">${n[0]}</span>`;
+const last=()=>[...S.msgs].reverse().find(m=>m.text);
+const canC=()=>S.acc||S.msgs.some(m=>m.who=='b');
+
+function log(side){
+ let h=S.msgs.length?'<span class="day">Bu gün</span>':`<div class="sys"><b>Söhbətə başlayın</b><span>Sualınızı yazın, Aysel bildiriş alacaq</span></div>`;
+ for(const m of S.msgs){
+  if(m.day)h+=`<span class="day">${m.day}</span>`;
+  else if(m.sys=='acc')h+=side=='c'?`<div class="sys">${I('check')}<b>Təbriklər! Nur Kafe sizi seçdi</b><span>Çəkilişi, paylaşım tarixini və ödənişi burada razılaşdırın. Videonu paylaşdıqdan sonra linkini əlavə edin</span></div>`:`<div class="sys">${I('check')}<b>Ayseli seçdiniz</b><span>Çəkilişi, paylaşım tarixini və ödənişi burada razılaşdırın. Aysel videonu paylaşdıqdan sonra linkini əlavə edəcək</span></div>`;
+  else if(m.sys=='vid')h+=`<div class="vid"><i>${I('play')}</i><div class="grow"><div class="b">${side=='c'?'Videonuz əlavə olundu':'Aysel videonu paylaşıb'}</div><div class="mut sm">Rəqəmlər hər gün yenilənir</div></div></div>`;
+  else h+=`<div class="m ${m.who==side?'me':''}"><p>${esc(m.text)}</p><small class="num">${side=='b'&&m.by?m.by+' · ':''}${m.t}</small></div>`;
+ }
+ return h}
+const comp=side=>S.blocked?`<div class="shut">Söhbət bağlanıb</div>`:`<form class="send" data-send="${side}"><textarea id="in-${side}" aria-label="Mesaj" placeholder="Mesaj yazın" maxlength="2000">${esc(S['d'+side])}</textarea><button aria-label="Göndərin">${I('send')}</button></form>`;
+
+function brand(){
+ const w=$('#brand');w.className='win'+(dev=='ph'?' ph':'');
+ const nav=[['grid','Əsas'],['doc','Elanlar'],['inbox','Müraciətlər','app'],['chat','Mesajlar','chat'],['bell','Bildirişlər'],['users','Komanda'],['shop','Brend profili'],['gear','Parametrlər']];
+ const item=([i,l,v])=>`<button class="nav" ${v?`data-bv="${v}"`:'data-na'} ${v==S.bv?'aria-current="page"':''}>${I(i)}${l}${v=='chat'&&S.bu?`<span class="cnt">${S.bu}</span>`:''}</button>`;
+ if(S.bv=='mail'){w.innerHTML=mail('b');return}
+ let main;
+ if(S.bv=='app')main=`<div class="sheet ${S.tab=='chat'?'ch':''}"><div class="l">${av('Aysel','xl')}<h2>Aysel Məmmədova</h2><span class="mut">@aysel.mammadova · Bakı</span><span class="pill ${S.acc?'gr':'y'}">${S.acc?'Qəbul edildi':'Yeni'}</span><div class="stats num"><div><b>48 200</b><span class="sm mut">İzləyici</span></div><div><b>3.3%</b><span class="sm mut">ER</span></div></div>${S.acc?'':`<div class="two"><button class="btn no" data-na>Uyğun deyil</button><button class="btn g" data-do="acc">Qəbul edin</button></div>`}${S.tab=='chat'?'':`<button class="btn w" data-tab="chat">${I('chat')}${S.msgs.length?'Söhbəti açın':'Mesaj yazın'}</button>`}<div class="card f" style="width:100%">${I('ig')}<span class="trunc">@aysel.mammadova</span></div></div><div class="r"><div class="stabs" role="tablist" aria-label="Müraciət"><button role="tab" data-tab="info" aria-selected="${S.tab!='chat'}">Müraciət</button><button role="tab" data-tab="chat" aria-selected="${S.tab=='chat'}">Mesajlar${S.bu?` <span class="cnt">${S.bu}</span>`:''}</button></div>${S.tab=='chat'?`<div class="thread"><div class="th phn">${av('Aysel')}<div class="b">Aysel Məmmədova</div></div><div class="log">${log('b')}</div>${comp('b')}</div>`:`<div class="card"><div class="f"><h3 class="grow">${LIST}</h3><span class="pill gr">Ödənişli</span></div><p class="mut" style="margin-top:12px">Kreatorun mesajı</p><p>Salam! Kafenizi tez-tez ziyarət edirəm. Səhər yeməyi haqqında oxşar videolarım profilimdə var</p></div><div class="card"><h3>Portfolio</h3><div class="reels">${'0000'.split('').map(()=>`<i>${I('play')}</i>`).join('')}</div></div>`}</div></div>`;
+ else{
+  const m=last(),others=[['Elvin Məmmədov','y','Təşəkkür edirəm, gözləyirəm','Dünən'],['Leyla Həsənova','r','Videonu bu gün paylaşacağam','20 dek']];
+  main=`<div class="msgs ${S.bopen?'open':''}"><div class="list"><h2>Mesajlar</h2><button class="row" data-sel="0" ${S.sel==0?'aria-current="true"':''}>${av('Aysel')}<span class="grow"><span class="f" style="gap:6px"><span class="b trunc grow">Aysel Məmmədova</span><span class="t num">${m?m.t:''}</span></span><span class="mut trunc" style="display:block">${m?esc(m.text):'Yeni söhbət'}</span></span>${S.bu?'<span class="dot"></span>':''}</button>${others.map((o,i)=>`<button class="row" data-sel="${i+1}" ${S.sel==i+1?'aria-current="true"':''}>${av(o[0],o[1])}<span class="grow"><span class="f" style="gap:6px"><span class="b trunc grow">${o[0]}</span><span class="t">${o[3]}</span></span><span class="mut trunc" style="display:block">${o[2]}</span></span></button>`).join('')}</div>`;
+  if(S.sel){const o=others[S.sel-1];main+=`<div class="thread"><div class="th"><button class="ico back" data-do="blist" aria-label="Geri">${I('back')}</button>${av(o[0],o[1])}<div class="grow b">${o[0]}</div></div><div class="log"><span class="day">${o[3]}</span><div class="m"><p>${o[2]}</p><small>16:20</small></div></div></div></div>`}
+  else main+=`<div class="thread"><div class="th"><button class="ico back" data-do="blist" aria-label="Geri">${I('back')}</button>${av('Aysel')}<div class="grow"><div class="b trunc">Aysel Məmmədova</div><div class="mut sm trunc">Bir saat ərzində cavab verir</div></div><button class="ico" data-na aria-label="Instagram">${I('ig')}</button><button class="ico" data-do="repb" aria-label="Şikayət və bloklama">${I('dots')}</button></div><div class="ctx"><span class="grow trunc">${LIST}</span>${S.acc?'<span class="pill gr">Qəbul edildi</span>':`<button class="btn g" style="min-height:36px" data-do="acc">Qəbul edin</button>`}</div><div class="log">${log('b')}</div>${comp('b')}</div></div>`}
+ const full=S.bv=='chat'&&S.bopen;
+ w.innerHTML=`<div class="app ${full?'full':''}"><aside class="side"><div class="who">${av('Nur','sq s')}Nur Kafe</div>${nav.map(item).join('')}</aside><div class="main">${main}</div><nav class="tabs">${[nav[0],nav[1],nav[2],nav[3],['dots','Daha çox']].map(([i,l,v])=>`<button ${v?`data-bv="${v}"`:'data-na'} ${v==S.bv?'aria-current="page"':''}>${I(i)}${l}${v=='chat'&&S.bu?`<span class="cnt">${S.bu}</span>`:''}</button>`).join('')}</nav></div>${S.over=='acc'?`<div class="over c"><div role="dialog" aria-label="Müraciəti qəbul edin"><h3>Müraciəti qəbul edin</h3><p>Aysel e-poçt və bildiriş alacaq. Söhbətdə ona «${PICK}» mesajı gedəcək. Şərtləri və ödənişi orada razılaşdıracaqsınız</p><div class="f"><button class="btn grow" data-do="close">Ləğv edin</button><button class="btn g grow" data-do="acc2">Qəbul edin</button></div></div></div>`:S.over=='repb'?report('c'):''}`;
+}
+const report=c=>`<div class="over ${c||''}"><div role="dialog" aria-label="Şikayət edin"><h3>Şikayət edin</h3><div>${['Təhqir və ya kobud mesaj','Spam və ya reklam','Dələduzluq şübhəsi','Başqa səbəb'].map((r,i)=>`<label class="opt"><input type="radio" name="r" ${i?'':'checked'}>${r}</label>`).join('')}<label class="opt"><input type="checkbox" id="blk">Söhbəti bağlayın, mənə yaza bilməsin</label></div><p class="mut sm">UGCMarket komandası bu söhbəti oxuyacaq</p><div class="f"><button class="btn grow" data-do="close">Ləğv edin</button><button class="btn k grow" data-do="rep">Göndərin</button></div></div></div>`;
+
+function mail(side){
+ const c=side=='c',m=last(),from=c?'Nur Kafe':'Aysel Məmmədova';
+ return `<div class="mail"><div class="hd"><h2>${from} sizə yazdı</h2><div class="f"><span class="logo">${I('cam')}</span><div class="grow"><div class="b">UGCMarket</div><div class="mut sm num">${c?'Bu gün, 11:14':'Çərşənbə, 09:00'}</div></div></div></div><div class="bd"><span>Salam, ${c?'Aysel':'Nigar'}!</span><span>${from} «${LIST}» elanı üzrə sizə mesaj göndərib</span><q>${m?esc(m.text.length>120?m.text.slice(0,120)+'…':m.text):''}</q><button class="btn p" data-do="mail${side}">Cavab yazın</button><span>UGCMarket komandası</span><span class="mut sm">Bildiriş parametrləri</span></div></div>`}
+
+function creator(){
+ const w=$('#creator'),m=last();let h;
+ const tabs=`<nav class="pt" aria-label="Kreator menyusu">${[['mega','Elanlar'],['task','Müraciət','apps'],['chat','Mesajlar','list'],['user','Profil']].map(([i,l,v])=>`<button ${v?`data-cv="${v}"`:'data-na'} ${v==S.cv?'aria-current="page"':''}>${I(i)}${l}${v=='list'&&S.cu?`<span class="cnt">${S.cu}</span>`:''}</button>`).join('')}</nav>`;
+ if(S.cv=='apps')h=`<div class="scr"><h2>Müraciətlərim</h2><div class="card col"><div class="f" style="align-items:flex-start">${av('Nur','sq')}<div class="grow"><div class="b">${LIST}</div><div class="mut">Nur Kafe</div></div>${S.acc?'<span class="pill gr">Qəbul edildi</span>':''}</div>${S.acc?`<div><p class="b">Əməkdaşlıq üçün seçildiniz!</p><p class="mut">Şərtləri brendlə söhbətdə razılaşdırın</p></div><button class="btn p w" data-cv="chat">${I('chat')}Söhbəti açın</button><button class="btn w" data-do="video">${I('link')}${S.video?'Linki dəyişin':'Video linkini əlavə edin'}</button><button class="btn w" data-na>${I('ig')}@nurkafe</button>`:canC()?`<p>Brend sizə yazdı</p><button class="btn p w" data-cv="chat">${I('chat')}Söhbəti açın</button>`:`<p class="mut">Müraciətinizə baxılır. Brend sizə yazdıqda və ya sizi seçdikdə söhbət açılacaq</p><button class="btn w" data-na>${I('ig')}@nurkafe</button>`}</div></div>${tabs}`;
+ else if(S.cv=='list')h=`<div class="scr"><h2>Mesajlar</h2>${canC()?`<button class="row" data-cv="chat">${av('Nur','sq')}<span class="grow"><span class="f" style="gap:6px"><span class="b grow">Nur Kafe</span><span class="t num">${m?m.t:S.clock}</span></span><span class="mut trunc" style="display:block">${m?esc(m.text):'Sizi seçdi'}</span></span>${S.cu?'<span class="dot"></span>':''}</button>`:`<p class="mut">Hələ mesaj yoxdur. Brend sizə yazdıqda və ya sizi seçdikdə söhbət burada görünəcək</p>`}</div>${tabs}`;
+ else if(S.cv=='mail')h=mail('c');
+ else if(S.cv=='lock')h=`<div class="lock"><span>Şənbəyə az qalıb</span><time>${S.clock}</time><button class="push" data-do="open"><i>${I('cam')}</i><span class="grow"><span class="b">Nur Kafe</span><span style="display:block">${m?esc(m.text):''}</span></span><span class="sm mut">indi</span></button></div>`;
+ else h=`<div class="thread"><div class="th"><button class="ico" data-cv="list" aria-label="Geri">${I('back')}</button>${av('Nur','sq')}<div class="grow"><div class="b trunc">Nur Kafe</div><div class="mut sm">Bir neçə saata cavab verir</div></div><button class="ico" data-do="repc" aria-label="Şikayət və bloklama">${I('dots')}</button></div><div class="ctx"><span class="grow trunc">${LIST}</span>${S.acc&&!S.video?`<button class="txt" data-do="video">Video linki</button>`:''}</div><div class="log">${log('c')}</div>${comp('c')}</div>`;
+ if(S.over=='push')h+=`<div class="over"><div role="dialog" aria-label="Bildirişlər"><h3>Brend cavab verəndə xəbər verək?</h3><p>Cavab gələn kimi telefonunuza bildiriş göndərəcəyik</p><button class="btn p w" data-do="pushon">Bildirişləri açın</button><button class="btn w" data-do="close">İndi yox</button></div></div>`;
+ if(S.over=='report')h+=report();
+ if(S.over=='video')h+=`<div class="over"><form data-video><h3>Video linki</h3><label>Reels linki<input type="text" id="vurl" placeholder="instagram.com/reel/…"></label><button class="btn p w">Əlavə edin</button><button type="button" class="btn w" data-do="close">Ləğv edin</button></form></div>`;
+ w.innerHTML=h}
+
+function admin(){
+ const rows=wait=='b'?[['Nümunə Beauty','r','Kamran Quliyev','3 gün'],['Nümunə Bistro','y','Günel Əhmədova','2 gün 6 saat'],['Nur Kafe','sq','Aysel Məmmədova','2 gün 1 saat']]:[['Rəşad Vəliyev','','Nümunə Beauty','2 gün 20 saat'],['Səbinə Kərimli','y','Nümunə Bistro','2 gün 3 saat']];
+ $('#admin').innerHTML=`<div class="win"><h2 style="font-size:24px">Söhbətlər</h2><div class="g2" style="margin-top:16px"><div class="card"><div class="f" style="flex-wrap:wrap;margin-bottom:8px"><h3 class="grow" style="font-size:16px;min-width:200px">48 saatdan çox cavab gözləyir</h3><div class="seg"><button data-w="b" aria-pressed="${wait=='b'}">Brenddən 3</button><button data-w="c" aria-pressed="${wait=='c'}">Kreatordan 2</button></div></div>${rows.map(r=>`<div class="wl">${av(r[0],r[1]+' s')}<div class="grow"><div class="b">${r[0]}</div><div class="mut sm">${r[2]} gözləyir</div></div><span class="num">${r[3]}</span><button class="txt" data-na>Əlaqə saxlayın</button></div>`).join('')}</div><div class="card"><h3 style="font-size:16px;margin-bottom:8px">Şikayətlər</h3><div class="wl"><div class="grow"><div class="b">Spam və ya reklam</div><div class="mut sm">Kreator şikayət edib · 2 saat əvvəl</div></div><button class="txt" data-do="read">Söhbəti oxuyun</button></div>${S.read?`<div class="log" style="padding:8px 0"><div class="m"><p>Salam! Bizim yeni kursumuza yazılın, 50% endirim</p><small>Brend · 14:02</small></div><div class="m me"><p>Bu, elana aid deyil</p><small>Kreator · 14:09</small></div></div><p class="mut sm" style="margin-bottom:8px">Bu baxış Fəaliyyət bölməsində qeydə alındı</p><div class="f"><button class="btn" data-na>Şikayəti bağlayın</button><button class="btn" data-na>Brendi bloklayın</button></div>`:''}</div></div><div class="g4"><div class="card"><h3>Seçilən kreatorlarla brendlər danışırmı?</h3><div class="big num">68%</div><div class="mut">hər iki tərəf yazıb</div><div class="bar"><i style="width:68%"></i></div></div><div class="card"><h3>Nə qədər tez cavab verirlər?</h3><div class="f" style="gap:22px"><div><div class="big num">3 saat</div><div class="mut">brendlər</div></div><div><div class="big num">40 dəq</div><div class="mut">kreatorlar</div></div></div></div><div class="card"><h3>Neçə nəfər cavabsız qalıb?</h3><div class="big num">5</div><div class="mut">48 saatdan çox</div></div><div class="card"><h3>Söhbət videoya çevrilirmi?</h3><div class="big num">54%</div><div class="mut num">söhbətsiz: 31%</div><div class="bar"><i style="width:54%"></i></div></div></div></div>`}
+
+function draw(){
+ const t=T[L],s=STEPS[S.step],x=L=='az'?0:1;
+ $('#h1').textContent=t.h1;$('#qh').textContent=t.q;$('#st').textContent=s.t[x];$('#sd').textContent=s.d[x];
+ $('#sq').innerHTML=s.q.map(q=>`<li><b>${q[0]}</b> ${q[1+x]}</li>`).join('');
+ $('#steps').innerHTML=STEPS.map((p,i)=>`<button class="chip" data-step="${i}" ${i==S.step?'aria-current="step"':''}>${i+1}. ${p.k[x]}</button>`).join('');
+ $('#prev').textContent=t.prev;$('#prev').disabled=!S.step;$('#next').textContent=S.step==STEPS.length-1?t.again:t.next;
+ $('#cb').textContent=t.b;$('#cc').textContent=t.c;$('#note').textContent=t.note;
+ document.querySelectorAll('.top [data-one]').forEach(b=>b.textContent=b.dataset.one=='brand'?t.b:t.c);
+ document.querySelectorAll('[data-dev]').forEach(b=>{b.textContent=t[b.dataset.dev];b.setAttribute('aria-pressed',b.dataset.dev==dev)});
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang==L));
+ $('#stage').hidden=S.admin;$('#admin').hidden=!S.admin;document.querySelector('.top .one').hidden=S.admin;
+ if(S.admin)admin();else{brand();creator();document.querySelectorAll('.log').forEach(l=>l.scrollTop=1e6)}
+}
+let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)};
+const tick=()=>{let[a,b]=S.clock.split(':').map(Number);b++;if(b>59){b=0;a=(a+1)%24}return S.clock=String(a).padStart(2,'0')+':'+String(b).padStart(2,'0')};
+function send(side){
+ const v=$('#in-'+side).value.trim();if(!v)return;
+ msg(S,side,v,tick(),side=='b'?'Nigar':undefined);S['d'+side]='';
+ if(side=='b'&&S.cv!='chat')S.cu++;if(side=='c'&&!(S.bv=='chat'&&S.bopen&&!S.sel)&&!(S.bv=='app'&&S.tab=='chat'))S.bu++;
+ if(side=='c'&&!S.pushOn&&!S.asked){S.asked=true;S.over='push'}
+ draw();if(!S.over)$('#in-'+side)?.focus()}
+const act={acc(){S.over='acc'},acc2(){S.over=null;S.acc=true;S.msgs.push({sys:'acc'});msg(S,'b',PICK,tick(),'Nigar');S.tab='chat';S.sel=0;S.bopen=true;S.bu=0;if(S.cv!='chat')S.cu++},close(){S.over=null},repb(){S.over='repb'},repc(){S.over='report'},rep(){S.blocked=$('#blk').checked;S.over=null;toast('Şikayətiniz göndərildi')},pushon(){S.over=null;S.pushOn=true;toast('Bildirişlər açıldı')},video(){S.over='video'},open(){S.cv='chat';S.cu=0},mailc(){S.cv='chat';S.cu=0},mailb(){S.bv='chat';S.bu=0;S.sel=0;S.bopen=true},blist(){S.bopen=false},read(){S.read=!S.read}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.step)return go(+d.step);if(b.id=='prev')return go(S.step-1);if(b.id=='next')return go(S.step==STEPS.length-1?0:S.step+1);
+ if(d.one)return one(d.one);
+ if(d.lang)L=d.lang;else if(d.dev)dev=d.dev;else if(d.w)wait=d.w;
+ else if(d.bv){S.bv=d.bv;if(d.bv=='chat'){S.sel=0;S.bopen=!b.closest('.tabs')||!!0;if(S.bopen||dev=='pc')S.bu=0}}
+ else if(d.tab){S.tab=d.tab;if(d.tab=='chat')S.bu=0}
+ else if(d.sel){S.sel=+d.sel;S.bopen=true;if(!S.sel)S.bu=0}
+ else if(d.cv){S.cv=d.cv;if(d.cv=='chat')S.cu=0}
+ else if(d.do)act[d.do]();
+ else if('na' in d)return toast(L=='az'?'Bu düymə prototipdə işləmir':'Not part of this prototype');
+ else return;
+ draw()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.dataset.send)return send(f.dataset.send);
+ if('video' in f.dataset){if(!/instagram\.com\/(reel|reels|p)\//.test($('#vurl').value))return toast('Instagram Reels linkini daxil edin');S.over=null;S.video=true;S.msgs.push({sys:'vid'});S.cv='chat';draw()}});
+document.addEventListener('input',e=>{if(e.target.id=='in-b')S.db=e.target.value;if(e.target.id=='in-c')S.dc=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey&&/^in-/.test(e.target.id)){e.preventDefault();send(e.target.id.slice(3))}if(e.key=='Escape'&&S.over){S.over=null;draw()}});
+const start=d=>{go(0);if(d&&d.S){S=d.S;L=d.L;dev=d.dev;one(STEPS[S.step].one);draw()}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,L,dev}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
