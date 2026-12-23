@@ -73,8 +73,8 @@ export function ProgressSteps({ progress: p, closed }: { progress: Progress; clo
     "sent",
     "seen",
     ...(did("profile_viewed") ? (["profile_viewed"] as const) : []),
-    "instagram_clicked",
     ...(did("contacts_opened") ? (["contacts_opened"] as const) : []),
+    "instagram_clicked",
     result,
   ];
   const steps = rows.map((kind) => ({
