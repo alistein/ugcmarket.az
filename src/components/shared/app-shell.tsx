@@ -25,6 +25,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useSignOut } from "@/features/auth/hooks";
+import { useAcceptedSeen } from "@/features/applications/accepted-seen";
+import { useMyApplications } from "@/features/applications/hooks";
 import { useMyBrand } from "@/features/brands/hooks";
 import { useChat, useShellPath } from "@/features/chat/chat-context";
 import { UnreadBadge } from "@/features/chat/components/unread-badge";
@@ -95,6 +97,13 @@ export function AppHeader({ className }: { className: string }) {
   );
 }
 
+/** Acceptances the creator has not opened yet under "Qəbul olduğum": the red count on Müraciətlərim. */
+function useNewAccepted() {
+  const { data: me } = useMe();
+  const { data } = useMyApplications(!!me?.creator);
+  return useAcceptedSeen(me?.creator?.id, data).newCount;
+}
+
 /**
  * Pinterest-style bottom bar on phones: floating tiles, Elanlar, Müraciətlərim, Mesajlar (where
  * there is a chat) and Profil (the photo), each with its name under the icon.
@@ -106,6 +115,7 @@ function CreatorTabBar() {
   const td = useTranslations("dashboard.nav");
   const pathname = useShellPath();
   const chat = useChat();
+  const accepted = useNewAccepted();
   const onMessages = pathname === "/me/messages";
   const { data: creator } = useMyCreator();
   const onBoard = pathname === "/campaigns" || pathname.startsWith("/campaigns/");
@@ -135,11 +145,23 @@ function CreatorTabBar() {
       </Link>
       <Link
         href="/me/applications"
-        aria-label={t("myApplications")}
+        aria-label={
+          accepted ? `${t("myApplications")}, ${t("newAccepted", { count: accepted })}` : t("myApplications")
+        }
         aria-current={onApplications ? "page" : undefined}
         className={cn(tile, onApplications ? "text-foreground" : "text-muted-foreground")}
       >
-        <HugeiconsIcon icon={Task01Icon} strokeWidth={onApplications ? 2.25 : 1.75} className="size-6" />
+        <span className="relative">
+          <HugeiconsIcon icon={Task01Icon} strokeWidth={onApplications ? 2.25 : 1.75} className="size-6" />
+          {accepted > 0 && (
+            <span
+              aria-hidden
+              className="absolute -top-1.5 -right-2.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-[5px] text-xs leading-none font-semibold text-white tabular-nums ring-2 ring-card"
+            >
+              {accepted}
+            </span>
+          )}
+        </span>
         <span aria-hidden>{t("myApplications")}</span>
       </Link>
       {chat && (
@@ -278,6 +300,7 @@ function AccountMenu() {
 function CreatorItems() {
   const t = useTranslations("app");
   const chat = useChat();
+  const accepted = useNewAccepted();
   return (
     <>
       <DropdownMenuItem render={<Link href="/me" />}>
@@ -291,6 +314,12 @@ function CreatorItems() {
       <DropdownMenuItem render={<Link href="/me/applications" />}>
         <HugeiconsIcon icon={Task01Icon} strokeWidth={2} />
         {t("myApplications")}
+        {accepted > 0 && (
+          <span className="ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-destructive px-1.5 text-xs leading-none font-semibold text-white tabular-nums">
+            <span aria-hidden="true">{accepted}</span>
+            <span className="sr-only">{t("newAccepted", { count: accepted })}</span>
+          </span>
+        )}
       </DropdownMenuItem>
       {chat && (
         <DropdownMenuItem render={<Link href="/me/messages" />}>

@@ -603,6 +603,7 @@
     "account": "Hesab",
     "browseCampaigns": "Elanlar",
     "myApplications": "Müraciətlərim",
+    "newAccepted": "{count} yeni qəbul",
     "language": "Dil",
     "myListings": "Elanlarım",
     "newListing": "Elan yerləşdir",
@@ -1980,6 +1981,21 @@
     "search": "Elan və ya brend axtarın",
     "clearSearch": "Axtarışı təmizləyin",
     "noMatch": "Bu axtarışa uyğun müraciət tapılmadı",
+    "due": {
+      "title": "paylaşım sizdən gözlənilir",
+      "note": "Kontenti paylaşın və linkini əlavə edin ki, brend nəticəni görsün",
+      "add": "Linki əlavə edin",
+      "showAll": "Hamısına baxın"
+    },
+    "filter": {
+      "label": "Müraciətləri süzün",
+      "all": "Ümumi",
+      "accepted": "Qəbul olduğum",
+      "declined": "İmtina aldığım",
+      "new": "yeni",
+      "noAccepted": "Qəbul olunan müraciətiniz yoxdur",
+      "noDeclined": "İmtina cavabı aldığınız müraciət yoxdur"
+    },
     "settings": "Tənzimləmələr"
   },
   "tools": {

@@ -1,11 +1,19 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Cancel01Icon, InstagramIcon, Search01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
+import {
+  Cancel01Icon,
+  CancelCircleIcon,
+  CheckmarkCircle02Icon,
+  InstagramIcon,
+  LeftToRightListBulletIcon,
+  Search01Icon,
+  Settings01Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { z } from "zod";
 import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +23,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Link } from "@/i18n/navigation";
 import { useChat } from "@/features/chat/chat-context";
+import { useMe } from "@/features/me/hooks";
 import { useIsPhone } from "@/lib/use-is-phone";
+import { useUrlState } from "@/lib/use-url-state";
+import { useAcceptedSeen } from "../accepted-seen";
 import {
   type MyApplication,
   useCreatorNotificationPrefs,
@@ -23,6 +34,7 @@ import {
   useUpdateCreatorNotificationPrefs,
 } from "../hooks";
 import { AcceptedNext, AcceptedTerms } from "./accepted-application";
+import { PostsDueBanner } from "./posts-due-banner";
 import { ProgressSteps, ProgressSummary, useProgressView } from "./application-progress";
 
 /**
@@ -36,25 +48,49 @@ const fold = (s: string) =>
     .replace(/\u0307/g, "")
     .replace(/ı/g, "i");
 
+const FILTERS = ["all", "accepted", "declined"] as const;
+type Filter = (typeof FILTERS)[number];
+const FILTER_ICONS = {
+  all: LeftToRightListBulletIcon,
+  accepted: CheckmarkCircle02Icon,
+  declined: CancelCircleIcon,
+};
+
+const searchSchema = z.object({
+  open: z.string().optional().catch(undefined),
+  /** Absent: all. */
+  filter: z.enum(["accepted", "declined"]).optional().catch(undefined),
+});
+
 /**
  * /me/applications: the creator's applications, newest first, each with the brand's result once there is
  * one (spec "Application results for creators", D9): accepted, or declined with the reason and the
  * brand's note. The team's private statuses never show here. The switch decides whether results also
  * come by e-mail (D10). `?open=<id>` (the accept e-mail's button) opens that card and scrolls to it
- * (spec "Collaboration video"); it is read from the URL on every render. Uses `useSearchParams`:
+ * (spec "Collaboration video"); it and `?filter=` are read from the URL on every render. Uses `useSearchParams`:
  * render it inside `<Suspense>`.
  */
 export function MyApplications() {
   const t = useTranslations();
   const list = useMyApplications();
-  const openId = useSearchParams().get("open");
+  const [{ open: openId, filter = "all" }, setSearch] = useUrlState(searchSchema);
+  const { data: me } = useMe();
+  const { newCount, markSeen } = useAcceptedSeen(me?.creator?.id, list.data);
+  // Looking at the accepted ones is seeing them, also when one arrives meanwhile or a link leads here.
+  useEffect(() => {
+    if (filter === "accepted") markSeen();
+  }, [filter, markSeen]);
   const [settings, setSettings] = useState(false);
   // Typed text, gone on leaving the page: finds an application by the listing's title or the brand.
   const [query, setQuery] = useState("");
   const needle = fold(query.trim());
   const found = (list.data ?? []).filter(
-    (a) => !needle || fold(`${a.campaign?.title ?? ""} ${a.campaign?.brand?.name ?? ""}`).includes(needle),
+    (a) =>
+      (filter === "all" || a.result === filter) &&
+      (!needle || fold(`${a.campaign?.title ?? ""} ${a.campaign?.brand?.name ?? ""}`).includes(needle)),
   );
+  const count = (result: "accepted" | "declined") =>
+    (list.data ?? []).filter((a) => a.result === result).length;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -90,6 +126,13 @@ export function MyApplications() {
         </div>
       ) : (
         <div className="flex flex-col gap-3">
+          <FilterChips
+            value={filter}
+            counts={{ accepted: count("accepted"), declined: count("declined") }}
+            isNew={newCount > 0}
+            // The linked card belongs to the list it was opened in.
+            onChange={(f) => setSearch({ filter: f === "all" ? undefined : f, open: undefined })}
+          />
           <label className="relative block">
             <span className="sr-only">{t("myApplications.search")}</span>
             <HugeiconsIcon
@@ -116,8 +159,18 @@ export function MyApplications() {
               </button>
             )}
           </label>
+          {/* Over the whole list only: under a filter or a search the cards themselves are the answer. */}
+          <PostsDueBanner
+            applications={list.data}
+            hidden={filter !== "all" || !!needle}
+            onShowAll={() => setSearch({ filter: "accepted", open: undefined })}
+          />
           {found.length === 0 ? (
-            <p className="m-0 text-muted-foreground">{t("myApplications.noMatch")}</p>
+            <p className="m-0 text-muted-foreground">
+              {needle || filter === "all"
+                ? t("myApplications.noMatch")
+                : t(`myApplications.filter.${filter === "accepted" ? "noAccepted" : "noDeclined"}`)}
+            </p>
           ) : (
             <ul className="m-0 flex list-none flex-col gap-3 p-0">
               {found.map((a) => (
@@ -129,6 +182,54 @@ export function MyApplications() {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Everything, accepted, declined. The last two say how many; a red dot on "accepted" until the creator
+ * looks at a new one. Phones: three equal columns, the icon and the count over the label, so
+ * nothing hides off the screen. No motion: a filter.
+ */
+function FilterChips({
+  value,
+  counts,
+  isNew,
+  onChange,
+}: {
+  value: Filter;
+  counts: { accepted: number; declined: number };
+  isNew: boolean;
+  onChange: (value: Filter) => void;
+}) {
+  const t = useTranslations("myApplications.filter");
+  return (
+    <div role="group" aria-label={t("label")} className="grid grid-cols-3 gap-1.5 sm:flex">
+      {FILTERS.map((f) => (
+        <button
+          key={f}
+          type="button"
+          aria-pressed={value === f}
+          onClick={() => onChange(f)}
+          className="relative flex min-h-14 min-w-0 cursor-pointer touch-manipulation flex-col items-center justify-center gap-1 rounded-2xl bg-muted px-1 text-xs font-medium text-muted-foreground outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 aria-pressed:bg-foreground aria-pressed:text-background sm:min-h-11 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-4 sm:text-sm"
+        >
+          <span className="flex items-center gap-1 sm:contents">
+            <HugeiconsIcon
+              icon={FILTER_ICONS[f]}
+              strokeWidth={2}
+              className="size-4 shrink-0"
+              aria-hidden="true"
+            />
+            {f !== "all" && <span className="text-sm tabular-nums sm:order-last">{counts[f]}</span>}
+          </span>
+          <span className="text-center">{t(f)}</span>
+          {f === "accepted" && isNew && (
+            <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-destructive ring-2 ring-background sm:right-1">
+              <span className="sr-only">{t("new")}</span>
+            </span>
+          )}
+        </button>
+      ))}
     </div>
   );
 }

@@ -603,6 +603,7 @@
     "account": "Account",
     "browseCampaigns": "Listings",
     "myApplications": "My applications",
+    "newAccepted": "{count} new accepted",
     "language": "Language",
     "myListings": "My listings",
     "newListing": "Post a listing",
@@ -1980,6 +1981,21 @@
     "search": "Search by listing or brand",
     "clearSearch": "Clear search",
     "noMatch": "No applications match this search",
+    "due": {
+      "title": "{count, plural, one {post to share} other {posts to share}}",
+      "note": "Share your content and add the link so the brand can see the result",
+      "add": "Add the link",
+      "showAll": "See all"
+    },
+    "filter": {
+      "label": "Filter applications",
+      "all": "All",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "new": "new",
+      "noAccepted": "No accepted applications yet",
+      "noDeclined": "No declined applications"
+    },
     "settings": "Settings"
   },
   "tools": {

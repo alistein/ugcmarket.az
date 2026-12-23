@@ -17,6 +17,7 @@ import { useT } from "@/components/dashboard/i18n";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PhoneActionBar } from "@/components/dashboard/phone-action-bar";
 import { SegmentedControl } from "@/components/dashboard/segmented-control";
+import { PROMO_BUTTON, PromoBanner } from "@/components/shared/promo-banner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type BrandApplication, useBrandApplications, useBrandOverview } from "@/features/applications/hooks";
@@ -109,49 +110,26 @@ function PendingBanner({ applications }: { applications: BrandApplication[] | un
   );
   if (!pending?.length) return null;
   return (
-    <section
-      aria-labelledby="home-pending"
-      className="relative isolate content-in overflow-hidden rounded-[22px] bg-linear-to-br from-[color-mix(in_oklch,var(--primary),black_6%)] via-primary to-[color-mix(in_oklch,var(--primary),white_28%)] p-7 text-primary-foreground shadow-card max-md:p-5"
-    >
-      {/* Glass shapes: two soft rounded slabs drifting off the right edge. */}
-      <span
-        aria-hidden="true"
-        className="absolute -top-20 right-24 -z-10 h-56 w-72 rotate-[-18deg] rounded-[56px] bg-white/10 max-md:right-[-6rem]"
-      />
-      <span
-        aria-hidden="true"
-        className="absolute -right-16 -bottom-24 -z-10 h-56 w-80 rotate-[14deg] rounded-[64px] bg-linear-to-br from-white/25 to-white/5 ring-1 ring-white/20 ring-inset"
-      />
-
-      <div className="flex items-center gap-6">
-        <div className="flex min-w-0 flex-1 flex-col items-start">
-          <h2
-            id="home-pending"
-            className="m-0 flex flex-wrap items-baseline gap-x-3 font-bold tracking-[-0.025em]"
-          >
-            <span className="text-[64px] leading-none tracking-[-0.04em] tabular-nums max-md:text-5xl">
-              {pending.length}
-            </span>
-            <span className="text-[32px] leading-tight max-md:text-2xl">
-              {t("home.pending.waiting", { n: pending.length })}
-            </span>
-          </h2>
-          <p className="m-0 mt-1 text-sm text-white/85 tabular-nums">
-            {t("home.pending.oldest", { age: formatAge(pending[0].created_at, lang) })}
-          </p>
-          <Button
-            size="dash"
-            nativeButton={false}
-            className="mt-6 h-11 bg-white px-5 text-primary shadow-(--shadow-raised) hover:bg-white/90 has-data-[icon=inline-end]:pr-5 max-md:px-5"
-            render={<Link href="/brand/applications?status=new" />}
-          >
-            {t("home.pending.cta")}
-            <ArrowRightIcon aria-hidden="true" data-icon="inline-end" className="size-4" />
-          </Button>
-        </div>
-
-        {/* Mailbox illustration rising out of the bottom-right corner, cropped by the card's edge
-            (decorative). Phones: the text and button are enough. */}
+    <PromoBanner
+      id="home-pending"
+      count={pending.length}
+      title={t("home.pending.waiting", { n: pending.length })}
+      note={t("home.pending.oldest", { age: formatAge(pending[0].created_at, lang) })}
+      className="content-in shadow-card"
+      action={
+        <Button
+          size="dash"
+          nativeButton={false}
+          className={PROMO_BUTTON}
+          render={<Link href="/brand/applications?status=new" />}
+        >
+          {t("home.pending.cta")}
+          <ArrowRightIcon aria-hidden="true" data-icon="inline-end" className="size-4" />
+        </Button>
+      }
+      // Mailbox illustration rising out of the bottom-right corner, cropped by the card's edge
+      // (decorative). Phones: the text and button are enough.
+      art={
         <Image
           src="/images/dashboard/mailbox.png"
           alt=""
@@ -161,8 +139,8 @@ function PendingBanner({ applications }: { applications: BrandApplication[] | un
           priority
           className="pointer-events-none absolute -right-4 -bottom-14 h-[150%] w-auto rotate-[-6deg] select-none max-md:hidden"
         />
-      </div>
-    </section>
+      }
+    />
   );
 }
 
