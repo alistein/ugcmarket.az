@@ -35,7 +35,7 @@ Next.js 16 (App Router, Turbopack, Cache Components) · TypeScript · Tailwind v
 7. **Database:** `supabase/migrations/*.sql` is the source of truth. Every table has RLS. After changes: `pnpm db:push && pnpm db:types:remote` (cloud) or `pnpm db:reset && pnpm db:types` (local).
    Contact details (Instagram/phone) live in `creator_contacts` / `brand_contacts` — never select them in public queries.
    `campaigns` has column grants: pay (`compensation_value`, `compensation_details`) is read only through `readPay`, and a new column needs `grant select (col) … to anon, authenticated` in its migration.
-   Access tests: `pnpm test:rls` (local Postgres 17; GitHub runs it on every push, and a failure stops the deploy). A new policy or table gets a case
+   Access tests: `pnpm test:rls` (local Postgres 17; GitHub runs it on every push; a failure stops the deploy only if Railway's "Wait for CI" is on). A new policy or table gets a case
    in `scripts/test-rls.sql`, also for closed listings, unapproved profiles and team members who are not owners.
 8. **Analytics:** hypothesis events are fired server-side in services via `track()` (`src/server/analytics.ts`).
 9. **i18n:** every user-facing string goes in `messages/az.json` first (source of truth, type-checked), then ru/en.
