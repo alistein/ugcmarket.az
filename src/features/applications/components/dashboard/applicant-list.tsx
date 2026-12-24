@@ -19,15 +19,23 @@ import { UnreadBadge } from "@/features/chat/components/unread-badge";
 import { cn } from "@/lib/utils";
 import { type ApplicationResult, normalizeCategories } from "@/schemas";
 import type { BrandApplication } from "../../hooks";
-import { type applicantNumbers, BRAND_STATUS_TONE, isDecided, showsStatus } from "./application-lib";
+import { RowNote } from "./applicant-note";
+import {
+  type applicantNumbers,
+  BRAND_STATUS_TONE,
+  canShortlist,
+  isDecided,
+  showsStatus,
+} from "./application-lib";
+import { ShortlistButton } from "./shortlist-button";
 
 export type ApplicantRow = BrandApplication & ReturnType<typeof applicantNumbers>;
 
 /**
  * The inbox on desktop (founders, 2026-12-18): one tall row per applicant instead of a table, so a
  * creator can be judged without opening them. Who they are, their numbers, their
- * directions and the listing they applied to (what they wrote is in the sheet and the chat); on the right the chat, where it exists, and the two results: not a fit and accept
- * (shortlisting and the rest are in the sheet). The row itself opens the applicant's sheet. Nothing animates: a work list.
+ * directions and the listing they applied to (what they wrote is in the sheet and the chat); on the right the chat, where it exists, the
+ * shortlist and the two results: not a fit and accept. The team's note is under the listing. The row itself opens the applicant's sheet. Nothing animates: a work list.
  */
 export function ApplicantList({
   rows,
@@ -37,6 +45,7 @@ export function ApplicantList({
   canDecide,
   onOpen,
   onResult,
+  onShortlist,
 }: {
   rows: ApplicantRow[] | undefined;
   loading: boolean;
@@ -48,6 +57,8 @@ export function ApplicantList({
   onOpen: (a: ApplicantRow) => void;
   /** Accepting and declining tell the creator, so the page asks first. */
   onResult: (a: ApplicantRow, result: ApplicationResult) => void;
+  /** Private to the team, so it is saved at once. */
+  onShortlist: (a: ApplicantRow, shortlisted: boolean) => void;
 }) {
   const { t, lang } = useT();
   const tm = useTranslations("campaign.mine");
@@ -101,7 +112,8 @@ export function ApplicantList({
         const who = [a.handle ? `@${a.handle}` : null, c?.city ? label("cities", c.city) : null].filter(
           Boolean,
         );
-        const status = showsStatus(a) && (
+        // On the shortlist the button already says so.
+        const status = showsStatus(a) && a.brand_status !== "shortlisted" && (
           <StatusPill size="sm" tone={BRAND_STATUS_TONE[a.brand_status]} className="shrink-0">
             {t(`applications.status.${a.brand_status}`)}
           </StatusPill>
@@ -137,9 +149,9 @@ export function ApplicantList({
                 )}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                <div className={cn("flex items-start justify-between gap-4", chat && "flex-wrap gap-y-2.5")}>
-                  {/* With the chat there are three buttons: on narrow screens they go under the name, not over it. */}
-                  <div className={cn("flex min-w-0 flex-col gap-0.5", chat && "flex-1 basis-56")}>
+                <div className={"flex flex-wrap items-start justify-between gap-4 gap-y-2.5"}>
+                  {/* There are up to four buttons: on narrow screens they go under the name, not over it. */}
+                  <div className={"flex min-w-0 flex-1 basis-56 flex-col gap-0.5"}>
                     <div className="flex min-w-0 items-center gap-2">
                       <h3 className="m-0 truncate text-[15px] leading-6 font-semibold">
                         {c?.display_name || "–"}
@@ -151,7 +163,7 @@ export function ApplicantList({
                       <span className="truncate text-[13px] text-muted-foreground">{who.join(" · ")}</span>
                     )}
                   </div>
-                  {(chat || (canDecide && !decided)) && (
+                  {(chat || canShortlist(a) || (canDecide && !decided)) && (
                     // The buttons act on their own: a click or a key on them never opens the row.
                     <div
                       className="flex shrink-0 items-center gap-2"
@@ -182,6 +194,13 @@ export function ApplicantList({
                             />
                           )}
                         </Button>
+                      )}
+                      {canShortlist(a) && (
+                        <ShortlistButton
+                          shortlisted={a.brand_status === "shortlisted"}
+                          disabled={busy}
+                          onChange={(v) => onShortlist(a, v)}
+                        />
                       )}
                       {canDecide && !decided && (
                         <>
@@ -246,6 +265,7 @@ export function ApplicantList({
                     · {formatDate(a.created_at, lang)}
                   </span>
                 </span>
+                <RowNote application={a} />
               </div>
             </article>
           </li>

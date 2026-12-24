@@ -1720,11 +1720,17 @@
         "accepted": "Accepted",
         "declined": "Declined"
       },
+      "tab": {
+        "noted": "With notes",
+        "posted": "Posted"
+      },
       "unseen": "Not opened yet",
       "searchLabel": "Search by creator name or handle",
       "action": {
         "decline": "Not a fit",
+        "select": "Shortlist",
         "shortlist": "Add to shortlist",
+        "unshortlist": "Remove from shortlist",
         "contacted": "Mark contacted",
         "backToNew": "Move back to New",
         "accept": "Accept"
@@ -1763,6 +1769,9 @@
       "copy": "Copy",
       "copyFailed": "Could not copy",
       "notePh": "Write your note",
+      "noteAdd": "Write a note",
+      "shortlistAdded": "Added to the shortlist. The creator can't see this",
+      "shortlistRemoved": "Removed from the shortlist",
       "result": {
         "acceptTitle": "Accept the application",
         "acceptBody": "The creator will get an email. They will message you on Instagram to agree the details and payment, and add the post link here once it is live",

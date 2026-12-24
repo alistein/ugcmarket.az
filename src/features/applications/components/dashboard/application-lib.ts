@@ -15,6 +15,10 @@ export const showsStatus = (a: { brand_status: string; brand_seen_at: string | n
 export const isDecided = (a: Pick<BrandApplication, "brand_status" | "result">) =>
   isApplicationResult(a.brand_status) && (a.result === undefined || a.result === a.brand_status);
 
+/** The shortlist is for applications without an answer: the creator is not told (founders, 2026-12-24). */
+export const canShortlist = (a: Pick<BrandApplication, "brand_status">) =>
+  !isApplicationResult(a.brand_status);
+
 /** Closing the listing declines them: not accepted, and the creator has no answer yet. */
 export const isUnchosen = (a: Pick<BrandApplication, "brand_status" | "result">) =>
   a.brand_status !== "accepted" && (a.result === undefined ? a.brand_status !== "declined" : !a.result);

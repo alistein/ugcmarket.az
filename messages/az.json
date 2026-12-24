@@ -1720,11 +1720,17 @@
         "accepted": "Qəbul edildi",
         "declined": "İmtina"
       },
+      "tab": {
+        "noted": "Qeyd olanlar",
+        "posted": "Paylaşım edənlər"
+      },
       "unseen": "Hələ baxılmayıb",
       "searchLabel": "Kreatorun adı və ya istifadəçi adı ilə axtarın",
       "action": {
         "decline": "Uyğun deyil",
+        "select": "Seçin",
         "shortlist": "Seçilmişlərə əlavə edin",
+        "unshortlist": "Seçilmişlərdən çıxarın",
         "contacted": "Əlaqə saxlanıldı",
         "backToNew": "Yenilərə qaytarın",
         "accept": "Qəbul edin"
@@ -1763,6 +1769,9 @@
       "copy": "Kopyalayın",
       "copyFailed": "Kopyalamaq alınmadı",
       "notePh": "Qeydinizi yazın",
+      "noteAdd": "Qeyd yazın",
+      "shortlistAdded": "Seçilmişlərə əlavə edildi. Kreator bunu görmür",
+      "shortlistRemoved": "Seçilmişlərdən çıxarıldı",
       "result": {
         "acceptTitle": "Müraciəti qəbul edin",
         "acceptBody": "Kreatora e-poçtla bildiriş gedəcək. O, şərtləri və ödənişi razılaşdırmaq üçün sizə Instagram-da yazacaq. Paylaşımdan sonra linkini bura əlavə edəcək",

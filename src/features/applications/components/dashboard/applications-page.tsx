@@ -2,6 +2,7 @@
 
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { MapPointIcon } from "@solar-icons/react/linear/map-point";
+import { NotesIcon } from "@solar-icons/react/linear/notes";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -30,8 +31,9 @@ import { useIsPhone } from "@/lib/use-is-phone";
 import { useSheetHistory } from "@/lib/use-sheet-history";
 import { useUrlState } from "@/lib/use-url-state";
 import { cn } from "@/lib/utils";
-import { type ApplicationResult, BRAND_APPLICATION_STATUSES, type BrandApplicationStatus } from "@/schemas";
+import { type ApplicationResult, BRAND_APPLICATION_STATUSES } from "@/schemas";
 import {
+  type BrandApplication,
   useBrandApplications,
   useCanDecide,
   useMarkApplicationsSeen,
@@ -45,9 +47,19 @@ import { ResultDialog, type ResultChoice } from "./result-dialog";
 const SORTS = ["followers", "bid", "date"] as const;
 const PAGE_SIZE = 20;
 
+/**
+ * Two tabs next to the statuses that cut across them (founders, 2026-12-24): the team wrote a note, and the
+ * creator shared their post.
+ */
+const EXTRA_TABS = ["noted", "posted"] as const;
+const TABS = [...BRAND_APPLICATION_STATUSES, ...EXTRA_TABS] as const;
+type Tab = (typeof TABS)[number];
+const inTab = (a: BrandApplication, tab: Tab) =>
+  tab === "noted" ? !!a.brand_note : tab === "posted" ? !!a.posts?.[0] : a.brand_status === tab;
+
 /** Everything the screen is "in" lives in the URL: the status pill, search, filters, sort, page, the open row. */
 const searchSchema = z.object({
-  status: z.enum(BRAND_APPLICATION_STATUSES).optional().catch(undefined),
+  status: z.enum(TABS).optional().catch(undefined),
   q: z.string().optional().catch(undefined),
   campaign: z.string().optional().catch(undefined),
   city: z.string().optional().catch(undefined),
@@ -107,8 +119,8 @@ export function ApplicationsPage() {
     );
   const filtered = matching();
   const counts = Object.fromEntries(
-    BRAND_APPLICATION_STATUSES.map((s) => [s, filtered.filter((a) => a.brand_status === s).length]),
-  ) as Record<BrandApplicationStatus, number>;
+    TABS.map((tab) => [tab, filtered.filter((a) => inTab(a, tab)).length]),
+  ) as Record<Tab, number>;
 
   const sort: TableSort | null = search.sort ? { id: search.sort, dir: search.dir ?? "desc" } : null;
   const rows = useMemo(() => {
@@ -122,7 +134,7 @@ export function ApplicationsPage() {
           : a.created_at;
     return all
       .filter((a) => Object.values(tests).every((test) => test(a)))
-      .filter((a) => !search.status || a.brand_status === search.status)
+      .filter((a) => !search.status || inTab(a, search.status))
       .sort((a, b) => {
         const x = value(a);
         const y = value(b);
@@ -251,7 +263,14 @@ export function ApplicationsPage() {
         )}
       </span>
     ),
-    meta: a.bid_amount !== null ? formatMoney(a.bid_amount) : formatNumber(a.followers),
+    meta: (
+      <span className="inline-flex items-center gap-1.5">
+        {a.brand_note && (
+          <NotesIcon role="img" aria-label={t("applications.note")} className="size-4 shrink-0" />
+        )}
+        {a.bid_amount !== null ? formatMoney(a.bid_amount) : formatNumber(a.followers)}
+      </span>
+    ),
   });
 
   // Filters and the status pill restart the paging; the sort keeps the page meaningless too.
@@ -284,6 +303,15 @@ export function ApplicationsPage() {
     sheet.opened();
     set({ open: a.id, tab: undefined }, { history: sheet.history });
   };
+  const shortlist = (a: Row, on: boolean) =>
+    review.mutate(
+      { id: a.id, brand_status: on ? "shortlisted" : "new" },
+      {
+        onSuccess: () =>
+          toast.success(t(on ? "applications.shortlistAdded" : "applications.shortlistRemoved")),
+        onError,
+      },
+    );
   // Accepting and declining tell the creator: the dialog asks first (D3, D4), also from a row's buttons.
   const [result, setResult] = useState<{ id: string; mode: ApplicationResult } | null>(null);
   const confirmResult = (choice: ResultChoice) =>
@@ -323,14 +351,14 @@ export function ApplicationsPage() {
       <FilterPills
         label={t("applications.col.status")}
         value={search.status ?? ""}
-        onChange={(v) => refine({ status: (v || undefined) as BrandApplicationStatus | undefined })}
+        onChange={(v) => refine({ status: (v || undefined) as Tab | undefined })}
         pills={[
           { value: "", label: t("common.all"), count: filtered.length },
-          // Nothing sets "shortlisted" or "contacted" any more (founders, 2026-12-18): their tabs show
-          // only while a brand still has applications left in them from before.
+          // The shortlist is always there (founders, 2026-12-24). Nothing sets "contacted" any more
+          // (founders, 2026-12-18): its tab shows only while a brand still has applications left in it.
           ...BRAND_APPLICATION_STATUSES.filter(
             (s) =>
-              (s !== "shortlisted" && s !== "contacted") ||
+              s !== "contacted" ||
               search.status === s ||
               // Of all applications, not of the filtered ones: a search must not make a tab come and go.
               (all ?? []).some((x) => x.brand_status === s),
@@ -339,6 +367,7 @@ export function ApplicationsPage() {
             label: t(`applications.status.${s}`),
             count: counts[s],
           })),
+          ...EXTRA_TABS.map((s) => ({ value: s, label: t(`applications.tab.${s}`), count: counts[s] })),
         ]}
       />
 
@@ -418,6 +447,7 @@ export function ApplicationsPage() {
             canDecide={canDecide}
             onOpen={open}
             onResult={(a, mode) => setResult({ id: a.id, mode })}
+            onShortlist={shortlist}
           />
           {rows && rows.length > PAGE_SIZE && (
             <div className="border-t border-border/70 px-6 py-2">

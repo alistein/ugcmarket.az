@@ -8,9 +8,10 @@ import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { CloseIcon } from "@solar-icons/react/linear/close";
 import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { LinkIcon } from "@solar-icons/react/linear/link";
 import { MapPointIcon } from "@solar-icons/react/linear/map-point";
 import { SquareArrowRightUpIcon } from "@solar-icons/react/linear/square-arrow-right-up";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/dashboard/avatar";
@@ -20,9 +21,7 @@ import { useT } from "@/components/dashboard/i18n";
 import { SheetBody } from "@/components/dashboard/sheet-parts";
 import { StatusPill, type StatusTone } from "@/components/dashboard/status-pill";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
 import { useChat } from "@/features/chat/chat-context";
 import { type SheetTab, SheetTabs } from "@/features/chat/components/sheet-tabs";
 import { dealOpen } from "@/features/creators/form";
@@ -34,13 +33,15 @@ import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useIsPhone } from "@/lib/use-is-phone";
-import { type ApplicationResult, BRAND_NOTE_MAX, type BrandApplicationStatus, DEAL_FORMATS } from "@/schemas";
+import { type ApplicationResult, type BrandApplicationStatus, DEAL_FORMATS } from "@/schemas";
 import { type BrandApplication, useCanDecide, useUpdateApplicationReview } from "../../hooks";
 import { ApplicantContacts } from "./applicant-contacts";
+import { NoteField } from "./applicant-note";
 import { ApplicantPortfolio } from "./applicant-portfolio";
 import { ApplicantVideo, VideoStatsNote } from "./applicant-video";
-import { applicantNumbers, BRAND_STATUS_TONE, isDecided } from "./application-lib";
+import { applicantNumbers, BRAND_STATUS_TONE, canShortlist, isDecided } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
+import { ShortlistButton } from "./shortlist-button";
 
 /**
  * One application in the inbox, with everything a brand needs to decide without leaving the list
@@ -71,6 +72,7 @@ export function ApplicantSheet({
   onClose: () => void;
 }) {
   const { t, lang } = useT();
+  const locale = useLocale();
   const te = useTranslations();
   const tm = useTranslations("campaign.mine");
   const tt = useTranslations("taxonomy");
@@ -143,13 +145,9 @@ export function ApplicantSheet({
   const label = (group: "categories" | "cities" | "shootOptions", v: string) =>
     tt.has(`${group}.${v}` as never) ? tt(`${group}.${v}` as never) : v;
 
-  // The team's private steps (contacted, back to new) are the quiet actions next to the two results.
-  // Shortlisting has no control here any more (founders, 2026-12-18).
+  // Taking a decision back is the quiet action next to the two results. The shortlist has its own button.
   const moreActions: SheetMenuAction[] = [
-    ...(a?.brand_status === "shortlisted"
-      ? [{ label: t("applications.action.contacted"), onClick: () => setStatus("contacted") }]
-      : []),
-    ...(a && (a.brand_status !== "new" || a.result)
+    ...(a && ((a.brand_status !== "new" && a.brand_status !== "shortlisted") || a.result)
       ? [{ label: t("applications.action.backToNew"), onClick: () => setStatus("new") }]
       : []),
   ];
@@ -361,27 +359,48 @@ export function ApplicantSheet({
     </Panel>
   );
 
-  const note = a && (
-    // Keyed by the application: moving to another row starts the field afresh.
-    <div key={a.id} className="flex flex-col gap-2">
-      <Label htmlFor="applicant-note">{t("applications.note")}</Label>
-      <Textarea
-        id="applicant-note"
-        rows={3}
-        className="min-h-24"
-        placeholder={t("applications.notePh")}
-        maxLength={BRAND_NOTE_MAX}
-        defaultValue={a.brand_note ?? ""}
-        onBlur={(e) => {
-          const next = e.target.value.trim();
-          if (next === (a.brand_note ?? "")) return;
-          review.mutate(
-            { id: a.id, brand_note: next },
-            { onSuccess: () => toast.success(t("applications.noteSaved")), onError },
+  // Keyed by the application: moving to another row starts the field afresh (its own key: the contacts next
+  // to it are keyed by the id too).
+  const note = a && <NoteField key={`note-${a.id}`} application={a} />;
+
+  // Private to the team, so it is saved at once and an unapproved brand can use it too.
+  const shortlist = a && canShortlist(a) && (
+    <ShortlistButton
+      shortlisted={a.brand_status === "shortlisted"}
+      disabled={review.isPending}
+      className="h-11 w-full"
+      onChange={(on) =>
+        review.mutate(
+          { id: a.id, brand_status: on ? "shortlisted" : "new" },
+          {
+            onSuccess: () =>
+              toast.success(t(on ? "applications.shortlistAdded" : "applications.shortlistRemoved")),
+            onError,
+          },
+        )
+      }
+    />
+  );
+
+  // For a colleague in WhatsApp: opens this applicant, for signed-in members of the team only.
+  const copyLink = a && (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(
+            `${window.location.origin}/${locale}/brand/applications?open=${a.id}`,
           );
-        }}
-      />
-    </div>
+          toast.success(t("listings.linkCopied"));
+        } catch {
+          toast.error(t("applications.copyFailed"));
+        }
+      }}
+      className="inline-flex h-9 press items-center gap-1.5 rounded-full px-3 font-medium hover:bg-muted max-md:h-11"
+    >
+      <LinkIcon aria-hidden="true" className="size-4" />
+      {t("listings.copyLink")}
+    </button>
   );
 
   const openProfile = c?.handle && (
@@ -497,13 +516,15 @@ export function ApplicantSheet({
                 </div>
                 {notApproved}
                 {write}
+                {shortlist}
+                <div className="-my-2 flex justify-center">{copyLink}</div>
+                {note}
                 {video}
                 {listing}
                 {message}
                 {portfolio}
                 {about}
                 {contact}
-                {note}
                 {openProfile && <div className="flex justify-center">{openProfile}</div>}
               </SheetBody>,
               !deciding ? undefined : (
@@ -543,7 +564,10 @@ export function ApplicantSheet({
               >
                 <CloseIcon className="size-[18px]" />
               </Dialog.Close>
-              {openProfile}
+              <div className="flex items-center gap-1">
+                {copyLink}
+                {openProfile}
+              </div>
             </div>
             <div className="flex min-h-0 flex-1">
               <aside className="flex w-[320px] shrink-0 flex-col gap-5 overflow-y-auto px-6 pt-7 pb-6 shadow-[inset_-1px_0_0_var(--border)] [&>*]:shrink-0">
@@ -612,6 +636,8 @@ export function ApplicantSheet({
                         )}
                       </div>
                     )}
+                    {shortlist}
+                    {note}
                     {/* Reaching the creator sits with the decision, not at the end of the profile. */}
                     {c?.handle && (
                       <ContactAccordion key={a.id} handle={c.handle} instagram={numbers?.handle ?? null} />
@@ -643,7 +669,6 @@ export function ApplicantSheet({
                         {application}
                         {portfolio}
                         {about}
-                        <div className={PANEL}>{note}</div>
                       </div>
                     ) : loading ? (
                       <div aria-hidden="true" className="flex flex-col gap-4">

@@ -211,9 +211,19 @@ export function useUpdateApplicationReview() {
   return useMutation({
     mutationFn: ({ id, ...input }: { id: string } & ApplicationReviewInput) =>
       api<ReviewResult>(`/applications/${id}`, { method: "PATCH", json: input }),
-    onSuccess: (review, { brand_status }) => {
+    onSuccess: (
+      { brand_status: status, brand_note: note, result, ...review },
+      { brand_status, brand_note },
+    ) => {
+      // Only what this call changed: a note and a status can be saved at the same moment, and the answer
+      // that comes last must not put the other one back.
+      const changed = {
+        ...review,
+        ...(brand_status !== undefined && { brand_status: status, ...(result !== undefined && { result }) }),
+        ...(brand_note !== undefined && { brand_note: note }),
+      };
       qc.setQueryData<BrandApplication[]>(applicationKeys.brand, (list) =>
-        list?.map((a) => (a.id === review.id ? { ...a, ...review } : a)),
+        list?.map((a) => (a.id === review.id ? { ...a, ...changed } : a)),
       );
       // The home numbers and the listings' "new" counts read the same marks.
       void qc.invalidateQueries({ queryKey: brandOverviewKey });
