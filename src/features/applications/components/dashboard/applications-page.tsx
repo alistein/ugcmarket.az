@@ -2,7 +2,7 @@
 
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { MapPointIcon } from "@solar-icons/react/linear/map-point";
-import { NotesIcon } from "@solar-icons/react/linear/notes";
+import { NotesIcon } from "@solar-icons/react/bold/notes";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -43,6 +43,7 @@ import { ApplicantList, type ApplicantRow, VideoMark } from "./applicant-list";
 import { ApplicantSheet } from "./applicant-sheet";
 import { applicantNumbers, BRAND_STATUS_TONE, showsStatus } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
+import { type ShortlistChoice, ShortlistDialog } from "./shortlist-dialog";
 
 const SORTS = ["followers", "bid", "date"] as const;
 const PAGE_SIZE = 20;
@@ -266,7 +267,11 @@ export function ApplicationsPage() {
     meta: (
       <span className="inline-flex items-center gap-1.5">
         {a.brand_note && (
-          <NotesIcon role="img" aria-label={t("applications.note")} className="size-4 shrink-0" />
+          <NotesIcon
+            role="img"
+            aria-label={t("applications.hasNote")}
+            className="size-4 shrink-0 text-sky-ink"
+          />
         )}
         {a.bid_amount !== null ? formatMoney(a.bid_amount) : formatNumber(a.followers)}
       </span>
@@ -303,15 +308,33 @@ export function ApplicationsPage() {
     sheet.opened();
     set({ open: a.id, tab: undefined }, { history: sheet.history });
   };
-  const shortlist = (a: Row, on: boolean) =>
-    review.mutate(
-      { id: a.id, brand_status: on ? "shortlisted" : "new" },
-      {
-        onSuccess: () =>
-          toast.success(t(on ? "applications.shortlistAdded" : "applications.shortlistRemoved")),
-        onError,
-      },
-    );
+  // Keeping a creator for later: the dialog asks whether to add a note.
+  const [keeping, setKeeping] = useState<string | null>(null);
+  const keep = (a: BrandApplication, choice: ShortlistChoice) => {
+    const added = a.brand_status !== "shortlisted";
+    if (choice.shortlisted && !added && choice.note === a.brand_note) return Promise.resolve();
+    return review
+      .mutateAsync({
+        id: a.id,
+        ...((added || !choice.shortlisted) && { brand_status: choice.shortlisted ? "shortlisted" : "new" }),
+        ...(choice.shortlisted && choice.note !== a.brand_note && { brand_note: choice.note }),
+      })
+      .then(() => {
+        toast.success(
+          t(
+            !choice.shortlisted
+              ? "applications.shortlistRemoved"
+              : added
+                ? "applications.shortlistAdded"
+                : "applications.noteSaved",
+          ),
+        );
+      })
+      .catch((e: unknown) => {
+        onError(e);
+        throw e;
+      });
+  };
   // Accepting and declining tell the creator: the dialog asks first (D3, D4), also from a row's buttons.
   const [result, setResult] = useState<{ id: string; mode: ApplicationResult } | null>(null);
   const confirmResult = (choice: ResultChoice) =>
@@ -447,7 +470,7 @@ export function ApplicationsPage() {
             canDecide={canDecide}
             onOpen={open}
             onResult={(a, mode) => setResult({ id: a.id, mode })}
-            onShortlist={shortlist}
+            onShortlist={(a) => setKeeping(a.id)}
           />
           {rows && rows.length > PAGE_SIZE && (
             <div className="border-t border-border/70 px-6 py-2">
@@ -461,6 +484,12 @@ export function ApplicationsPage() {
           )}
         </Card>
       )}
+
+      <ShortlistDialog
+        application={keeping ? all?.find((a) => a.id === keeping) : undefined}
+        onClose={() => setKeeping(null)}
+        onConfirm={keep}
+      />
 
       <ResultDialog
         mode={result?.mode ?? null}

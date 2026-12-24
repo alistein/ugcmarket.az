@@ -363,18 +363,19 @@ export function ApplicantSheet({
   // to it are keyed by the id too).
   const note = a && <NoteField key={`note-${a.id}`} application={a} />;
 
-  // Private to the team, so it is saved at once and an unapproved brand can use it too.
+  // Private to the team, so an unapproved brand can use it too. At once: the note is right below.
+  const kept = a?.brand_status === "shortlisted";
   const shortlist = a && canShortlist(a) && (
     <ShortlistButton
-      shortlisted={a.brand_status === "shortlisted"}
+      shortlisted={kept}
       disabled={review.isPending}
       className="h-11 w-full"
-      onChange={(on) =>
+      onClick={() =>
         review.mutate(
-          { id: a.id, brand_status: on ? "shortlisted" : "new" },
+          { id: a.id, brand_status: kept ? "new" : "shortlisted" },
           {
             onSuccess: () =>
-              toast.success(t(on ? "applications.shortlistAdded" : "applications.shortlistRemoved")),
+              toast.success(t(kept ? "applications.shortlistRemoved" : "applications.shortlistAdded")),
             onError,
           },
         )

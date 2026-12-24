@@ -1769,9 +1769,11 @@
       "copy": "Copy",
       "copyFailed": "Could not copy",
       "notePh": "Write your note",
-      "noteAdd": "Write a note",
+      "noteSwitch": "Add a note",
       "shortlistAdded": "Added to the shortlist. The creator can't see this",
       "shortlistRemoved": "Removed from the shortlist",
+      "shortlistSave": "Save",
+      "hasNote": "Has a note",
       "result": {
         "acceptTitle": "Accept the application",
         "acceptBody": "The creator will get an email. They will message you on Instagram to agree the details and payment, and add the post link here once it is live",

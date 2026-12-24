@@ -1769,9 +1769,11 @@
       "copy": "Kopyalayın",
       "copyFailed": "Kopyalamaq alınmadı",
       "notePh": "Qeydinizi yazın",
-      "noteAdd": "Qeyd yazın",
+      "noteSwitch": "Qeyd əlavə edin",
       "shortlistAdded": "Seçilmişlərə əlavə edildi. Kreator bunu görmür",
       "shortlistRemoved": "Seçilmişlərdən çıxarıldı",
+      "shortlistSave": "Yadda saxlayın",
+      "hasNote": "Qeyd var",
       "result": {
         "acceptTitle": "Müraciəti qəbul edin",
         "acceptBody": "Kreatora e-poçtla bildiriş gedəcək. O, şərtləri və ödənişi razılaşdırmaq üçün sizə Instagram-da yazacaq. Paylaşımdan sonra linkini bura əlavə edəcək",

@@ -6,19 +6,20 @@ import { useT } from "@/components/dashboard/i18n";
 import { Button } from "@/components/ui/button";
 
 /**
- * Keeps a creator for later without answering them (founders, 2026-12-24): the team discusses first. One
- * click, no dialog, the same button takes it back. The creator is never told.
+ * Keeps a creator for later without answering them (founders, 2026-12-24): the team discusses first. On a
+ * row it opens `ShortlistDialog`; in the sheet, where the note is right below, it switches at once. The
+ * creator is never told.
  */
 export function ShortlistButton({
   shortlisted,
   disabled,
   className,
-  onChange,
+  onClick,
 }: {
   shortlisted: boolean;
   disabled: boolean;
   className?: string;
-  onChange: (shortlisted: boolean) => void;
+  onClick: () => void;
 }) {
   const { t } = useT();
   const Icon = shortlisted ? BookmarkBoldIcon : BookmarkIcon;
@@ -29,7 +30,7 @@ export function ShortlistButton({
       className={className}
       disabled={disabled}
       title={t(shortlisted ? "applications.action.unshortlist" : "applications.action.shortlist")}
-      onClick={() => onChange(!shortlisted)}
+      onClick={onClick}
     >
       <Icon aria-hidden="true" className="size-[18px]" />
       {t(shortlisted ? "applications.status.shortlisted" : "applications.action.select")}

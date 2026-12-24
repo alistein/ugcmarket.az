@@ -1,5 +1,6 @@
 "use client";
 
+import { NotesIcon as NotesBoldIcon } from "@solar-icons/react/bold/notes";
 import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
 import { CheckIcon } from "@solar-icons/react/linear/check";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
@@ -19,7 +20,6 @@ import { UnreadBadge } from "@/features/chat/components/unread-badge";
 import { cn } from "@/lib/utils";
 import { type ApplicationResult, normalizeCategories } from "@/schemas";
 import type { BrandApplication } from "../../hooks";
-import { RowNote } from "./applicant-note";
 import {
   type applicantNumbers,
   BRAND_STATUS_TONE,
@@ -35,7 +35,8 @@ export type ApplicantRow = BrandApplication & ReturnType<typeof applicantNumbers
  * The inbox on desktop (founders, 2026-12-18): one tall row per applicant instead of a table, so a
  * creator can be judged without opening them. Who they are, their numbers, their
  * directions and the listing they applied to (what they wrote is in the sheet and the chat); on the right the chat, where it exists, the
- * shortlist and the two results: not a fit and accept. The team's note is under the listing. The row itself opens the applicant's sheet. Nothing animates: a work list.
+ * shortlist (its button asks for a note) and the two results: not a fit and accept. A row with
+ * a note says so beside the name and shows the note under it. The row itself opens the applicant's sheet. Nothing animates: a work list.
  */
 export function ApplicantList({
   rows,
@@ -57,8 +58,8 @@ export function ApplicantList({
   onOpen: (a: ApplicantRow) => void;
   /** Accepting and declining tell the creator, so the page asks first. */
   onResult: (a: ApplicantRow, result: ApplicationResult) => void;
-  /** Private to the team, so it is saved at once. */
-  onShortlist: (a: ApplicantRow, shortlisted: boolean) => void;
+  /** Asks whether to add a note, then saves. */
+  onShortlist: (a: ApplicantRow) => void;
 }) {
   const { t, lang } = useT();
   const tm = useTranslations("campaign.mine");
@@ -157,78 +158,90 @@ export function ApplicantList({
                         {c?.display_name || "–"}
                       </h3>
                       {!(chat && decided) && status}
+                      {a.brand_note && (
+                        <StatusPill size="sm" tone="sky" className="shrink-0">
+                          {t("applications.hasNote")}
+                        </StatusPill>
+                      )}
                       {a.posts?.[0] && <VideoMark seen={!!a.posts[0].seen_by_brand_at} />}
                     </div>
                     {who.length > 0 && (
                       <span className="truncate text-[13px] text-muted-foreground">{who.join(" · ")}</span>
                     )}
                   </div>
-                  {(chat || canShortlist(a) || (canDecide && !decided)) && (
-                    // The buttons act on their own: a click or a key on them never opens the row.
-                    <div
-                      className="flex shrink-0 items-center gap-2"
-                      onClick={(e) => e.stopPropagation()}
-                      onKeyDown={(e) => e.stopPropagation()}
-                    >
-                      {/* Decided: the result stands where the two answers were, beside the chat (founders, 2026-12-22). */}
-                      {chat && decided && status}
-                      {/* Every applicant, decided ones too: straight to the chat's tab in their sheet. */}
-                      {chat && (
+                  {/* The buttons act on their own: a click or a key on them never opens the row. */}
+                  <div
+                    className="flex shrink-0 items-center gap-2"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  >
+                    {/* Decided: the result stands where the two answers were, beside the chat (founders, 2026-12-22). */}
+                    {chat && decided && status}
+                    {/* Every applicant, decided ones too: straight to the chat's tab in their sheet. */}
+                    {chat && (
+                      <Button
+                        variant="outline"
+                        size="dash"
+                        className="relative"
+                        onClick={() => {
+                          onOpen(a);
+                          chat.show(a.id);
+                        }}
+                      >
+                        <ChatRoundLineIcon aria-hidden="true" className="size-[18px]" />
+                        {tc("title")}
+                        <UnreadBadge count={chat.unread(a.id)} />
+                        {/* The same dot as on the photo, which already names it for screen readers. */}
+                        {!a.brand_seen_at && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute -top-0.5 -left-0.5 size-3 rounded-full bg-destructive ring-2 ring-card"
+                          />
+                        )}
+                      </Button>
+                    )}
+                    {canShortlist(a) && (
+                      <ShortlistButton
+                        shortlisted={a.brand_status === "shortlisted"}
+                        disabled={busy}
+                        onClick={() => onShortlist(a)}
+                      />
+                    )}
+                    {canDecide && !decided && (
+                      <>
                         <Button
                           variant="outline"
                           size="dash"
-                          className="relative"
-                          onClick={() => {
-                            onOpen(a);
-                            chat.show(a.id);
-                          }}
-                        >
-                          <ChatRoundLineIcon aria-hidden="true" className="size-[18px]" />
-                          {tc("title")}
-                          <UnreadBadge count={chat.unread(a.id)} />
-                          {/* The same dot as on the photo, which already names it for screen readers. */}
-                          {!a.brand_seen_at && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute -top-0.5 -left-0.5 size-3 rounded-full bg-destructive ring-2 ring-card"
-                            />
-                          )}
-                        </Button>
-                      )}
-                      {canShortlist(a) && (
-                        <ShortlistButton
-                          shortlisted={a.brand_status === "shortlisted"}
                           disabled={busy}
-                          onChange={(v) => onShortlist(a, v)}
-                        />
-                      )}
-                      {canDecide && !decided && (
-                        <>
-                          <Button
-                            variant="outline"
-                            size="dash"
-                            disabled={busy}
-                            onClick={() => onResult(a, "declined")}
-                          >
-                            <CloseCircleIcon aria-hidden="true" className="size-[18px]" />
-                            {t("applications.action.decline")}
-                          </Button>
-                          {/* Filled green: the good outcome, and never mistaken for the coral main action or a reject. */}
-                          <Button
-                            variant="outline"
-                            size="dash"
-                            className="border-transparent bg-mint-ink text-white hover:bg-mint-ink/90 hover:text-white"
-                            disabled={busy}
-                            onClick={() => onResult(a, "accepted")}
-                          >
-                            <CheckCircleIcon aria-hidden="true" className="size-[18px]" />
-                            {t("applications.action.accept")}
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  )}
+                          onClick={() => onResult(a, "declined")}
+                        >
+                          <CloseCircleIcon aria-hidden="true" className="size-[18px]" />
+                          {t("applications.action.decline")}
+                        </Button>
+                        {/* Filled green: the good outcome, and never mistaken for the coral main action or a reject. */}
+                        <Button
+                          variant="outline"
+                          size="dash"
+                          className="border-transparent bg-mint-ink text-white hover:bg-mint-ink/90 hover:text-white"
+                          disabled={busy}
+                          onClick={() => onResult(a, "accepted")}
+                        >
+                          <CheckCircleIcon aria-hidden="true" className="size-[18px]" />
+                          {t("applications.action.accept")}
+                        </Button>
+                      </>
+                    )}
+                  </div>
                 </div>
+                {a.brand_note && (
+                  <p className="m-0 flex max-w-[640px] items-start gap-1.5 font-medium">
+                    <NotesBoldIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-sky-ink" />
+                    <span className="sr-only">{t("applications.note")}: </span>
+                    <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere] whitespace-pre-line">
+                      {a.brand_note}
+                    </span>
+                  </p>
+                )}
                 <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-1 p-0">
                   {stats.map((s) => (
                     <li key={s.key} className="flex items-baseline gap-1.5">
@@ -265,7 +278,6 @@ export function ApplicantList({
                     · {formatDate(a.created_at, lang)}
                   </span>
                 </span>
-                <RowNote application={a} />
               </div>
             </article>
           </li>
