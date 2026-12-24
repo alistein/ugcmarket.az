@@ -2,7 +2,6 @@
 
 import { QueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { notFound } from "next/navigation";
 import { Suspense, useLayoutEffect, useState } from "react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
@@ -35,7 +34,6 @@ import {
 
 /** The brand's side of the chat walkthrough, in the real dashboard. Framed by /ui-kit/chat, or on its own. */
 export default function Page() {
-  if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_SHOW_UI_KIT !== "1") notFound();
   return (
     <Suspense>
       <Brand />

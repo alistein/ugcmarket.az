@@ -4,7 +4,6 @@ import { MaximizeSquareMinimalisticIcon } from "@solar-icons/react/linear/maximi
 import { MinimizeSquareMinimalisticIcon } from "@solar-icons/react/linear/minimize-square-minimalistic";
 import { RestartIcon } from "@solar-icons/react/linear/restart";
 import { useLocale } from "next-intl";
-import { notFound } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LanguageSwitch } from "@/components/dashboard/language-switch";
 import { SegmentedControl } from "@/components/dashboard/segmented-control";
@@ -18,10 +17,9 @@ import { STEPS } from "./steps";
  * Chat walkthrough (spec "UGCMarket Chat: v1 spec"): the brand's dashboard and the creator's phone side by
  * side, each a real page in its own frame, so both lay out for their own screen width. What is sent on
  * one side arrives on the other. `./brand` and `./creator` also open on their own, e.g. in two windows.
- * Sample data, nothing is saved. Dev only, same rule as /ui-kit.
+ * Sample data, nothing is saved. Open in production too, by link only (noindex; founders, 2026-12-24).
  */
 export default function Page() {
-  if (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_SHOW_UI_KIT !== "1") notFound();
   return (
     <Suspense>
       <Walkthrough />
