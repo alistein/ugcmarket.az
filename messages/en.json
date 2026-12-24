@@ -1728,7 +1728,7 @@
       "searchLabel": "Search by creator name or handle",
       "action": {
         "decline": "Not a fit",
-        "select": "Shortlist",
+        "note": "Note",
         "shortlist": "Add to shortlist",
         "unshortlist": "Remove from shortlist",
         "contacted": "Mark contacted",

@@ -1728,7 +1728,7 @@
       "searchLabel": "Kreatorun adı və ya istifadəçi adı ilə axtarın",
       "action": {
         "decline": "Uyğun deyil",
-        "select": "Seçin",
+        "note": "Qeyd",
         "shortlist": "Seçilmişlərə əlavə edin",
         "unshortlist": "Seçilmişlərdən çıxarın",
         "contacted": "Əlaqə saxlanıldı",

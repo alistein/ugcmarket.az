@@ -202,6 +202,7 @@ export function ApplicantList({
                     )}
                     {canShortlist(a) && (
                       <ShortlistButton
+                        asNote
                         shortlisted={a.brand_status === "shortlisted"}
                         disabled={busy}
                         onClick={() => onShortlist(a)}
