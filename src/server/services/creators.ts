@@ -13,7 +13,6 @@ import { creatorCompleteness } from "@/lib/creator-completeness";
 import { signal } from "./creator-signals";
 import type { PortfolioItem } from "@/schemas/creator";
 import { track } from "@/server/analytics";
-import { notifyNewRegistration } from "@/server/notify";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { ApiError, errors } from "@/server/http/errors";
@@ -281,7 +280,6 @@ export async function createMyCreator(user: SessionUser, input: CreatorProfileIn
     { city: profile.city, categories: profile.categories, networks: socials?.map((s) => s.network) ?? [] },
     { set: { role: "creator", city: profile.city, categories: profile.categories } },
   );
-  await notifyNewRegistration({ kind: "creator", id: data.id, name: `@${data.handle}` });
   const created = await getMyCreator(user);
   pushIfReadyForReview(created);
   return created;

@@ -2,7 +2,6 @@ import "server-only";
 import { env } from "@/lib/env";
 import type { BrandCreateInput, BrandProfileInput, BrandRole } from "@/schemas";
 import { track } from "@/server/analytics";
-import { notifyNewRegistration } from "@/server/notify";
 import type { SessionUser } from "@/server/auth";
 import { missing } from "@/server/db/missing";
 import { createAdminClient, createPublicClient, createUserClient } from "@/server/db/supabase";
@@ -98,7 +97,6 @@ export async function createMyBrand(user: SessionUser, input: BrandCreateInput) 
     { brand_id: data.id, category: brand.category },
     { set: { role: "brand", brand_id: data.id, brand_name: brand.name, brand_category: brand.category } },
   );
-  await notifyNewRegistration({ kind: "brand", id: data.id, name: brand.name });
   return getMyBrand(user);
 }
 
