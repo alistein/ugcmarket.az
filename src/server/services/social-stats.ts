@@ -88,7 +88,7 @@ export async function refreshCreatorSocialStats(creatorId: string, opts: { force
     const errors: string[] = [];
     let saved = false;
     // Someone fetched this account in the last hours (another creator, a lookup): reuse it.
-    // A forced refresh (manual, weekly cron) always asks the provider.
+    // A forced refresh (manual, cron) always asks the provider.
     const cached = opts.force ? null : await readProfile(social.network, social.handle);
     if (cached) {
       await upsertOrThrow(db, "creator_social_stats", {
@@ -392,7 +392,7 @@ async function refreshCreatorPortfolioStats(creatorId: string) {
   return out;
 }
 
-// ── Daily cron: weekly refresh for everyone, within a time budget ──────────
+// ── Daily cron: monthly refresh for everyone, within a time budget ──────────
 
 const PAGE = 1000;
 
@@ -410,7 +410,7 @@ async function selectAll<T>(
 }
 
 /**
- * Re-check everything older than a week (oldest first) until the time budget runs out.
+ * Re-check everything older than a month (oldest first) until the time budget runs out.
  * The next day's run continues where this one stopped.
  */
 export async function refreshStaleStats({ budgetMs }: { budgetMs: number }) {

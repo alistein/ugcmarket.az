@@ -903,7 +903,7 @@
       "statsRefreshing": "Checking…",
       "statsRefreshed": "Numbers updated",
       "categoriesTitle": "Content directions",
-      "statsRefreshHint": "Numbers come from Instagram. You can refresh them once a day, and they update automatically every week",
+      "statsRefreshHint": "Numbers come from Instagram. You can refresh them once a day, and they update automatically every month",
       "statsLastRun": "Last checked",
       "statsNeverRun": "Not checked yet",
       "termsTitle": "Terms",
@@ -1761,7 +1761,7 @@
         "comments": "Comments",
         "added": "Added",
         "statsAt": "Numbers updated",
-        "statsWeekly": "This is a new feature. For now the numbers update once a week, and we are working on making it faster. For the latest numbers, open the post on Instagram",
+        "statsWeekly": "This is a new feature. For now the numbers update once a month, and we are working on making it faster. For the latest numbers, open the post on Instagram",
         "sent": "The creator added the post link",
         "unseen": "The creator added the post link. Not opened yet"
       },
@@ -1943,7 +1943,7 @@
       "change": "Change the link",
       "open": "Open on Instagram",
       "statsPending": "The numbers are still being checked",
-      "statsWeekly": "This is a new feature. For now the numbers update once a week, and we are working on making it faster. For the latest numbers, open the post on Instagram",
+      "statsWeekly": "This is a new feature. For now the numbers update once a month, and we are working on making it faster. For the latest numbers, open the post on Instagram",
       "inPortfolio": "Added to your portfolio",
       "seenByBrand": "The brand has seen the post"
     },

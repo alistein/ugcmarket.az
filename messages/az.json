@@ -903,7 +903,7 @@
       "statsRefreshing": "Yoxlanılır…",
       "statsRefreshed": "Rəqəmlər yeniləndi",
       "categoriesTitle": "Kontent istiqamətləri",
-      "statsRefreshHint": "Rəqəmlər Instagram-dan götürülür. Gündə bir dəfə yeniləyə bilərsiniz, hər həftə isə avtomatik yenilənir",
+      "statsRefreshHint": "Rəqəmlər Instagram-dan götürülür. Gündə bir dəfə yeniləyə bilərsiniz, hər ay isə avtomatik yenilənir",
       "statsLastRun": "Son yoxlama",
       "statsNeverRun": "Hələ yoxlanılmayıb",
       "termsTitle": "Şərtlər",
@@ -1761,7 +1761,7 @@
         "comments": "Şərh",
         "added": "Əlavə edilib",
         "statsAt": "Rəqəmlər yenilənib",
-        "statsWeekly": "Bu yeni funksiyadır. Rəqəmlər hələlik həftədə bir dəfə yenilənir, bunu daha sürətli etmək üzərində işləyirik. Ən son rəqəmləri görmək üçün paylaşımı Instagram-da açın",
+        "statsWeekly": "Bu yeni funksiyadır. Rəqəmlər hələlik ayda bir dəfə yenilənir, bunu daha sürətli etmək üzərində işləyirik. Ən son rəqəmləri görmək üçün paylaşımı Instagram-da açın",
         "sent": "Kreator paylaşım linkini əlavə edib",
         "unseen": "Kreator paylaşım linkini əlavə edib. Hələ baxılmayıb"
       },
@@ -1943,7 +1943,7 @@
       "change": "Linki dəyişin",
       "open": "Instagram-da açın",
       "statsPending": "Rəqəmlər hələ yoxlanılır",
-      "statsWeekly": "Bu yeni funksiyadır. Rəqəmlər hələlik həftədə bir dəfə yenilənir, bunu daha sürətli etmək üzərində işləyirik. Ən son rəqəmləri görmək üçün paylaşımı Instagram-da açın",
+      "statsWeekly": "Bu yeni funksiyadır. Rəqəmlər hələlik ayda bir dəfə yenilənir, bunu daha sürətli etmək üzərində işləyirik. Ən son rəqəmləri görmək üçün paylaşımı Instagram-da açın",
       "inPortfolio": "Portfolionuza əlavə olundu",
       "seenByBrand": "Brend paylaşıma baxdı"
     },
