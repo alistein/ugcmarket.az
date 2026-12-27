@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import createIntlMiddleware from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
 import { isGuestOnlyPath, isProtectedPath, safeNext, splitLocale, viaOnboarding } from "@/lib/auth-routes";
+import { portfolioRoute } from "@/lib/portfolio";
 import { updateSession } from "@/lib/supabase/proxy";
 
 const handleI18n = createIntlMiddleware(routing);
@@ -18,6 +19,19 @@ function redirectWithCookies(url: URL, from: NextResponse) {
   return res;
 }
 
+/**
+ * next-intl's answer for a page. A creator's shared link (/az/@aysel, /az/@aysel/gozellik) keeps its
+ * address in the browser and is served by the creator pages; the locale headers go along.
+ */
+function handlePage(request: NextRequest) {
+  const response = handleI18n(request);
+  const route = portfolioRoute(request.nextUrl.pathname);
+  if (!route || response.headers.has("location")) return response;
+  const headers = new Headers(response.headers);
+  headers.delete("x-middleware-next");
+  return NextResponse.rewrite(new URL(`${route}${request.nextUrl.search}`, request.url), { headers });
+}
+
 export async function proxy(request: NextRequest) {
   // API routes: no locale prefix, only refresh the Supabase session cookie.
   // Auth for APIs is enforced in the route (requireUser/requireRole) → JSON 401/403, never redirects.
@@ -26,7 +40,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Pages: resolve locale (/az, /ru, /en), then refresh the session on that response.
-  const { response, userId } = await updateSession(request, () => handleI18n(request));
+  const { response, userId } = await updateSession(request, () => handlePage(request));
   if (response.headers.has("location")) return response; // next-intl redirect (e.g. / → /az)
 
   // Optimistic guards (cookie/JWT only). Roles are checked by RoleGate + API + RLS.
@@ -49,5 +63,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Skip Next internals, static files and the PostHog proxy (/ingest, a rewrite in next.config).
-  matcher: ["/((?!_next|_vercel|ingest|.*\\..*).*)"],
+  // Portfolio links are listed apart: a handle may have a dot (/@aysel.mmd), which looks like a file.
+  matcher: ["/((?!_next|_vercel|ingest|.*\\..*).*)", "/(@.*)", "/(az|ru|en)/(@.*)"],
 };

@@ -196,7 +196,7 @@ function Reveal({ className, children }: { className?: string; children: React.R
 }
 
 function QuoteCard({ x, sample }: { x: Quote; sample: boolean }) {
-  const href = x.profile ? (x.type === "brand" ? `/brands/${x.profile}` : `/creator/${x.profile}`) : null;
+  const href = x.profile ? (x.type === "brand" ? `/brands/${x.profile}` : `/@${x.profile}`) : null;
   // Every card is a photo card (founders, 2026-12-11): the large photo, else the avatar.
   const photo = x.cover ?? x.avatar ?? (sample ? sampleAvatar(x.name) : undefined);
   const card = photo ? (

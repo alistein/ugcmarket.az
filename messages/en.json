@@ -55,7 +55,8 @@
       "application": "Application not found",
       "invite": "Invite not found",
       "member": "Member not found",
-      "emailSettings": "This link is no longer valid"
+      "emailSettings": "This link is no longer valid",
+      "folder": "Portfolio not found"
     },
     "creator_exists": "You already have a profile",
     "portfolio_duplicate": "That link is already in your portfolio",
@@ -72,7 +73,7 @@
     "portfolio_not_found": "We couldn't find this Reel. The link may be cut off or the post deleted. Copy the link again",
     "portfolio_private": "The account is private, so brands can't see this Reel. Make the account public on Instagram and try again",
     "portfolio_not_video": "That's a photo or carousel post. The portfolio needs video, so add a Reels link",
-    "portfolio_not_yours": "This Reel isn't on your Instagram account. Add Reels from your own account or ones you're credited on (Collab)",
+    "portfolio_not_yours": "This Reel isn't on your Instagram account. Add Reels from your own account or ones you're credited on (Collab). If it's on a brand's page, add that brand to your portfolio first",
     "portfolio_share_unresolved": "We couldn't open the Reel from this share link. Open it in your browser, copy the address from the address bar and paste it here",
     "campaign_ended": "This listing has ended. It no longer takes applications",
     "profile_incomplete": "Your profile needs to be complete to apply",
@@ -87,7 +88,11 @@
     "invite_expired": "This invite has expired or was cancelled. Ask for a new one",
     "invite_wrong_email": "The invite was sent to another email address. Log in with that address",
     "invite_other_role": "This is a creator account. To join the team, sign up with another email",
-    "invite_has_brand": "This account already belongs to a brand. One account can be in one brand only"
+    "invite_has_brand": "This account already belongs to a brand. One account can be in one brand only",
+    "portfolio_unavailable": "The portfolio can't be changed right now. Try again a little later",
+    "portfolio_brand_self": "This is your own account. Add the brand's Instagram link",
+    "portfolio_brand_exists": "This brand is already in your portfolio",
+    "portfolio_folder_default": "You can rename this portfolio, but not delete it"
   },
   "validation": {
     "handle": "Lowercase letters, numbers, dots and underscores only (3–30 characters)",
@@ -127,7 +132,8 @@
     "portfolioProfile": "That's a profile link. Open one specific Reel and copy its link",
     "portfolioStory": "Stories disappear after 24 hours. Add a Reels link instead",
     "portfolioNotPost": "This link doesn't lead to one post. Open the Reel and use Copy link",
-    "noteMin": "Write at least 20 characters"
+    "noteMin": "Write at least 20 characters",
+    "brandAccount": "This is a link to a post. Paste the link to the brand's profile"
   },
   "landing": {
     "nav": {
@@ -741,7 +747,7 @@
       "displayNamePh": "Aysel Mammadova",
       "handle": "Username",
       "handleHint": "Your profile link: lowercase letters, digits, dot, underscore",
-      "handleFree": "Available: /creator/{handle}",
+      "handleFree": "Available: /@{handle}",
       "gender": "Gender",
       "birthYear": "Birth year",
       "birthYearPh": "1998",
@@ -875,12 +881,7 @@
       "home": "Home",
       "previewPending": "Preview: your profile is in review. Only you can see it for now",
       "previewRejected": "Preview: your profile wasn’t approved, so others can’t see it",
-      "edit": "Edit",
       "portfolio": "Portfolio",
-      "portfolioEmpty": "No work added yet",
-      "ctaTitle": "Want to work with this creator?",
-      "ctaBody": "Reach the creator directly by phone, email or Instagram",
-      "ctaButton": "Contact details",
       "tagsTitle": "About them"
     },
     "why": {
@@ -966,7 +967,9 @@
       "copied": "Copied",
       "copyFailed": "Couldn't copy",
       "empty": "The creator hasn't added contact details yet",
-      "createBrand": "Create brand profile"
+      "createBrand": "Create brand profile",
+      "applicantsOnly": "You'll see the phone, email and Instagram here once {name} applies to your listing",
+      "postListing": "Post a listing"
     }
   },
   "legal": {
@@ -2195,6 +2198,151 @@
         "q2": "Which size should I use for a post?",
         "a2": "1080 × 1350 pixels, 4:5. It takes the most space in the feed and is barely cropped in the profile grid"
       }
+    }
+  },
+  "portfolio": {
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy the link",
+    "share": "Share",
+    "followers": "followers",
+    "brandsWorked": "{count, plural, one {brand worked with} other {brands worked with}}",
+    "contact": "Get in touch",
+    "instagram": "View on Instagram",
+    "moreTopics": "{count} more topics",
+    "termsTitle": "Shooting and terms",
+    "bioMore": "More",
+    "bioLess": "Less",
+    "stats": {
+      "title": "Video stats",
+      "views": {
+        "total": "total views",
+        "average": "average views",
+        "best": "most viewed"
+      },
+      "likes": {
+        "total": "total likes",
+        "average": "average likes",
+        "best": "most liked"
+      },
+      "videos": "{count, plural, one {video} other {videos}}",
+      "source": "From the videos on this profile",
+      "partialViews": "From {measured, plural, one {# video} other {# videos}} with known views",
+      "partialLikes": "From {measured, plural, one {# video} other {# videos}} with known likes",
+      "fresh": "{days, plural, =0 {from Instagram, today} =1 {from Instagram, yesterday} other {from Instagram, # days ago}}",
+      "recent": "last {count} videos",
+      "openBest": "Open the most viewed video",
+      "waiting": "The numbers will show here once they are checked on Instagram"
+    },
+    "brands": {
+      "title": "Brands worked with",
+      "all": "See all",
+      "less": "Show less",
+      "videosWith": "Videos for {brand}",
+      "add": "Add brand"
+    },
+    "folders": {
+      "title": "Portfolios",
+      "views": "{n} views",
+      "count": "{count, plural, one {# video} other {# videos}}",
+      "new": "New portfolio",
+      "newHint": "Group it for a brand",
+      "empty": "Empty for now"
+    },
+    "videos": {
+      "title": "Videos",
+      "all": "All videos",
+      "seeAll": "See all",
+      "showAll": "See all videos ({count})",
+      "sort": "Sort by",
+      "sortViews": "Most viewed",
+      "sortNew": "Newest",
+      "empty": "No videos here yet",
+      "ownerEmptyTitle": "Add your first video",
+      "ownerEmptyBody": "Paste a Reels link. We take the cover, views and likes from Instagram",
+      "checking": "Checking",
+      "open": "{title}, {views} views, {likes} likes"
+    },
+    "via": "via UGCMarket",
+    "viaTitle": "This collaboration was made through UGCMarket",
+    "sheet": {
+      "untitled": "Instagram video",
+      "views": "views",
+      "likes": "likes",
+      "comments": "comments",
+      "madeFor": "Made for {brand}",
+      "openInstagram": "Open on Instagram",
+      "play": "Play the video",
+      "player": "Video",
+      "close": "Close",
+      "waiting": "The numbers haven't been checked yet",
+      "foreign": "This video is on someone else's account, so its numbers aren't shown",
+      "foreignOwner": "This video isn't on your account or on a brand from your portfolio, so its numbers aren't shown. If it's on a brand's page, add that brand to your portfolio"
+    },
+    "folderPage": {
+      "eyebrow": "Portfolio",
+      "back": "Back to the full portfolio",
+      "brands": "{count, plural, one {brand} other {brands}}",
+      "followersShort": "{n} followers",
+      "brandsShort": "{count, plural, one {# brand} other {# brands}}",
+      "empty": "No videos in this portfolio yet",
+      "ownerEmpty": "Only you can see an empty portfolio. The link opens for everyone once you add a video",
+      "chooseVideos": "Choose videos",
+      "notFoundBody": "This portfolio was removed or the link is wrong",
+      "toPortfolio": "See the creator's page"
+    },
+    "owner": {
+      "addVideo": "Add video",
+      "editProfile": "Edit profile",
+      "viewAsBrand": "View as a brand",
+      "viewingAsBrand": "This is how brands see your page",
+      "backToEdit": "Back to editing",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "saved": "Saved",
+      "newFolder": "New portfolio",
+      "newFolderBody": "The videos you pick get a page with its own link to send to a brand",
+      "editFolder": "Edit portfolio",
+      "create": "Create",
+      "created": "Portfolio created",
+      "name": "Name",
+      "namePh": "For beauty brands",
+      "nameHint": "The link changes with the name. The old link keeps working",
+      "description": "Description (optional)",
+      "descriptionPh": "Work I picked for cosmetics and skincare brands",
+      "pickVideos": "Videos",
+      "pickHint": "Videos show in the order you pick them",
+      "pickEmpty": "Add a video to your portfolio first",
+      "deleteFolder": "Delete portfolio",
+      "deleteFolderTitle": "Delete {name}?",
+      "deleteFolderBody": "The portfolio and its link will be deleted. The videos stay on your profile",
+      "folderDeleted": "Portfolio deleted",
+      "addBrand": "Add brand",
+      "editBrand": "Edit brand",
+      "brandLink": "The brand's Instagram link",
+      "brandHint": "We take the name and photo from Instagram",
+      "brandChecking": "Looking it up on Instagram…",
+      "brandName": "Brand name",
+      "brandVideos": "Videos you made for this brand",
+      "brandVideosHint": "Only you can see a brand without videos",
+      "brandAdded": "Brand added",
+      "removeBrand": "Remove brand",
+      "removeBrandTitle": "Remove {name}?",
+      "removeBrandBody": "The brand leaves your portfolio. The videos stay on your profile",
+      "videoTitle": "Video name",
+      "videoTitleHint": "Leave empty to use the Instagram caption",
+      "videoFolders": "Show it in these portfolios",
+      "videoBrands": "Made for these brands",
+      "removeVideo": "Remove video",
+      "removeVideoTitle": "Remove this video?",
+      "removeVideoBody": "The video leaves your profile and every portfolio. Your Instagram post stays",
+      "videoRemoved": "Video removed"
+    },
+    "meta": {
+      "folderTitle": "{folder} · {name}",
+      "folderDescription": "{name}'s portfolio (@{handle})"
     }
   }
 }

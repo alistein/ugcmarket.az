@@ -246,7 +246,16 @@ const LINK_ERRORS = new Set([
   "portfolio_share_unresolved",
 ]);
 
-function AddPortfolioSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+export function AddPortfolioSheet({
+  open,
+  onOpenChange,
+  folderIds,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  /** Folders the video goes into. Omitted: "Ən yaxşı işlər". */
+  folderIds?: string[];
+}) {
   const t = useTranslations("creator.portfolio");
   const te = useTranslations();
   const add = useAddPortfolioItem();
@@ -264,7 +273,7 @@ function AddPortfolioSheet({ open, onOpenChange }: { open: boolean; onOpenChange
     onOpenChange(false);
     form.reset();
     add.mutate(
-      { url: v.url, title: v.title || undefined },
+      { url: v.url, title: v.title || undefined, folder_ids: folderIds },
       {
         // Saved, but 18+ on Instagram: say why it will show no views.
         onSuccess: (r) => {

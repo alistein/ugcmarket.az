@@ -1,0 +1,230 @@
+"use client";
+
+import { Add01Icon, Folder01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { NamedAvatar } from "@/components/shared/named-avatar";
+import { Link } from "@/i18n/navigation";
+import { portfolioPath } from "@/lib/portfolio";
+import { cn } from "@/lib/utils";
+import type { Portfolio, PortfolioBrand, PortfolioFolder, PortfolioVideo } from "@/schemas";
+import { useCount } from "../hooks";
+
+/** "Portfoliolar 4" with an optional action on the right. */
+export function SectionHead({
+  title,
+  count,
+  action,
+  id,
+}: {
+  title: React.ReactNode;
+  count?: number;
+  action?: React.ReactNode;
+  id?: string;
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-4">
+      <h2
+        id={id}
+        className="min-w-0 text-xl leading-tight font-semibold tracking-[-0.025em] break-words lg:text-[1.375rem]"
+      >
+        {title}
+        {count != null && (
+          <span className="ml-2 font-medium text-muted-foreground/70 tabular-nums">{count}</span>
+        )}
+      </h2>
+      {action}
+    </div>
+  );
+}
+
+export const TEXT_ACTION =
+  "relative shrink-0 text-sm text-muted-foreground outline-none [transition:color_150ms_ease] after:absolute after:-inset-3 focus-visible:text-foreground focus-visible:underline active:text-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground";
+
+/** A row that scrolls sideways to the screen's edges on phones. */
+const ROW =
+  "-mx-5 flex gap-3 overflow-x-auto overscroll-x-contain px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0";
+
+/**
+ * Brands the creator worked with. A tap shows the videos made for that brand (the proof: brands are not
+ * verified). The owner also sees brands without a video yet, faded, and adds new ones here.
+ */
+export function BrandsSection({
+  brands,
+  selected,
+  onSelect,
+  onAdd,
+}: {
+  brands: PortfolioBrand[];
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+  onAdd?: () => void;
+}) {
+  const t = useTranslations("portfolio.brands");
+  const [all, setAll] = useState(false);
+  if (!brands.length && !onAdd) return null;
+  const item =
+    "group w-19 shrink-0 snap-start rounded-2xl text-center outline-none [transition:scale_160ms_var(--ease-out)] active:scale-[0.97] lg:w-21";
+  const logo =
+    "mx-auto size-17 rounded-[18px] shadow-(--shadow-soft) ring-1 ring-foreground/[0.07] group-focus-visible:ring-4 group-focus-visible:ring-ring/40";
+  const name = "mt-2 block truncate text-xs font-medium";
+  return (
+    <section>
+      <SectionHead
+        title={t("title")}
+        count={brands.length || undefined}
+        action={
+          // Only when the row really hides something: 4 fit on a phone, 8 on a computer.
+          brands.length > 4 && (
+            <button
+              type="button"
+              onClick={() => setAll((a) => !a)}
+              aria-expanded={all}
+              className={cn(TEXT_ACTION, brands.length <= 8 && "lg:hidden")}
+            >
+              {all ? t("less") : t("all")}
+            </button>
+          )
+        }
+      />
+      <ul className={cn(ROW, "mt-3.5 -ml-6 gap-2 lg:-ml-2 lg:gap-4", all && "flex-wrap gap-y-4")}>
+        {brands.map((b) => (
+          <li key={b.id} className="contents">
+            <button
+              type="button"
+              aria-pressed={selected === b.id}
+              onClick={() => onSelect(selected === b.id ? null : b.id)}
+              className={cn(item, b.video_count === 0 && "opacity-50")}
+            >
+              <NamedAvatar
+                name={b.name}
+                src={b.avatar_url}
+                square
+                className={cn(logo, selected === b.id && "ring-2 ring-foreground")}
+                fallbackClassName="text-lg"
+              />
+              <span className={name}>{b.name}</span>
+            </button>
+          </li>
+        ))}
+        {onAdd && (
+          <li className="contents">
+            <button type="button" onClick={onAdd} className={item}>
+              <span className={cn(logo, "flex items-center justify-center bg-card")}>
+                <Plus />
+              </span>
+              <span className={cn(name, "whitespace-normal text-muted-foreground")}>{t("add")}</span>
+            </button>
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+}
+
+const Plus = () => (
+  <span className="flex size-10 items-center justify-center rounded-full bg-muted">
+    <HugeiconsIcon icon={Add01Icon} strokeWidth={2} className="size-4.5" />
+  </span>
+);
+
+/** Folders, each a page with its own link. The owner also sees empty ones and the "new" tile. */
+export function FoldersSection({
+  portfolio: p,
+  onAdd,
+  query = "",
+}: {
+  portfolio: Portfolio;
+  onAdd?: () => void;
+  /** Kept on the folder links ("?view=public" while the owner looks as a brand). */
+  query?: string;
+}) {
+  const t = useTranslations("portfolio.folders");
+  if (!p.folders.length && !onAdd) return null;
+  const videos = new Map(p.videos.map((v) => [v.id, v]));
+  const tile =
+    "block w-37 shrink-0 snap-start text-left outline-none [transition:scale_160ms_var(--ease-out)] active:scale-[0.97] group";
+  return (
+    <section>
+      <SectionHead title={t("title")} count={p.folders.length || undefined} />
+      <ul className={cn(ROW, "mt-3.5 lg:flex-wrap lg:gap-x-4 lg:gap-y-6")}>
+        {p.folders.map((f) => (
+          <li key={f.id} className="contents">
+            <Link href={portfolioPath(p.creator.handle, f.slug) + query} className={tile}>
+              <FolderCover folder={f} videos={videos} />
+              <span className="mt-2.5 block truncate text-sm font-semibold tracking-[-0.01em]">{f.name}</span>
+              <FolderMeta folder={f} />
+            </Link>
+          </li>
+        ))}
+        {onAdd && (
+          <li className="contents">
+            <button type="button" onClick={onAdd} className={tile}>
+              <span className="flex aspect-square items-center justify-center rounded-[18px] bg-card shadow-(--shadow-soft) ring-1 ring-foreground/[0.07] group-focus-visible:ring-4 group-focus-visible:ring-ring/40">
+                <Plus />
+              </span>
+              <span className="mt-2.5 block text-sm font-semibold tracking-[-0.01em]">{t("new")}</span>
+              <span className="block text-xs text-muted-foreground">{t("newHint")}</span>
+            </button>
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+}
+
+function FolderMeta({ folder: f }: { folder: PortfolioFolder }) {
+  const t = useTranslations("portfolio.folders");
+  const count = useCount();
+  return (
+    <span className="block text-xs text-muted-foreground">
+      {!f.video_count
+        ? t("empty")
+        : f.total_views != null
+          ? t("views", { n: count(f.total_views) })
+          : t("count", { count: f.video_count })}
+    </span>
+  );
+}
+
+/** The folder's first four videos. Fewer fill the square without holes. */
+function FolderCover({
+  folder: f,
+  videos,
+}: {
+  folder: PortfolioFolder;
+  videos: Map<string, PortfolioVideo>;
+}) {
+  const covers = f.item_ids.flatMap((id) => videos.get(id)?.cover_url ?? []).slice(0, 4);
+  return (
+    <span className="relative grid aspect-square grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden rounded-[18px] bg-muted ring-1 ring-foreground/[0.06] group-focus-visible:ring-4 group-focus-visible:ring-ring/40">
+      {covers.map((src, i) => (
+        // eslint-disable-next-line @next/next/no-img-element -- our own storage URL
+        <img
+          key={i}
+          src={src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className={cn(
+            "size-full min-h-0 object-cover",
+            covers.length === 1 && "col-span-2 row-span-2",
+            covers.length === 2 && "row-span-2",
+            covers.length === 3 && i === 0 && "row-span-2",
+          )}
+        />
+      ))}
+      {!covers.length && (
+        <span className="col-span-2 row-span-2 flex items-center justify-center text-muted-foreground">
+          <HugeiconsIcon icon={Folder01Icon} strokeWidth={1.75} className="size-7" />
+        </span>
+      )}
+      {f.video_count > 0 && (
+        <span className="absolute right-2 bottom-2 rounded-full bg-black/45 px-2.5 py-1 text-xs leading-none font-semibold text-white tabular-nums backdrop-blur-md">
+          {f.video_count}
+        </span>
+      )}
+    </span>
+  );
+}

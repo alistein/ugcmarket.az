@@ -2,6 +2,7 @@
 
 import { queryOptions, useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { meKeys } from "@/features/me/hooks";
+import { portfolioKeys } from "@/features/portfolio/keys";
 import { api } from "@/lib/api-client";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -325,6 +326,8 @@ export function useInvalidateMine() {
       qc.invalidateQueries({ queryKey: creatorKeys.mine }),
       qc.invalidateQueries({ queryKey: meKeys.all }),
       qc.invalidateQueries({ queryKey: creatorKeys.publics }),
+      // The same profile and videos at /@handle.
+      qc.invalidateQueries({ queryKey: portfolioKeys.mine }),
     ]);
   };
 }

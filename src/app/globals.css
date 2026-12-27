@@ -3,6 +3,12 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Low laptop windows, desktop layout only: the portfolio's left column (/@handle) stays on screen whole, so it
+   tightens instead of scrolling. Each step starts where the one before stops fitting (measured with a three-line
+   bio): `short` under 1000px, `shorter` under 832px, `shortest` under 736px (a 1366×768 laptop leaves ~640px). */
+@custom-variant short (@media (width >= 64rem) and (height < 62.5rem));
+@custom-variant shorter (@media (width >= 64rem) and (height < 52rem));
+@custom-variant shortest (@media (width >= 64rem) and (height < 46rem));
 
 @theme inline {
   --color-background: var(--background);

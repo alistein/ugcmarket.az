@@ -944,7 +944,7 @@ function Overlays() {
           <SheetContent side="bottom" className="mx-auto max-w-lg">
             <SheetHeader>
               <SheetTitle>Share your profile</SheetTitle>
-              <SheetDescription>ugcmarket.az/creator/aysel</SheetDescription>
+              <SheetDescription>ugcmarket.az/@aysel</SheetDescription>
             </SheetHeader>
             <SheetFooter>
               <Button size="lg" onClick={() => toast.success("Link copied")}>

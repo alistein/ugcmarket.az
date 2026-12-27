@@ -18,6 +18,7 @@ type ApifyPost = {
 };
 type ApifyProfile = {
   username?: string;
+  fullName?: string;
   followersCount?: number;
   postsCount?: number;
   private?: boolean;
@@ -70,6 +71,7 @@ export const instagramApify: SocialStatsProvider = {
         comments: x.commentsCount ?? null,
         posted_at: x.timestamp ?? null,
       })),
+      name: p.fullName?.trim() || null,
       bio: p.biography?.trim() || null,
       avatar_source: pic && !isDefaultInstagramAvatar(pic) ? pic : null,
     };

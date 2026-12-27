@@ -18,6 +18,7 @@ type Media = {
 };
 type Response = {
   business_discovery?: {
+    name?: string;
     followers_count?: number;
     media_count?: number;
     biography?: string;
@@ -39,7 +40,7 @@ export const instagramBusinessDiscovery: SocialStatsProvider = {
   isConfigured: () => !!(serverEnv.igBusinessAccountId && serverEnv.igGraphToken),
 
   async fetchProfile(handle): Promise<ProfileStats | null> {
-    const fields = `business_discovery.username(${handle}){followers_count,media_count,biography,profile_picture_url,media.limit(12){permalink,like_count,comments_count,timestamp,media_product_type}}`;
+    const fields = `business_discovery.username(${handle}){name,followers_count,media_count,biography,profile_picture_url,media.limit(12){permalink,like_count,comments_count,timestamp,media_product_type}}`;
     const url = new URL(`https://graph.facebook.com/v23.0/${serverEnv.igBusinessAccountId}`);
     url.searchParams.set("fields", fields);
     url.searchParams.set("access_token", serverEnv.igGraphToken);
@@ -73,6 +74,7 @@ export const instagramBusinessDiscovery: SocialStatsProvider = {
         comments: m.comments_count ?? null,
         posted_at: m.timestamp ?? null,
       })),
+      name: bd.name?.trim() || null,
       bio: bd.biography?.trim() || null,
       avatar_source: pic && !isDefaultInstagramAvatar(pic) ? pic : null,
     };

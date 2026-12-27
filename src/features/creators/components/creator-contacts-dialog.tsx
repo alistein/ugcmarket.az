@@ -67,13 +67,15 @@ export function CreatorContactsDialog({
     : [];
 
   const errorCode = q.error instanceof ApiClientError ? q.error.code : null;
+  const locked = errorCode === "contacts_applicants_only";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("title", { name })}</DialogTitle>
-          <DialogDescription>{t("body")}</DialogDescription>
+          {/* Not applied to this brand yet: say how to get the contacts instead of how to use them. */}
+          <DialogDescription>{t(locked ? "applicantsOnly" : "body", { name })}</DialogDescription>
         </DialogHeader>
 
         {q.isPending && (
@@ -91,6 +93,10 @@ export function CreatorContactsDialog({
               {t("createBrand")}
             </Button>
           </div>
+        ) : locked ? (
+          <Button className="w-full" nativeButton={false} render={<Link href="/brand/campaigns/new" />}>
+            {t("postListing")}
+          </Button>
         ) : q.isError ? (
           <p className="text-sm text-destructive">
             {te.has(q.error.message as never) ? te(q.error.message as never) : te("errors.unknown")}

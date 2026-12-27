@@ -284,6 +284,10 @@ export const PortfolioItemInput = z
   .object({
     url: z.string().max(500, "validation.tooLong"),
     title: z.string().trim().max(100, "validation.tooLong").optional(),
+    /** Folders to put it in. Omitted: the first one, "Ən yaxşı işlər". */
+    folder_ids: z.array(z.uuid()).max(200).optional(),
+    /** Brands from the creator's portfolio the video was made for. */
+    brand_ids: z.array(z.uuid()).max(50).optional(),
   })
   .transform((v, ctx) => {
     const checked = checkPortfolioUrl(v.url);

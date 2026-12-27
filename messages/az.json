@@ -55,7 +55,8 @@
       "application": "Müraciət tapılmadı",
       "invite": "Dəvət tapılmadı",
       "member": "Üzv tapılmadı",
-      "emailSettings": "Link etibarsızdır"
+      "emailSettings": "Link etibarsızdır",
+      "folder": "Portfolio tapılmadı"
     },
     "creator_exists": "Sizin artıq kreator profiliniz var",
     "portfolio_duplicate": "Bu link artıq portfolionuzda var",
@@ -72,7 +73,7 @@
     "portfolio_not_found": "Bu Reels tapılmadı. Link tam kopyalanmaya bilər və ya paylaşım silinib. Linki yenidən kopyalayıb yoxlayın",
     "portfolio_private": "Hesab gizlidir, ona görə brendlər bu Reels-i görə bilməz. Instagram-da hesabı açıq edin və yenidən cəhd edin",
     "portfolio_not_video": "Bu, şəkil və ya karusel paylaşımıdır. Portfolioya video lazımdır, Reels linkini əlavə edin",
-    "portfolio_not_yours": "Bu Reels sizin Instagram hesabınızda deyil. Yalnız öz hesabınızda paylaşdığınız və ya birgə (Collab) paylaşdığınız Reels-i əlavə edin",
+    "portfolio_not_yours": "Bu Reels sizin Instagram hesabınızda deyil. Öz hesabınızda və ya birgə (Collab) paylaşdığınız Reels-i əlavə edin. Reels brendin səhifəsindədirsə, əvvəlcə həmin brendi portfolionuza əlavə edin",
     "portfolio_share_unresolved": "Bu paylaşım linkindən Reels-i tapmaq mümkün olmadı. Linki brauzerdə açın, ünvan sətrindəki linki kopyalayıb bura yapışdırın",
     "campaign_ended": "Bu elanın müddəti bitib. Müraciət qəbul olunmur",
     "profile_incomplete": "Müraciət etmək üçün profiliniz tam doldurulmalıdır",
@@ -87,7 +88,11 @@
     "invite_expired": "Dəvətin vaxtı bitib və ya ləğv edilib. Yeni dəvət istəyin",
     "invite_wrong_email": "Dəvət başqa e-poçt ünvanına göndərilib. Həmin ünvanla daxil olun",
     "invite_other_role": "Bu hesab kreator hesabıdır. Komandaya qoşulmaq üçün başqa e-poçt ilə qeydiyyatdan keçin",
-    "invite_has_brand": "Bu hesab artıq bir brendə bağlıdır. Bir hesab yalnız bir brenddə ola bilər"
+    "invite_has_brand": "Bu hesab artıq bir brendə bağlıdır. Bir hesab yalnız bir brenddə ola bilər",
+    "portfolio_unavailable": "Portfolionu hazırda dəyişmək mümkün deyil. Bir az sonra yenidən cəhd edin",
+    "portfolio_brand_self": "Bu sizin öz hesabınızdır. Brendin Instagram linkini əlavə edin",
+    "portfolio_brand_exists": "Bu brend artıq portfolionuzda var",
+    "portfolio_folder_default": "Bu portfolionun adını dəyişə bilərsiniz, amma onu silmək olmur"
   },
   "validation": {
     "handle": "Yalnız kiçik hərflər, rəqəmlər, nöqtə və alt xətt (3–30 simvol)",
@@ -127,7 +132,8 @@
     "portfolioProfile": "Bu, profilin linkidir. Konkret Reels-i açın və onun linkini kopyalayın",
     "portfolioStory": "Story 24 saatdan sonra silinir. Onun yerinə Reels linkini əlavə edin",
     "portfolioNotPost": "Bu link konkret paylaşıma aparmır. Reels-i açın və «Linki kopyala» ilə linkini götürün",
-    "noteMin": "Ən azı 20 simvol yazın"
+    "noteMin": "Ən azı 20 simvol yazın",
+    "brandAccount": "Bu, paylaşımın linkidir. Brendin profil səhifəsinin linkini yapışdırın"
   },
   "landing": {
     "nav": {
@@ -741,7 +747,7 @@
       "displayNamePh": "Aysel Məmmədova",
       "handle": "İstifadəçi adı",
       "handleHint": "Profil linkiniz: kiçik hərflər, rəqəmlər, nöqtə və alt xətt",
-      "handleFree": "Bu ad boşdur: /creator/{handle}",
+      "handleFree": "Bu ad boşdur: /@{handle}",
       "gender": "Cins",
       "birthYear": "Doğum ili",
       "birthYearPh": "1998",
@@ -875,12 +881,7 @@
       "home": "Ana səhifə",
       "previewPending": "Önizləmə: profiliniz yoxlanılır. Hələlik onu yalnız siz görürsünüz",
       "previewRejected": "Önizləmə: profiliniz təsdiqlənməyib, başqaları onu görmür",
-      "edit": "Redaktə et",
       "portfolio": "Portfolio",
-      "portfolioEmpty": "Hələ heç bir iş əlavə olunmayıb",
-      "ctaTitle": "Bu kreatorla işləmək istəyirsiniz?",
-      "ctaBody": "Telefon, e-poçt və ya Instagram ilə kreatorla birbaşa əlaqə saxlayın",
-      "ctaButton": "Əlaqə məlumatları",
       "tagsTitle": "Xüsusiyyətlər"
     },
     "why": {
@@ -966,7 +967,9 @@
       "copied": "Kopyalandı",
       "copyFailed": "Kopyalamaq alınmadı",
       "empty": "Kreator hələ əlaqə məlumatı əlavə etməyib",
-      "createBrand": "Brend profili yaradın"
+      "createBrand": "Brend profili yaradın",
+      "applicantsOnly": "{name} elanınıza müraciət etdikdən sonra telefon, e-poçt və Instagram məlumatlarını burada görəcəksiniz",
+      "postListing": "Elan yerləşdir"
     }
   },
   "legal": {
@@ -2195,6 +2198,151 @@
         "q2": "Post üçün hansı ölçünü seçmək lazımdır?",
         "a2": "1080 × 1350 piksel, 4:5. Lentdə ən çox yer tutur və profil şəbəkəsində az kəsilir"
       }
+    }
+  },
+  "portfolio": {
+    "copyLink": "Linki kopyala",
+    "copied": "Kopyalandı",
+    "copyFailed": "Linki kopyalamaq mümkün olmadı",
+    "share": "Paylaş",
+    "followers": "izləyici",
+    "brandsWorked": "brendlə işləyib",
+    "contact": "Əlaqə saxla",
+    "instagram": "Instagram-da bax",
+    "moreTopics": "Daha {count} istiqamət",
+    "termsTitle": "Çəkiliş və şərtlər",
+    "bioMore": "Daha çox",
+    "bioLess": "Daha az",
+    "stats": {
+      "title": "Video statistikası",
+      "views": {
+        "total": "ümumi baxış",
+        "average": "orta baxış",
+        "best": "ən çox baxılan"
+      },
+      "likes": {
+        "total": "ümumi bəyənmə",
+        "average": "orta bəyənmə",
+        "best": "ən çox bəyənilən"
+      },
+      "videos": "video",
+      "source": "Profilə yüklənmiş videolar üzrə",
+      "partialViews": "Baxış sayı məlum olan {measured} video üzrə",
+      "partialLikes": "Bəyənmə sayı məlum olan {measured} video üzrə",
+      "fresh": "{days, plural, =0 {Instagram-dan, bu gün} =1 {Instagram-dan, dünən} other {Instagram-dan, # gün əvvəl}}",
+      "recent": "son {count} video",
+      "openBest": "Ən çox baxılan videonu aç",
+      "waiting": "Rəqəmlər Instagram-da yoxlanıldıqdan sonra burada görünəcək"
+    },
+    "brands": {
+      "title": "Əməkdaşlıq etdiyi brendlər",
+      "all": "Hamısı",
+      "less": "Yığ",
+      "videosWith": "{brand} üçün videolar",
+      "add": "Brend əlavə et"
+    },
+    "folders": {
+      "title": "Portfoliolar",
+      "views": "{n} baxış",
+      "count": "{count} video",
+      "new": "Yeni portfolio",
+      "newHint": "Brendə görə qrupla",
+      "empty": "Hələ boşdur"
+    },
+    "videos": {
+      "title": "Videolar",
+      "all": "Bütün videolar",
+      "seeAll": "Hamısına bax",
+      "showAll": "Bütün videolara bax ({count})",
+      "sort": "Sıralama",
+      "sortViews": "Ən çox baxılan",
+      "sortNew": "Ən yeni",
+      "empty": "Kreator hələ video əlavə etməyib",
+      "ownerEmptyTitle": "İlk videonuzu əlavə edin",
+      "ownerEmptyBody": "Reels linkini yapışdırın. Şəkli, baxış və bəyənmə sayını Instagram-dan biz götürəcəyik",
+      "checking": "Yoxlanılır",
+      "open": "{title}, {views} baxış, {likes} bəyənmə"
+    },
+    "via": "UGCMarket ilə",
+    "viaTitle": "Bu əməkdaşlıq UGCMarket üzərindən olub",
+    "sheet": {
+      "untitled": "Instagram videosu",
+      "views": "baxış",
+      "likes": "bəyənmə",
+      "comments": "şərh",
+      "madeFor": "{brand} üçün çəkilib",
+      "openInstagram": "Instagram-da aç",
+      "play": "Videonu oynat",
+      "player": "Video",
+      "close": "Bağla",
+      "waiting": "Rəqəmlər hələ yoxlanılmayıb",
+      "foreign": "Bu video başqa hesabda paylaşılıb, ona görə rəqəmləri göstərilmir",
+      "foreignOwner": "Bu video nə sizin, nə də portfolionuzdakı brendin hesabındadır, ona görə rəqəmləri göstərilmir. Brendin səhifəsindədirsə, həmin brendi portfolioya əlavə edin"
+    },
+    "folderPage": {
+      "eyebrow": "Portfolio",
+      "back": "Bütün portfolioya qayıt",
+      "brands": "brend",
+      "followersShort": "{n} izləyici",
+      "brandsShort": "{count} brend",
+      "empty": "Bu portfolioda hələ video yoxdur",
+      "ownerEmpty": "Boş portfolionu yalnız siz görürsünüz. Video əlavə edəndə link hamıya açılacaq",
+      "chooseVideos": "Video seçin",
+      "notFoundBody": "Bu portfolio silinib və ya link səhvdir",
+      "toPortfolio": "Kreatorun səhifəsinə bax"
+    },
+    "owner": {
+      "addVideo": "Video əlavə et",
+      "editProfile": "Profili redaktə et",
+      "viewAsBrand": "Brend kimi bax",
+      "viewingAsBrand": "Brendlər səhifənizi belə görür",
+      "backToEdit": "Redaktəyə qayıt",
+      "edit": "Redaktə et",
+      "save": "Yadda saxla",
+      "cancel": "Ləğv et",
+      "delete": "Sil",
+      "saved": "Yadda saxlanıldı",
+      "newFolder": "Yeni portfolio",
+      "newFolderBody": "Seçdiyiniz videolardan ayrıca səhifə yaranır. Onun öz linki olur, brendə göndərə bilərsiniz",
+      "editFolder": "Portfolionu redaktə et",
+      "create": "Yarat",
+      "created": "Portfolio yaradıldı",
+      "name": "Ad",
+      "namePh": "Gözəllik brendləri üçün",
+      "nameHint": "Ad dəyişəndə link də dəyişir. Köhnə link işləməyə davam edir",
+      "description": "Təsvir (məcburi deyil)",
+      "descriptionPh": "Kosmetika və baxım brendləri üçün seçdiyim işlər",
+      "pickVideos": "Videolar",
+      "pickHint": "Videolar seçdiyiniz ardıcıllıqla görünəcək",
+      "pickEmpty": "Əvvəlcə portfolionuza video əlavə edin",
+      "deleteFolder": "Portfolionu sil",
+      "deleteFolderTitle": "{name} silinsin?",
+      "deleteFolderBody": "Portfolio və onun linki silinəcək. Videolar profilinizdə qalacaq",
+      "folderDeleted": "Portfolio silindi",
+      "addBrand": "Brend əlavə et",
+      "editBrand": "Brendi redaktə et",
+      "brandLink": "Brendin Instagram linki",
+      "brandHint": "Adını və şəklini Instagram-dan götürəcəyik",
+      "brandChecking": "Instagram-da axtarılır…",
+      "brandName": "Brendin adı",
+      "brandVideos": "Bu brend üçün çəkdiyiniz videolar",
+      "brandVideosHint": "Videosu olmayan brendi yalnız siz görürsünüz",
+      "brandAdded": "Brend əlavə olundu",
+      "removeBrand": "Brendi sil",
+      "removeBrandTitle": "{name} silinsin?",
+      "removeBrandBody": "Brend portfolionuzdan silinəcək. Videolar profilinizdə qalacaq",
+      "videoTitle": "Videonun adı",
+      "videoTitleHint": "Boş qalsa, Instagram mətnindən götürüləcək",
+      "videoFolders": "Hansı portfoliolarda görünsün",
+      "videoBrands": "Hansı brend üçün çəkilib",
+      "removeVideo": "Videonu sil",
+      "removeVideoTitle": "Video silinsin?",
+      "removeVideoBody": "Video profilinizdən və bütün portfoliolardan silinəcək. Instagram-dakı paylaşımınız qalacaq",
+      "videoRemoved": "Video silindi"
+    },
+    "meta": {
+      "folderTitle": "{folder} · {name}",
+      "folderDescription": "{name} (@{handle}) portfoliosu"
     }
   }
 }

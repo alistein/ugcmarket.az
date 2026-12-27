@@ -81,7 +81,7 @@ export function AppHeader({ className }: { className: string }) {
  * The current one is marked; no entrance motion (it's on every page), only press feedback.
  * Pages leave room for it with `pb-28` on phones; the edit page's save bar sits above it.
  */
-function CreatorTabBar() {
+export function CreatorTabBar() {
   const t = useTranslations("app");
   const pathname = usePathname();
   const { data: creator } = useMyCreator();
@@ -161,7 +161,7 @@ function HeaderAction({
   return null;
 }
 
-function AccountMenu() {
+export function AccountMenu() {
   const t = useTranslations("app");
   const ta = useTranslations("auth");
   const { data: me } = useMe();

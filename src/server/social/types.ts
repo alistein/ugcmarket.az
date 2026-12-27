@@ -17,6 +17,8 @@ export type ProfileStats = {
   avg_views: number | null;
   avg_likes: number | null;
   recent: RecentPost[];
+  /** The account's display name, e.g. "Kenvue Azərbaycan". Names a brand in a creator's portfolio. */
+  name?: string | null;
   /** Profile text as shown on the network. Used to prefill an empty creator bio. */
   bio?: string | null;
   /** The provider's profile photo URL (expiring). The service copies it into our storage. */

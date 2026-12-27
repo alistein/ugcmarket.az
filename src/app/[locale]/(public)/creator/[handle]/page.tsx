@@ -2,17 +2,24 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { DynamicMarker } from "@/components/shared/dynamic-marker";
+import { PortfolioView } from "@/features/portfolio/components/views";
+import { portfolioKeys } from "@/features/portfolio/keys";
 import { toLocale } from "@/i18n/routing";
 import { getPublicCreator } from "@/server/services/creators";
-import { CreatorProfileView } from "./view";
+import { getPortfolioForViewer } from "@/server/services/portfolio";
+import { isSignedOut, Seeded } from "@/server/seo/prefetch";
+
+type Params = PageProps<"/[locale]/creator/[handle]">["params"];
 
 /**
- * AGREED EXCEPTION (wiki: project-structure): only metadata is rendered on the server,
- * for link previews on Instagram/Telegram. The page body loads via /api like everywhere else.
+ * The creator's portfolio. Its address is /@handle: src/proxy.ts serves it from here, and /creator/handle
+ * redirects there (next.config.ts).
+ *
+ * AGREED EXCEPTION (wiki: project-structure, decisions/seo): metadata, for link previews on
+ * Instagram/Telegram, and for signed-out visitors the body, with the same service as
+ * GET /api/creators/[handle]/portfolio. Public fields only.
  */
-export async function generateMetadata({
-  params,
-}: PageProps<"/[locale]/creator/[handle]">): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, handle } = await params;
   const t = await getTranslations({ locale: toLocale(locale), namespace: "meta" });
   const creator = await getPublicCreator(handle).catch(() => null);
@@ -37,13 +44,23 @@ export async function generateMetadata({
   };
 }
 
-export default function Page() {
-  // Suspense required: the view reads the URL (useParams) at request time.
+async function Prefetched({ params, children }: { params: Params; children: React.ReactNode }) {
+  if (!(await isSignedOut())) return children;
+  const { handle } = await params;
+  const portfolio = await getPortfolioForViewer(null, handle).catch(() => null);
+  if (!portfolio) return children;
+  return <Seeded entries={[[portfolioKeys.public(handle, null), portfolio]]}>{children}</Seeded>;
+}
+
+export default function Page({ params }: { params: Params }) {
+  // Suspense required: the view reads the URL (useParams) and the prefetch reads cookies.
   return (
     <>
       <DynamicMarker />
       <Suspense>
-        <CreatorProfileView />
+        <Prefetched params={params}>
+          <PortfolioView />
+        </Prefetched>
       </Suspense>
     </>
   );

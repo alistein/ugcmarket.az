@@ -120,6 +120,9 @@ Follow the `ugc-copywriting` skill (`.agents/skills/ugc-copywriting/SKILL.md`) f
   (36px desktop, 44px phones). Texts under `dashboard.*` via `useT()` from `components/dashboard/i18n`. View state in the
   URL through `useUrlState` (`src/lib/use-url-state.ts`). Admin motion rules apply: nothing animates on navigation, tabs,
   sort, filter or paging. Preview without signing in: `/ui-kit/dashboard` (dev only).
+- **Creator portfolio** (`/@handle`, spec `docs/specs/creator-portfolio.md`): one page for the public and for the owner
+  (`src/features/portfolio`). The left column must fit the window whole on computers: check it at 1366×640 after adding
+  anything to it (`short`, `shorter`, `shortest` variants). Preview without signing in: `/ui-kit/portfolio` (dev only).
 - Product-level components (e.g. `CampaignCard`, `CreatorBadge`) go in `src/features/<domain>/components`; shared composites in `src/components/shared`.
 
 ## Folder map
@@ -164,7 +167,9 @@ providers all read it; launching TikTok/YouTube = add it there (+ `ENABLED_PRICE
 
 Public pages: landing, `/campaigns` (+ `/campaigns/category/<c>`, `/campaigns/city/<c>`), listings, `/brands/<slug>`, `/blog`.
 Each sets `alternates(locale, path)` from `src/lib/seo.ts` and JSON-LD via `<JsonLd>`. **Creator pages are `noindex` and never
-in the sitemap** (scraping, founders 2026-12-04). New public page → add it to `src/app/sitemap.ts`. Listings going live or
+in the sitemap** (scraping, founders 2026-12-04). Their address is `/@handle` and `/@handle/<folder>` (`portfolioPath()` in
+`src/lib/portfolio.ts`; `src/proxy.ts` serves them from `(public)/creator/[handle]`, `/creator/<handle>` redirects). Never
+link to `/creator/`. New public page → add it to `src/app/sitemap.ts`. Listings going live or
 off the board are sent to IndexNow (`src/server/seo/indexnow.ts`, plus the daily cron). Blog articles pushed to main are sent to
 IndexNow and the sitemap resubmitted to Google Search Console by `.github/workflows/blog-indexing.yml` (`scripts/submit-blog.mjs`;
 Google needs the `GSC_SERVICE_ACCOUNT_JSON` repo secret). New article: add its banner in `src/features/blog/covers.ts`. Blog articles: `content/blog/<id>/<locale>.md`,

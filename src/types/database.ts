@@ -1884,6 +1884,205 @@ export type Database = {
           },
         ];
       };
+      portfolio_brand_items: {
+        Row: {
+          created_at: string;
+          portfolio_brand_id: string;
+          portfolio_item_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          portfolio_brand_id: string;
+          portfolio_item_id: string;
+        };
+        Update: {
+          created_at?: string;
+          portfolio_brand_id?: string;
+          portfolio_item_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_brand_items_portfolio_brand_id_fkey";
+            columns: ["portfolio_brand_id"];
+            isOneToOne: false;
+            referencedRelation: "portfolio_brands";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "portfolio_brand_items_portfolio_item_id_fkey";
+            columns: ["portfolio_item_id"];
+            isOneToOne: false;
+            referencedRelation: "portfolio_items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      portfolio_brands: {
+        Row: {
+          avatar_url: string | null;
+          brand_id: string | null;
+          created_at: string;
+          creator_id: string;
+          handle: string;
+          id: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          avatar_url?: string | null;
+          brand_id?: string | null;
+          created_at?: string;
+          creator_id: string;
+          handle: string;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          avatar_url?: string | null;
+          brand_id?: string | null;
+          created_at?: string;
+          creator_id?: string;
+          handle?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_brands_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "portfolio_brands_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      portfolio_folder_items: {
+        Row: {
+          created_at: string;
+          folder_id: string;
+          portfolio_item_id: string;
+          position: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          folder_id: string;
+          portfolio_item_id: string;
+          position?: number;
+        };
+        Update: {
+          created_at?: string;
+          folder_id?: string;
+          portfolio_item_id?: string;
+          position?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_folder_items_folder_id_fkey";
+            columns: ["folder_id"];
+            isOneToOne: false;
+            referencedRelation: "portfolio_folders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "portfolio_folder_items_portfolio_item_id_fkey";
+            columns: ["portfolio_item_id"];
+            isOneToOne: false;
+            referencedRelation: "portfolio_items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      portfolio_folder_slugs: {
+        Row: {
+          created_at: string;
+          creator_id: string;
+          folder_id: string;
+          slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          creator_id: string;
+          folder_id: string;
+          slug: string;
+        };
+        Update: {
+          created_at?: string;
+          creator_id?: string;
+          folder_id?: string;
+          slug?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_folder_slugs_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "portfolio_folder_slugs_folder_id_fkey";
+            columns: ["folder_id"];
+            isOneToOne: false;
+            referencedRelation: "portfolio_folders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      portfolio_folders: {
+        Row: {
+          created_at: string;
+          creator_id: string;
+          description: string | null;
+          id: string;
+          kind: string | null;
+          name: string;
+          position: number;
+          slug: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          creator_id: string;
+          description?: string | null;
+          id?: string;
+          kind?: string | null;
+          name: string;
+          position?: number;
+          slug?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          creator_id?: string;
+          description?: string | null;
+          id?: string;
+          kind?: string | null;
+          name?: string;
+          position?: number;
+          slug?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "portfolio_folders_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       portfolio_item_stats: {
         Row: {
           attempted_at: string;

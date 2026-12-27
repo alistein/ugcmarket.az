@@ -32,6 +32,17 @@ const nextConfig: NextConfig = {
       { source: "/ingest/:path*", destination: "https://eu.i.posthog.com/:path*" },
     ];
   },
+  // Creator pages moved to /@handle (founders, 2026-12-27). Links already shared keep working. Temporary
+  // redirects on purpose: browsers never forget a permanent one, and these pages aren't in search anyway.
+  async redirects() {
+    const moved = (from: string, to: string) => ({ source: from, destination: to, permanent: false });
+    return [
+      moved("/creator/:handle", "/@:handle"),
+      moved("/creator/:handle/:folder", "/@:handle/:folder"),
+      moved("/:locale(az|ru|en)/creator/:handle", "/:locale/@:handle"),
+      moved("/:locale(az|ru|en)/creator/:handle/:folder", "/:locale/@:handle/:folder"),
+    ];
+  },
   // PostHog calls end in a slash (/ingest/e/); a redirect would break them.
   skipTrailingSlashRedirect: true,
 };

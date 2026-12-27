@@ -26,6 +26,7 @@ import {
   savePostStats,
 } from "./social-stats";
 import { findMembership } from "./brands";
+import { fileNewItem, portfolioBrandHandles } from "./portfolio-links";
 import { applyInstagramPrefillQuietly } from "./instagram-prefill";
 import { resolveInstagramShareLink } from "@/server/social/share-link";
 
@@ -320,12 +321,14 @@ type PortfolioRow = {
 /**
  * Check a post link and add it to the creator's portfolio: the one way a post enters the portfolio, from
  * the portfolio editor and from a collaboration video (spec "Collaboration video", D3). A share link is
- * resolved first; the post must be the creator's own (or have them as collaborator), exist, be public and
- * be a video. `reuse`: a link already in the portfolio is returned as it is instead of refused.
+ * resolved first; the post must be the creator's own (or have them as collaborator) or on the page of a
+ * brand in their portfolio, exist, be public and be a video. `reuse`: a link already in the portfolio is
+ * returned as it is instead of refused. Without `folder_ids` it goes into "Ən yaxşı işlər".
  */
 export async function savePortfolioPost(
   me: MyCreatorRow,
-  item: Pick<PortfolioItem, "url" | "network" | "account" | "shared"> & { title?: string },
+  item: Pick<PortfolioItem, "url" | "network" | "account" | "shared"> &
+    Partial<Pick<PortfolioItem, "title" | "folder_ids" | "brand_ids">>,
   { reuse = false }: { reuse?: boolean } = {},
 ): Promise<{ item: PortfolioRow; created: boolean; age_restricted: boolean }> {
   // A share link from the app (/share/…) only redirects to the post: store the post's own link,
@@ -345,9 +348,12 @@ export async function savePortfolioPost(
 
   // Only the creator's own posts. When the link names the account we know without a lookup;
   // otherwise one (cached) lookup tells us, and a foreign post is refused and never stored.
+  // Videos made for a brand often live on the brand's page: its account counts once the creator has
+  // added the brand to their portfolio (founders: the linked video is the proof, no verification).
   const own = me.creator_socials.find((s) => s.network === input.network)?.handle.toLowerCase();
+  const partners = input.network === "instagram" ? await portfolioBrandHandles(me.id) : new Map();
   const notYours = () => new ApiError(422, "portfolio_not_yours", "errors.portfolio_not_yours");
-  if (own && input.account && input.account !== own) throw notYours();
+  if (own && input.account && input.account !== own && !partners.has(input.account)) throw notYours();
 
   // Gate before saving: things only the post itself can tell us (it's gone, the account is
   // private, it's a photo). Provider outages aren't the creator's fault: save and check later.
@@ -357,7 +363,9 @@ export async function savePortfolioPost(
   if (check.status === "private") throw new ApiError(422, "portfolio_private", "errors.portfolio_private");
   if (check.status === "not_video")
     throw new ApiError(422, "portfolio_not_video", "errors.portfolio_not_video");
-  if (check.status === "ok" && own && !ownsPost(check.value, own)) throw notYours();
+  const owner = (check.status === "ok" ? check.value.owner_handle : input.account)?.toLowerCase();
+  const partner: string | undefined = owner ? partners.get(owner) : undefined;
+  if (check.status === "ok" && own && !partner && !ownsPost(check.value, own)) throw notYours();
 
   const supabase = await createUserClient();
   const position = Math.max(-1, ...me.portfolio_items.map((p) => p.position)) + 1;
@@ -373,6 +381,11 @@ export async function savePortfolioPost(
     .select("id, url, network, title, position")
     .single();
   if (error) throw error;
+  await fileNewItem(supabase, me.id, data.id, {
+    folder_ids: input.folder_ids,
+    // Found on a brand's page: linked to that brand without asking.
+    brand_ids: [...(input.brand_ids ?? []), ...(partner ? [partner] : [])],
+  });
   if (check.status === "ok")
     // The item is already saved: a failed stats write is logged and left to the cron, not a 500.
     await savePostStats(data.id, check).catch((e) => console.error("[social-stats] post save failed", e));

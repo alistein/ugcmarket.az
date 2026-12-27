@@ -29,6 +29,7 @@ import { useMe } from "@/features/me/hooks";
 import { useMarkPostSeen } from "@/features/posts/hooks";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
+import { portfolioPath } from "@/lib/portfolio";
 import { useIsPhone } from "@/lib/use-is-phone";
 import { type ApplicationResult, BRAND_NOTE_MAX, type BrandApplicationStatus, DEAL_FORMATS } from "@/schemas";
 import { type BrandApplication, useUpdateApplicationReview } from "../../hooks";
@@ -335,7 +336,7 @@ export function ApplicantSheet({
 
   const openProfile = c?.handle && (
     <Link
-      href={`/creator/${c.handle}`}
+      href={portfolioPath(c.handle)}
       target="_blank"
       className="inline-flex h-9 press items-center gap-1.5 rounded-full px-3 font-medium hover:bg-muted max-md:h-11"
     >

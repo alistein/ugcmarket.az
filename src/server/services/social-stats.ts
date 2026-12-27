@@ -24,6 +24,7 @@ import {
   writePost,
   writeProfile,
 } from "./social-cache";
+import { portfolioBrandHandles } from "./portfolio-links";
 
 /** Successful numbers are reused for this long before a background refresh fetches again. */
 const FRESH_MS = 12 * 60 * 60 * 1000;
@@ -248,6 +249,16 @@ export function ownsPost(post: { owner_handle?: string | null; coauthors?: strin
   return post.owner_handle?.toLowerCase() === h || !!post.coauthors?.includes(h);
 }
 
+/**
+ * A post on someone else's account that still is the creator's work: the account is one of the brands in
+ * their portfolio, or the post is the video of an accepted UGCMarket collaboration.
+ */
+async function isPartnerPost(db: Db, creatorId: string, itemId: string, owner: string) {
+  if ((await portfolioBrandHandles(creatorId)).has(owner.toLowerCase())) return true;
+  const { data } = await db.from("post_submissions").select("id").eq("portfolio_item_id", itemId).limit(1);
+  return !!data?.length;
+}
+
 /** Store a successful check on a portfolio item. */
 export async function savePostStats(itemId: string, check: Extract<PostCheck, { status: "ok" }>) {
   // media_type decides the gate; it isn't a column of portfolio_item_stats.
@@ -276,7 +287,8 @@ export async function refreshPortfolioItemStats(itemId: string) {
     .maybeSingle();
   if (!item) return "missing" as const;
 
-  // Someone else's post (added before the ownership gate): never sent to the provider again.
+  // Someone else's post (added before the ownership gate): never sent to the provider again. A brand the
+  // creator worked with is not "someone else": its page is where many of these videos are published.
   const raw = item.portfolio_item_stats as
     { owner_handle: string | null } | { owner_handle: string | null }[] | null;
   const owner = (Array.isArray(raw) ? raw[0] : raw)?.owner_handle;
@@ -287,7 +299,12 @@ export async function refreshPortfolioItemStats(itemId: string) {
       .eq("creator_id", item.creator_id)
       .eq("network", item.network)
       .maybeSingle();
-    if (own && !ownsPost({ owner_handle: owner }, own.handle)) return "foreign" as const;
+    if (
+      own &&
+      !ownsPost({ owner_handle: owner }, own.handle) &&
+      !(await isPartnerPost(db, item.creator_id, item.id, owner))
+    )
+      return "foreign" as const;
   }
 
   const check = await checkPost(item.network as Network, item.url);
@@ -502,39 +519,18 @@ async function saveLookupStats(db: Db, row: TablesInsert<"creator_social_stats">
 const LOOKUPS_PER_HOUR = 8;
 
 /**
- * Look up a public account right now and return its numbers for the form. If the creator
- * profile already exists, the numbers are also saved as checked stats.
+ * Any public account, right now: from the cache (free, so it doesn't count to the limit), else from the
+ * providers. Paid and rate limited per user. Nothing is written to a creator's stats here, so it also
+ * serves accounts that are not the creator's own (the brands in their portfolio).
  */
-export async function lookupSocial(user: SessionUser, network: Network, handle: string) {
+export async function lookupAccount(
+  user: SessionUser,
+  network: Network,
+  handle: string,
+): Promise<{ value: CachedProfile; source: string; fetched_at: string }> {
   const db = createAdminClient();
-
-  // Checked recently (by anyone): answer from the cache. Free, so it doesn't count to the limit.
   const cached = await readProfile(network, handle);
-  if (cached) {
-    const { data: creator } = await db.from("creators").select("id").eq("profile_id", user.id).maybeSingle();
-    if (creator) {
-      await saveLookupStats(db, {
-        creator_id: creator.id,
-        network,
-        handle,
-        ...statsFields(cached.value),
-        source: cached.source,
-        fetched_at: cached.fetched_at,
-        attempted_at: new Date().toISOString(),
-        error: null,
-      });
-    }
-    return {
-      network,
-      handle,
-      followers: cached.value.followers,
-      posts: cached.value.posts,
-      avg_views: cached.value.avg_views,
-      avg_likes: cached.value.avg_likes,
-      bio: cached.value.bio ?? null,
-      avatar_url: cached.value.avatar_url ?? null,
-    };
-  }
+  if (cached) return cached;
 
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const { count } = await db
@@ -560,34 +556,8 @@ export async function lookupSocial(user: SessionUser, network: Network, handle: 
         continue;
       }
       await log(true, provider.id);
-      const stored = await storeProfile(network, handle, provider.id, profile);
-      const { data: creator } = await db
-        .from("creators")
-        .select("id")
-        .eq("profile_id", user.id)
-        .maybeSingle();
-      if (creator) {
-        await saveLookupStats(db, {
-          creator_id: creator.id,
-          network,
-          handle,
-          ...statsFields(stored),
-          source: provider.id,
-          fetched_at: new Date().toISOString(),
-          attempted_at: new Date().toISOString(),
-          error: null,
-        });
-      }
-      return {
-        network,
-        handle,
-        followers: profile.followers,
-        posts: profile.posts,
-        avg_views: profile.avg_views,
-        avg_likes: profile.avg_likes,
-        bio: stored.bio ?? null,
-        avatar_url: stored.avatar_url ?? null,
-      };
+      const value = await storeProfile(network, handle, provider.id, profile);
+      return { value, source: provider.id, fetched_at: new Date().toISOString() };
     } catch (e) {
       errors.push(e instanceof ProviderError ? e.message : `${provider.id}: ${(e as Error).message}`);
     }
@@ -598,4 +568,36 @@ export async function lookupSocial(user: SessionUser, network: Network, handle: 
     throw new ApiError(404, "lookup_not_found", "errors.lookup_not_found");
   }
   throw new ApiError(502, "lookup_failed", "errors.lookup_failed");
+}
+
+/**
+ * Look up the creator's own account and return its numbers for the form. If the creator profile already
+ * exists, the numbers are also saved as checked stats.
+ */
+export async function lookupSocial(user: SessionUser, network: Network, handle: string) {
+  const db = createAdminClient();
+  const { value, source, fetched_at } = await lookupAccount(user, network, handle);
+  const { data: creator } = await db.from("creators").select("id").eq("profile_id", user.id).maybeSingle();
+  if (creator) {
+    await saveLookupStats(db, {
+      creator_id: creator.id,
+      network,
+      handle,
+      ...statsFields(value),
+      source,
+      fetched_at,
+      attempted_at: new Date().toISOString(),
+      error: null,
+    });
+  }
+  return {
+    network,
+    handle,
+    followers: value.followers,
+    posts: value.posts,
+    avg_views: value.avg_views,
+    avg_likes: value.avg_likes,
+    bio: value.bio ?? null,
+    avatar_url: value.avatar_url ?? null,
+  };
 }

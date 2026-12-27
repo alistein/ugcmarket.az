@@ -315,7 +315,7 @@ function Audience() {
       label: t("creatorsLabel"),
       title: t("creatorsTitle"),
       points: [t("creators1"), t("creators2"), t("creators3")],
-      link: "ugcmarket.az/creator/aysel.mmd",
+      link: "ugcmarket.az/@aysel.mmd",
     },
   ];
   return (

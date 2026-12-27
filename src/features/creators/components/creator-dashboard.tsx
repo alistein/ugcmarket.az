@@ -12,6 +12,7 @@ import {
   PencilEdit02Icon,
   Share08Icon,
   Tick02Icon,
+  ViewIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLocale, useTranslations } from "next-intl";
@@ -31,8 +32,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
-import { shareOrCopy } from "@/lib/share";
+import { portfolioPath } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
+import { useShareLink } from "@/features/portfolio/hooks";
 import { CITIES, normalizeCategories } from "@/schemas";
 import { CreatorTags } from "./creator-tags";
 import { BoostCard, SectionSheet, type SheetSection } from "./boost-card";
@@ -323,13 +325,20 @@ function StatusNote({ status }: { status: "pending" | "rejected" }) {
 const ACTION =
   "inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-primary [&_svg]:size-4";
 
-/** Top-right of the profile: edit, and share the public link (share sheet on phones, copy on computers). */
+/**
+ * Top-right of the profile: open the public page (folders and brands are arranged there), share its link
+ * (share sheet on phones, copy on computers), and edit.
+ */
 function HeaderActions({ creator }: { creator: MyCreator }) {
   const t = useTranslations("creator.dashboard");
-  const { share, copied } = useShareProfile(creator);
+  const { share, copied } = useShareLink({ handle: creator.handle, title: creator.display_name });
 
   return (
     <div className="flex items-center gap-5 self-start sm:pt-2">
+      <Link href={portfolioPath(creator.handle)} className={ACTION}>
+        <HugeiconsIcon icon={ViewIcon} strokeWidth={2} />
+        {t("preview")}
+      </Link>
       <button type="button" onClick={share} className={ACTION}>
         <HugeiconsIcon icon={copied ? Tick02Icon : Share08Icon} strokeWidth={2} />
         <span aria-live="polite">{copied ? t("copied") : t("share")}</span>
@@ -342,29 +351,13 @@ function HeaderActions({ creator }: { creator: MyCreator }) {
   );
 }
 
-/** Share the public link: the share sheet on phones, copy (with a short "Kopyalandı") on computers. */
-function useShareProfile(creator: MyCreator) {
-  const t = useTranslations("creator.dashboard");
-  const locale = useLocale();
-  const [copied, setCopied] = useState(false);
-  const share = async () => {
-    const url = `${window.location.origin}/${locale}/creator/${creator.handle}`;
-    const result = await shareOrCopy({ title: creator.display_name, url });
-    if (result === "copied") {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } else if (result === "failed") toast.error(t("copyFailed"));
-  };
-  return { share, copied };
-}
-
 /**
  * Phones: the Instagram-style profile head. Photo with the numbers beside it, then name, status
- * and bio, then two equal buttons. From `sm` up the wider row layout takes over.
+ * and bio, then three buttons (edit, open the public page, share). From `sm` up the wider row layout takes over.
  */
 function PhoneHeader({ creator: c, onAddBio }: { creator: MyCreator; onAddBio: () => void }) {
   const t = useTranslations("creator.dashboard");
-  const { share, copied } = useShareProfile(c);
+  const { share, copied } = useShareLink({ handle: c.handle, title: c.display_name });
   const button =
     "inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-muted px-3 text-sm font-semibold outline-none select-none [transition:scale_160ms_var(--ease-out),background-color_150ms_ease] focus-visible:ring-4 focus-visible:ring-ring/25 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_6%)]";
   return (
@@ -392,9 +385,13 @@ function PhoneHeader({ creator: c, onAddBio }: { creator: MyCreator; onAddBio: (
         )}
         <SocialProblems creator={c} className="mt-1.5" />
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      {/* As wide as their words: "Редактировать" needs more than "Bax". */}
+      <div className="flex gap-2 *:flex-auto">
         <Link href="/me/profile" className={button}>
           {t("edit")}
+        </Link>
+        <Link href={portfolioPath(c.handle)} className={button}>
+          {t("preview")}
         </Link>
         <button type="button" onClick={share} className={button}>
           <span aria-live="polite">{copied ? t("copied") : t("share")}</span>

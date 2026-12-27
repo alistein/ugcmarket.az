@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
+import { portfolioPath } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 import { isEnabledNetwork } from "@/schemas";
 import type { ShowcaseCreator } from "../hooks";
@@ -116,7 +117,7 @@ export function CreatorCard({ creator: c }: { creator: ShowcaseCreator }) {
         <div className="min-h-5 flex-1" />
         <div className="flex items-center gap-2.5">
           <Link
-            href={`/creator/${c.handle}`}
+            href={portfolioPath(c.handle)}
             className={cn(
               "flex h-14 flex-1 items-center justify-center rounded-full bg-foreground text-base font-medium text-background outline-none [transition:scale_160ms_var(--ease-out)] focus-visible:ring-4 focus-visible:ring-ring/25 active:scale-[0.97]",
               GLOSS,

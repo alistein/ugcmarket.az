@@ -45,7 +45,9 @@ export type AnalyticsEvent =
   | "creator_email_prefs_changed"
   | "creator_signal_recorded"
   | "creator_interest_emailed"
-  | "creator_digest_emailed";
+  | "creator_digest_emailed"
+  | "portfolio_folder_created"
+  | "portfolio_brand_added";
 
 type TrackOptions = {
   /** Person properties to set (role, city, ...), for segmenting every funnel. */
