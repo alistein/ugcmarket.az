@@ -1,5 +1,5 @@
 import type { MyCreator } from "@/features/creators/hooks";
-import { allVideosFolder, nameSlug, portfolioStats } from "@/lib/portfolio";
+import { autoFolders, isAutoFolder, nameSlug, portfolioStats } from "@/lib/portfolio";
 import {
   type FolderInput,
   type FolderUpdate,
@@ -31,7 +31,7 @@ export function recount(p: Omit<Portfolio, "stats">): Portfolio {
       ...b,
       video_count: p.videos.filter((v) => v.brand_ids.includes(b.id)).length,
     })),
-    folders: [allVideosFolder(p.videos), ...p.folders.filter((f) => f.kind !== "all")].map((f) => {
+    folders: [...autoFolders(p.videos), ...p.folders.filter((f) => !isAutoFolder(f))].map((f) => {
       const items = f.item_ids.flatMap((id) => videos.get(id) ?? []);
       const stats = portfolioStats(items);
       return {

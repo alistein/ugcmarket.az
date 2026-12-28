@@ -82,11 +82,12 @@ describe("whose numbers count", () => {
   });
 });
 
+const collab = {
+  portfolio_item_id: "own",
+  brand: { id: "u1", name: "Kenvue AZ", logo_url: "https://logo" },
+};
+
 describe("brands", () => {
-  const collab = {
-    portfolio_item_id: "own",
-    brand: { id: "u1", name: "Kenvue AZ", logo_url: "https://logo" },
-  };
   it("adds the brand of an accepted UGCMarket collaboration by itself", () => {
     const p = buildPortfolio(rows({ collabs: [collab] }));
     expect(p.brands).toEqual([
@@ -152,6 +153,17 @@ describe("folders and followers", () => {
     expect(all).toMatchObject({ kind: "all", slug: "butun-videolar", video_count: 2, total_views: 3 });
     expect([...all.item_ids].sort()).toEqual(["a", "b"]);
     expect(rest).toEqual([]);
+  });
+  it("collects a brand's videos and UGCMarket collaborations before the creator's own folders", () => {
+    const linked = brand({ brand_id: null, portfolio_brand_items: [{ portfolio_item_id: "a" }] });
+    const items = ["a", "b", "c"].map((id) => item(id, stats("aysel.mmd", 1)));
+    const via = { ...collab, portfolio_item_id: "b" };
+    const own = { id: "f", kind: null, name: "f", slug: "f", description: null, position: 0 };
+    const p = buildPortfolio(
+      rows({ brands: [linked], collabs: [via], folders: [{ ...own, portfolio_folder_items: [] }] }, items),
+    );
+    expect(p.folders.map((f) => f.kind)).toEqual(["all", "collabs", null]);
+    expect([...p.folders[1].item_ids].sort()).toEqual(["a", "b"]);
   });
   it("uses the checked follower count, and null instead of the default 0", () => {
     expect(buildPortfolio(rows()).creator.instagram).toEqual({ handle: "Aysel.mmd", followers: 18_300 });

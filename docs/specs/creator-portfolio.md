@@ -47,9 +47,9 @@ From the founders' look at the built page, 2026-12-28:
 - D22. Phones: the creator's bottom bar is one glass capsule like the iOS tab bar (Elanlar, Müraciət, Profil),
   on every creator page. The current tab has a grey pill and a filled icon, and Profil is current on the
   creator's own portfolio and folders too.
-- D23. "Bütün videolar" is always the first folder, for the creator and for brands, at
+- D23. "Hamısı" (until D33 "Bütün videolar") is always the first folder, for the creator and for brands, at
   `/@aysel/butun-videolar`. Every video is in it by itself, newest first. It is made in code
-  (`allVideosFolder`), not in the database, so it can't be renamed, reordered or deleted, and no other folder
+  (`autoFolders`), not in the database, so it can't be renamed, reordered or deleted, and no other folder
   can take its name.
 - D24. The statistics have no video count, for the owner or for brands: the folder card already shows it.
 - D25. No brands yet: the "Əməkdaşlıq etdiyi brendlər" section and the brand count are not shown at all, to
@@ -66,19 +66,25 @@ From the founders' look at the built page, 2026-12-28:
   "Brend kimi bax" hides all of that. `/me/profile`, `/me/applications` and `/me/messages` stay pages of their own.
 - D29. The profile's top is the same blurred background as a folder's, on phones and computers: the creator's
   three best videos, at one height (`PortfolioCover`). No videos yet: their photo, else a soft brand tint.
-- D30. The creator can delete any folder, the three they started with too: from "⋯" on its card or from its
-  edit window, after a confirmation. The videos stay on the page. "Bütün videolar" can't be deleted. Without
-  "Ən yaxşı işlər" the feed shows all videos, and a new video goes only to "Bütün videolar".
+- D30. The creator can delete any folder of their own: from "⋯" on its card or from its edit window, after a
+  confirmation. The videos stay on the page. "Hamısı" and "Əməkdaşlıqlar" can't be deleted. Without
+  "Ən yaxşı işlər" the feed shows all videos, and a new video goes only to "Hamısı".
 - D31. A brand sees the profile laid out like the creator's own page: the same small statistics, and
   "Əlaqə saxla" where the creator has their buttons (not floating over the page on phones). Brands also get
   the line that says what the numbers cover and when they were checked.
+- D33. A creator starts with one folder, "Hamısı", next to the "Yeni portfolio" tile. "Əməkdaşlıqlar"
+  (`/@aysel/emekdasliqlar`) appears second with the first video made for a brand and fills itself: the videos
+  chosen for a brand and the UGCMarket collaborations. It follows the brands, so taking a video off its brand
+  takes it out. Also made in code (`autoFolders`); on its page the owner can add a brand. The three starting
+  folders are gone: untouched ones are deleted by the migration, changed ones stay as the creator's own. An old
+  link to "Ən yaxşı işlər" opens "Hamısı".
 
 Defaults chosen while building, open to change:
 
 - D7. A video's name is the start of its Instagram caption until the creator types one.
 - D8. The first three topics follow the site's topic list, because that is how they are saved.
 - D9. The folder link comes from its name. After a rename the old link still leads to the folder.
-- D10. "Brendlər" is filled by hand, like the other folders. Existing videos start in "Ən yaxşı işlər".
+- D10. Replaced by D33: there is no "Brendlər" folder filled by hand any more.
 - D11. Brands without a video and empty folders are visible only to the owner.
 - D12. Numbers refresh once a month (weekly until December 2026). The page says how old they are.
 
@@ -87,8 +93,8 @@ Defaults chosen while building, open to change:
 `supabase/migrations/20261231130000_creator_portfolio.sql`:
 
 - `portfolio_folders`, `portfolio_folder_items` (many to many, with the order), `portfolio_folder_slugs`
-  (links from before a rename). Every creator gets the three default folders by trigger. They can be
-  renamed, and deleted since `20261231140000_portfolio_delete_starting_folders.sql`.
+  (links from before a rename). Only the creator's own folders are rows. The trigger that gave every creator
+  three starting folders is dropped by `20261231150000_portfolio_no_starting_folders.sql`.
 - `portfolio_brands`, `portfolio_brand_items`. Name and picture come from the brand's Instagram account.
   Brands of accepted UGCMarket collaborations are not stored: they are read from `post_submissions`.
 
@@ -106,4 +112,4 @@ Until the migration is applied the page works without folders and brands, and th
   Every change answers with the whole portfolio.
 - Screens: `src/features/portfolio`. The address is served by `src/proxy.ts` from `(public)/creator/[handle]`.
 - Sample data without signing in: `/ui-kit/portfolio?page=public|owner|folder|owner-folder`, plus
-  `&data=worst|few|nobrands|empty` and `&folder=<slug>`. Links and saving work inside the tab, nothing reaches the database, a reload resets it.
+  `&data=worst|few|nobrands|old|empty` and `&folder=<slug>`. Links and saving work inside the tab, nothing reaches the database, a reload resets it.

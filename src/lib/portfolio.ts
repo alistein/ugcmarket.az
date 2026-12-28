@@ -107,26 +107,47 @@ export const nameSlug = (name: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-/** Where "Bütün videolar" opens: /@aysel/butun-videolar. FolderInput keeps other folders off this name. */
+/** Where "Hamısı" and "Əməkdaşlıqlar" open: /@aysel/butun-videolar and /@aysel/emekdasliqlar. */
 export const ALL_VIDEOS_SLUG = "butun-videolar";
+export const COLLABS_SLUG = "emekdasliqlar";
 
-/**
- * "Bütün videolar": always the first folder, with every video in it by itself, newest first. It is not in the
- * database, so it can't be renamed, reordered or deleted. The pages show its name in their own language.
- */
-export function allVideosFolder(videos: PortfolioVideo[]): PortfolioFolder {
+/** Names a creator can't give their own folder: they would look like one of ours or take its link. */
+export const isReservedFolderName = (name: string) =>
+  [ALL_VIDEOS_SLUG, COLLABS_SLUG, "hamisi"].includes(nameSlug(name));
+
+const autoFolder = (
+  kind: "all" | "collabs",
+  name: string,
+  slug: string,
+  videos: PortfolioVideo[],
+): PortfolioFolder => {
   const stats = portfolioStats(videos);
   return {
-    id: "all",
-    kind: "all",
-    name: "Bütün videolar",
-    slug: ALL_VIDEOS_SLUG,
+    id: kind,
+    kind,
+    name,
+    slug,
     description: null,
     item_ids: sortVideos(videos, "new").map((v) => v.id),
     video_count: videos.length,
     total_views: stats.metric === "views" ? stats.total : null,
   };
+};
+
+/**
+ * The folders that fill themselves, newest video first, always before the creator's own: "Hamısı" with every
+ * video, and "Əməkdaşlıqlar" with the ones made for a brand, from the first such video on. They are not in the
+ * database, so they can't be renamed, reordered or deleted. The pages show their names in their own language.
+ */
+export function autoFolders(videos: PortfolioVideo[]): PortfolioFolder[] {
+  const collabs = videos.filter((v) => v.brand_ids.length > 0);
+  return [
+    autoFolder("all", "Hamısı", ALL_VIDEOS_SLUG, videos),
+    ...(collabs.length ? [autoFolder("collabs", "Əməkdaşlıqlar", COLLABS_SLUG, collabs)] : []),
+  ];
 }
+
+export const isAutoFolder = (f: Pick<PortfolioFolder, "kind">) => f.kind === "all" || f.kind === "collabs";
 
 /**
  * What anyone but the owner sees: no empty folders, and only brands with a video, because the video is

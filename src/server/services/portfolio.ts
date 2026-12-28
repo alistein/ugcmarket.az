@@ -1,6 +1,6 @@
 import "server-only";
 import type { z } from "zod";
-import { brandName, folderPage, publicPortfolio } from "@/lib/portfolio";
+import { ALL_VIDEOS_SLUG, brandName, COLLABS_SLUG, folderPage, publicPortfolio } from "@/lib/portfolio";
 import type {
   FolderInput,
   FolderUpdate,
@@ -101,7 +101,8 @@ export async function getPortfolioForViewer(
 
 /**
  * One folder, by its link. A link from before a rename answers with the folder under its new slug and the
- * page moves there. An empty folder is not found for anyone but its owner.
+ * page moves there. An empty folder is not found for anyone but its owner. "Ən yaxşı işlər", which every
+ * creator had until 2026-12-28, and an "Əməkdaşlıqlar" without videos lead to "Hamısı".
  */
 export async function getFolderForViewer(
   user: SessionUser | null,
@@ -123,7 +124,8 @@ export async function getFolderForViewer(
   if (missing(error)) return null;
   if (error) throw error;
   const moved = data && portfolio.folders.find((f) => f.id === data.folder_id);
-  return moved ? folderPage(portfolio, moved.slug) : null;
+  if (moved) return folderPage(portfolio, moved.slug);
+  return ["en-yaxsi-isler", COLLABS_SLUG].includes(wanted) ? folderPage(portfolio, ALL_VIDEOS_SLUG) : null;
 }
 
 // ── The owner ────────────────────────────────────────────────────────────
@@ -178,7 +180,7 @@ export async function updateFolder(user: SessionUser, id: string, input: z.outpu
   return readPortfolio(me.id);
 }
 
-/** Any of their folders, the three they started with too (founders, 2026-12-28). The videos stay. */
+/** Any folder in the database, so not "Hamısı" and "Əməkdaşlıqlar". The videos stay. */
 export async function deleteFolder(user: SessionUser, id: string) {
   const me = await getMyCreator(user);
   const db = await createUserClient();

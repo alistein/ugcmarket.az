@@ -175,14 +175,19 @@ insert into public.portfolio_items (id, creator_id, url, network, position) valu
   ('10000000-0000-0000-0000-00000000001b', 'c0000000-0000-0000-0000-0000000000a2', 'https://i/b', 'instagram', 0);
 insert into public.portfolio_folders (id, creator_id, name) values
   ('10000000-0000-0000-0000-00000000002a', 'c0000000-0000-0000-0000-0000000000a1', 'Food');
+-- 2b, 2c: starting folders, which only creators from before 20261231150000 can have.
+insert into public.portfolio_folders (id, creator_id, kind, name, slug) values
+  ('10000000-0000-0000-0000-00000000002b', 'c0000000-0000-0000-0000-0000000000a1', 'personal', 'Personal', 'personal'),
+  ('10000000-0000-0000-0000-00000000002c', 'c0000000-0000-0000-0000-0000000000a2', 'personal', 'Personal', 'personal')
+on conflict do nothing;
 insert into public.portfolio_brands (id, creator_id, handle, name) values
   ('10000000-0000-0000-0000-00000000003a', 'c0000000-0000-0000-0000-0000000000a1', 'food.brand', 'Food brand');
 
 select t.expect('portfolio: signed out cannot read ' || tab, null, 'select 1 from public.' || tab, 'denied')
 from unnest(array['portfolio_folders', 'portfolio_folder_slugs', 'portfolio_folder_items', 'portfolio_brands',
   'portfolio_brand_items']) tab \g /dev/null
-select t.expect('portfolio: a creator reads their three folders and their own', :ann, 'select id from public.portfolio_folders', '4') \g /dev/null
-select t.expect('portfolio: another creator reads only theirs', :bob, 'select id from public.portfolio_folders', '3') \g /dev/null
+select t.expect('portfolio: a creator starts without folders and reads the ones they have', :ann, 'select id from public.portfolio_folders', '2') \g /dev/null
+select t.expect('portfolio: another creator reads only theirs', :bob, 'select id from public.portfolio_folders', '1') \g /dev/null
 select t.expect('portfolio: a brand reads none', :owner, 'select id from public.portfolio_folders', '0') \g /dev/null
 select t.expect('portfolio: a creator makes a folder', :bob,
   'insert into public.portfolio_folders (creator_id, name) values (''c0000000-0000-0000-0000-0000000000a2'', ''Beauty'') returning id', '1') \g /dev/null

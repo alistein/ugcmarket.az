@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "@/i18n/navigation";
-import { portfolioPath } from "@/lib/portfolio";
+import { isAutoFolder, portfolioPath } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 import type { Portfolio, PortfolioBrand, PortfolioFolder, PortfolioVideo } from "@/schemas";
 import { useCount, useFolderName } from "../hooks";
@@ -178,8 +178,8 @@ export function FoldersSection({
               </span>
               <FolderMeta folder={f} />
             </Link>
-            {/* "Bütün videolar" fills itself: nothing in it to edit or delete. */}
-            {onManage && f.kind !== "all" && <FolderMenu name={f.name} onAction={(a) => onManage(f, a)} />}
+            {/* "Hamısı" and "Əməkdaşlıqlar" fill themselves: nothing in them to edit or delete. */}
+            {onManage && !isAutoFolder(f) && <FolderMenu name={f.name} onAction={(a) => onManage(f, a)} />}
           </li>
         ))}
         {onAdd && (

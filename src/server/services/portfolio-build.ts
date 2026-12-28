@@ -1,4 +1,4 @@
-import { allVideosFolder, captionTitle, latestDate, portfolioStats } from "@/lib/portfolio";
+import { autoFolders, captionTitle, latestDate, portfolioStats } from "@/lib/portfolio";
 import {
   isEnabledNetwork,
   type FolderKind,
@@ -203,8 +203,8 @@ export function buildPortfolio({ creator: c, folders, brands, collabs }: Portfol
     brands: entries
       .map(({ items: linked, ...b }) => ({ ...b, video_count: linked.size }))
       .sort((a, b) => b.video_count - a.video_count || a.name.localeCompare(b.name, "az")),
-    // "Bütün videolar" first, then the creator's own in their order.
-    folders: folders === null ? [] : [allVideosFolder(videos), ...folders.toSorted(byPosition).map(toFolder)],
+    // "Hamısı" and "Əməkdaşlıqlar" first, then the creator's own in their order.
+    folders: folders === null ? [] : [...autoFolders(videos), ...folders.toSorted(byPosition).map(toFolder)],
     editable: folders !== null && brands !== null,
   };
 }

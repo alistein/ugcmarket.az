@@ -212,10 +212,11 @@ export function useVideoParam() {
   };
 }
 
-/** A folder's name. "Bütün videolar" is ours, so it follows the language of the page. */
+/** A folder's name. "Hamısı" and "Əməkdaşlıqlar" are ours, so they follow the language of the page. */
 export function useFolderName() {
-  const t = useTranslations("portfolio.videos");
-  return (f: Pick<PortfolioFolder, "kind" | "name">) => (f.kind === "all" ? t("all") : f.name);
+  const t = useTranslations("portfolio.folders");
+  return (f: Pick<PortfolioFolder, "kind" | "name">) =>
+    f.kind === "all" || f.kind === "collabs" ? t(f.kind) : f.name;
 }
 
 /**

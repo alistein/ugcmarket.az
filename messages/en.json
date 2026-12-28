@@ -2377,6 +2377,8 @@
     },
     "folders": {
       "title": "Portfolios",
+      "all": "All videos",
+      "collabs": "Collaborations",
       "views": "{n} views",
       "count": "{count, plural, one {# video} other {# videos}}",
       "new": "New portfolio",
@@ -2462,7 +2464,7 @@
       "brandChecking": "Looking it up on Instagram…",
       "brandName": "Brand name",
       "brandVideos": "Videos you made for this brand",
-      "brandVideosHint": "Only you can see a brand without videos",
+      "brandVideosHint": "The videos you pick go to your “Collaborations” portfolio by themselves. Only you can see a brand without videos",
       "brandAdded": "Brand added",
       "removeBrand": "Remove brand",
       "removeBrandTitle": "Remove {name}?",

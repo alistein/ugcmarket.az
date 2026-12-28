@@ -21,7 +21,7 @@ import { createSampleApi, recount, SAMPLE_CREATOR, sampleId } from "./sample-api
 /**
  * The creator portfolio (/@handle) on sample data, without signing in:
  * `/ui-kit/portfolio?page=public|owner|folder|owner-folder|owner-me|loading|missing`, plus
- * `&data=demo|worst|few|nobrands|rejected|empty` and `&folder=<slug>`. `owner-me` is /me, which leads to `owner`. Its links and its saving work, all inside this tab (sample-api.ts). Dev only, same rule
+ * `&data=demo|worst|few|nobrands|old|rejected|empty` and `&folder=<slug>`. `owner-me` is /me, which leads to `owner`. Its links and its saving work, all inside this tab (sample-api.ts). Dev only, same rule
  * as /ui-kit.
  */
 export default function Page() {
@@ -218,7 +218,8 @@ const video = (i: number, over: Partial<PortfolioVideo> = {}): PortfolioVideo =>
   added_at: day(1),
   foreign: false,
   via_ugcmarket: i === 1 || i === 5,
-  brand_ids: [sampleId(3, i % 6)],
+  // The last ones were made for nobody: they are in "Hamısı" but not in "Əməkdaşlıqlar".
+  brand_ids: i < 8 ? [sampleId(3, i % 6)] : [],
   ...over,
 });
 
@@ -299,7 +300,8 @@ function build(o: {
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-const DEFAULTS = (best: number[], brands: number[], personal: number[], texts: string[] = []) => [
+/** What creators started with until 2026-12-28. Only some still have them. */
+const STARTING = (best: number[], brands: number[], personal: number[], texts: string[] = []) => [
   {
     name: "Ən yaxşı işlər",
     slug: "en-yaxsi-isler",
@@ -317,16 +319,6 @@ const SAMPLES: Record<string, () => Portfolio> = {
       videos: range(12).map((i) => video(i)),
       brands: [...BRANDS, "Yeni Brend"],
       folders: [
-        ...DEFAULTS(
-          range(10),
-          [3, 4, 5, 6, 7],
-          [8, 9, 10, 11],
-          [
-            "Ən çox baxılan və ən çox bəyənilən Reels-lərim",
-            "Brendlər üçün çəkdiyim reklam və məhsul videoları",
-            "Gündəlik həyatdan, reklamsız videolar",
-          ],
-        ),
         {
           name: "Gözəllik brendləri üçün",
           slug: "gozellik",
@@ -335,12 +327,27 @@ const SAMPLES: Record<string, () => Portfolio> = {
         },
       ],
     }),
-  /** The same creator before the first brand. */
+  /** The same creator before the first brand and the first folder of their own: "Hamısı" alone. */
   nobrands: () => {
     const p = SAMPLES.demo();
     const videos = p.videos.map((v) => ({ ...v, brand_ids: [], via_ugcmarket: false }));
-    return recount({ ...p, videos, brands: [] });
+    return recount({ ...p, videos, brands: [], folders: [] });
   },
+  /** Kept two of the starting folders: their best works are the feed. */
+  old: () =>
+    build({
+      videos: range(12).map((i) => video(i)),
+      brands: BRANDS,
+      folders: STARTING(
+        range(10),
+        [3, 4, 5],
+        [],
+        [
+          "Ən çox baxılan və ən çox bəyənilən Reels-lərim",
+          "Brendlər üçün çəkdiyim reklam və məhsul videoları",
+        ],
+      ),
+    }),
   /** Long names, missing pictures and numbers, a post from someone else's account. */
   worst: () =>
     build({
@@ -367,7 +374,7 @@ const SAMPLES: Record<string, () => Portfolio> = {
         ...BRANDS.map((b) => `${b} Group`),
       ],
       folders: [
-        ...DEFAULTS(range(14), [2, 7], []),
+        ...STARTING(range(14), [2, 7], []),
         {
           name: "Beynəlxalq gözəllik və kosmetika brend",
           slug: "gozellik",
@@ -388,10 +395,10 @@ const SAMPLES: Record<string, () => Portfolio> = {
       },
       videos: [
         video(0, { views: null, likes: null, comments: null }),
-        video(1, { views: null, likes: null, comments: null }),
+        video(1, { views: null, likes: null, comments: null, brand_ids: [] }),
       ],
       brands: ["Kenvue"],
-      folders: [...DEFAULTS([0, 1], [], []), { name: "Gözəllik", slug: "gozellik", pick: [0] }],
+      folders: [{ name: "Gözəllik", slug: "gozellik", pick: [0] }],
     }),
   rejected: () => {
     const p = SAMPLES.demo();
@@ -408,6 +415,6 @@ const SAMPLES: Record<string, () => Portfolio> = {
       },
       videos: [],
       brands: [],
-      folders: [...DEFAULTS([], [], []), { name: "Gözəllik", slug: "gozellik", pick: [] }],
+      folders: [],
     }),
 };

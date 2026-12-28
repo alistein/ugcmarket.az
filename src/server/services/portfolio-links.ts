@@ -130,7 +130,7 @@ export async function setBrandLinks(
 
 /**
  * Put a video that was just added where it belongs. No folders named (the editor in /me/profile, a
- * collaboration video): "Ən yaxşı işlər". The video itself is saved by now, so a failure here is logged
+ * collaboration video): "Ən yaxşı işlər", if the creator still has it. The video itself is saved by now, so a failure here is logged
  * and the creator can still file it by hand.
  */
 export async function fileNewItem(

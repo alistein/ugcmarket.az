@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Portfolio, PortfolioVideo } from "@/schemas";
 import {
   ALL_VIDEOS_SLUG,
-  allVideosFolder,
+  autoFolders,
+  COLLABS_SLUG,
+  isAutoFolder,
   brandName,
   captionTitle,
   daysSince,
@@ -252,14 +254,37 @@ describe("folderPage", () => {
   it("is null for a folder that isn't there", () => expect(folderPage(portfolio, "x")).toBeNull());
 });
 
-describe("allVideosFolder", () => {
-  it("has every video, newest first", () => {
-    const f = allVideosFolder(portfolio.videos);
-    expect(f.item_ids).toEqual(sortVideos(portfolio.videos, "new").map((v) => v.id));
-    expect(f).toMatchObject({ kind: "all", slug: ALL_VIDEOS_SLUG, video_count: portfolio.videos.length });
+describe("autoFolders", () => {
+  const videos = ["a", "b", "c"].map((id, i) => ({
+    ...portfolio.videos[0],
+    id,
+    views: 10 * (i + 1),
+    foreign: false,
+    posted_at: `2026-06-0${i + 1}T00:00:00Z`,
+    brand_ids: id === "b" ? [] : ["b1"],
+  }));
+  it("starts with every video, newest first", () => {
+    const [all] = autoFolders(videos);
+    expect(all).toMatchObject({ kind: "all", slug: ALL_VIDEOS_SLUG, video_count: 3, total_views: 60 });
+    expect(all.item_ids).toEqual(["c", "b", "a"]);
   });
-  it("is hidden from brands while it is empty", () => {
-    const p = { ...portfolio, videos: [], folders: [allVideosFolder([])] };
+  it("collects the videos made for brands, from the first one on", () => {
+    const [, collabs] = autoFolders(videos);
+    expect(collabs).toMatchObject({ kind: "collabs", slug: COLLABS_SLUG, video_count: 2, total_views: 40 });
+    expect(collabs.item_ids).toEqual(["c", "a"]);
+    expect(autoFolders([videos[1]]).map((f) => f.kind)).toEqual(["all"]);
+  });
+  it("counts a video made for two brands once", () => {
+    const two = [{ ...videos[0], brand_ids: ["b1", "b2"] }];
+    expect(autoFolders(two)[1].item_ids).toEqual(["a"]);
+  });
+  it("are ours, unlike the creator's folders", () => {
+    expect(autoFolders(videos).every(isAutoFolder)).toBe(true);
+    expect(portfolio.folders.some(isAutoFolder)).toBe(false);
+  });
+  it("is hidden from brands while there is no video", () => {
+    const p = { ...portfolio, videos: [], folders: autoFolders([]) };
+    expect(p.folders).toHaveLength(1);
     expect(publicPortfolio(p).folders).toEqual([]);
   });
 });

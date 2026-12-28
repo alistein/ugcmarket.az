@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Add01Icon,
   ArrowLeft01Icon,
   DashboardSquare01Icon,
   PencilEdit02Icon,
@@ -19,7 +20,7 @@ import { usePendingPortfolioUrls } from "@/features/creators/hooks";
 import { CreatorChatProvider } from "@/features/chat/creator-chat-provider";
 import { useMe } from "@/features/me/hooks";
 import { Link, useRouter } from "@/i18n/navigation";
-import { portfolioPath, sortVideos } from "@/lib/portfolio";
+import { isAutoFolder, portfolioPath, sortVideos } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 import {
   type Portfolio,
@@ -28,6 +29,7 @@ import {
   type PortfolioSort,
 } from "@/schemas";
 import { ownsPage, useCount, useFolderName, useShallowParams, useShareLink, useVideoParam } from "../hooks";
+import { BrandSheet } from "./brand-sheet";
 import { ContactButton } from "./contact";
 import { PortfolioCover } from "./cover";
 import { FolderSheet } from "./folder-sheet";
@@ -57,13 +59,19 @@ export function FolderPage({
   const router = useRouter();
   const [params, setParams] = useShallowParams();
   const video = useVideoParam();
-  const [sheet, setSheet] = useState<"edit" | "video" | null>(null);
+  const [sheet, setSheet] = useState<"edit" | "video" | "brand" | null>(null);
   const pending = usePendingPortfolioUrls();
   const { data: me } = useMe();
   const { creator: c, folder: f, stats: s, totals } = page;
   const name = useFolderName()(f);
-  // "Bütün videolar" fills itself: nothing in it to choose, rename or delete.
+  // "Hamısı" and "Əməkdaşlıqlar" fill themselves: nothing in them to choose, rename or delete. What the owner
+  // can do there is add what they are made of.
   const all = f.kind === "all";
+  const action = all
+    ? ({ sheet: "video", icon: VideoReplayIcon, label: "owner.addVideo" } as const)
+    : f.kind === "collabs"
+      ? ({ sheet: "brand", icon: Add01Icon, label: "owner.addBrand" } as const)
+      : ({ sheet: "edit", icon: PencilEdit02Icon, label: "owner.edit" } as const);
   const link = useShareLink({ handle: c.handle, folder: f.slug, title: `${name} · ${c.display_name}` });
   // The owner looking as a brand stays in that view on the way back.
   const home = portfolioPath(c.handle) + (params.get("view") === "public" ? "?view=public" : "");
@@ -139,14 +147,10 @@ export function FolderPage({
             <Button
               variant="outline"
               className="font-semibold lg:px-5"
-              onClick={() => setSheet(all ? "video" : "edit")}
+              onClick={() => setSheet(action.sheet)}
             >
-              <HugeiconsIcon
-                icon={all ? VideoReplayIcon : PencilEdit02Icon}
-                strokeWidth={2}
-                data-icon="inline-start"
-              />
-              {t(all ? "owner.addVideo" : "owner.edit")}
+              <HugeiconsIcon icon={action.icon} strokeWidth={2} data-icon="inline-start" />
+              {t(action.label)}
             </Button>
           ) : (
             <ContactButton creator={c} folder={f.slug} className="hidden lg:inline-flex lg:px-6" />
@@ -269,7 +273,7 @@ export function FolderPage({
       />
       {editing && (
         <>
-          {!all && (
+          {!isAutoFolder(f) && (
             <FolderSheet
               portfolio={editing}
               folder={f}
@@ -284,8 +288,9 @@ export function FolderPage({
           <AddPortfolioSheet
             open={sheet === "video"}
             onOpenChange={(o) => setSheet(o ? "video" : null)}
-            folderIds={all ? undefined : [f.id]}
+            folderIds={isAutoFolder(f) ? undefined : [f.id]}
           />
+          <BrandSheet portfolio={editing} open={sheet === "brand"} onClose={() => setSheet(null)} />
         </>
       )}
     </div>

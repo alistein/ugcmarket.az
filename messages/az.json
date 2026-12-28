@@ -2377,6 +2377,8 @@
     },
     "folders": {
       "title": "Portfoliolar",
+      "all": "Hamısı",
+      "collabs": "Əməkdaşlıqlar",
       "views": "{n} baxış",
       "count": "{count} video",
       "new": "Yeni portfolio",
@@ -2462,7 +2464,7 @@
       "brandChecking": "Instagram-da axtarılır…",
       "brandName": "Brendin adı",
       "brandVideos": "Bu brend üçün çəkdiyiniz videolar",
-      "brandVideosHint": "Videosu olmayan brendi yalnız siz görürsünüz",
+      "brandVideosHint": "Seçdiyiniz videolar «Əməkdaşlıqlar» portfoliosuna avtomatik düşür. Videosu olmayan brendi yalnız siz görürsünüz",
       "brandAdded": "Brend əlavə olundu",
       "removeBrand": "Brendi sil",
       "removeBrandTitle": "{name} silinsin?",

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SheetFooter, SheetTitle } from "@/components/ui/sheet";
 import { useRemovePortfolioItem } from "@/features/creators/hooks";
-import { captionTitle } from "@/lib/portfolio";
+import { isAutoFolder, captionTitle } from "@/lib/portfolio";
 import { type Portfolio, PortfolioItemUpdate, type PortfolioVideo } from "@/schemas";
 import { useErrorText, useUpdatePortfolioItem } from "../hooks";
 import { BrandSheet } from "./brand-sheet";
@@ -38,8 +38,8 @@ export function VideoEditor({
   const [addBrand, setAddBrand] = useState(false);
   // A brand UGCMarket knows about by itself can't be switched off: the collaboration happened.
   const brands = p.brands.filter((b) => b.editable || v.brand_ids.includes(b.id));
-  // Every video is in "Bütün videolar" by itself.
-  const folders = p.folders.filter((f) => f.kind !== "all");
+  // "Hamısı" and "Əməkdaşlıqlar" fill themselves.
+  const folders = p.folders.filter((f) => !isAutoFolder(f));
   const form = useForm<PortfolioItemUpdate>({
     resolver: zodResolver(PortfolioItemUpdate) as never,
     defaultValues: {
