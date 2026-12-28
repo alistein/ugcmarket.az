@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Add01Icon, Delete02Icon, FavouriteIcon, Loading03Icon, ViewIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Field } from "@/components/shared/form-field";
@@ -250,11 +250,14 @@ export function AddPortfolioSheet({
   open,
   onOpenChange,
   folderIds,
+  onAdding,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   /** Folders the video goes into. Omitted: "Ən yaxşı işlər". */
   folderIds?: string[];
+  /** The check has started. Resolves with the new video's id, or null when it could not be added. */
+  onAdding?: (added: Promise<string | null>) => void;
 }) {
   const t = useTranslations("creator.portfolio");
   const te = useTranslations();
@@ -267,33 +270,41 @@ export function AddPortfolioSheet({
   const url = useWatch({ control: form.control, name: "url" });
   const checked = url ? checkPortfolioUrl(url) : null;
   const detected = checked?.ok ? checked.network : null;
+  // The form this window was opened from may be closed before the check ends.
+  const alive = useRef(false);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
-  const submit = form.handleSubmit((v) => {
+  const save = (v: PortfolioItemInput) => {
     // The check can take up to a minute: close now, the grid shows a pending tile meanwhile.
     onOpenChange(false);
     form.reset();
-    add.mutate(
-      { url: v.url, title: v.title || undefined, folder_ids: folderIds },
-      {
+    const added = add
+      .mutateAsync({ url: v.url, title: v.title || undefined, folder_ids: folderIds })
+      .then((r) => {
         // Saved, but 18+ on Instagram: say why it will show no views.
-        onSuccess: (r) => {
-          if (r?.age_restricted) toast.warning(t("ageRestricted"));
-        },
-        onError: (e) => {
-          // Problems with this link (gone, private account, a photo, someone else's, already
-          // added) reopen the panel with the link and what to do; anything else is a toast.
-          if (e instanceof ApiClientError && LINK_ERRORS.has(e.code)) {
-            form.reset({ url: v.url, title: v.title ?? "" });
-            onOpenChange(true);
-            form.setError("url", { message: e.message }, { shouldFocus: true });
-            return;
-          }
-          const key = e instanceof ApiClientError ? e.message : "errors.unknown";
-          toast.error(te.has(key as never) ? te(key as never) : te("errors.unknown"));
-        },
-      },
-    );
-  });
+        if (r.age_restricted) toast.warning(t("ageRestricted"));
+        return r.id;
+      })
+      .catch((e: unknown) => {
+        // Problems with this link (gone, private account, a photo, someone else's, already
+        // added) reopen the panel with the link and what to do; anything else is a toast.
+        if (alive.current && e instanceof ApiClientError && LINK_ERRORS.has(e.code)) {
+          form.reset({ url: v.url, title: v.title ?? "" });
+          onOpenChange(true);
+          form.setError("url", { message: e.message }, { shouldFocus: true });
+          return null;
+        }
+        const key = e instanceof ApiClientError ? e.message : "errors.unknown";
+        toast.error(te.has(key as never) ? te(key as never) : te("errors.unknown"));
+        return null;
+      });
+    onAdding?.(added);
+  };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -304,7 +315,11 @@ export function AddPortfolioSheet({
         <SheetHeader>
           <SheetTitle className="text-lg font-semibold">{t("dialogTitle")}</SheetTitle>
         </SheetHeader>
-        <form noValidate onSubmit={submit} className="flex flex-1 flex-col overflow-y-auto">
+        <form
+          noValidate
+          onSubmit={(e) => form.handleSubmit(save)(e)}
+          className="flex flex-1 flex-col overflow-y-auto"
+        >
           <div className="grid gap-4 px-6">
             <Field
               label={t("url")}

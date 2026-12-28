@@ -26,7 +26,14 @@ export function PortfolioSkeleton({ folder }: { folder?: boolean }) {
   );
   if (folder)
     return (
-      <LoadingState className={cn(PAGE, "grid min-h-dvh content-start gap-6 pt-32")}>
+      <LoadingState className={cn(PAGE, "grid min-h-dvh content-start gap-6 pt-21 lg:pt-32")}>
+        <div className="mb-3 grid gap-4 lg:hidden">
+          <div className="flex items-center gap-3.5">
+            <Skeleton className="size-16 rounded-full" />
+            <Skeleton className="h-10 w-48" />
+          </div>
+          <Skeleton className="h-12 rounded-full" />
+        </div>
         <Skeleton className="h-14 w-96 max-w-full rounded-2xl" />
         <Skeleton className="mb-6 h-5 w-72 max-w-full" />
         {tiles(10, true)}
@@ -40,7 +47,7 @@ export function PortfolioSkeleton({ folder }: { folder?: boolean }) {
       )}
     >
       <div className="grid content-start justify-items-center gap-4 lg:justify-items-start">
-        <Skeleton className="size-24 rounded-[28%]" />
+        <Skeleton className="size-24 rounded-full lg:size-28 short:size-20 shortest:size-16" />
         <Skeleton className="h-9 w-56" />
         <Skeleton className="h-4 w-36" />
         <Skeleton className="h-12 w-48" />

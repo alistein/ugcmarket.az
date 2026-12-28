@@ -11,6 +11,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
+import { CreatorTabBar } from "@/components/shared/creator-tab-bar";
 import { LanguageMenu } from "@/components/shared/language-menu";
 import { Logo } from "@/components/shared/logo";
 import { NamedAvatar } from "@/components/shared/named-avatar";
@@ -28,7 +29,6 @@ import { useMyBrand } from "@/features/brands/hooks";
 import { useMyCreator } from "@/features/creators/hooks";
 import { useMe } from "@/features/me/hooks";
 import { Link, usePathname } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 
 /**
  * Signed-in frame (Luhive-style) for creators and brands: logo left; one primary action
@@ -68,65 +68,10 @@ export function AppHeader({ className }: { className: string }) {
         </Suspense>
         <AccountMenu />
       </div>
-      {/* Phones: Elanlar / Profil floating at the bottom (creators with a profile). Fixed, so its
+      {/* Phones: the tab bar floating at the bottom (creators with a profile). Fixed, so its
           place in the DOM doesn't matter; it lives here to be on every signed-in page. */}
       <Suspense fallback={null}>{me?.role === "creator" && me.creator && <CreatorTabBar />}</Suspense>
     </header>
-  );
-}
-
-/**
- * Pinterest-style bottom bar on phones: three floating tiles, Elanlar, Müraciətlərim and Profil
- * (the photo), each with its name under the icon.
- * The current one is marked; no entrance motion (it's on every page), only press feedback.
- * Pages leave room for it with `pb-28` on phones; the edit page's save bar sits above it.
- */
-export function CreatorTabBar() {
-  const t = useTranslations("app");
-  const pathname = usePathname();
-  const { data: creator } = useMyCreator();
-  const onBoard = pathname === "/campaigns" || pathname.startsWith("/campaigns/");
-  const onApplications = pathname === "/me/applications";
-  const onProfile = pathname === "/me" || pathname === "/me/profile";
-  const tile =
-    "flex h-15 min-w-18 flex-col items-center justify-center gap-1 rounded-2xl px-3 text-xs font-medium bg-card shadow-(--shadow-float) ring-1 ring-foreground/[0.06] outline-none [transition:scale_160ms_var(--ease-out)] focus-visible:ring-4 focus-visible:ring-ring/25 active:scale-[0.97] dark:ring-white/10";
-  return (
-    <nav
-      aria-label={t("account")}
-      className="fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center gap-3 sm:hidden"
-    >
-      <Link
-        href="/campaigns"
-        aria-label={t("browseCampaigns")}
-        aria-current={onBoard ? "page" : undefined}
-        className={cn(tile, onBoard ? "text-foreground" : "text-muted-foreground")}
-      >
-        <HugeiconsIcon icon={Megaphone01Icon} strokeWidth={onBoard ? 2.25 : 1.75} className="size-6" />
-        <span aria-hidden>{t("browseCampaigns")}</span>
-      </Link>
-      <Link
-        href="/me/applications"
-        aria-label={t("myApplications")}
-        aria-current={onApplications ? "page" : undefined}
-        className={cn(tile, onApplications ? "text-foreground" : "text-muted-foreground")}
-      >
-        <HugeiconsIcon icon={Task01Icon} strokeWidth={onApplications ? 2.25 : 1.75} className="size-6" />
-        <span aria-hidden>{t("myApplications")}</span>
-      </Link>
-      <Link
-        href="/me"
-        aria-label={t("myProfile")}
-        aria-current={onProfile ? "page" : undefined}
-        className={cn(tile, onProfile ? "text-foreground" : "text-muted-foreground")}
-      >
-        <span
-          className={cn("rounded-full", onProfile && "ring-2 ring-foreground ring-offset-2 ring-offset-card")}
-        >
-          <NamedAvatar name={creator?.display_name ?? "?"} src={creator?.avatar_url} size="sm" single />
-        </span>
-        <span aria-hidden>{t("tabProfile")}</span>
-      </Link>
-    </nav>
   );
 }
 

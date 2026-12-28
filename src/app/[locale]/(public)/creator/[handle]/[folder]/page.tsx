@@ -17,7 +17,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const page = await getFolderForViewer(null, handle, folder).catch(() => null);
   if (!page) return { title: t("meta.notFound"), robots: { index: false } };
   const who = { name: page.creator.display_name, handle: page.creator.handle };
-  const title = t("portfolio.meta.folderTitle", { folder: page.folder.name, name: who.name });
+  const folderName = page.folder.kind === "all" ? t("portfolio.videos.all") : page.folder.name;
+  const title = t("portfolio.meta.folderTitle", { folder: folderName, name: who.name });
   const description = page.folder.description ?? t("portfolio.meta.folderDescription", who);
   const cover = page.videos.find((v) => v.cover_url)?.cover_url ?? page.creator.avatar_url;
   return {

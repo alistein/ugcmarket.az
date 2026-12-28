@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ALL_VIDEOS_SLUG, nameSlug } from "@/lib/portfolio";
 import { SocialUsername } from "./creator";
 
 /**
@@ -19,7 +20,13 @@ const ItemIds = z
   .transform((ids) => [...new Set(ids)]);
 
 const folderShape = {
-  name: z.string().trim().min(1, "validation.required").max(FOLDER_NAME_MAX, "validation.tooLong"),
+  name: z
+    .string()
+    .trim()
+    .min(1, "validation.required")
+    .max(FOLDER_NAME_MAX, "validation.tooLong")
+    // Its link would be the one of "Bütün videolar", which every creator has.
+    .refine((v) => nameSlug(v) !== ALL_VIDEOS_SLUG, "validation.folderName"),
   description: z
     .string()
     .trim()
@@ -101,7 +108,8 @@ export type PortfolioSort = (typeof PORTFOLIO_SORTS)[number];
 
 // ── What the reads answer with ───────────────────────────────────────────
 
-export type FolderKind = "best" | "brands" | "personal";
+/** "all" is made from the videos (allVideosFolder), the others are in the database. */
+export type FolderKind = "all" | "best" | "brands" | "personal";
 
 export type PortfolioCreator = {
   id: string;
@@ -197,10 +205,9 @@ export type Portfolio = {
 export type PortfolioFolderPage = {
   creator: PortfolioCreator;
   /** The creator's whole portfolio, for the one-line header. */
-  totals: { stats: PortfolioStats; brand_count: number };
+  totals: PortfolioStats;
   folder: PortfolioFolder;
   stats: PortfolioStats;
-  brand_count: number;
   videos: PortfolioVideo[];
   brands: PortfolioBrand[];
 };

@@ -15,6 +15,7 @@ import { useRemovePortfolioItem } from "@/features/creators/hooks";
 import { captionTitle } from "@/lib/portfolio";
 import { type Portfolio, PortfolioItemUpdate, type PortfolioVideo } from "@/schemas";
 import { useErrorText, useUpdatePortfolioItem } from "../hooks";
+import { BrandSheet } from "./brand-sheet";
 import { Confirm, FORM_BODY, SubmitButton, ToggleChips } from "./owner-parts";
 
 /** The owner's side of a video: its name, the folders it shows in and the brands it was made for. */
@@ -34,13 +35,16 @@ export function VideoEditor({
   const update = useUpdatePortfolioItem();
   const remove = useRemovePortfolioItem();
   const [confirm, setConfirm] = useState(false);
+  const [addBrand, setAddBrand] = useState(false);
   // A brand UGCMarket knows about by itself can't be switched off: the collaboration happened.
   const brands = p.brands.filter((b) => b.editable || v.brand_ids.includes(b.id));
+  // Every video is in "Bütün videolar" by itself.
+  const folders = p.folders.filter((f) => f.kind !== "all");
   const form = useForm<PortfolioItemUpdate>({
     resolver: zodResolver(PortfolioItemUpdate) as never,
     defaultValues: {
       title: v.own_title ?? "",
-      folder_ids: p.folders.filter((f) => f.item_ids.includes(v.id)).map((f) => f.id),
+      folder_ids: folders.filter((f) => f.item_ids.includes(v.id)).map((f) => f.id),
       brand_ids: brands.filter((b) => b.editable && v.brand_ids.includes(b.id)).map((b) => b.id),
     },
   });
@@ -60,35 +64,35 @@ export function VideoEditor({
   );
 
   return (
-    <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-2 px-4 pt-4 pb-4">
-        <Button type="button" variant="ghost" size="icon-lg" onClick={onDone} aria-label={t("cancel")}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} className="size-5" />
-        </Button>
-        <SheetTitle className="text-lg font-semibold">{t("edit")}</SheetTitle>
-      </div>
-      <div className={FORM_BODY}>
-        <Field label={t("videoTitle")} error={form.formState.errors.title} hint={t("videoTitleHint")}>
-          {(a) => (
-            // What it is called while the field is empty.
-            <Input {...a} {...form.register("title")} placeholder={captionTitle(v.caption) ?? undefined} />
-          )}
-        </Field>
-        {p.editable && (
-          <>
-            <Controller
-              control={form.control}
-              name="folder_ids"
-              render={({ field }) => (
-                <ToggleChips
-                  label={t("videoFolders")}
-                  options={p.folders}
-                  value={field.value ?? []}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-            {brands.length > 0 && (
+    <>
+      <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex items-center gap-2 px-4 pt-4 pb-4">
+          <Button type="button" variant="ghost" size="icon-lg" onClick={onDone} aria-label={t("cancel")}>
+            <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} className="size-5" />
+          </Button>
+          <SheetTitle className="text-lg font-semibold">{t("edit")}</SheetTitle>
+        </div>
+        <div className={FORM_BODY}>
+          <Field label={t("videoTitle")} error={form.formState.errors.title} hint={t("videoTitleHint")}>
+            {(a) => (
+              // What it is called while the field is empty.
+              <Input {...a} {...form.register("title")} placeholder={captionTitle(v.caption) ?? undefined} />
+            )}
+          </Field>
+          {p.editable && (
+            <>
+              <Controller
+                control={form.control}
+                name="folder_ids"
+                render={({ field }) => (
+                  <ToggleChips
+                    label={t("videoFolders")}
+                    options={folders}
+                    value={field.value ?? []}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
               <Controller
                 control={form.control}
                 name="brand_ids"
@@ -98,37 +102,49 @@ export function VideoEditor({
                     options={brands.map((b) => ({ id: b.id, name: b.name, fixed: !b.editable }))}
                     value={field.value ?? []}
                     onChange={field.onChange}
+                    add={{ label: t("addBrand"), onClick: () => setAddBrand(true) }}
                   />
                 )}
               />
-            )}
-          </>
-        )}
-        <Button type="button" variant="destructive" className="w-fit" onClick={() => setConfirm(true)}>
-          <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} data-icon="inline-start" />
-          {t("removeVideo")}
-        </Button>
-      </div>
-      <SheetFooter className="pt-3">
-        <SubmitButton pending={update.isPending}>{t("save")}</SubmitButton>
-      </SheetFooter>
-      <Confirm
-        open={confirm}
-        onOpenChange={setConfirm}
-        title={t("removeVideoTitle")}
-        body={t("removeVideoBody")}
-        pending={remove.isPending}
-        onConfirm={() =>
-          remove.mutate(v.id, {
-            onSuccess: () => {
-              setConfirm(false);
-              toast.success(t("videoRemoved"));
-              onRemoved();
-            },
-            onError: (e) => toast.error(errorText(e)),
-          })
-        }
+            </>
+          )}
+          <Button type="button" variant="destructive" className="w-fit" onClick={() => setConfirm(true)}>
+            <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} data-icon="inline-start" />
+            {t("removeVideo")}
+          </Button>
+        </div>
+        <SheetFooter className="pt-3">
+          <SubmitButton pending={update.isPending}>{t("save")}</SubmitButton>
+        </SheetFooter>
+        <Confirm
+          open={confirm}
+          onOpenChange={setConfirm}
+          title={t("removeVideoTitle")}
+          body={t("removeVideoBody")}
+          pending={remove.isPending}
+          onConfirm={() =>
+            remove.mutate(v.id, {
+              onSuccess: () => {
+                setConfirm(false);
+                toast.success(t("videoRemoved"));
+                onRemoved();
+              },
+              onError: (e) => toast.error(errorText(e)),
+            })
+          }
+        />
+      </form>
+      {/* Outside the form: a submit inside it would also submit this one (React events pass through portals). */}
+      <BrandSheet
+        portfolio={p}
+        videoId={v.id}
+        open={addBrand}
+        onClose={() => setAddBrand(false)}
+        onAdded={(id, items) => {
+          // Saving the video sends its brands: without this it would drop the new one.
+          if (items.includes(v.id)) form.setValue("brand_ids", [...(form.getValues("brand_ids") ?? []), id]);
+        }}
       />
-    </form>
+    </>
   );
 }

@@ -32,4 +32,11 @@ describe("folders", () => {
     });
     expect(FolderUpdate.parse({ item_ids: [] })).toEqual({ item_ids: [] });
   });
+  it("keeps the name of the folder with every video free", () => {
+    for (const name of ["Bütün videolar", "BÜTÜN VİDEOLAR", " bütün - videolar! "]) {
+      expect(FolderInput.safeParse({ name }).error?.issues[0].message).toBe("validation.folderName");
+      expect(FolderUpdate.safeParse({ name }).success).toBe(false);
+    }
+    expect(FolderInput.safeParse({ name: "Bütün videolar 2" }).success).toBe(true);
+  });
 });

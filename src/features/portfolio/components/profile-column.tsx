@@ -1,9 +1,9 @@
 "use client";
 
+import { Popover } from "@base-ui/react/popover";
 import {
   Exchange01Icon,
   Home03Icon,
-  InstagramIcon,
   Location01Icon,
   Megaphone01Icon,
   PencilEdit02Icon,
@@ -30,9 +30,10 @@ import {
   type PortfolioCreator,
   SHOOT_OPTIONS,
 } from "@/schemas";
-import { useCount, useShareLink } from "../hooks";
-import { ContactButton, useInstagramLink } from "./contact";
-import { StatsBento, StatsCard } from "./stats";
+import { ownsPage, useCount, useShareLink } from "../hooks";
+import { ContactButton } from "./contact";
+import { StatsList, StatsRow, StatsTiles } from "./stats";
+import { VerifiedBadge } from "./verified-badge";
 
 /**
  * Who the creator is and how to reach them (Figma "Profile"). Computers: the left column, whole and always
@@ -43,13 +44,11 @@ export function ProfileColumn({
   portfolio: p,
   owner,
   onAddVideo,
-  onOpenVideo,
 }: {
   portfolio: Portfolio;
   /** The creator on their own page, editing. */
   owner: boolean;
   onAddVideo: () => void;
-  onOpenVideo: (id: string) => void;
 }) {
   const t = useTranslations("portfolio");
   const tt = useTranslations("taxonomy");
@@ -72,13 +71,15 @@ export function ProfileColumn({
         <NamedAvatar
           name={c.display_name}
           src={c.avatar_url}
-          square
-          className="size-24 shadow-(--shadow-raised) ring-4 ring-background lg:ring-0 short:size-16"
+          className="size-24 shadow-(--shadow-raised) ring-4 ring-background lg:size-28 lg:ring-0 short:size-20 shortest:size-16"
           fallbackClassName="text-3xl short:text-xl"
         />
         <div className="max-w-full min-w-0">
           <h1 className="text-[1.75rem] leading-[1.1] font-bold tracking-[-0.03em] text-balance break-words lg:text-[2.125rem] short:text-2xl">
             {c.display_name}
+            {/* The no-break space keeps the check on the line of the last word. */}
+            {"\u00a0"}
+            <VerifiedBadge status={c.review_status} className="align-[-0.06em]" />
           </h1>
           <p className="mt-1 truncate text-[15px] text-muted-foreground">
             @{c.handle} <span aria-hidden>·</span> {city}
@@ -99,10 +100,10 @@ export function ProfileColumn({
       {hasStats ? (
         <>
           <div className="hidden lg:block">
-            <StatsCard stats={p.stats} />
+            <StatsList stats={p.stats} owner={owner} />
           </div>
-          <div className="mt-3 text-left lg:hidden">
-            <StatsBento stats={p.stats} videos={p.videos} onOpen={onOpenVideo} />
+          <div className={cn("lg:hidden", !owner && "mt-3 text-left")}>
+            {owner ? <StatsRow stats={p.stats} /> : <StatsTiles stats={p.stats} />}
           </div>
         </>
       ) : (
@@ -110,7 +111,8 @@ export function ProfileColumn({
       )}
 
       <Actions creator={c} owner={owner} onAddVideo={onAddVideo} />
-      <Terms creator={c} />
+      {/* The owner edits these in their profile; here they are for brands. */}
+      {!owner && <Terms creator={c} />}
     </aside>
   );
 }
@@ -124,38 +126,54 @@ const Big = ({ value, label }: { value: string; label: string }) => (
   </div>
 );
 
-/** The first three; the rest open from "+N". */
+/** The first three. "+N" opens every topic the creator chose, over the page, so the column keeps its height. */
 function Topics({ categories }: { categories: string[] }) {
   const t = useTranslations("portfolio");
   const tt = useTranslations("taxonomy.categories");
-  const [open, setOpen] = useState(false);
   // The same window as `shortest` in globals.css: one line of topics.
   const low = useMediaQuery("(min-width: 64rem) and (height < 46rem)");
+  const column = useMediaQuery("(min-width: 64rem)");
   const all = normalizeCategories(categories);
   if (!all.length) return null;
-  const shown = open ? all : all.slice(0, low ? 2 : 3);
+  const shown = all.slice(0, low ? 2 : 3);
   const rest = all.length - shown.length;
   const chip = "inline-flex h-6.5 items-center rounded-full px-2.5 text-xs font-medium";
+  const topic = (c: (typeof all)[number]) => (
+    <li key={c} className={cn(chip, "bg-brand-soft text-brand-ink")}>
+      {tt(c)}
+    </li>
+  );
   return (
     <ul className="flex flex-wrap justify-center gap-x-1 gap-y-1.5 lg:justify-start">
-      {shown.map((c) => (
-        <li key={c} className={cn(chip, "bg-brand-soft text-brand-ink")}>
-          {tt(c)}
-        </li>
-      ))}
+      {shown.map(topic)}
       {rest > 0 && (
         <li>
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label={t("moreTopics", { count: rest })}
-            className={cn(
-              chip,
-              "relative press bg-muted text-muted-foreground outline-none after:absolute after:-inset-2 focus-visible:ring-4 focus-visible:ring-ring/25",
-            )}
-          >
-            +{rest}
-          </button>
+          <Popover.Root>
+            <Popover.Trigger
+              aria-label={t("moreTopics", { count: rest })}
+              className={cn(
+                chip,
+                "relative press bg-foreground/[0.07] text-foreground outline-none after:absolute after:-inset-2 hover:bg-foreground/[0.12] focus-visible:ring-4 focus-visible:ring-ring/25 data-popup-open:bg-foreground/[0.12]",
+              )}
+            >
+              +{rest}
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Positioner
+                align={column ? "start" : "center"}
+                sideOffset={8}
+                collisionPadding={16}
+                className="z-50"
+              >
+                <Popover.Popup className="max-h-(--available-height) w-80 max-w-(--available-width) origin-(--transform-origin) overflow-y-auto rounded-2xl bg-popover p-4 text-popover-foreground shadow-(--shadow-float) ring-1 ring-foreground/5 outline-none [transition:opacity_200ms_var(--ease-out),scale_200ms_var(--ease-out)] data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 dark:ring-white/10">
+                  <Popover.Title className="text-[13px] font-medium tracking-normal text-muted-foreground">
+                    {t("topics")}
+                  </Popover.Title>
+                  <ul className="mt-2.5 flex flex-wrap gap-x-1 gap-y-1.5">{all.map(topic)}</ul>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
         </li>
       )}
     </ul>
@@ -204,7 +222,10 @@ function Bio({ text }: { text: string }) {
 const ROUND =
   "size-11 max-lg:size-12 rounded-full bg-muted border-transparent text-foreground hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_6%)]";
 
-/** Computers: the row in the column. Phones: visitors get it as a bar at the bottom of the screen. */
+/**
+ * What this viewer can do. A brand or a visitor: contact, and nothing beside it (founders, 2026-12-28). The
+ * owner: their tools and share. Another creator can't contact, so they get share alone.
+ */
 function Actions({
   creator: c,
   owner,
@@ -215,6 +236,7 @@ function Actions({
   onAddVideo: () => void;
 }) {
   const t = useTranslations("portfolio");
+  const { data: me } = useMe();
   const { share, copied } = useShareLink({ handle: c.handle, title: c.display_name });
   const shareButton = (
     <Button variant="secondary" size="icon-lg" className={ROUND} onClick={share} aria-label={t("share")}>
@@ -224,8 +246,17 @@ function Actions({
   if (owner)
     return (
       <div className="flex gap-2">
-        <Button className="flex-1 text-[15px] font-semibold max-lg:h-12" onClick={onAddVideo}>
-          <HugeiconsIcon icon={VideoReplayIcon} strokeWidth={2} data-icon="inline-start" />
+        <Button
+          className="flex-1 text-[15px] font-semibold max-lg:h-12 max-[22rem]:px-3!"
+          onClick={onAddVideo}
+        >
+          {/* The narrowest phones have room for the words only. */}
+          <HugeiconsIcon
+            icon={VideoReplayIcon}
+            strokeWidth={2}
+            data-icon="inline-start"
+            className="max-[22rem]:hidden"
+          />
           {t("owner.addVideo")}
         </Button>
         <Button
@@ -241,50 +272,30 @@ function Actions({
         {shareButton}
       </div>
     );
+  if (me?.role === "creator" && !ownsPage(me, c.handle))
+    return <div className="flex max-lg:justify-center">{shareButton}</div>;
   return (
-    <VisitorBar>
+    <ContactBar inPage={me?.role === "creator"}>
       <ContactButton creator={c} className="flex-1 max-lg:h-12" />
-      <InstagramButton creator={c} />
-      {shareButton}
-    </VisitorBar>
+    </ContactBar>
   );
 }
 
 /**
- * Phones: floats over the page, above the home indicator. Computers: a plain row. A creator looking at
- * another creator has the app's own bar there, so their two buttons stay in the page.
+ * Phones: floats over the page, above the home indicator. Computers: a plain row. The owner looking as a
+ * brand has the app's own bar down there, so for them the button stays in the page.
  */
-function VisitorBar({ children }: { children: React.ReactNode }) {
-  const { data: me } = useMe();
+function ContactBar({ inPage, children }: { inPage: boolean; children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        "flex gap-2",
-        me?.role === "creator"
-          ? "max-lg:justify-center"
-          : "max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-lg:z-40 max-lg:mx-auto max-lg:max-w-md max-lg:rounded-full max-lg:bg-card/90 max-lg:p-2 max-lg:shadow-(--shadow-float) max-lg:ring-1 max-lg:ring-foreground/[0.06] max-lg:backdrop-blur-md",
+        "flex",
+        !inPage &&
+          "max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-lg:z-40 max-lg:mx-auto max-lg:max-w-md max-lg:rounded-full max-lg:bg-card/90 max-lg:p-2 max-lg:shadow-(--shadow-float) max-lg:ring-1 max-lg:ring-foreground/[0.06] max-lg:backdrop-blur-md",
       )}
     >
       {children}
     </div>
-  );
-}
-
-function InstagramButton({ creator: c }: { creator: PortfolioCreator }) {
-  const t = useTranslations("portfolio");
-  const link = useInstagramLink(c);
-  if (!link) return null;
-  return (
-    <Button
-      variant="secondary"
-      size="icon-lg"
-      className={ROUND}
-      nativeButton={false}
-      aria-label={t("instagram")}
-      render={<a {...link} />}
-    >
-      <HugeiconsIcon icon={InstagramIcon} strokeWidth={2} className="size-5" />
-    </Button>
   );
 }
 

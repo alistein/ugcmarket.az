@@ -133,7 +133,8 @@
     "portfolioStory": "Story 24 saatdan sonra silinir. Onun yerinə Reels linkini əlavə edin",
     "portfolioNotPost": "Bu link konkret paylaşıma aparmır. Reels-i açın və «Linki kopyala» ilə linkini götürün",
     "noteMin": "Ən azı 20 simvol yazın",
-    "brandAccount": "Bu, paylaşımın linkidir. Brendin profil səhifəsinin linkini yapışdırın"
+    "brandAccount": "Bu, paylaşımın linkidir. Brendin profil səhifəsinin linkini yapışdırın",
+    "folderName": "Bu ad artıq var. Başqa ad yazın"
   },
   "landing": {
     "nav": {
@@ -575,6 +576,7 @@
     "newListing": "Elan yerləşdir",
     "brandProfile": "Brend profili",
     "myProfile": "Profilim",
+    "tabApplications": "Müraciət",
     "tabProfile": "Profil"
   },
   "taxonomy": {
@@ -2207,8 +2209,9 @@
     "share": "Paylaş",
     "followers": "izləyici",
     "brandsWorked": "brendlə işləyib",
+    "verified": "Təsdiqlənmiş kreator",
     "contact": "Əlaqə saxla",
-    "instagram": "Instagram-da bax",
+    "topics": "Kontent istiqamətləri",
     "moreTopics": "Daha {count} istiqamət",
     "termsTitle": "Çəkiliş və şərtlər",
     "bioMore": "Daha çox",
@@ -2226,12 +2229,10 @@
         "best": "ən çox bəyənilən"
       },
       "videos": "video",
-      "source": "Profilə yüklənmiş videolar üzrə",
-      "partialViews": "Baxış sayı məlum olan {measured} video üzrə",
-      "partialLikes": "Bəyənmə sayı məlum olan {measured} video üzrə",
-      "fresh": "{days, plural, =0 {Instagram-dan, bu gün} =1 {Instagram-dan, dünən} other {Instagram-dan, # gün əvvəl}}",
-      "recent": "son {count} video",
-      "openBest": "Ən çox baxılan videonu aç",
+      "source": "Rəqəmlər yalnız bu səhifədəki videolara aiddir",
+      "partialViews": "Rəqəmlər baxış sayı məlum olan {measured} videoya aiddir",
+      "partialLikes": "Rəqəmlər bəyənmə sayı məlum olan {measured} videoya aiddir",
+      "fresh": "{days, plural, =0 {Instagram-dan bu gün yenilənib} =1 {Instagram-dan dünən yenilənib} other {Instagram-dan # gün əvvəl yenilənib}}",
       "waiting": "Rəqəmlər Instagram-da yoxlanıldıqdan sonra burada görünəcək"
     },
     "brands": {
@@ -2282,9 +2283,7 @@
     "folderPage": {
       "eyebrow": "Portfolio",
       "back": "Bütün portfolioya qayıt",
-      "brands": "brend",
       "followersShort": "{n} izləyici",
-      "brandsShort": "{count} brend",
       "empty": "Bu portfolioda hələ video yoxdur",
       "ownerEmpty": "Boş portfolionu yalnız siz görürsünüz. Video əlavə edəndə link hamıya açılacaq",
       "chooseVideos": "Video seçin",
@@ -2297,6 +2296,7 @@
       "viewAsBrand": "Brend kimi bax",
       "viewingAsBrand": "Brendlər səhifənizi belə görür",
       "backToEdit": "Redaktəyə qayıt",
+      "contactPreview": "Brendlər sizinlə bu düymə ilə əlaqə saxlayır",
       "edit": "Redaktə et",
       "save": "Yadda saxla",
       "cancel": "Ləğv et",
@@ -2314,7 +2314,6 @@
       "descriptionPh": "Kosmetika və baxım brendləri üçün seçdiyim işlər",
       "pickVideos": "Videolar",
       "pickHint": "Videolar seçdiyiniz ardıcıllıqla görünəcək",
-      "pickEmpty": "Əvvəlcə portfolionuza video əlavə edin",
       "deleteFolder": "Portfolionu sil",
       "deleteFolderTitle": "{name} silinsin?",
       "deleteFolderBody": "Portfolio və onun linki silinəcək. Videolar profilinizdə qalacaq",

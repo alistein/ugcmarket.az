@@ -133,7 +133,8 @@
     "portfolioStory": "Stories disappear after 24 hours. Add a Reels link instead",
     "portfolioNotPost": "This link doesn't lead to one post. Open the Reel and use Copy link",
     "noteMin": "Write at least 20 characters",
-    "brandAccount": "This is a link to a post. Paste the link to the brand's profile"
+    "brandAccount": "This is a link to a post. Paste the link to the brand's profile",
+    "folderName": "This name is already taken. Try another one"
   },
   "landing": {
     "nav": {
@@ -575,6 +576,7 @@
     "newListing": "Post a listing",
     "brandProfile": "Brand profile",
     "myProfile": "My profile",
+    "tabApplications": "Applications",
     "tabProfile": "Profile"
   },
   "taxonomy": {
@@ -2207,8 +2209,9 @@
     "share": "Share",
     "followers": "followers",
     "brandsWorked": "{count, plural, one {brand worked with} other {brands worked with}}",
+    "verified": "Verified creator",
     "contact": "Get in touch",
-    "instagram": "View on Instagram",
+    "topics": "Content directions",
     "moreTopics": "{count} more topics",
     "termsTitle": "Shooting and terms",
     "bioMore": "More",
@@ -2226,12 +2229,10 @@
         "best": "most liked"
       },
       "videos": "{count, plural, one {video} other {videos}}",
-      "source": "From the videos on this profile",
-      "partialViews": "From {measured, plural, one {# video} other {# videos}} with known views",
-      "partialLikes": "From {measured, plural, one {# video} other {# videos}} with known likes",
-      "fresh": "{days, plural, =0 {from Instagram, today} =1 {from Instagram, yesterday} other {from Instagram, # days ago}}",
-      "recent": "last {count} videos",
-      "openBest": "Open the most viewed video",
+      "source": "These numbers cover only the videos on this page",
+      "partialViews": "These numbers cover the {measured, plural, one {# video} other {# videos}} with known views",
+      "partialLikes": "These numbers cover the {measured, plural, one {# video} other {# videos}} with known likes",
+      "fresh": "{days, plural, =0 {Updated from Instagram today} =1 {Updated from Instagram yesterday} other {Updated from Instagram # days ago}}",
       "waiting": "The numbers will show here once they are checked on Instagram"
     },
     "brands": {
@@ -2282,9 +2283,7 @@
     "folderPage": {
       "eyebrow": "Portfolio",
       "back": "Back to the full portfolio",
-      "brands": "{count, plural, one {brand} other {brands}}",
       "followersShort": "{n} followers",
-      "brandsShort": "{count, plural, one {# brand} other {# brands}}",
       "empty": "No videos in this portfolio yet",
       "ownerEmpty": "Only you can see an empty portfolio. The link opens for everyone once you add a video",
       "chooseVideos": "Choose videos",
@@ -2297,6 +2296,7 @@
       "viewAsBrand": "View as a brand",
       "viewingAsBrand": "This is how brands see your page",
       "backToEdit": "Back to editing",
+      "contactPreview": "Brands use this button to get in touch with you",
       "edit": "Edit",
       "save": "Save",
       "cancel": "Cancel",
@@ -2314,7 +2314,6 @@
       "descriptionPh": "Work I picked for cosmetics and skincare brands",
       "pickVideos": "Videos",
       "pickHint": "Videos show in the order you pick them",
-      "pickEmpty": "Add a video to your portfolio first",
       "deleteFolder": "Delete portfolio",
       "deleteFolderTitle": "Delete {name}?",
       "deleteFolderBody": "The portfolio and its link will be deleted. The videos stay on your profile",

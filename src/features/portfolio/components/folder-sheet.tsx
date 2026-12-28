@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { sortVideos } from "@/lib/portfolio";
 import { FolderInput, type Portfolio, type PortfolioFolder } from "@/schemas";
 import { useCreateFolder, useDeleteFolder, useErrorText, useUpdateFolder } from "../hooks";
-import { Confirm, FORM_BODY, FormSheet, SubmitButton, VideoPicker } from "./owner-parts";
+import { Confirm, FORM_BODY, FormSheet, SubmitButton, useNewVideos, VideoPicker } from "./owner-parts";
 
 /** "Yeni portfolio", or one that exists: its name (and so its link), a line about it and its videos. */
 export function FolderSheet({
@@ -84,8 +84,11 @@ function FolderForm({
       item_ids: folder?.item_ids ?? [],
     },
   });
+  const added = useNewVideos((id) => form.setValue("item_ids", [...(form.getValues("item_ids") ?? []), id]));
   const onError = (e: unknown) => void toast.error(errorText(e));
-  const submit = form.handleSubmit((v) => {
+  const submit = form.handleSubmit(async (values) => {
+    if (!(await added.settled())) return;
+    const v = { ...values, item_ids: form.getValues("item_ids") };
     if (folder)
       update.mutate(
         { id: folder.id, ...v },
@@ -136,6 +139,9 @@ function FolderForm({
                 value={field.value ?? []}
                 onChange={field.onChange}
                 ordered
+                added={added}
+                // Saving this form puts it in the folder.
+                folderIds={[]}
               />
             )}
           />
@@ -149,7 +155,7 @@ function FolderForm({
         )}
       </div>
       <SheetFooter className="pt-3">
-        <SubmitButton pending={create.isPending || update.isPending}>
+        <SubmitButton pending={form.formState.isSubmitting || create.isPending || update.isPending}>
           {folder ? t("save") : t("create")}
         </SubmitButton>
       </SheetFooter>

@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { creatorKeys } from "@/features/creators/hooks";
+import type { Me } from "@/features/me/hooks";
 import { api, ApiClientError } from "@/lib/api-client";
 import { daysSince, formatCount, portfolioPath } from "@/lib/portfolio";
 import { shareOrCopy } from "@/lib/share";
@@ -15,10 +16,15 @@ import type {
   Portfolio,
   PortfolioBrandInput,
   PortfolioBrandUpdate,
+  PortfolioFolder,
   PortfolioFolderPage,
   PortfolioItemUpdate,
 } from "@/schemas";
 import { portfolioKeys } from "./keys";
+
+/** The signed-in creator on their own page, also while they look at it as a brand. */
+export const ownsPage = (me: Me | undefined, handle: string) =>
+  me?.role === "creator" && me.creator?.handle?.toLowerCase() === handle.toLowerCase();
 
 // ── Reads ────────────────────────────────────────────────────────────────
 
@@ -204,6 +210,12 @@ export function useVideoParam() {
       } else set({ video: null });
     },
   };
+}
+
+/** A folder's name. "Bütün videolar" is ours, so it follows the language of the page. */
+export function useFolderName() {
+  const t = useTranslations("portfolio.videos");
+  return (f: Pick<PortfolioFolder, "kind" | "name">) => (f.kind === "all" ? t("all") : f.name);
 }
 
 /**

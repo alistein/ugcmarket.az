@@ -1,10 +1,11 @@
-import { captionTitle, latestDate, portfolioStats } from "@/lib/portfolio";
+import { allVideosFolder, captionTitle, latestDate, portfolioStats } from "@/lib/portfolio";
 import {
   isEnabledNetwork,
   type FolderKind,
   type Portfolio,
   type PortfolioBrand,
   type PortfolioCreator,
+  type PortfolioFolder,
   type PortfolioVideo,
 } from "@/schemas";
 
@@ -14,6 +15,7 @@ import {
  */
 
 type One<T> = T | T[] | null;
+const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
 const one = <T>(v: One<T> | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
 
 type ItemStats = {
@@ -159,6 +161,23 @@ export function buildPortfolio({ creator: c, folders, brands, collabs }: Portfol
       };
     });
   const byId = new Map(videos.map((v) => [v.id, v]));
+  const toFolder = (f: FolderRow): PortfolioFolder => {
+    const item_ids = f.portfolio_folder_items
+      .toSorted(byPosition)
+      .map((x) => x.portfolio_item_id)
+      .filter((id) => byId.has(id));
+    const stats = portfolioStats(item_ids.map((id) => byId.get(id)!));
+    return {
+      id: f.id,
+      kind: f.kind as FolderKind | null,
+      name: f.name,
+      slug: f.slug,
+      description: f.description,
+      item_ids,
+      video_count: item_ids.length,
+      total_views: stats.metric === "views" ? stats.total : null,
+    };
+  };
 
   return {
     creator: {
@@ -184,25 +203,8 @@ export function buildPortfolio({ creator: c, folders, brands, collabs }: Portfol
     brands: entries
       .map(({ items: linked, ...b }) => ({ ...b, video_count: linked.size }))
       .sort((a, b) => b.video_count - a.video_count || a.name.localeCompare(b.name, "az")),
-    folders: [...(folders ?? [])]
-      .sort((a, b) => a.position - b.position)
-      .map((f) => {
-        const item_ids = [...f.portfolio_folder_items]
-          .sort((a, b) => a.position - b.position)
-          .map((x) => x.portfolio_item_id)
-          .filter((id) => byId.has(id));
-        const stats = portfolioStats(item_ids.map((id) => byId.get(id)!));
-        return {
-          id: f.id,
-          kind: f.kind as FolderKind | null,
-          name: f.name,
-          slug: f.slug,
-          description: f.description,
-          item_ids,
-          video_count: item_ids.length,
-          total_views: stats.metric === "views" ? stats.total : null,
-        };
-      }),
+    // "Bütün videolar" first, then the creator's own in their order.
+    folders: folders === null ? [] : [allVideosFolder(videos), ...folders.toSorted(byPosition).map(toFolder)],
     editable: folders !== null && brands !== null,
   };
 }

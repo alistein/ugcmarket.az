@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useMe } from "@/features/me/hooks";
 import { useRouter } from "@/i18n/navigation";
 import { folderPage, portfolioPath } from "@/lib/portfolio";
-import { useMyPortfolio, usePortfolio, usePortfolioFolder, useShallowParams } from "../hooks";
+import { ownsPage, useMyPortfolio, usePortfolio, usePortfolioFolder, useShallowParams } from "../hooks";
 import { FolderPage } from "./folder-page";
 import { PortfolioPage } from "./portfolio-page";
 import { PortfolioNotFound, PortfolioSkeleton } from "./status";
@@ -20,7 +20,7 @@ function useViewer(handle: string) {
   return {
     ready: !isPending,
     viewerId: me?.id ?? null,
-    isOwner: me?.role === "creator" && me.creator?.handle?.toLowerCase() === handle.toLowerCase(),
+    isOwner: ownsPage(me, handle),
   };
 }
 

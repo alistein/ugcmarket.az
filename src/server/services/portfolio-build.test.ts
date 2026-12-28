@@ -138,13 +138,20 @@ describe("folders and followers", () => {
     const p = buildPortfolio(
       rows({ folders: [folder("second", 1, []), folder("first", 0, ["a", "b"])] }, items),
     );
-    expect(p.folders.map((f) => f.id)).toEqual(["first", "second"]);
-    expect(p.folders[0]).toMatchObject({ item_ids: ["b", "a"], total_views: 3 });
-    expect(p.folders[1]).toMatchObject({ video_count: 0, total_views: null });
+    expect(p.folders.map((f) => f.id)).toEqual(["all", "first", "second"]);
+    expect(p.folders[1]).toMatchObject({ item_ids: ["b", "a"], total_views: 3 });
+    expect(p.folders[2]).toMatchObject({ video_count: 0, total_views: null });
     expect(buildPortfolio(rows({ folders: null, brands: null }))).toMatchObject({
       editable: false,
       folders: [],
     });
+  });
+  it("starts with every video, whatever folders the creator has", () => {
+    const items = [item("a", stats("aysel.mmd", 1)), item("b", stats("aysel.mmd", 2))];
+    const [all, ...rest] = buildPortfolio(rows({ folders: [] }, items)).folders;
+    expect(all).toMatchObject({ kind: "all", slug: "butun-videolar", video_count: 2, total_views: 3 });
+    expect([...all.item_ids].sort()).toEqual(["a", "b"]);
+    expect(rest).toEqual([]);
   });
   it("uses the checked follower count, and null instead of the default 0", () => {
     expect(buildPortfolio(rows()).creator.instagram).toEqual({ handle: "Aysel.mmd", followers: 18_300 });

@@ -1,5 +1,6 @@
 import type {
   Portfolio,
+  PortfolioFolder,
   PortfolioFolderPage,
   PortfolioSort,
   PortfolioStats,
@@ -96,6 +97,37 @@ export function sortVideos(videos: PortfolioVideo[], sort: PortfolioSort = "view
   return [...videos].sort((a, b) => n(b.views) - n(a.views) || n(b.likes) - n(a.likes) || byNewest(a, b));
 }
 
+const LATIN: Record<string, string> = { ə: "e", ı: "i", ş: "s", ç: "c", ğ: "g", ö: "o", ü: "u" };
+
+/** A link from a name, the way the database makes a folder's (public.slugify). Latin letters only. */
+export const nameSlug = (name: string) =>
+  name
+    .toLocaleLowerCase("az")
+    .replace(/[əışçğöü]/g, (c) => LATIN[c]!)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** Where "Bütün videolar" opens: /@aysel/butun-videolar. FolderInput keeps other folders off this name. */
+export const ALL_VIDEOS_SLUG = "butun-videolar";
+
+/**
+ * "Bütün videolar": always the first folder, with every video in it by itself, newest first. It is not in the
+ * database, so it can't be renamed, reordered or deleted. The pages show its name in their own language.
+ */
+export function allVideosFolder(videos: PortfolioVideo[]): PortfolioFolder {
+  const stats = portfolioStats(videos);
+  return {
+    id: "all",
+    kind: "all",
+    name: "Bütün videolar",
+    slug: ALL_VIDEOS_SLUG,
+    description: null,
+    item_ids: sortVideos(videos, "new").map((v) => v.id),
+    video_count: videos.length,
+    total_views: stats.metric === "views" ? stats.total : null,
+  };
+}
+
 /**
  * What anyone but the owner sees: no empty folders, and only brands with a video, because the video is
  * the proof (spec 5: brands are not verified).
@@ -118,10 +150,9 @@ export function folderPage(p: Portfolio, slug: string): PortfolioFolderPage | nu
   const brandIds = new Set(videos.flatMap((v) => v.brand_ids));
   return {
     creator: p.creator,
-    totals: { stats: p.stats, brand_count: p.brands.filter((b) => b.video_count > 0).length },
+    totals: p.stats,
     folder,
     stats: { ...portfolioStats(videos), refreshed_at: p.stats.refreshed_at },
-    brand_count: brandIds.size,
     videos,
     brands: p.brands.filter((b) => brandIds.has(b.id)),
   };

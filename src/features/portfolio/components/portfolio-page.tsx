@@ -96,12 +96,7 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
           "relative grid grid-cols-1 gap-x-12 gap-y-10 pt-5 pb-32 lg:grid-cols-[20rem_minmax(0,1fr)] lg:pt-6 lg:pb-20 xl:gap-x-18 short:pt-4",
         )}
       >
-        <ProfileColumn
-          portfolio={p}
-          owner={owner}
-          onAddVideo={() => setSheet("video")}
-          onOpenVideo={video.open}
-        />
+        <ProfileColumn portfolio={p} owner={owner} onAddVideo={() => setSheet("video")} />
         <div className="flex min-w-0 flex-col gap-9 lg:gap-12">
           {isOwner && (
             <OwnerNote status={c.review_status} asBrand={asBrand} className="hidden lg:-mb-6 lg:flex" />

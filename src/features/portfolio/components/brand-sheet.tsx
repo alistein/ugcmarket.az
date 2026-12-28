@@ -20,18 +20,23 @@ import {
   useRemovePortfolioBrand,
   useUpdatePortfolioBrand,
 } from "../hooks";
-import { Confirm, FORM_BODY, FormSheet, SubmitButton, VideoPicker } from "./owner-parts";
+import { Confirm, FORM_BODY, FormSheet, SubmitButton, useNewVideos, VideoPicker } from "./owner-parts";
 
 /** A brand the creator worked with: added by its Instagram link, then the videos made for it. */
 export function BrandSheet({
   portfolio,
   brand,
+  videoId,
+  onAdded,
   open,
   onClose,
 }: {
   portfolio: Portfolio;
   /** Omitted: a new one. */
   brand?: PortfolioBrand;
+  /** A new one, added for this video: it starts chosen. */
+  videoId?: string;
+  onAdded?: (brandId: string, itemIds: string[]) => void;
   open: boolean;
   onClose: () => void;
 }) {
@@ -41,7 +46,7 @@ export function BrandSheet({
       {brand ? (
         <EditBrand portfolio={portfolio} brand={brand} onDone={onClose} />
       ) : (
-        <AddBrand portfolio={portfolio} onDone={onClose} />
+        <AddBrand portfolio={portfolio} videoId={videoId} onAdded={onAdded} onDone={onClose} />
       )}
     </FormSheet>
   );
@@ -50,18 +55,29 @@ export function BrandSheet({
 /** Problems with the link itself: said under the field, not in a toast. */
 const LINK_ERRORS = new Set(["portfolio_brand_self", "portfolio_brand_exists", "lookup_not_found"]);
 
-function AddBrand({ portfolio, onDone }: { portfolio: Portfolio; onDone: () => void }) {
+function AddBrand({
+  portfolio,
+  videoId,
+  onAdded,
+  onDone,
+}: Pick<React.ComponentProps<typeof BrandSheet>, "portfolio" | "videoId" | "onAdded"> & {
+  onDone: () => void;
+}) {
   const t = useTranslations("portfolio.owner");
   const errorText = useErrorText();
   const add = useAddPortfolioBrand();
   const form = useForm<PortfolioBrandInput>({
     resolver: zodResolver(PortfolioBrandInput) as never,
-    defaultValues: { instagram: "", item_ids: [] },
+    defaultValues: { instagram: "", item_ids: videoId ? [videoId] : [] },
   });
-  const submit = form.handleSubmit((v) =>
+  const added = useNewVideos((id) => form.setValue("item_ids", [...(form.getValues("item_ids") ?? []), id]));
+  const submit = form.handleSubmit(async (values) => {
+    if (!(await added.settled())) return;
+    const v = { ...values, item_ids: form.getValues("item_ids") };
     add.mutate(v, {
-      onSuccess: () => {
+      onSuccess: (r) => {
         toast.success(t("brandAdded"));
+        onAdded?.(r.brand_id, v.item_ids ?? []);
         onDone();
       },
       onError: (e) => {
@@ -69,8 +85,8 @@ function AddBrand({ portfolio, onDone }: { portfolio: Portfolio; onDone: () => v
           form.setError("instagram", { message: e.message }, { shouldFocus: true });
         else toast.error(errorText(e));
       },
-    }),
-  );
+    });
+  });
   return (
     <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
       <div className={FORM_BODY}>
@@ -91,10 +107,10 @@ function AddBrand({ portfolio, onDone }: { portfolio: Portfolio; onDone: () => v
             />
           )}
         </Field>
-        <Videos form={form as never} portfolio={portfolio} />
+        <Videos form={form as never} portfolio={portfolio} added={added} />
       </div>
       <SheetFooter className="pt-3">
-        <SubmitButton pending={add.isPending}>{t("addBrand")}</SubmitButton>
+        <SubmitButton pending={form.formState.isSubmitting || add.isPending}>{t("addBrand")}</SubmitButton>
       </SheetFooter>
     </form>
   );
@@ -122,7 +138,10 @@ function EditBrand({
     },
   });
   const onError = (e: unknown) => void toast.error(errorText(e));
-  const submit = form.handleSubmit((v) =>
+  const added = useNewVideos((id) => form.setValue("item_ids", [...(form.getValues("item_ids") ?? []), id]));
+  const submit = form.handleSubmit(async (values) => {
+    if (!(await added.settled())) return;
+    const v = { ...values, item_ids: form.getValues("item_ids") };
     update.mutate(
       { id: brand.id, ...v },
       {
@@ -132,22 +151,22 @@ function EditBrand({
         },
         onError,
       },
-    ),
-  );
+    );
+  });
   return (
     <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
       <div className={FORM_BODY}>
         <Field label={t("brandName")} error={form.formState.errors.name}>
           {(a) => <Input {...a} {...form.register("name")} maxLength={80} />}
         </Field>
-        <Videos form={form as never} portfolio={p} />
+        <Videos form={form as never} portfolio={p} added={added} />
         <Button type="button" variant="destructive" className="w-fit" onClick={() => setConfirm(true)}>
           <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} data-icon="inline-start" />
           {t("removeBrand")}
         </Button>
       </div>
       <SheetFooter className="pt-3">
-        <SubmitButton pending={update.isPending}>{t("save")}</SubmitButton>
+        <SubmitButton pending={form.formState.isSubmitting || update.isPending}>{t("save")}</SubmitButton>
       </SheetFooter>
       <Confirm
         open={confirm}
@@ -164,9 +183,11 @@ function EditBrand({
 function Videos({
   form,
   portfolio: p,
+  added,
 }: {
   form: ReturnType<typeof useForm<{ item_ids?: string[] }>>;
   portfolio: Portfolio;
+  added: ReturnType<typeof useNewVideos>;
 }) {
   const t = useTranslations("portfolio.owner");
   return (
@@ -177,7 +198,12 @@ function Videos({
         control={form.control}
         name="item_ids"
         render={({ field }) => (
-          <VideoPicker videos={sortVideos(p.videos)} value={field.value ?? []} onChange={field.onChange} />
+          <VideoPicker
+            videos={sortVideos(p.videos)}
+            value={field.value ?? []}
+            onChange={field.onChange}
+            added={added}
+          />
         )}
       />
     </div>

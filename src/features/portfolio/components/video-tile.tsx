@@ -59,10 +59,12 @@ export function VideoTile({ video: v, onOpen }: { video: PortfolioVideo; onOpen:
         <span
           aria-hidden
           className={cn(
-            "absolute inset-x-0 bottom-0 flex items-center gap-3 px-2.5 pb-2 text-sm font-semibold text-white tabular-nums sm:gap-2.5",
+            "absolute inset-x-0 bottom-0 flex items-center gap-3 px-2.5 pb-2.5 text-[17px] leading-none font-semibold text-white tabular-nums",
             // Phones: numbers straight on the picture over a scrim. Wider: one dark pill (Figma).
-            "bg-linear-to-t from-black/60 to-transparent pt-10",
-            "sm:inset-x-auto sm:bottom-2.5 sm:left-2.5 sm:rounded-full sm:bg-black/45 sm:bg-none sm:py-1.5 sm:pr-3 sm:pl-2.5 sm:text-xs sm:backdrop-blur-md",
+            "bg-linear-to-t from-black/75 to-transparent pt-14",
+            // The narrowest phones: "12,5M" and "312K" still fit side by side.
+            "max-[359px]:gap-2 max-[359px]:px-2 max-[359px]:text-[15px]",
+            "sm:inset-x-auto sm:bottom-2.5 sm:left-2.5 sm:rounded-full sm:bg-black/45 sm:bg-none sm:py-2 sm:pr-3 sm:pl-2.5 sm:text-sm sm:leading-none sm:backdrop-blur-md",
           )}
         >
           {v.views != null && <Stat icon={ViewIcon} value={count(v.views)} />}
@@ -75,7 +77,7 @@ export function VideoTile({ video: v, onOpen }: { video: PortfolioVideo; onOpen:
 
 const Stat = ({ icon, value }: { icon: typeof ViewIcon; value: string }) => (
   <span className="inline-flex items-center gap-1">
-    <HugeiconsIcon icon={icon} strokeWidth={2.25} className="size-4 sm:size-3.5" />
+    <HugeiconsIcon icon={icon} strokeWidth={2.25} className="size-5 sm:size-4" />
     {value}
   </span>
 );
@@ -103,12 +105,15 @@ export function ViaBadge({ className }: { className?: string }) {
 }
 
 /** A link being checked right now (up to a minute). */
-export function PendingTile() {
+export function PendingTile({ className }: { className?: string }) {
   const t = useTranslations("portfolio");
   return (
     <div
       role="status"
-      className="flex aspect-[3/4] flex-col items-center justify-center gap-2 bg-muted text-sm text-muted-foreground sm:rounded-2xl"
+      className={cn(
+        "flex aspect-[3/4] flex-col items-center justify-center gap-2 bg-muted text-sm text-muted-foreground sm:rounded-2xl",
+        className,
+      )}
     >
       <HugeiconsIcon icon={Loading03Icon} strokeWidth={2} className="size-5 animate-spin" />
       {t("videos.checking")}

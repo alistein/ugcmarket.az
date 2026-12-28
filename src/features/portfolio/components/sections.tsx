@@ -9,7 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { portfolioPath } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 import type { Portfolio, PortfolioBrand, PortfolioFolder, PortfolioVideo } from "@/schemas";
-import { useCount } from "../hooks";
+import { useCount, useFolderName } from "../hooks";
 
 /** "Portfoliolar 4" with an optional action on the right. */
 export function SectionHead({
@@ -48,7 +48,8 @@ const ROW =
 
 /**
  * Brands the creator worked with. A tap shows the videos made for that brand (the proof: brands are not
- * verified). The owner also sees brands without a video yet, faded, and adds new ones here.
+ * verified). The owner also sees brands without a video yet, faded, and adds new ones here. No brands at all:
+ * no section, for the owner too (founders, 2026-12-28). They add the first one while editing a video.
  */
 export function BrandsSection({
   brands,
@@ -63,7 +64,7 @@ export function BrandsSection({
 }) {
   const t = useTranslations("portfolio.brands");
   const [all, setAll] = useState(false);
-  if (!brands.length && !onAdd) return null;
+  if (!brands.length) return null;
   const item =
     "group w-19 shrink-0 snap-start rounded-2xl text-center outline-none [transition:scale_160ms_var(--ease-out)] active:scale-[0.97] lg:w-21";
   const logo =
@@ -73,7 +74,7 @@ export function BrandsSection({
     <section>
       <SectionHead
         title={t("title")}
-        count={brands.length || undefined}
+        count={brands.length}
         action={
           // Only when the row really hides something: 4 fit on a phone, 8 on a computer.
           brands.length > 4 && (
@@ -141,6 +142,7 @@ export function FoldersSection({
   query?: string;
 }) {
   const t = useTranslations("portfolio.folders");
+  const nameOf = useFolderName();
   if (!p.folders.length && !onAdd) return null;
   const videos = new Map(p.videos.map((v) => [v.id, v]));
   const tile =
@@ -153,7 +155,9 @@ export function FoldersSection({
           <li key={f.id} className="contents">
             <Link href={portfolioPath(p.creator.handle, f.slug) + query} className={tile}>
               <FolderCover folder={f} videos={videos} />
-              <span className="mt-2.5 block truncate text-sm font-semibold tracking-[-0.01em]">{f.name}</span>
+              <span className="mt-2.5 block truncate text-sm font-semibold tracking-[-0.01em]">
+                {nameOf(f)}
+              </span>
               <FolderMeta folder={f} />
             </Link>
           </li>

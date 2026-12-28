@@ -1,8 +1,9 @@
 "use client";
 
-import { Loading03Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Loading03Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,9 +14,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { AddPortfolioSheet } from "@/features/creators/components/portfolio-editor";
+import { usePendingPortfolioUrls } from "@/features/creators/hooks";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import type { PortfolioVideo } from "@/schemas";
+import { PendingTile } from "./video-tile";
 
 /** The owner's forms: a tall sheet on phones, a side panel on computers. The button stays in reach. */
 export function FormSheet({
@@ -108,23 +112,81 @@ export function Confirm({
   );
 }
 
-/** Pick videos by their covers. The number is the place in the folder, so the order is chosen by tapping. */
+/**
+ * Videos added from inside a form (the first box of VideoPicker). The check can take up to a minute, so
+ * `onAdded` runs when it ends, and saving first waits for `settled`: false means a link was refused, and its
+ * window is open again with the reason.
+ */
+export function useNewVideos(onAdded: (id: string) => void) {
+  const [ids, setIds] = useState<string[]>([]);
+  const checking = useRef(new Set<Promise<boolean>>());
+  const onAdding = (added: Promise<string | null>) => {
+    const done: Promise<boolean> = added.then((id) => {
+      checking.current.delete(done);
+      if (!id) return false;
+      setIds((x) => [id, ...x]);
+      onAdded(id);
+      return true;
+    });
+    checking.current.add(done);
+  };
+  const settled = async () => (await Promise.all(checking.current)).every(Boolean);
+  return { ids, onAdding, settled };
+}
+
+/**
+ * Pick videos by their covers. The number is the place in the folder, so the order is chosen by tapping.
+ * The first box adds a new video (founders, 2026-12-28), which then stands right after it, already chosen.
+ */
 export function VideoPicker({
   videos,
   value,
   onChange,
   ordered,
+  added,
+  folderIds,
 }: {
   videos: PortfolioVideo[];
   value: string[];
   onChange: (ids: string[]) => void;
   ordered?: boolean;
+  added: Pick<ReturnType<typeof useNewVideos>, "ids" | "onAdding">;
+  /** Folders a new video goes into at once. Omitted: "Ən yaxşı işlər". */
+  folderIds?: string[];
 }) {
   const t = useTranslations("portfolio");
-  if (!videos.length) return <p className="text-muted-foreground">{t("owner.pickEmpty")}</p>;
+  const pending = usePendingPortfolioUrls();
+  const [adding, setAdding] = useState(false);
+  const isNew = (v: PortfolioVideo) => added.ids.includes(v.id);
   return (
     <ul className="grid grid-cols-3 gap-2">
-      {videos.map((v) => {
+      <li>
+        <button
+          type="button"
+          onClick={() => setAdding(true)}
+          className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-2 rounded-xl bg-muted px-1 text-center text-xs font-medium outline-none [transition:scale_160ms_var(--ease-out)] focus-visible:ring-4 focus-visible:ring-ring/40 active:scale-[0.97]"
+        >
+          <span className="flex size-10 items-center justify-center rounded-full bg-card shadow-(--shadow-soft)">
+            <HugeiconsIcon icon={Add01Icon} strokeWidth={2} className="size-4.5" />
+          </span>
+          {t("owner.addVideo")}
+        </button>
+        {/* React events pass through portals: without this, adding a video would also submit the form around. */}
+        <div className="contents" onSubmit={(e) => e.stopPropagation()}>
+          <AddPortfolioSheet
+            open={adding}
+            onOpenChange={setAdding}
+            folderIds={folderIds}
+            onAdding={added.onAdding}
+          />
+        </div>
+      </li>
+      {pending.map((url, i) => (
+        <li key={`pending-${i}-${url}`}>
+          <PendingTile className="rounded-xl text-xs sm:rounded-xl" />
+        </li>
+      ))}
+      {[...videos.filter(isNew), ...videos.filter((v) => !isNew(v))].map((v) => {
         const at = value.indexOf(v.id);
         const on = at >= 0;
         return (
@@ -170,17 +232,19 @@ export function VideoPicker({
   );
 }
 
-/** Folders or brands as chips to switch on and off. */
+/** Folders or brands as chips to switch on and off, and one more to make a new one. */
 export function ToggleChips({
   options,
   value,
   onChange,
   label,
+  add,
 }: {
   options: { id: string; name: string; fixed?: boolean }[];
   value: string[];
   onChange: (ids: string[]) => void;
   label: string;
+  add?: { label: string; onClick: () => void };
 }) {
   return (
     <fieldset className="grid gap-2">
@@ -204,6 +268,16 @@ export function ToggleChips({
             </button>
           );
         })}
+        {add && (
+          <button
+            type="button"
+            onClick={add.onClick}
+            className="inline-flex h-10 press items-center gap-1.5 rounded-full px-4 text-sm font-medium ring-1 ring-foreground/15 outline-none ring-inset focus-visible:ring-4 focus-visible:ring-ring/25"
+          >
+            <HugeiconsIcon icon={Add01Icon} strokeWidth={2} className="size-4" />
+            {add.label}
+          </button>
+        )}
       </div>
     </fieldset>
   );

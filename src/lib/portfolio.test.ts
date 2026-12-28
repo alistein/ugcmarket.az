@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Portfolio, PortfolioVideo } from "@/schemas";
 import {
+  ALL_VIDEOS_SLUG,
+  allVideosFolder,
   brandName,
   captionTitle,
   daysSince,
@@ -244,8 +246,19 @@ describe("folderPage", () => {
     const page = folderPage(portfolio, "en-yaxsi-isler")!;
     expect(page.videos.map((v) => v.id)).toEqual(["b", "a"]);
     expect(page.stats).toMatchObject({ total: 400, average: 200, best: 300, video_count: 2 });
-    expect(page.brand_count).toBe(2);
-    expect(page.totals).toMatchObject({ brand_count: 2, stats: { total: 1400 } });
+    expect(page.totals).toMatchObject({ total: 1400 });
   });
   it("is null for a folder that isn't there", () => expect(folderPage(portfolio, "x")).toBeNull());
+});
+
+describe("allVideosFolder", () => {
+  it("has every video, newest first", () => {
+    const f = allVideosFolder(portfolio.videos);
+    expect(f.item_ids).toEqual(sortVideos(portfolio.videos, "new").map((v) => v.id));
+    expect(f).toMatchObject({ kind: "all", slug: ALL_VIDEOS_SLUG, video_count: portfolio.videos.length });
+  });
+  it("is hidden from brands while it is empty", () => {
+    const p = { ...portfolio, videos: [], folders: [allVideosFolder([])] };
+    expect(publicPortfolio(p).folders).toEqual([]);
+  });
 });
