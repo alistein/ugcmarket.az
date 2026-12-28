@@ -1,12 +1,24 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { useAcceptedSeen } from "@/features/applications/accepted-seen";
+import { useMyApplications } from "@/features/applications/hooks";
+import { useChat, useShellPath } from "@/features/chat/chat-context";
+import { useMe } from "@/features/me/hooks";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+
+/** Acceptances the creator has not opened yet under "Qəbul olduğum": the red count on Müraciətlərim. */
+export function useNewAccepted() {
+  const { data: me } = useMe();
+  const { data } = useMyApplications(!!me?.creator);
+  return useAcceptedSeen(me?.creator?.id, data).newCount;
+}
 
 /**
  * The creator's bottom bar on phones (founders, 2026-12-28, like the iOS tab bar): one glass capsule with
- * Elanlar, Müraciət and Profil. The current one sits on a grey pill with a filled icon.
+ * Elanlar, Müraciət, Mesajlar (where there is a chat) and Profil. The current one sits on a grey pill with
+ * a filled icon; new acceptances and unread chats are a red count on theirs.
  * No motion between tabs (it's on every page), only press feedback. 62px tall, 12px above the home
  * indicator: pages leave room for it with `pb-28` on phones; the edit page's save bar sits above it.
  */
@@ -17,8 +29,11 @@ export function CreatorTabBar({
   onProfile?: boolean;
 }) {
   const t = useTranslations("app");
-  const pathname = usePathname();
-  const tabs = [
+  const td = useTranslations("dashboard.nav");
+  const pathname = useShellPath();
+  const chat = useChat();
+  const accepted = useNewAccepted();
+  const tabs: Tab[] = [
     {
       href: "/campaigns",
       icon: "board",
@@ -30,9 +45,26 @@ export function CreatorTabBar({
       href: "/me/applications",
       icon: "applications",
       text: t("tabApplications"),
-      label: t("myApplications"),
+      label: accepted
+        ? `${t("myApplications")}, ${t("newAccepted", { count: accepted })}`
+        : t("myApplications"),
       on: pathname === "/me/applications",
+      count: accepted,
     },
+    ...(chat
+      ? [
+          {
+            href: "/me/messages",
+            icon: "messages",
+            text: t("messages"),
+            label: chat.unread
+              ? `${t("messages")}, ${td("unreadMessages", { count: chat.unread })}`
+              : t("messages"),
+            on: pathname === "/me/messages",
+            count: chat.unread,
+          } satisfies Tab,
+        ]
+      : []),
     {
       href: "/me",
       icon: "profile",
@@ -40,7 +72,7 @@ export function CreatorTabBar({
       label: t("myProfile"),
       on: ownPage || pathname === "/me" || pathname === "/me/profile",
     },
-  ] as const;
+  ];
   return (
     <nav
       aria-label={t("account")}
@@ -54,13 +86,24 @@ export function CreatorTabBar({
             aria-label={tab.label}
             aria-current={tab.on ? "page" : undefined}
             className={cn(
-              "group/tab relative isolate flex h-13.5 w-21.5 flex-col items-center justify-center rounded-full text-xs leading-3.5 font-medium text-foreground outline-none select-none [-webkit-touch-callout:none] [transition:scale_160ms_var(--ease-out)] active:scale-[0.97]",
+              // Four tabs share the width of a small phone.
+              "group/tab relative isolate flex h-13.5 w-[min(5.375rem,calc((100vw-3rem)/4))] flex-col items-center justify-center rounded-full text-xs leading-3.5 font-medium text-foreground outline-none select-none [-webkit-touch-callout:none] [transition:scale_160ms_var(--ease-out)] active:scale-[0.97]",
               // Wider than its tab, so the pill nearly touches the capsule's ends.
               "before:absolute before:-inset-x-1 before:inset-y-0 before:-z-10 before:rounded-full focus-visible:before:ring-4 focus-visible:before:ring-ring/25",
               tab.on && "before:bg-foreground/[0.08]",
             )}
           >
-            <TabIcon name={tab.icon} filled={tab.on} />
+            <span className="relative">
+              <TabIcon name={tab.icon} filled={tab.on} />
+              {!!tab.count && (
+                <span
+                  aria-hidden
+                  className="absolute -top-0.5 left-4 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-[5px] text-xs leading-none font-semibold text-white tabular-nums ring-2 ring-card"
+                >
+                  {tab.count > 99 ? "99+" : tab.count}
+                </span>
+              )}
+            </span>
             <span aria-hidden>{tab.text}</span>
           </Link>
         ))}
@@ -69,8 +112,19 @@ export function CreatorTabBar({
   );
 }
 
+type TabName = "board" | "applications" | "messages" | "profile";
+type Tab = {
+  href: "/campaigns" | "/me/applications" | "/me/messages" | "/me";
+  icon: TabName;
+  text: string;
+  /** Read out instead of the short name: the full one, with what is new. */
+  label: string;
+  on: boolean;
+  count?: number;
+};
+
 /** Drawn here because Hugeicons' free set has no filled icons. The filled one cuts its details out in white. */
-function TabIcon({ name, filled }: { name: "board" | "applications" | "profile"; filled: boolean }) {
+function TabIcon({ name, filled }: { name: TabName; filled: boolean }) {
   const shape = filled ? "fill-current" : "fill-none";
   const detail = filled ? "stroke-card" : undefined;
   return (
@@ -97,6 +151,15 @@ function TabIcon({ name, filled }: { name: "board" | "applications" | "profile";
         <>
           <rect className={shape} x="3.75" y="2.9" width="16.5" height="18.2" rx="4.75" />
           <path className={detail} d="M8 8.3h8M8 12.1h8M8 15.9h5" />
+        </>
+      )}
+      {name === "messages" && (
+        <>
+          <path
+            className={shape}
+            d="M12 2.9c-5.25 0-9.25 3.85-9.25 8.75 0 2.3.88 4.35 2.36 5.9.2.2.28.5.2.78l-.62 2.02c-.2.66.45 1.25 1.08.97l2.72-1.2c.2-.1.42-.1.63-.04.9.26 1.87.4 2.88.4 5.25 0 9.25-3.93 9.25-8.83S17.25 2.9 12 2.9Z"
+          />
+          <path className={detail} d="M8.3 9.9h7.4M8.3 13.6h4.6" />
         </>
       )}
       {name === "profile" && (

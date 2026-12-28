@@ -9,7 +9,7 @@ describe("isStale", () => {
   it("is due when never checked", () => {
     expect(isStale(null, null, now)).toBe(true);
   });
-  it("waits a week after a success and a day after an attempt", () => {
+  it("waits a month after a success and a day after an attempt", () => {
     expect(isStale(ago(STALE_MS - HOUR), ago(STALE_MS - HOUR), now)).toBe(false);
     expect(isStale(ago(STALE_MS + HOUR), ago(STALE_MS + HOUR), now)).toBe(true);
     expect(isStale(null, ago(RETRY_MS - HOUR), now)).toBe(false);
@@ -22,15 +22,15 @@ describe("isPostDue", () => {
   it("is due when the post has no stats row at all", () => {
     expect(isPostDue(undefined, now)).toBe(true);
   });
-  it("leaves a fresh post with a cover alone for a week", () => {
+  it("leaves a fresh post with a cover alone for a month", () => {
     expect(
       isPostDue(
-        { fetched_at: ago(2 * 24 * HOUR), attempted_at: ago(2 * 24 * HOUR), thumbnail_url: thumb },
+        { fetched_at: ago(20 * 24 * HOUR), attempted_at: ago(20 * 24 * HOUR), thumbnail_url: thumb },
         now,
       ),
     ).toBe(false);
   });
-  it("retries a missing cover the next day instead of next week", () => {
+  it("retries a missing cover the next day instead of next month", () => {
     const st = { fetched_at: ago(2 * 24 * HOUR), attempted_at: ago(2 * 24 * HOUR), thumbnail_url: null };
     expect(isPostDue(st, now)).toBe(true);
     expect(isPostDue({ ...st, attempted_at: ago(HOUR) }, now)).toBe(false);

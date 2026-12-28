@@ -3,7 +3,6 @@
 import { InstagramIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { CopyIcon } from "@solar-icons/react/linear/copy";
-import { LetterIcon } from "@solar-icons/react/linear/letter";
 import { PhoneIcon } from "@solar-icons/react/linear/phone";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
@@ -17,8 +16,8 @@ import { useMe } from "@/features/me/hooks";
 
 /**
  * How to reach the applicant, inside the sheet (founders, 2026-12-18): the brand no longer leaves for
- * the profile page to get it. The Instagram account is there at once; phone and e-mail come from the
- * same contacts endpoint as the profile's dialog, only when asked for, so "contacts opened" stays a
+ * the profile page to get it. Instagram and phone, never e-mail (founders, 2026-12-23). A known
+ * account is there at once; the contacts endpoint (same as the profile's dialog) is asked only on request, so "contacts opened" stays a
  * real signal for the creator. An Instagram click is reported like on the profile. Mount it keyed by
  * the application: another applicant starts closed again.
  */
@@ -29,7 +28,7 @@ export function ApplicantContacts({
 }: {
   handle: string;
   instagram: string | null;
-  /** Ask for phone and e-mail as soon as it mounts: the caller's own control (an accordion) was the ask. */
+  /** Ask the endpoint as soon as it mounts: the caller's own control (an accordion) was the ask. */
   reveal?: boolean;
 }) {
   const { t } = useT();
@@ -68,18 +67,14 @@ export function ApplicantContacts({
           </ContactLine>
         </Row>
       )}
-      {q.data?.email && (
-        <Row copy={q.data.email}>
-          <ContactLine icon={<LetterIcon />} href={`mailto:${q.data.email}`} className="font-medium">
-            {q.data.email}
-          </ContactLine>
-        </Row>
-      )}
       {asked && q.isPending && <Skeleton aria-hidden="true" className="h-5 w-44 rounded-full" />}
       {q.isError && (
         <p role="alert" className="m-0 text-destructive">
           {te.has(q.error.message as never) ? te(q.error.message as never) : te("errors.unknown")}
         </p>
+      )}
+      {q.data && !accounts.length && !q.data.phone && (
+        <p className="m-0 text-muted-foreground">{te("creator.contacts.empty")}</p>
       )}
       {!q.data && !asked && (
         <Button

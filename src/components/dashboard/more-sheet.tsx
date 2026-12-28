@@ -5,15 +5,14 @@ import { VideoFramePlayVerticalIcon } from "@solar-icons/react/linear/video-fram
 import { Button } from "@/components/ui/button";
 import { useSignOut } from "@/features/auth/hooks";
 import { useMyBrand } from "@/features/brands/hooks";
+import { useChat, useShellPath } from "@/features/chat/chat-context";
 import { useMe } from "@/features/me/hooks";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { Avatar } from "./avatar";
 import { BottomSheet } from "./bottom-sheet";
 import { useT } from "./i18n";
 import { LanguageSwitch } from "./language-switch";
-import { formatNumber } from "./format";
-import { isActivePath, MORE, NOTIFICATIONS } from "./nav-items";
-import { useUnreadNotifications } from "./use-unseen";
+import { isActivePath, MORE, MORE_WITH_CHAT } from "./nav-items";
 
 /** 48px rows; the pressed highlight bleeds 8px past the text edge. */
 const rowClass =
@@ -25,11 +24,11 @@ const rowClass =
  */
 export function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useT();
-  const pathname = usePathname();
+  const pathname = useShellPath();
+  const chat = useChat();
   const { data: me } = useMe();
   const { data: brand } = useMyBrand(!!me?.brand);
   const signOut = useSignOut();
-  const unread = useUnreadNotifications();
   const brandName = brand?.name ?? me?.brand?.name ?? "";
   const person = me?.full_name || me?.email || "";
   const close = () => onOpenChange(false);
@@ -61,7 +60,7 @@ export function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
       }
     >
       <nav aria-label={t("nav.other")} className="tap-list flex flex-col">
-        {MORE.map((n) => {
+        {(chat ? MORE_WITH_CHAT : MORE).map((n) => {
           const active = isActivePath(pathname, n);
           const Ico = active ? n.active : n.icon;
           return (
@@ -74,14 +73,6 @@ export function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
             >
               <Ico className="size-6 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1 truncate">{t(n.label)}</span>
-              {n.to === NOTIFICATIONS.to && unread > 0 && (
-                <span
-                  aria-label={t("nav.unreadNotifications", { count: unread })}
-                  className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-[7px] text-xs font-semibold text-white tabular-nums"
-                >
-                  {formatNumber(unread)}
-                </span>
-              )}
             </Link>
           );
         })}

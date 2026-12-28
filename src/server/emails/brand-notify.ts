@@ -40,22 +40,22 @@ const COPY: Record<BrandNotification, Record<EmailLang, Copy>> = {
   },
   post_submitted: {
     az: {
-      subject: (v) => `Yüklənən video: ${v.title}`,
+      subject: (v) => `Yüklənən paylaşım: ${v.title}`,
       body: (v) =>
-        `${v.name} «${v.title}» elanı üçün videosunu yüklədi. Videoya, baxış və bəyənmə sayına Müraciətlər bölməsində baxa bilərsiniz`,
-      cta: "Videoya baxın",
+        `${v.name} «${v.title}» elanı üçün paylaşımının linkini əlavə etdi. Paylaşıma və onun rəqəmlərinə Müraciətlər bölməsində baxa bilərsiniz`,
+      cta: "Paylaşıma baxın",
     },
     ru: {
-      subject: (v) => `Загруженное видео: ${v.title}`,
+      subject: (v) => `Загруженная публикация: ${v.title}`,
       body: (v) =>
-        `${v.name}: видео по объявлению «${v.title}» загружено. Само видео, просмотры и лайки доступны в разделе «Отклики»`,
-      cta: "Посмотреть видео",
+        `${v.name}: добавлена ссылка на публикацию по объявлению «${v.title}». Сама публикация и её цифры доступны в разделе «Отклики»`,
+      cta: "Посмотреть публикацию",
     },
     en: {
-      subject: (v) => `Uploaded video: ${v.title}`,
+      subject: (v) => `Uploaded post: ${v.title}`,
       body: (v) =>
-        `${v.name} uploaded their video for “${v.title}”. You can see the video with its views and likes in Applications`,
-      cta: "Watch the video",
+        `${v.name} added the link to their post for “${v.title}”. You can see the post and its numbers in Applications`,
+      cta: "View the post",
     },
   },
   deadline_soon: {

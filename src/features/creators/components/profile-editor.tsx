@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { LoadingState } from "@/components/shared/loading-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SetupAccount } from "@/features/auth/components/setup-account";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -210,6 +211,7 @@ function ProfileSetup() {
   return (
     <div className="grid grid-cols-1 gap-x-16 gap-y-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
       {waiting && <SetupWaiting done={waiting === "done"} />}
+      <SetupAccount className="lg:col-span-2" />
       {/* Stepper: vertical on wide screens, a progress bar on phones */}
       <aside className="lg:sticky lg:top-8 lg:self-start">
         <p className="text-sm font-medium text-primary tabular-nums">

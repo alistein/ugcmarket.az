@@ -9,6 +9,7 @@ import { LanguageMenu } from "@/components/shared/language-menu";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { CreatorChatProvider } from "@/features/chat/creator-chat-provider";
 import { useMe } from "@/features/me/hooks";
 import { Link } from "@/i18n/navigation";
 import { portfolioPath } from "@/lib/portfolio";
@@ -32,7 +33,8 @@ export function PortfolioNav({
   const t = useTranslations("creator.public");
   const { data: me, isPending } = useMe();
   return (
-    <>
+    // Public pages have no layout with the chat above them: the menu and the tab bar need it from here.
+    <CreatorChatProvider>
       <header className={cn(PAGE, "relative z-10 flex items-center gap-2 pt-4 pb-2 lg:pt-7 short:pt-4")}>
         <Link href="/" className="group/logo shrink-0 text-xl whitespace-nowrap max-[24rem]:text-base">
           <Logo />
@@ -52,7 +54,7 @@ export function PortfolioNav({
       {/* Phones: creators keep the app's bottom bar on their own and on other creators' pages. Outside the
         header: inside its own layer (z-10) the bar's glass has nothing to blur. */}
       {me?.role === "creator" && me.creator && <CreatorTabBar onProfile={ownsPage(me, handle)} />}
-    </>
+    </CreatorChatProvider>
   );
 }
 

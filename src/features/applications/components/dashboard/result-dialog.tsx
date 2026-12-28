@@ -1,15 +1,20 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
 import { useT } from "@/components/dashboard/i18n";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useChat } from "@/features/chat/chat-context";
 import { DECLINE_NOTE_MAX, DECLINE_REASONS, type DeclineReason } from "@/schemas";
 
 export type ResultChoice =
   { result: "accepted" } | { result: "declined"; reason: DeclineReason; note: string };
+
+/** What happens after accepting, in order (with the chat). */
+const ACCEPT_STEPS = ["message", "terms", "video"] as const;
 
 /**
  * Accepting or declining tells the creator by e-mail (spec "Application results for creators", D3, D4):
@@ -19,19 +24,28 @@ export type ResultChoice =
 export function ResultDialog({
   mode,
   count = 1,
+  listing,
   onClose,
   onConfirm,
 }: {
   /** null: closed. */
   mode: "accepted" | "declined" | null;
   count?: number;
+  /** From Mesajlar, where a creator can have a chat for each of several listings: this one, by name. */
+  listing?: string | null;
   onClose: () => void;
   onConfirm: (choice: ResultChoice) => Promise<unknown>;
 }) {
   const { t } = useT();
+  const tc = useTranslations("chat");
+  const chat = useChat();
   const [reason, setReason] = useState<DeclineReason | null>(null);
   const [note, setNote] = useState("");
   const many = count > 1;
+  // Kept while the dialog closes, when the caller has already let go of it.
+  const [name, setName] = useState(listing);
+  if (listing && listing !== name) setName(listing);
+  const about = chat && !many && name && <p className="m-0 font-medium">{name}</p>;
   // Every opening starts with an empty reason and note.
   const close = () => {
     setReason(null);
@@ -49,7 +63,20 @@ export function ResultDialog({
         confirmLabel={t("applications.result.confirmAccept")}
         onConfirm={() => onConfirm({ result: "accepted" })}
       >
-        <p className="m-0 text-muted-foreground">{t("applications.result.acceptBody")}</p>
+        {about}
+        {chat ? (
+          <ol className="m-0 flex list-decimal flex-col gap-2 pl-5 text-muted-foreground marker:font-semibold marker:text-foreground marker:tabular-nums">
+            {ACCEPT_STEPS.map((step) => (
+              <li key={step} className="pl-1">
+                {tc.rich(`acceptSteps.${step}`, {
+                  b: (text) => <strong className="font-semibold text-foreground">{text}</strong>,
+                })}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="m-0 text-muted-foreground">{t("applications.result.acceptBody")}</p>
+        )}
       </ConfirmDialog>
       <ConfirmDialog
         open={mode === "declined"}
@@ -64,6 +91,7 @@ export function ResultDialog({
           reason ? onConfirm({ result: "declined", reason, note: note.trim() }) : Promise.resolve()
         }
       >
+        {about}
         <div className="flex flex-col gap-1.5">
           <Label id="decline-reason">{t("applications.result.reason")}</Label>
           <Select items={reasons} value={reason} onValueChange={(v) => setReason(v as DeclineReason | null)}>
@@ -90,7 +118,11 @@ export function ResultDialog({
           />
         </div>
         <p className="m-0 text-muted-foreground">
-          {many ? t("applications.result.declineBodyMany") : t("applications.result.declineBody")}
+          {many
+            ? t("applications.result.declineBodyMany")
+            : chat
+              ? tc("declineBody")
+              : t("applications.result.declineBody")}
         </p>
       </ConfirmDialog>
     </>

@@ -11,10 +11,17 @@ export function localeOf(request: Request, next: string | null): Locale {
   return cookie ? toLocale(cookie) : routing.defaultLocale;
 }
 
-export function authRedirect(request: Request, path: string) {
-  const res = NextResponse.redirect(new URL(path, request.url));
-  res.headers.set("Cache-Control", "private, no-store");
-  return res;
+/**
+ * Relative Location on purpose: behind a proxy (Railway) `request.url` is the server's own address
+ * (https://localhost:8080), so an absolute URL built from it sends people to localhost.
+ * `path` must be a same-origin path starting with the locale ("/az/…"). 303 after a form POST: the
+ * browser must GET the next page, not post to it.
+ */
+export function authRedirect(path: string, status: 303 | 307 = 307) {
+  return new NextResponse(null, {
+    status,
+    headers: { Location: path, "Cache-Control": "private, no-store" },
+  });
 }
 
 /** Validated post-auth destination, always through onboarding (role pick, then on to `next`). */
@@ -24,5 +31,5 @@ export function nextOf(request: Request, locale: Locale) {
 }
 
 /** `error` is an i18n key suffix under auth.errors. */
-export const loginWithError = (request: Request, locale: Locale, error: string) =>
-  authRedirect(request, `/${locale}/login?error=${encodeURIComponent(error)}`);
+export const loginWithError = (locale: Locale, error: string, status?: 303 | 307) =>
+  authRedirect(`/${locale}/login?error=${encodeURIComponent(error)}`, status);

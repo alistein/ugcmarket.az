@@ -2,6 +2,7 @@
 
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { MapPointIcon } from "@solar-icons/react/linear/map-point";
+import { NotesIcon } from "@solar-icons/react/bold/notes";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -24,23 +25,42 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { SearchInput } from "@/components/dashboard/search-input";
 import { StatusPill } from "@/components/dashboard/status-pill";
 import { ApiClientError } from "@/lib/api-client";
+import { useChat } from "@/features/chat/chat-context";
+import { UnreadBadge } from "@/features/chat/components/unread-badge";
 import { useIsPhone } from "@/lib/use-is-phone";
 import { useSheetHistory } from "@/lib/use-sheet-history";
 import { useUrlState } from "@/lib/use-url-state";
 import { cn } from "@/lib/utils";
-import { type ApplicationResult, BRAND_APPLICATION_STATUSES, type BrandApplicationStatus } from "@/schemas";
-import { useBrandApplications, useMarkApplicationsSeen, useUpdateApplicationReview } from "../../hooks";
+import { type ApplicationResult, BRAND_APPLICATION_STATUSES } from "@/schemas";
+import {
+  type BrandApplication,
+  useBrandApplications,
+  useCanDecide,
+  useMarkApplicationsSeen,
+  useUpdateApplicationReview,
+} from "../../hooks";
 import { ApplicantList, type ApplicantRow, VideoMark } from "./applicant-list";
 import { ApplicantSheet } from "./applicant-sheet";
-import { applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
+import { applicantNumbers, BRAND_STATUS_TONE, showsStatus } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
+import { type ShortlistChoice, ShortlistDialog } from "./shortlist-dialog";
 
 const SORTS = ["followers", "bid", "date"] as const;
 const PAGE_SIZE = 20;
 
+/**
+ * Two tabs next to the statuses that cut across them (founders, 2026-12-24): the team wrote a note, and the
+ * creator shared their post.
+ */
+const EXTRA_TABS = ["noted", "posted"] as const;
+const TABS = [...BRAND_APPLICATION_STATUSES, ...EXTRA_TABS] as const;
+type Tab = (typeof TABS)[number];
+const inTab = (a: BrandApplication, tab: Tab) =>
+  tab === "noted" ? !!a.brand_note : tab === "posted" ? !!a.posts?.[0] : a.brand_status === tab;
+
 /** Everything the screen is "in" lives in the URL: the status pill, search, filters, sort, page, the open row. */
 const searchSchema = z.object({
-  status: z.enum(BRAND_APPLICATION_STATUSES).optional().catch(undefined),
+  status: z.enum(TABS).optional().catch(undefined),
   q: z.string().optional().catch(undefined),
   campaign: z.string().optional().catch(undefined),
   city: z.string().optional().catch(undefined),
@@ -48,6 +68,8 @@ const searchSchema = z.object({
   dir: z.enum(["asc", "desc"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(1000).optional().catch(undefined),
   open: z.string().optional().catch(undefined),
+  /** The open applicant's chat or posts tab (chat-provider.tsx reads and sets it); belongs to `open`. */
+  tab: z.enum(["chat", "videos"]).optional().catch(undefined),
 });
 type Search = z.infer<typeof searchSchema>;
 
@@ -66,9 +88,11 @@ export function ApplicationsPage() {
   const [search, set] = useUrlState(searchSchema);
   const list = useBrandApplications();
   const review = useUpdateApplicationReview();
+  const canDecide = useCanDecide();
   const markSeen = useMarkApplicationsSeen();
   const sheet = useSheetHistory();
   const phone = useIsPhone();
+  const chat = useChat()?.sheet;
 
   const cityLabel = (v: string) => (tt.has(v as never) ? tt(v as never) : v);
   const all = useMemo<Row[] | undefined>(
@@ -96,8 +120,8 @@ export function ApplicationsPage() {
     );
   const filtered = matching();
   const counts = Object.fromEntries(
-    BRAND_APPLICATION_STATUSES.map((s) => [s, filtered.filter((a) => a.brand_status === s).length]),
-  ) as Record<BrandApplicationStatus, number>;
+    TABS.map((tab) => [tab, filtered.filter((a) => inTab(a, tab)).length]),
+  ) as Record<Tab, number>;
 
   const sort: TableSort | null = search.sort ? { id: search.sort, dir: search.dir ?? "desc" } : null;
   const rows = useMemo(() => {
@@ -111,7 +135,7 @@ export function ApplicationsPage() {
           : a.created_at;
     return all
       .filter((a) => Object.values(tests).every((test) => test(a)))
-      .filter((a) => !search.status || a.brand_status === search.status)
+      .filter((a) => !search.status || inTab(a, search.status))
       .sort((a, b) => {
         const x = value(a);
         const y = value(b);
@@ -231,13 +255,27 @@ export function ApplicationsPage() {
     subtitle: a.campaign.title ?? tm("untitled"),
     status: (
       <span className="inline-flex items-center gap-1.5">
+        {chat && <UnreadBadge count={chat.unread(a.id)} />}
         {a.posts?.[0] && <VideoMark seen={!!a.posts[0].seen_by_brand_at} />}
-        <StatusPill size="sm" tone={BRAND_STATUS_TONE[a.brand_status]}>
-          {t(`applications.status.${a.brand_status}`)}
-        </StatusPill>
+        {showsStatus(a) && (
+          <StatusPill size="sm" tone={BRAND_STATUS_TONE[a.brand_status]}>
+            {t(`applications.status.${a.brand_status}`)}
+          </StatusPill>
+        )}
       </span>
     ),
-    meta: a.bid_amount !== null ? formatMoney(a.bid_amount) : formatNumber(a.followers),
+    meta: (
+      <span className="inline-flex items-center gap-1.5">
+        {a.brand_note && (
+          <NotesIcon
+            role="img"
+            aria-label={t("applications.hasNote")}
+            className="size-4 shrink-0 text-sky-ink"
+          />
+        )}
+        {a.bid_amount !== null ? formatMoney(a.bid_amount) : formatNumber(a.followers)}
+      </span>
+    ),
   });
 
   // Filters and the status pill restart the paging; the sort keeps the page meaningless too.
@@ -253,7 +291,7 @@ export function ApplicationsPage() {
   const opened = search.open ? all?.find((a) => a.id === search.open) : undefined;
   const go = (delta: number) => {
     const next = rows?.[openIndex + delta];
-    if (next) set({ open: next.id });
+    if (next) set({ open: next.id, tab: undefined });
   };
 
   // Opening an application marks it as seen, once per id (the answer updates the list).
@@ -268,7 +306,34 @@ export function ApplicationsPage() {
 
   const open = (a: Row) => {
     sheet.opened();
-    set({ open: a.id }, { history: sheet.history });
+    set({ open: a.id, tab: undefined }, { history: sheet.history });
+  };
+  // Keeping a creator for later: the dialog asks whether to add a note.
+  const [keeping, setKeeping] = useState<string | null>(null);
+  const keep = (a: BrandApplication, choice: ShortlistChoice) => {
+    const added = a.brand_status !== "shortlisted";
+    if (choice.shortlisted && !added && choice.note === a.brand_note) return Promise.resolve();
+    return review
+      .mutateAsync({
+        id: a.id,
+        ...((added || !choice.shortlisted) && { brand_status: choice.shortlisted ? "shortlisted" : "new" }),
+        ...(choice.shortlisted && choice.note !== a.brand_note && { brand_note: choice.note }),
+      })
+      .then(() => {
+        toast.success(
+          t(
+            !choice.shortlisted
+              ? "applications.shortlistRemoved"
+              : added
+                ? "applications.shortlistAdded"
+                : "applications.noteSaved",
+          ),
+        );
+      })
+      .catch((e: unknown) => {
+        onError(e);
+        throw e;
+      });
   };
   // Accepting and declining tell the creator: the dialog asks first (D3, D4), also from a row's buttons.
   const [result, setResult] = useState<{ id: string; mode: ApplicationResult } | null>(null);
@@ -302,17 +367,21 @@ export function ApplicationsPage() {
         </p>
       )}
 
+      {!canDecide && !!all?.length && (
+        <p className="m-0 text-muted-foreground">{t("applications.notApproved")}</p>
+      )}
+
       <FilterPills
         label={t("applications.col.status")}
         value={search.status ?? ""}
-        onChange={(v) => refine({ status: (v || undefined) as BrandApplicationStatus | undefined })}
+        onChange={(v) => refine({ status: (v || undefined) as Tab | undefined })}
         pills={[
           { value: "", label: t("common.all"), count: filtered.length },
-          // Nothing sets "shortlisted" or "contacted" any more (founders, 2026-12-18): their tabs show
-          // only while a brand still has applications left in them from before.
+          // The shortlist is always there (founders, 2026-12-24). Nothing sets "contacted" any more
+          // (founders, 2026-12-18): its tab shows only while a brand still has applications left in it.
           ...BRAND_APPLICATION_STATUSES.filter(
             (s) =>
-              (s !== "shortlisted" && s !== "contacted") ||
+              s !== "contacted" ||
               search.status === s ||
               // Of all applications, not of the filtered ones: a search must not make a tab come and go.
               (all ?? []).some((x) => x.brand_status === s),
@@ -321,6 +390,7 @@ export function ApplicationsPage() {
             label: t(`applications.status.${s}`),
             count: counts[s],
           })),
+          ...EXTRA_TABS.map((s) => ({ value: s, label: t(`applications.tab.${s}`), count: counts[s] })),
         ]}
       />
 
@@ -397,8 +467,10 @@ export function ApplicationsPage() {
             loading={list.isPending}
             selectedId={search.open}
             busy={review.isPending}
+            canDecide={canDecide}
             onOpen={open}
             onResult={(a, mode) => setResult({ id: a.id, mode })}
+            onShortlist={(a) => setKeeping(a.id)}
           />
           {rows && rows.length > PAGE_SIZE && (
             <div className="border-t border-border/70 px-6 py-2">
@@ -413,7 +485,18 @@ export function ApplicationsPage() {
         </Card>
       )}
 
-      <ResultDialog mode={result?.mode ?? null} onClose={() => setResult(null)} onConfirm={confirmResult} />
+      <ShortlistDialog
+        application={keeping ? all?.find((a) => a.id === keeping) : undefined}
+        onClose={() => setKeeping(null)}
+        onConfirm={keep}
+      />
+
+      <ResultDialog
+        mode={result?.mode ?? null}
+        listing={all?.find((a) => a.id === result?.id)?.campaign.title}
+        onClose={() => setResult(null)}
+        onConfirm={confirmResult}
+      />
 
       <ApplicantSheet
         id={search.open}
@@ -421,7 +504,7 @@ export function ApplicationsPage() {
         loading={list.isPending}
         position={openIndex >= 0 && rows ? { index: openIndex, total: rows.length } : undefined}
         onStep={go}
-        onClose={() => sheet.close(() => set({ open: undefined }))}
+        onClose={() => sheet.close(() => set({ open: undefined, tab: undefined }))}
       />
     </>
   );

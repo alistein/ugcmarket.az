@@ -15,5 +15,7 @@ export const env = {
    * Empty → the Supabase redirect flow.
    */
   googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "",
+  /** Web Push public key (chat notifications). Empty → push is off and nobody is asked. */
+  vapidPublicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "",
   posthogHost: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://eu.i.posthog.com",
 };

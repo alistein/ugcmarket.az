@@ -14,20 +14,16 @@ export async function GET(request: Request) {
   // Provider-side failure, e.g. the user closed the Google consent screen.
   const providerError = url.searchParams.get("error");
   if (providerError) {
-    return loginWithError(
-      request,
-      locale,
-      providerError === "access_denied" ? "oauth_cancelled" : "oauth_failed",
-    );
+    return loginWithError(locale, providerError === "access_denied" ? "oauth_cancelled" : "oauth_failed");
   }
 
   const code = url.searchParams.get("code");
-  if (!code) return loginWithError(request, locale, "link_invalid");
+  if (!code) return loginWithError(locale, "link_invalid");
 
   const supabase = await createUserClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   // Most common cause: link opened in a different browser than the one that started the flow.
-  if (error) return loginWithError(request, locale, "link_invalid");
+  if (error) return loginWithError(locale, "link_invalid");
 
-  return authRedirect(request, nextOf(request, locale));
+  return authRedirect(nextOf(request, locale));
 }

@@ -4,13 +4,15 @@ import { Dialog } from "@base-ui/react/dialog";
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
+import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { CloseIcon } from "@solar-icons/react/linear/close";
 import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { LinkIcon } from "@solar-icons/react/linear/link";
 import { MapPointIcon } from "@solar-icons/react/linear/map-point";
 import { SquareArrowRightUpIcon } from "@solar-icons/react/linear/square-arrow-right-up";
-import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/dashboard/avatar";
 import { DetailSheet, type SheetMenuAction, SheetSection } from "@/components/dashboard/detail-sheet";
@@ -19,25 +21,28 @@ import { useT } from "@/components/dashboard/i18n";
 import { SheetBody } from "@/components/dashboard/sheet-parts";
 import { StatusPill, type StatusTone } from "@/components/dashboard/status-pill";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
+import { useChat } from "@/features/chat/chat-context";
+import { type SheetTab, SheetTabs } from "@/features/chat/components/sheet-tabs";
 import { dealOpen } from "@/features/creators/form";
 import { usePublicCreator } from "@/features/creators/hooks";
 import { useCreatorWho } from "@/features/creators/who";
 import { useMe } from "@/features/me/hooks";
-import { useMarkPostSeen } from "@/features/posts/hooks";
+import { useSeePosts } from "@/features/posts/hooks";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { portfolioPath } from "@/lib/portfolio";
+import { cn } from "@/lib/utils";
 import { useIsPhone } from "@/lib/use-is-phone";
-import { type ApplicationResult, BRAND_NOTE_MAX, type BrandApplicationStatus, DEAL_FORMATS } from "@/schemas";
-import { type BrandApplication, useUpdateApplicationReview } from "../../hooks";
+import { type ApplicationResult, type BrandApplicationStatus, DEAL_FORMATS } from "@/schemas";
+import { type BrandApplication, useCanDecide, useUpdateApplicationReview } from "../../hooks";
 import { ApplicantContacts } from "./applicant-contacts";
+import { NoteField } from "./applicant-note";
 import { ApplicantPortfolio } from "./applicant-portfolio";
-import { ApplicantVideo } from "./applicant-video";
-import { applicantNumbers, BRAND_STATUS_TONE } from "./application-lib";
+import { ApplicantVideo, VideoStatsNote } from "./applicant-video";
+import { applicantNumbers, BRAND_STATUS_TONE, canShortlist, isDecided } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
+import { ShortlistButton } from "./shortlist-button";
 
 /**
  * One application in the inbox, with everything a brand needs to decide without leaving the list
@@ -55,8 +60,8 @@ export function ApplicantSheet({
   application: a,
   loading,
   position,
-  onStep,
-  onClose,
+  onStep: step,
+  onClose: close,
 }: {
   id: string | undefined;
   /** The row from the inbox list; undefined while it loads or when the id is not the brand's. */
@@ -68,10 +73,28 @@ export function ApplicantSheet({
   onClose: () => void;
 }) {
   const { t, lang } = useT();
+  const locale = useLocale();
   const te = useTranslations();
   const tm = useTranslations("campaign.mine");
   const tt = useTranslations("taxonomy");
   const tp = useTranslations("creator.public");
+  const tc = useTranslations("chat");
+  const chat = useChat();
+  // The chat's and the posts' tabs, only where the chat exists. Another applicant, or the sheet opened again,
+  // starts on the application.
+  const chatTab = chat?.sheet;
+  const tab: SheetTab = a && chatTab?.openId === a.id ? chatTab.tab : "application";
+  const chatOpen = tab === "chat";
+  const setTab = (next: SheetTab) =>
+    next === "application" || !a ? chatTab?.show(null) : chatTab?.show(a.id, next);
+  const onStep = (delta: 1 | -1) => {
+    chatTab?.leave?.();
+    step(delta);
+  };
+  const onClose = () => {
+    chatTab?.leave?.();
+    close();
+  };
   const who = useCreatorWho();
   const phone = useIsPhone();
   const review = useUpdateApplicationReview();
@@ -87,17 +110,9 @@ export function ApplicantSheet({
   );
   const p = profile.data;
 
-  // Opening the sheet on a video nobody on the team has opened marks it seen, once per post id
-  // (the ref survives strict mode's second effect run and every re-render; the answer updates the list).
+  // A video nobody on the team has opened is marked seen once it is on screen: with the tabs, on its own.
   const post = a?.posts?.[0];
-  const unseenPostId = id && post && !post.seen_by_brand_at ? post.id : undefined;
-  const { mutate: markPostSeen } = useMarkPostSeen();
-  const sentPosts = useRef(new Set<string>());
-  useEffect(() => {
-    if (!unseenPostId || sentPosts.current.has(unseenPostId)) return;
-    sentPosts.current.add(unseenPostId);
-    markPostSeen(unseenPostId);
-  }, [unseenPostId, markPostSeen]);
+  useSeePosts(id && post && (!chatTab || tab === "videos") ? [post] : []);
 
   const onError = (e: unknown) => {
     const key = e instanceof ApiClientError ? e.message : "errors.unknown";
@@ -120,6 +135,8 @@ export function ApplicantSheet({
           })
           .then(() => {
             toast.success(t("applications.result.sent"));
+            // Accepted: the terms are agreed in the chat, so it opens by itself (founders, 2026-12-22).
+            if (choice.result === "accepted") chatTab?.show(a.id);
           })
           .catch((e: unknown) => {
             onError(e);
@@ -129,26 +146,31 @@ export function ApplicantSheet({
   const label = (group: "categories" | "cities" | "shootOptions", v: string) =>
     tt.has(`${group}.${v}` as never) ? tt(`${group}.${v}` as never) : v;
 
-  // The team's private steps (contacted, back to new) are the quiet actions next to the two results.
-  // Shortlisting has no control here any more (founders, 2026-12-18).
+  // Taking a decision back is the quiet action next to the two results. The shortlist has its own button.
   const moreActions: SheetMenuAction[] = [
-    ...(a?.brand_status === "shortlisted"
-      ? [{ label: t("applications.action.contacted"), onClick: () => setStatus("contacted") }]
-      : []),
-    ...(a && a.brand_status !== "new"
+    ...(a && ((a.brand_status !== "new" && a.brand_status !== "shortlisted") || a.result)
       ? [{ label: t("applications.action.backToNew"), onClick: () => setStatus("new") }]
       : []),
   ];
-  const decided = a?.brand_status === "accepted" || a?.brand_status === "declined";
+  // A brand that is not approved has no answers to give yet: a line says so where the buttons would be.
+  const canDecide = useCanDecide();
+  const open = !!a && !isDecided(a);
+  const deciding = open && canDecide;
+  const notApproved = open && !canDecide && (
+    <p className="m-0 text-pretty text-muted-foreground">{t("applications.notApproved")}</p>
+  );
 
   // ── The pieces both layouts share ─────────────────────────────────────────
 
   // The same two results as on the list's rows: not a fit in white, accept in filled green.
-  const decline = a && !decided && (
+  const decline = deciding && (
     <Button
       variant="outline"
       size="dash"
-      className="h-11 flex-1"
+      className={cn(
+        "h-11 flex-1",
+        chatTab && "border-destructive px-2 text-destructive hover:bg-destructive/5 hover:text-destructive",
+      )}
       disabled={review.isPending}
       onClick={() => setDialog("declined")}
     >
@@ -156,16 +178,32 @@ export function ApplicantSheet({
       {t("applications.action.decline")}
     </Button>
   );
-  const accept = a && !decided && (
+  const accept = deciding && (
     <Button
       variant="outline"
       size="dash"
-      className="h-11 flex-1 border-transparent bg-mint-ink text-white hover:bg-mint-ink/90 hover:text-white"
+      className={cn(
+        "h-11 flex-1 border-transparent bg-mint-ink text-white hover:bg-mint-ink/90 hover:text-white",
+        chatTab && "px-2",
+      )}
       disabled={review.isPending}
       onClick={() => setDialog("accepted")}
     >
       <CheckCircleIcon aria-hidden="true" className="size-[18px]" />
       {t("applications.action.accept")}
+    </Button>
+  );
+
+  // Only where there is a chat (chat-context.tsx).
+  const write = a && chat && !chatOpen && (
+    <Button
+      variant="outline"
+      size="dash"
+      className="h-11 w-full"
+      onClick={() => (chatTab ? setTab("chat") : chat.open(a.id))}
+    >
+      <ChatRoundLineIcon aria-hidden="true" className="size-[18px]" />
+      {tc(chat.has(a.id) ? "open" : "write")}
     </Button>
   );
 
@@ -298,40 +336,73 @@ export function ApplicantSheet({
     ) : null;
 
   // The accepted creator's video: first in the sheet, it is what the brand comes back for.
-  const video = post && (
+  // With the tabs it has its own.
+  const video = post && !chatTab && (
     <Panel title={t("applications.video.title")}>
       <ApplicantVideo post={post} />
+      <VideoStatsNote />
     </Panel>
   );
 
+  const videoTab = post ? (
+    <div className={`${PANEL} content-in`}>
+      <ApplicantVideo post={post} />
+      <VideoStatsNote />
+    </div>
+  ) : (
+    <p className="m-0 text-muted-foreground">{t("listings.noVideos")}</p>
+  );
+
   const contact = a && c?.handle && (
-    <Panel title={t("applications.contact")}>
+    <Panel title={chat ? tc("otherContacts") : t("applications.contact")}>
       {/* Keyed by the application: another applicant starts with the contacts closed. */}
       <ApplicantContacts key={a.id} handle={c.handle} instagram={numbers?.handle ?? null} />
     </Panel>
   );
 
-  const note = a && (
-    // Keyed by the application: moving to another row starts the field afresh.
-    <div key={a.id} className="flex flex-col gap-2">
-      <Label htmlFor="applicant-note">{t("applications.note")}</Label>
-      <Textarea
-        id="applicant-note"
-        rows={3}
-        className="min-h-24"
-        placeholder={t("applications.notePh")}
-        maxLength={BRAND_NOTE_MAX}
-        defaultValue={a.brand_note ?? ""}
-        onBlur={(e) => {
-          const next = e.target.value.trim();
-          if (next === (a.brand_note ?? "")) return;
-          review.mutate(
-            { id: a.id, brand_note: next },
-            { onSuccess: () => toast.success(t("applications.noteSaved")), onError },
+  // Keyed by the application: moving to another row starts the field afresh (its own key: the contacts next
+  // to it are keyed by the id too).
+  const note = a && <NoteField key={`note-${a.id}`} application={a} />;
+
+  // Private to the team, so an unapproved brand can use it too. At once: the note is right below.
+  const kept = a?.brand_status === "shortlisted";
+  const shortlist = a && canShortlist(a) && (
+    <ShortlistButton
+      shortlisted={kept}
+      disabled={review.isPending}
+      className="h-11 w-full"
+      onClick={() =>
+        review.mutate(
+          { id: a.id, brand_status: kept ? "new" : "shortlisted" },
+          {
+            onSuccess: () =>
+              toast.success(t(kept ? "applications.shortlistRemoved" : "applications.shortlistAdded")),
+            onError,
+          },
+        )
+      }
+    />
+  );
+
+  // For a colleague in WhatsApp: opens this applicant, for signed-in members of the team only.
+  const copyLink = a && (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(
+            `${window.location.origin}/${locale}/brand/applications?open=${a.id}`,
           );
-        }}
-      />
-    </div>
+          toast.success(t("listings.linkCopied"));
+        } catch {
+          toast.error(t("applications.copyFailed"));
+        }
+      }}
+      className="inline-flex h-9 press items-center gap-1.5 rounded-full px-3 font-medium hover:bg-muted max-md:h-11"
+    >
+      <LinkIcon aria-hidden="true" className="size-4" />
+      {t("listings.copyLink")}
+    </button>
   );
 
   const openProfile = c?.handle && (
@@ -345,7 +416,32 @@ export function ApplicantSheet({
     </Link>
   );
 
-  const result = <ResultDialog mode={dialog} onClose={() => setDialog(null)} onConfirm={confirmResult} />;
+  const result = (
+    <ResultDialog
+      mode={dialog}
+      listing={a?.campaign.title}
+      onClose={() => setDialog(null)}
+      onConfirm={confirmResult}
+    />
+  );
+
+  // Where the chat exists, the application, the chat and the video are tabs; otherwise the application alone.
+  const withTabs = (body: ReactNode, chatAction?: ReactNode) =>
+    chatTab && a ? (
+      <SheetTabs
+        tab={tab}
+        onChange={setTab}
+        unread={chatTab.unread(a.id)}
+        thread={chatTab.thread(a.id, chatAction)}
+        videos={<div className="md:px-6 md:pb-8">{videoTab}</div>}
+        videoCount={post ? 1 : 0}
+        className="md:min-h-0 md:flex-1"
+      >
+        {body}
+      </SheetTabs>
+    ) : (
+      body
+    );
 
   // ── Phones: the full-screen page, one column ──────────────────────────────
 
@@ -397,36 +493,54 @@ export function ApplicantSheet({
               </>
             ) : undefined
           }
-          moreActions={moreActions}
+          moreActions={chatOpen ? undefined : moreActions}
+          bodyClassName={chatOpen ? "overflow-hidden max-md:gap-3 max-md:pb-0" : undefined}
           actions={
-            a && !decided ? (
+            deciding && !chatOpen ? (
               <>
-                {decline}
-                {accept}
+                {chatTab ? accept : decline}
+                {chatTab ? decline : accept}
               </>
             ) : undefined
           }
         >
-          {a && numbers && (
-            // Keyed by the application: moving to another row starts the body afresh.
-            <SheetBody key={a.id}>
-              <div className="grid grid-cols-2 gap-2">
-                <Stat label={t("applications.col.followers")} value={formatNumber(numbers.followers)} />
-                <Stat
-                  label={t("applications.engagement")}
-                  value={numbers.engagement === null ? "–" : formatPercent(numbers.engagement, 1)}
-                />
-              </div>
-              {video}
-              {listing}
-              {message}
-              {portfolio}
-              {about}
-              {contact}
-              {note}
-              {openProfile && <div className="flex justify-center">{openProfile}</div>}
-            </SheetBody>
-          )}
+          {a &&
+            numbers &&
+            withTabs(
+              // Keyed by the application: moving to another row starts the body afresh.
+              <SheetBody key={a.id}>
+                <div className="grid grid-cols-2 gap-2">
+                  <Stat label={t("applications.col.followers")} value={formatNumber(numbers.followers)} />
+                  <Stat
+                    label={t("applications.engagement")}
+                    value={numbers.engagement === null ? "–" : formatPercent(numbers.engagement, 1)}
+                  />
+                </div>
+                {notApproved}
+                {write}
+                {shortlist}
+                <div className="-my-2 flex justify-center">{copyLink}</div>
+                {note}
+                {video}
+                {listing}
+                {message}
+                {portfolio}
+                {about}
+                {contact}
+                {openProfile && <div className="flex justify-center">{openProfile}</div>}
+              </SheetBody>,
+              !deciding ? undefined : (
+                <Button
+                  variant="outline"
+                  size="dash"
+                  className="border-transparent bg-mint-ink text-white hover:bg-mint-ink/90 hover:text-white"
+                  disabled={review.isPending}
+                  onClick={() => setDialog("accepted")}
+                >
+                  {t("applications.action.accept")}
+                </Button>
+              ),
+            )}
         </DetailSheet>
         {result}
       </>
@@ -452,7 +566,10 @@ export function ApplicantSheet({
               >
                 <CloseIcon className="size-[18px]" />
               </Dialog.Close>
-              {openProfile}
+              <div className="flex items-center gap-1">
+                {copyLink}
+                {openProfile}
+              </div>
             </div>
             <div className="flex min-h-0 flex-1">
               <aside className="flex w-[320px] shrink-0 flex-col gap-5 overflow-y-auto px-6 pt-7 pb-6 shadow-[inset_-1px_0_0_var(--border)] [&>*]:shrink-0">
@@ -483,15 +600,27 @@ export function ApplicantSheet({
                         value={numbers.engagement === null ? "–" : formatPercent(numbers.engagement, 1)}
                       />
                     </div>
-                    {(!decided || moreActions.length > 0) && (
+                    {!deciding && write}
+                    {notApproved}
+                    {(deciding || moreActions.length > 0) && (
                       <div className="flex flex-col gap-2">
-                        {!decided && (
-                          // Full width each, the good outcome on top.
-                          <>
-                            <div className="flex">{accept}</div>
-                            <div className="flex">{decline}</div>
-                          </>
-                        )}
+                        {deciding &&
+                          // With the chat: the two answers side by side. Without: full width each, the good one on top.
+                          (chatTab ? (
+                            <>
+                              <div className="flex gap-2">
+                                {accept}
+                                {decline}
+                              </div>
+                              {write}
+                            </>
+                          ) : (
+                            <>
+                              <div className="flex">{accept}</div>
+                              {write}
+                              <div className="flex">{decline}</div>
+                            </>
+                          ))}
                         {moreActions.length > 0 && (
                           <div className="flex flex-wrap justify-center gap-x-4">
                             {moreActions.map((m) => (
@@ -509,6 +638,8 @@ export function ApplicantSheet({
                         )}
                       </div>
                     )}
+                    {shortlist}
+                    {note}
                     {/* Reaching the creator sits with the decision, not at the end of the profile. */}
                     {c?.handle && (
                       <ContactAccordion key={a.id} handle={c.handle} instagram={numbers?.handle ?? null} />
@@ -525,22 +656,30 @@ export function ApplicantSheet({
                   <Dialog.Title className="m-0 text-center text-xl font-semibold">–</Dialog.Title>
                 )}
               </aside>
-              <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto bg-background px-6 pt-6 pb-8">
-                {a ? (
-                  // Keyed by the application: another row starts at the top, and fades in once.
-                  <div key={a.id} className="flex content-in flex-col gap-4">
-                    {video}
-                    {application}
-                    {portfolio}
-                    {about}
-                    <div className={PANEL}>{note}</div>
-                  </div>
-                ) : loading ? (
-                  <div aria-hidden="true" className="flex flex-col gap-4">
-                    <Skeleton className="h-24 w-full rounded-[18px]" />
-                    <Skeleton className="h-56 w-full rounded-[18px]" />
-                  </div>
-                ) : null}
+              <div
+                className={cn(
+                  "flex min-w-0 flex-1 flex-col bg-background",
+                  !chatTab && "overflow-y-auto pt-6",
+                )}
+              >
+                {withTabs(
+                  <div className="flex flex-col gap-4 px-6 pb-8">
+                    {a ? (
+                      // Keyed by the application: another row starts at the top, and fades in once.
+                      <div key={a.id} className="flex content-in flex-col gap-4">
+                        {video}
+                        {application}
+                        {portfolio}
+                        {about}
+                      </div>
+                    ) : loading ? (
+                      <div aria-hidden="true" className="flex flex-col gap-4">
+                        <Skeleton className="h-24 w-full rounded-[18px]" />
+                        <Skeleton className="h-56 w-full rounded-[18px]" />
+                      </div>
+                    ) : null}
+                  </div>,
+                )}
               </div>
             </div>
           </Dialog.Popup>
@@ -566,11 +705,14 @@ function Panel({ title, className, children }: { title: string; className?: stri
 
 /**
  * Əlaqə in the left column, closed until asked for. Opening it is the ask for the contacts, so it
- * loads phone and e-mail at once (the "contacts opened" signal) with no second button inside.
+ * calls the endpoint at once (the "contacts opened" signal) with no second button inside.
  * Nothing animates: the dashboard opens and closes in place. Keyed by the application by the caller.
  */
 function ContactAccordion({ handle, instagram }: { handle: string; instagram: string | null }) {
   const { t } = useT();
+  const tc = useTranslations("chat");
+  // The chat is the way to reach them; this is the rest.
+  const chat = useChat();
   const [open, setOpen] = useState(false);
   return (
     <section className="flex flex-col rounded-[16px] bg-card shadow-control">
@@ -582,7 +724,7 @@ function ContactAccordion({ handle, instagram }: { handle: string; instagram: st
           onClick={() => setOpen((v) => !v)}
           className="flex h-12 w-full items-center justify-between gap-3 rounded-[16px] px-4 text-[15px] font-semibold tracking-[-0.01em] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          {t("applications.contact")}
+          {chat ? tc("otherContacts") : t("applications.contact")}
           <AltArrowDownIcon
             aria-hidden="true"
             className={

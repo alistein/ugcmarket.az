@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { notFound, useSearchParams } from "next/navigation";
 import { Suspense, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { applicationKeys } from "@/features/applications/hooks";
+import { ChatContext, type ChatEntry } from "@/features/chat/chat-context";
 import { type Me, meKeys } from "@/features/me/hooks";
 import { FolderPage } from "@/features/portfolio/components/folder-page";
 import { PortfolioPage } from "@/features/portfolio/components/portfolio-page";
@@ -118,6 +120,7 @@ function Client({ me, data, children }: { me: Me; data: () => Portfolio; childre
     const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
     qc.setQueryData(meKeys.all, me);
     qc.setQueryData(portfolioKeys.mine, portfolio);
+    qc.setQueryData(applicationKeys.mine, []);
     // Adding a video also asks again who is signed in: here that is always the sample creator.
     const invalidate = qc.invalidateQueries.bind(qc);
     qc.invalidateQueries = (filters, options) =>
@@ -136,8 +139,15 @@ function Client({ me, data, children }: { me: Me; data: () => Portfolio; childre
       window.fetch = real;
     };
   }, [answer]);
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <ChatContext value={CHAT}>{children}</ChatContext>
+    </QueryClientProvider>
+  );
 }
+
+/** A creator with one unread chat: the tab bar and the account menu show Mesajlar. */
+const CHAT: ChatEntry = { unread: 1, has: () => false, open: () => {} };
 
 const OWNER: Me = {
   id: "me",

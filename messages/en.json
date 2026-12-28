@@ -46,7 +46,9 @@
     "handle_taken": "This username is taken",
     "brand_exists": "This account already has a brand profile",
     "role_already_set": "Role is already set",
+    "role_in_use": "This account already has a profile, so its type can't be changed",
     "notFound": {
+      "chat": "Chat not found",
       "resource": "Not found",
       "creator": "Creator not found",
       "brand": "Brand not found",
@@ -69,12 +71,12 @@
     "campaign_incomplete": "Some required fields are still empty. Edit the listing and publish it again",
     "campaign_deadline_passed": "The deadline has passed. Pick a new date and publish again",
     "campaign_archived": "An archived listing can't be changed. Restore it first",
+    "brand_not_approved": "You can answer applications once your brand is approved",
     "campaign_not_archivable": "A live listing can't be archived. Close it first",
-    "portfolio_not_found": "We couldn't find this Reel. The link may be cut off or the post deleted. Copy the link again",
-    "portfolio_private": "The account is private, so brands can't see this Reel. Make the account public on Instagram and try again",
-    "portfolio_not_video": "That's a photo or carousel post. The portfolio needs video, so add a Reels link",
-    "portfolio_not_yours": "This Reel isn't on your Instagram account. Add Reels from your own account or ones you're credited on (Collab). If it's on a brand's page, add that brand to your portfolio first",
-    "portfolio_share_unresolved": "We couldn't open the Reel from this share link. Open it in your browser, copy the address from the address bar and paste it here",
+    "portfolio_not_found": "We couldn't find this post. The link may be cut off or the post deleted. Copy the link again",
+    "portfolio_private": "The account is private, so brands can't see this post. Make the account public on Instagram and try again",
+    "portfolio_not_yours": "This post isn't on your Instagram account. If it's a Collab post, accept the invite on Instagram first. If it's on a brand's page, add that brand to your portfolio first",
+    "portfolio_share_unresolved": "We couldn't open the post from this share link. Open it in your browser, copy the address from the address bar and paste it here",
     "campaign_ended": "This listing has ended. It no longer takes applications",
     "profile_incomplete": "Your profile needs to be complete to apply",
     "brand_profile_required": "Create your brand profile first to see contact details",
@@ -87,8 +89,13 @@
     "invite_not_found": "This invite link is not valid",
     "invite_expired": "This invite has expired or was cancelled. Ask for a new one",
     "invite_wrong_email": "The invite was sent to another email address. Log in with that address",
-    "invite_other_role": "This is a creator account. To join the team, sign up with another email",
+    "invite_other_role": "This is a creator account. Ask the brand to send the invite to another email address of yours",
     "invite_has_brand": "This account already belongs to a brand. One account can be in one brand only",
+    "chat_closed": "This chat is closed. You can't send messages here",
+    "chat_waiting": "You can reply once the brand writes to you or picks you",
+    "chat_too_fast": "You're writing too fast. Try again in a minute",
+    "chat_too_many": "You can start up to 50 new chats a day. Continue tomorrow",
+    "chat_asked": "You can ask for the post link once a day. You can also write to the creator in the chat",
     "portfolio_unavailable": "The portfolio can't be changed right now. Try again a little later",
     "portfolio_brand_self": "This is your own account. Add the brand's Instagram link",
     "portfolio_brand_exists": "This brand is already in your portfolio",
@@ -125,13 +132,13 @@
     "giftRequired": "Choose the gift type",
     "birthYear": "Enter a 4-digit year. You need to be between 16 and 80",
     "dealFormatsMin": "Pick at least one format",
-    "portfolioEmpty": "Paste a Reels link",
-    "portfolioNotLink": "That's not a link. Open the Reel on Instagram, tap Share, then Copy link, and paste it here",
-    "portfolioUnsupported": "For now we only accept Instagram Reels links",
-    "portfolioNetworkSoon": "TikTok and YouTube are coming soon. For now, add an Instagram Reels link",
-    "portfolioProfile": "That's a profile link. Open one specific Reel and copy its link",
-    "portfolioStory": "Stories disappear after 24 hours. Add a Reels link instead",
-    "portfolioNotPost": "This link doesn't lead to one post. Open the Reel and use Copy link",
+    "portfolioEmpty": "Paste a Reel or post link",
+    "portfolioNotLink": "That's not a link. Open the Reel or post on Instagram, tap Share, then Copy link, and paste it here",
+    "portfolioUnsupported": "For now we only accept Instagram links: a Reel or a post",
+    "portfolioNetworkSoon": "TikTok and YouTube are coming soon. For now, add an Instagram Reel or post link",
+    "portfolioProfile": "That's a profile link. Open one specific Reel or post and copy its link",
+    "portfolioStory": "Stories disappear after 24 hours. Add a Reel or post link instead",
+    "portfolioNotPost": "This link doesn't lead to one post. Open the Reel or post and use Copy link",
     "noteMin": "Write at least 20 characters",
     "brandAccount": "This is a link to a post. Paste the link to the brand's profile",
     "folderName": "This name is already taken. Try another one"
@@ -489,7 +496,8 @@
       "resendIn": "Resend in {seconds}s",
       "resent": "New code sent",
       "changeEmail": "Use another email",
-      "spamHint": "Nothing yet? Check your spam folder"
+      "spamHint": "Nothing yet? Check your spam folder",
+      "passwordNote": "If you already had an account with this email, its password was not changed"
     },
     "verify": {
       "title": "Confirm your email",
@@ -511,7 +519,7 @@
     },
     "onboarding": {
       "title": "Choose your account type",
-      "subtitle": "You can’t change this later",
+      "subtitle": "You can’t change this once you create your profile",
       "signedInAs": "Signed in as {email}",
       "continue": "Continue",
       "brand": {
@@ -527,8 +535,39 @@
       "title": "Your account is restricted",
       "body": "If you think this is a mistake, contact our team"
     },
+    "loadFailed": {
+      "title": "Couldn’t load your account",
+      "body": "Check your internet connection and try again",
+      "retry": "Try again"
+    },
+    "setupAccount": {
+      "signedInAs": "Signed in as {email}",
+      "haveProfile": "Already have a profile?",
+      "otherAccount": "Use another account",
+      "brand": {
+        "question": "Here for a brand?",
+        "action": "Switch to a brand account"
+      },
+      "creator": {
+        "question": "Are you a creator?",
+        "action": "Switch to a creator account"
+      }
+    },
+    "inviteOffer": {
+      "titleMany": "You’re invited to a team",
+      "subtitle": "Once you join, you can manage listings and applications together",
+      "skip": "Continue without joining"
+    },
+    "confirmLink": {
+      "title": "Finish signing in",
+      "titleRecovery": "Reset your password",
+      "titleEmailChange": "Confirm your email",
+      "body": "Press the button to continue",
+      "switch": "{email} is signed in on this browser. If you continue, you’ll sign in to the account this email was sent to",
+      "continue": "Continue"
+    },
     "errors": {
-      "invalid_credentials": "Wrong email or password",
+      "invalid_credentials": "Wrong email or password. If you signed up with Google, use the Google button",
       "email_not_confirmed": "Email not confirmed yet, we sent you a new code",
       "code_invalid": "The code is wrong or expired",
       "too_many_emails": "Too many attempts. Try again in a minute",
@@ -571,13 +610,15 @@
     "account": "Account",
     "browseCampaigns": "Listings",
     "myApplications": "My applications",
+    "newAccepted": "{count} new accepted",
     "language": "Language",
     "myListings": "My listings",
     "newListing": "Post a listing",
     "brandProfile": "Brand profile",
     "myProfile": "My profile",
     "tabApplications": "Applications",
-    "tabProfile": "Profile"
+    "tabProfile": "Profile",
+    "messages": "Messages"
   },
   "taxonomy": {
     "categories": {
@@ -767,7 +808,7 @@
       },
       "followers": "Followers",
       "avgViews": "Avg. views",
-      "contactsHint": "Private. Only the brand of a listing you apply to sees them",
+      "contactsHint": "Only the brand of a listing you apply to sees your Instagram and phone number",
       "contactInstagram": "Instagram for contact",
       "contactPhone": "Phone",
       "crop": {
@@ -797,7 +838,7 @@
       "title": "Portfolio",
       "subtitle": "Add links to your best work. Brands decide faster when you have 3 or more",
       "url": "Link",
-      "urlHint": "Open the Reel on Instagram, tap Share, then Copy link, and paste it here",
+      "urlHint": "Open the Reel or post on Instagram, tap Share, then Copy link, and paste it here",
       "detected": "{network} link",
       "titleLabel": "Title (optional)",
       "titlePh": "Reels for a café",
@@ -810,8 +851,8 @@
       },
       "checked": "Numbers checked automatically",
       "notYours": "This post belongs to @{owner}. Numbers are shown only for your own posts",
-      "ageRestricted": "Reel added. It's age-restricted (18+) on Instagram, so we can't show its views",
-      "slotEmpty": "Add a Reel",
+      "ageRestricted": "Post added. It's age-restricted (18+) on Instagram, so we can't show its numbers",
+      "slotEmpty": "Add a Reel or post",
       "addMore": "Add another piece",
       "dialogTitle": "Add to your portfolio",
       "checkingShort": "Checking",
@@ -870,7 +911,7 @@
       "statsRefreshing": "Checking…",
       "statsRefreshed": "Numbers updated",
       "categoriesTitle": "Content directions",
-      "statsRefreshHint": "Numbers come from Instagram. You can refresh them once a day, and they update automatically every week",
+      "statsRefreshHint": "Numbers come from Instagram. You can refresh them once a day, and they update automatically every month",
       "statsLastRun": "Last checked",
       "statsNeverRun": "Not checked yet",
       "termsTitle": "Terms",
@@ -962,9 +1003,7 @@
     },
     "contacts": {
       "title": "Contact {name}",
-      "body": "Write to or call the creator directly. Tap the button next to a contact to copy it",
-      "phone": "Phone",
-      "email": "Email",
+      "body": "Message the creator directly on Instagram. Tap the button next to the link to copy it",
       "copy": "Copy",
       "copied": "Copied",
       "copyFailed": "Couldn't copy",
@@ -979,6 +1018,7 @@
     "contactEmail": "support@ugcmarket.az",
     "privacy": {
       "title": "Privacy Policy",
+      "updated": "Last updated: 23 December 2026",
       "intro": "This page explains what data UGCMarket collects, how we use it and how you can control it.",
       "collect": {
         "title": "What we collect",
@@ -990,7 +1030,11 @@
       },
       "contacts": {
         "title": "Contact details",
-        "body": "Your Instagram and phone number are not shown on your public profile. The other side sees them only once contact is opened for a collaboration."
+        "body": "When a creator applies to a listing, that brand sees their Instagram and phone number. Creators see only the brand's Instagram. A creator's email and a brand's phone number and email are not shown to the other side, only the UGCMarket team sees them."
+      },
+      "messages": {
+        "title": "Messages",
+        "body": "We keep the messages between a brand and a creator together with the application. When the application is deleted, so are the messages. Only you and the other side see them, and on the brand's side the whole team can read them. The UGCMarket team reads messages only after one of the sides reports the chat. For that we keep a copy of the application message and the chat's last 50 messages with the report, and delete it when the report is closed. The email or notification we send you about a new message may show how it starts."
       },
       "stats": {
         "title": "Social stats",
@@ -998,7 +1042,7 @@
       },
       "processors": {
         "title": "Service providers",
-        "body": "To run the platform we use Supabase (database and sign-in), Vercel (hosting), Resend (email delivery), PostHog (analytics) and Google (Sign in with Google). They process your data only on our behalf."
+        "body": "To run the platform we use Supabase (database and sign-in), Railway (hosting), Resend (email delivery), PostHog (analytics) and Google (Sign in with Google). They process your data only on our behalf."
       },
       "cookies": {
         "title": "Cookies",
@@ -1056,7 +1100,7 @@
       "setupTitle": "Set up your brand profile",
       "setupBody": "Creators see your listings with your brand name and logo. 2 short steps, about 2 minutes",
       "setupCta": "Start setting up",
-      "contactRule": "Only creators who apply to your listing see your contacts",
+      "contactRule": "Creators see only your Instagram. Your phone and email are not shown to them",
       "editProfile": "Edit profile",
       "listingsTitle": "Your listings",
       "emptyTitle": "No listings yet",
@@ -1095,7 +1139,7 @@
       },
       "contacts": {
         "title": "Contacts",
-        "subtitle": "Instagram, phone and email. This is how creators reach you"
+        "subtitle": "Creators will message you on Instagram"
       }
     },
     "profile": {
@@ -1120,7 +1164,7 @@
       "category": "Field",
       "categoryPh": "Choose a field",
       "website": "Website",
-      "contactsHint": "Only creators who apply to your listing see these",
+      "contactsHint": "Creators see only your Instagram. Your phone and email are not shown to them",
       "instagram": "Instagram",
       "phone": "Phone",
       "email": "Email",
@@ -1259,11 +1303,16 @@
       "closeBody": "It comes off the board and stops taking applications. You keep the applications you already have",
       "closeBodyDecline": "It comes off the board. {count, plural, one {# application you didn't choose will be declined} other {# applications you didn't choose will be declined}}, and the creators get an email",
       "closeConfirm": "Close",
+      "declineRest": "Decline remaining applications",
+      "declineRestTitle": "Decline remaining applications?",
+      "declineRestBody": "{count, plural, one {# application you didn't choose will be declined} other {# applications you didn't choose will be declined}}, and the creators get an email",
+      "declineRestConfirm": "Decline",
       "cancel": "Cancel",
       "toast": {
         "published": "Listing published",
         "sentForReview": "Listing sent for review. It goes live once approved",
         "closed": "Listing closed",
+        "declinedRest": "Remaining applications declined",
         "duplicated": "A copy was created as a draft",
         "archived": "Listing moved to archive",
         "restored": "Listing restored from archive"
@@ -1298,7 +1347,7 @@
     "emptyTitle": "No applicants yet",
     "emptyLive": "Share the listing link so more creators see it",
     "emptyNotLive": "Applicants will show up here once the listing is published",
-    "contactNote": "Reach creators directly on Instagram or by phone. You agree on the terms with them yourself",
+    "contactNote": "Message creators directly on Instagram. You agree on the terms with them yourself",
     "followers": "followers",
     "avgViews": "avg views",
     "checked": "Checked automatically",
@@ -1553,8 +1602,8 @@
       "applications": "Applications",
       "newApplications": "{count, plural, one {# new application} other {# new applications}}",
       "team": "Team",
-      "notifications": "Notifications",
-      "unreadNotifications": "{count, plural, one {# unread notification} other {# unread notifications}}"
+      "messages": "Messages",
+      "unreadMessages": "{count, plural, one {# unread message} other {# unread messages}}"
     },
     "listings": {
       "new": "Create listing",
@@ -1585,7 +1634,8 @@
       },
       "tab": {
         "overview": "Overview",
-        "applications": "Applications"
+        "applications": "Applications",
+        "videos": "Posts"
       },
       "copyLink": "Copy link",
       "linkCopied": "Link copied",
@@ -1596,6 +1646,7 @@
       "dates": "Dates",
       "published": "Published",
       "archivedAt": "Archived",
+      "noVideos": "No posts yet",
       "noApplications": "No applications yet",
       "allApplications": "All applications ({n})",
       "newCount": "{n} new",
@@ -1633,7 +1684,7 @@
       "name": "Name",
       "namePh": "Your full name",
       "notifyAll": "All",
-      "notifyPostSubmitted": "A creator sent their video link",
+      "notifyPostSubmitted": "A creator sent their post link",
       "notifyTeamJoined": "Someone joined the team",
       "notifyOncePerDay": "At most one email a day per listing",
       "notifyGroupApplications": "Applications",
@@ -1652,7 +1703,9 @@
       "notifyBrandInterest": "Brand interest",
       "notifyBrandInterestHint": "When a brand views your application, profile or contacts",
       "notifyWeeklyDigest": "Weekly digest",
-      "notifyWeeklyDigestHint": "Every Monday: brand interest, applications and new listings"
+      "notifyWeeklyDigestHint": "Every Monday: brand interest, applications and new listings",
+      "notifyChatMessages": "Messages",
+      "notifyChatMessagesHint": "When a message stays unread for 10 minutes"
     },
     "applications": {
       "col": {
@@ -1672,11 +1725,17 @@
         "accepted": "Accepted",
         "declined": "Declined"
       },
+      "tab": {
+        "noted": "With notes",
+        "posted": "Posted"
+      },
       "unseen": "Not opened yet",
       "searchLabel": "Search by creator name or handle",
       "action": {
         "decline": "Not a fit",
+        "note": "Note",
         "shortlist": "Add to shortlist",
+        "unshortlist": "Remove from shortlist",
         "contacted": "Mark contacted",
         "backToNew": "Move back to New",
         "accept": "Accept"
@@ -1692,6 +1751,7 @@
       "copied": "Copied",
       "showAll": "Show all",
       "viewListing": "View",
+      "notApproved": "You can answer applications once your brand is approved",
       "matchesListing": "Matches the listing's direction",
       "openProfile": "Open profile in a new window",
       "about": "About",
@@ -1699,25 +1759,29 @@
       "showContacts": "Show contact details",
       "reelsViews": "Reels average",
       "video": {
-        "title": "Uploaded video",
+        "title": "Uploaded post",
         "open": "Open on Instagram",
         "views": "Views",
         "likes": "Likes",
         "comments": "Comments",
         "added": "Added",
         "statsAt": "Numbers updated",
-        "sent": "The creator shared the video",
-        "unseen": "The creator shared the video. Not opened yet"
+        "statsWeekly": "This is a new feature. For now the numbers update once a month, and we are working on making it faster. For the latest numbers, open the post on Instagram",
+        "sent": "The creator added the post link",
+        "unseen": "The creator added the post link. Not opened yet"
       },
       "terms": "Terms",
       "copy": "Copy",
       "copyFailed": "Could not copy",
-      "email": "Email",
-      "phone": "Phone",
       "notePh": "Write your note",
+      "noteSwitch": "Add a note",
+      "shortlistAdded": "Added to the shortlist. The creator can't see this",
+      "shortlistRemoved": "Removed from the shortlist",
+      "shortlistSave": "Save",
+      "hasNote": "Has a note",
       "result": {
         "acceptTitle": "Accept the application",
-        "acceptBody": "The creator will get an email. They will message you on Instagram to agree the details and payment, and add the video link here once it is published",
+        "acceptBody": "The creator will get an email. They will message you on Instagram to agree the details and payment, and add the post link here once it is live",
         "declineTitle": "Decline the application",
         "declineTitleMany": "Decline {count} applications",
         "declineBody": "The creator will get an email",
@@ -1731,7 +1795,7 @@
           "other": "Other reason"
         },
         "note": "Note to the creator (optional)",
-        "confirmDecline": "Decline",
+        "confirmDecline": "Send",
         "confirmAccept": "Accept",
         "sent": "The creator will get an email"
       }
@@ -1766,7 +1830,6 @@
         "all": "All time"
       },
       "latest": "Latest listings",
-      "live": "Live",
       "waiting": "Waiting",
       "waitingNone": "Nobody is waiting on you right now",
       "col": {
@@ -1777,7 +1840,7 @@
       },
       "type": {
         "application": "Applied",
-        "video": "Video shared"
+        "video": "Post shared"
       },
       "listing": {
         "left": "{n, plural, one {# day left} other {# days left}}",
@@ -1802,7 +1865,7 @@
           "listing": "Create your first listing",
           "applications": "Get your first applications",
           "choose": "Accept a creator",
-          "video": "Get the creator's video"
+          "video": "Get the creator's post"
         },
         "done": "done",
         "partial": "{done} of {total} done"
@@ -1854,23 +1917,6 @@
       "name": "Your full name",
       "namePh": "For example, Aysel Mammadova"
     },
-    "notifications": {
-      "markAll": "Mark all as read",
-      "empty": "No notifications yet",
-      "unread": "Unread",
-      "someCreator": "A creator",
-      "someMember": "A new member",
-      "kind": {
-        "new_application": "<b>{name}</b> applied to “{title}”",
-        "post_submitted": "<b>{name}</b> sent the link to their video for “{title}”",
-        "team_joined": "<b>{name}</b> joined the team",
-        "deadline_soon": "“{title}” ends in 3 days",
-        "listing_approved": "“{title}” was approved and is on the board",
-        "listing_rejected": "“{title}” was sent back. The reason is on the listing",
-        "brand_approved": "Your brand profile was approved",
-        "brand_rejected": "Your brand profile was sent back. The reason is on the profile"
-      }
-    },
     "emailSettings": {
       "for": "For {email}",
       "newLink": "New link",
@@ -1890,20 +1936,21 @@
     "writeOnInstagram": "Message @{handle}",
     "terms": "Terms",
     "video": {
-      "title": "Uploaded video",
-      "add": "Add the video link",
-      "dialogTitle": "Video link",
-      "url": "Reels link",
-      "hint": "The Reel must be on your account or posted with you as a collaborator",
+      "title": "Uploaded post",
+      "add": "Add the post link",
+      "dialogTitle": "Post link",
+      "url": "Reel or post link",
+      "hint": "It must be on your account or a Collab post with the brand",
       "submit": "Add",
       "save": "Save",
       "checking": "Checking",
-      "added": "Video added",
+      "added": "Post added",
       "change": "Change the link",
       "open": "Open on Instagram",
       "statsPending": "The numbers are still being checked",
+      "statsWeekly": "This is a new feature. For now the numbers update once a month, and we are working on making it faster. For the latest numbers, open the post on Instagram",
       "inPortfolio": "Added to your portfolio",
-      "seenByBrand": "The brand has seen the video"
+      "seenByBrand": "The brand has seen the post"
     },
     "brandNote": "A message from the brand: “{note}”",
     "selection": {
@@ -1916,6 +1963,8 @@
     "untitled": "Untitled listing",
     "emailSwitch": "Email me the results",
     "emailHint": "When a brand replies to your application",
+    "emailChatSwitch": "Email me new messages",
+    "emailChatHint": "When a brand's message stays unread for 10 minutes",
     "reasons": {
       "not_fit": "This listing is meant for a different creator profile",
       "filled": "All the spots for this listing are already taken",
@@ -1950,6 +1999,21 @@
     "search": "Search by listing or brand",
     "clearSearch": "Clear search",
     "noMatch": "No applications match this search",
+    "due": {
+      "title": "{count, plural, one {post to share} other {posts to share}}",
+      "note": "Share your content and add the link so the brand can see the result",
+      "add": "Add the link",
+      "showAll": "See all"
+    },
+    "filter": {
+      "label": "Filter applications",
+      "all": "All",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "new": "new",
+      "noAccepted": "No accepted applications yet",
+      "noDeclined": "No declined applications"
+    },
     "settings": "Settings"
   },
   "tools": {
@@ -2202,6 +2266,119 @@
       }
     }
   },
+  "chat": {
+    "title": "Messages",
+    "empty": "No messages yet",
+    "emptyCreator": "No messages yet. The chat appears here when a brand writes to you or picks you",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "back": "Back",
+    "menu": "More actions",
+    "write": "Write a message",
+    "open": "Open the chat",
+    "brandWrote": "The brand wrote to you",
+    "waiting": "The chat opens when the brand writes to you or picks you",
+    "acceptedNext": "Agree the terms with the brand in the chat",
+    "searchBrand": "Search by creator or listing",
+    "searchCreator": "Search by brand or listing",
+    "all": "All",
+    "onlyUnread": "Unread",
+    "pick": "Choose a chat",
+    "noMatch": "Nothing found",
+    "person": "Creator details",
+    "sent": "Sent",
+    "seen": "Seen",
+    "sending": "Sending",
+    "notSent": "Not sent",
+    "resend": "Send again",
+    "discard": "Delete",
+    "newMessages": "New messages",
+    "draftLeft": "Your message was not sent",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Couldn’t copy",
+    "notApproved": "You can write messages once your brand is approved",
+    "viewListing": "View listing",
+    "viewApplication": "View your application",
+    "status": {
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "declinedCreator": "Next time"
+    },
+    "otherContacts": "Other contact details",
+    "tabVideos": "Uploaded posts",
+    "tabVideosShort": "Posts",
+    "tabAbout": "About",
+    "acceptMessage": "Hi {name}! We accepted your application for “{listing}” and would love to work with you. Let's agree the shoot time, terms and payment here",
+    "askVideo": "Ask for the post link",
+    "application": "Message from the application",
+    "declineBody": "The creator will be told in the chat and by email. The chat closes, so they cannot write back",
+    "acceptSteps": {
+      "message": "The creator will get <b>a message that you picked them</b> in the chat",
+      "terms": "You will agree <b>the terms and payment</b> there",
+      "video": "The creator <b>adds the link</b> once the post is live, and you will see <b>its statistics</b> in the system"
+    },
+    "start": "Write your first message",
+    "closed": "This chat is closed",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "instagram": "Open on Instagram",
+    "reply": {
+      "hour": "Replies within an hour",
+      "hours": "Replies within a few hours",
+      "day": "Replies within a day"
+    },
+    "event": {
+      "declinedCreator": "Not this time",
+      "declinedCreatorBody": "{name} picked other creators for this listing. You can apply to other listings",
+      "declinedBrand": "You declined the application",
+      "declinedBrandBody": "The creator has been told",
+      "acceptedCreator": "Congratulations! {name} picked you",
+      "acceptedCreatorBody": "Agree the shoot, the posting date and the payment here. Add the link once the post is live",
+      "acceptedBrand": "You accepted the application",
+      "acceptedBrandBody": "Agree the shoot, the posting date and the payment here. The creator adds the link once the post is live",
+      "requestCreator": "{name} is asking for the post link",
+      "requestCreatorBody": "If the post is live, add its link. If it is not ready yet, tell the brand here",
+      "requestAdd": "Add the link",
+      "requestBrand": "You asked for the post link",
+      "requestBrandBody": "The post appears here once the creator adds the link",
+      "videoCreator": "Your post was added",
+      "videoBrand": "The creator added the post link",
+      "videoOpen": "View the post"
+    },
+    "report": {
+      "action": "Report",
+      "title": "Report",
+      "reason": "Reason",
+      "reasons": {
+        "abuse": "Abuse or rude messages",
+        "spam": "Spam or ads",
+        "fraud": "Suspected fraud",
+        "other": "Another reason"
+      },
+      "block": "Close the chat",
+      "body": "The UGCMarket team will read this chat",
+      "submit": "Send",
+      "sent": "Your report was sent"
+    },
+    "push": {
+      "title": "Want to know when the brand replies?",
+      "body": "We will send a notification to your phone as soon as a reply arrives",
+      "allow": "Turn on notifications",
+      "later": "Not now",
+      "on": "Notifications are on",
+      "titleBrand": "Want to know when the creator replies?",
+      "bodyBrand": "We will send a notification to this device as soon as a reply arrives",
+      "off": "Notifications are not on",
+      "install": {
+        "title": "Want to know when a reply arrives?",
+        "share": "Tap the share button in your browser",
+        "add": "Choose “Add to Home Screen”",
+        "open": "Open UGCMarket from its icon. After your next message you can turn on notifications",
+        "done": "Got it"
+      }
+    }
+  },
   "portfolio": {
     "copyLink": "Copy link",
     "copied": "Copied",
@@ -2260,7 +2437,7 @@
       "sortNew": "Newest",
       "empty": "No videos here yet",
       "ownerEmptyTitle": "Add your first video",
-      "ownerEmptyBody": "Paste a Reels link. We take the cover, views and likes from Instagram",
+      "ownerEmptyBody": "Paste a Reels or post link. We take the cover, views and likes from Instagram",
       "checking": "Checking",
       "open": "{title}, {views} views, {likes} likes"
     },

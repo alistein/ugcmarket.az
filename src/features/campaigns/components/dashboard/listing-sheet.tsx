@@ -26,12 +26,21 @@ import { SheetBody } from "@/components/dashboard/sheet-parts";
 import { UnderlineTabs } from "@/components/dashboard/underline-tabs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { applicationKeys, useBrandApplications } from "@/features/applications/hooks";
+import { ApplicantVideo, VideoStatsNote } from "@/features/applications/components/dashboard/applicant-video";
+import { isUnchosen } from "@/features/applications/components/dashboard/application-lib";
+import {
+  applicationKeys,
+  type BrandApplication,
+  useBrandApplications,
+  useCanDecide,
+} from "@/features/applications/hooks";
+import { useSeePosts } from "@/features/posts/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import {
+  campaignKeys,
   type MyCampaign,
   useArchiveCampaign,
   useDuplicateCampaign,
@@ -41,11 +50,11 @@ import {
 import { applicationsOf, deadlineLeft, rowStatus } from "./listing-lib";
 import { DeadlineText, ListingStatusPill, usePayLabel } from "./listing-bits";
 
-export type ListingTab = "overview" | "applications";
+export type ListingTab = "overview" | "applications" | "videos";
 
 /**
  * One listing in the dashboard: status and actions, the listing as creators read it, the newest
- * applications. The row comes from the list the table already has; the full text is loaded on open.
+ * applications, the videos the accepted creators shared. The row comes from the list the table already has; the full text is loaded on open.
  */
 export function ListingSheet({
   id,
@@ -71,42 +80,60 @@ export function ListingSheet({
   const setStatus = useSetCampaignStatus();
   const duplicate = useDuplicateCampaign();
   const archive = useArchiveCampaign();
-  const [confirmClose, setConfirmClose] = useState(false);
+  // What the open dialog asks about. Fixed when it opens: the listing changes under it while it saves.
+  const [confirm, setConfirm] = useState({ open: false, rest: false, count: 0 });
   const qc = useQueryClient();
-  // Closing declines everyone not accepted; the count is read from the inbox only once the dialog opens.
-  const inbox = useBrandApplications(confirmClose);
-  const unchosen = (inbox.data ?? []).filter(
-    (a) => a.campaign.id === c?.id && a.brand_status !== "accepted" && a.brand_status !== "declined",
-  ).length;
+  // The inbox has the videos (their count is on the tab) and who a close would decline.
+  const inbox = useBrandApplications(!!id);
+  const videos = inbox.data?.filter((a) => a.campaign.id === c?.id && a.posts?.length > 0).length;
+  // A brand that is not approved declines nobody: closing leaves its applications as they are.
+  const canDecide = useCanDecide();
+  const unchosen = canDecide
+    ? (inbox.data ?? []).filter((a) => a.campaign.id === c?.id && isUnchosen(a)).length
+    : 0;
 
   const onError = (e: unknown) => {
     const key = e instanceof ApiClientError ? e.message : "errors.unknown";
     toast.error(te.has(key as never) ? te(key as never) : te("errors.unknown"));
   };
+  const closed = c?.status === "closed";
   const change = (status: "published" | "closed") =>
     c &&
     setStatus
       .mutateAsync({ id: c.id, status })
       .then((res) => {
-        // Closing declined the applications nobody chose: the inbox and this listing's list change too.
-        if (status === "closed") void qc.invalidateQueries({ queryKey: applicationKeys.all });
         toast.success(
           tm(
             status === "published"
               ? res.status === "published"
                 ? "toast.published"
                 : "toast.sentForReview"
-              : `toast.${status}`,
+              : closed
+                ? "toast.declinedRest"
+                : "toast.closed",
           ),
         );
       })
-      .catch(onError);
+      .catch((e: unknown) => {
+        onError(e);
+        if (status !== "closed") return;
+        // The listing may be closed with some creators not told yet: show how it stands, and keep the dialog
+        // open, so the same button finishes it.
+        void qc.invalidateQueries({ queryKey: campaignKeys.all });
+        throw e;
+      })
+      .finally(() => {
+        // Closing declines the applications nobody chose: the inbox and this listing's list change too.
+        if (status === "closed") void qc.invalidateQueries({ queryKey: applicationKeys.all });
+      });
 
   const isArchived = !!c?.archived_at;
   const busy = setStatus.isPending || archive.isPending;
   const canEdit = !!c && c.status !== "closed" && !isArchived;
   const canPublish = !!c && (c.status === "draft" || c.status === "rejected") && !isArchived;
   const canClose = !!c && (c.status === "published" || c.status === "paused");
+  // Closed, but some creators have no answer: closing failed halfway, or the brand was not approved then.
+  const canDeclineRest = closed && !isArchived && unchosen > 0;
   const canArchive = !!c && ["draft", "rejected", "closed"].includes(c.status) && !isArchived;
   const path = c ? `/campaigns/${c.slug ?? c.id}` : "";
 
@@ -138,9 +165,18 @@ export function ListingSheet({
           ? [
               {
                 label: tm("close"),
-                hint: tm("closeHint"),
+                hint: canDecide ? tm("closeHint") : undefined,
                 destructive: true,
-                onClick: () => setConfirmClose(true),
+                onClick: () => setConfirm({ open: true, rest: false, count: 0 }),
+              },
+            ]
+          : []),
+        ...(canDeclineRest
+          ? [
+              {
+                label: tm("declineRest"),
+                destructive: true,
+                onClick: () => setConfirm({ open: true, rest: true, count: unchosen }),
               },
             ]
           : []),
@@ -254,24 +290,35 @@ export function ListingSheet({
                   label: t("listings.tab.applications"),
                   count: formatNumber(applicationsOf(c)),
                 },
+                {
+                  value: "videos",
+                  label: t("listings.tab.videos"),
+                  count: videos === undefined ? undefined : formatNumber(videos),
+                },
               ]}
             />
 
-            {tab === "overview" ? <Overview listing={c} /> : <Applications listing={c} />}
+            {tab === "overview" && <Overview listing={c} />}
+            {tab === "applications" && <Applications listing={c} />}
+            {tab === "videos" && <Videos listing={c} />}
           </SheetBody>
         )}
       </DetailSheet>
 
       <ConfirmDialog
-        open={confirmClose}
-        onOpenChange={setConfirmClose}
-        title={tm("closeTitle")}
-        confirmLabel={tm("closeConfirm")}
+        open={confirm.open}
+        onOpenChange={(open) => setConfirm((d) => ({ ...d, open }))}
+        title={tm(confirm.rest ? "declineRestTitle" : "closeTitle")}
+        confirmLabel={tm(confirm.rest ? "declineRestConfirm" : "closeConfirm")}
         destructive
         onConfirm={() => change("closed")}
       >
         <p className="m-0 text-muted-foreground">
-          {inbox.isSuccess && unchosen > 0 ? tm("closeBodyDecline", { count: unchosen }) : tm("closeBody")}
+          {confirm.rest
+            ? tm("declineRestBody", { count: confirm.count })
+            : unchosen > 0
+              ? tm("closeBodyDecline", { count: unchosen })
+              : tm("closeBody")}
         </p>
       </ConfirmDialog>
     </>
@@ -424,6 +471,66 @@ function Applications({ listing: c }: { listing: MyCampaign }) {
         {t("listings.allApplications", { n: list.length })}
       </Link>
     </div>
+  );
+}
+
+/**
+ * The videos the accepted creators shared for this listing, the newest first: who, then the Reel with the
+ * numbers read from Instagram (founders, 2026-12-22). The name opens the application in the inbox.
+ */
+function Videos({ listing: c }: { listing: MyCampaign }) {
+  const { t } = useT();
+  const inbox = useBrandApplications();
+  const list = (inbox.data ?? [])
+    .flatMap((a) => (a.campaign.id === c.id && a.posts?.[0] ? [{ a, post: a.posts[0] }] : []))
+    .sort((x, y) => y.post.created_at.localeCompare(x.post.created_at));
+  useSeePosts(list.map((v) => v.post));
+  if (inbox.isPending)
+    return (
+      <div className="flex gap-4" aria-hidden="true">
+        <Skeleton className="aspect-[3/4] w-[112px] rounded-[14px] max-md:w-24" />
+        <div className="flex flex-1 flex-col gap-3">
+          <Skeleton className="h-9 w-full rounded-full" />
+          <Skeleton className="h-4 w-2/3 rounded-full" />
+        </div>
+      </div>
+    );
+  if (inbox.isError)
+    return (
+      <p role="alert" className="m-0 text-destructive">
+        {t("common.loadFailed")}
+      </p>
+    );
+  if (list.length === 0) return <p className="m-0 text-muted-foreground">{t("listings.noVideos")}</p>;
+  return (
+    <div className="flex content-in flex-col gap-5">
+      <VideoStatsNote />
+      <ul className="m-0 flex list-none flex-col gap-5 p-0">
+        {list.map(({ a, post }) => (
+          <li key={post.id} className="flex flex-col gap-3 border-border not-first:border-t not-first:pt-5">
+            <VideoAuthor application={a} listingId={c.id} />
+            <ApplicantVideo post={post} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function VideoAuthor({ application: a, listingId }: { application: BrandApplication; listingId: string }) {
+  return (
+    <Link
+      href={`/brand/applications?campaign=${listingId}&open=${a.id}`}
+      className="-mx-2 flex min-h-11 items-center gap-2.5 rounded-xl px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
+    >
+      <Avatar name={a.creator?.display_name || "?"} size={32} src={a.creator?.avatar_url} />
+      <span className="flex min-w-0 flex-1 flex-col leading-[1.3]">
+        <span className="truncate font-medium">{a.creator?.display_name || "–"}</span>
+        {a.creator?.handle && (
+          <span className="truncate text-[13px] text-muted-foreground">@{a.creator.handle}</span>
+        )}
+      </span>
+    </Link>
   );
 }
 

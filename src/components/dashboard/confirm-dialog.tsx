@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,7 @@ export function ConfirmDialog({
   destructive = false,
   typeToConfirm,
   disabled = false,
+  initialFocus,
   onConfirm,
   children,
 }: {
@@ -34,6 +35,8 @@ export function ConfirmDialog({
   typeToConfirm?: string;
   /** Extra guard from the caller (e.g. reason not chosen yet). */
   disabled?: boolean;
+  /** Where the cursor starts; the first control unless given. */
+  initialFocus?: RefObject<HTMLElement | null>;
   onConfirm: () => void | Promise<unknown>;
   children?: ReactNode;
 }) {
@@ -63,7 +66,7 @@ export function ConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent showCloseButton={false} className="gap-5">
+      <DialogContent showCloseButton={false} initialFocus={initialFocus} className="gap-5">
         <DialogTitle className="text-base leading-snug font-semibold">{title}</DialogTitle>
         {children}
         {typeToConfirm && (

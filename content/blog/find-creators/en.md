@@ -90,7 +90,7 @@ Instead of opening a hundred profiles, you can post one listing and collect appl
 2. **Create a listing.** What you are promoting, the formats you need (Reels, Stories, post), the city, a minimum follower count, how many creators you need, and the deadline.
 3. **Choose the payment type.** A fixed amount, barter, or let creators name their own price. You can also add a product or service gift on top.
 4. **Review applications.** You see each applicant's profile, Instagram account and follower count. Numbers are checked automatically where possible.
-5. **Pick creators and talk directly.** Reach the creators you like on Instagram or by phone and agree the terms yourselves. The deal happens off the platform, between you and the creator.
+5. **Pick creators and talk directly.** Reach the creators you like on Instagram and agree the terms yourselves. The deal happens off the platform, between you and the creator.
 
 The main advantage: only creators interested in your offer get in touch. Browse the [listings board](/en/campaigns) and post your first listing. If you are a creator, [sign up](/en/signup) and apply to brands' listings.
 

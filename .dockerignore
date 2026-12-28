@@ -1,0 +1,12 @@
+# Railway (Railpack) build context. .claude/skills holds symlinks that break the image copy.
+.git
+.claude
+.agents
+.vercel
+.next
+node_modules
+docs
+e2e
+test-results
+.env*
+!.env.example

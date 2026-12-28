@@ -24,7 +24,6 @@ import {
   writePost,
   writeProfile,
 } from "./social-cache";
-import { portfolioBrandHandles } from "./portfolio-links";
 
 /** Successful numbers are reused for this long before a background refresh fetches again. */
 const FRESH_MS = 12 * 60 * 60 * 1000;
@@ -89,7 +88,7 @@ export async function refreshCreatorSocialStats(creatorId: string, opts: { force
     const errors: string[] = [];
     let saved = false;
     // Someone fetched this account in the last hours (another creator, a lookup): reuse it.
-    // A forced refresh (manual, weekly cron) always asks the provider.
+    // A forced refresh (manual, cron) always asks the provider.
     const cached = opts.force ? null : await readProfile(social.network, social.handle);
     if (cached) {
       await upsertOrThrow(db, "creator_social_stats", {
@@ -194,13 +193,10 @@ export async function refreshMySocialStats(user: SessionUser, creatorId: string)
 /** What a post check found. Only "ok" posts become (or stay) portfolio items with numbers. */
 export type PostCheck =
   | { status: "ok"; value: CachedPost; source: string; fetched_at: string }
-  | { status: "not_found" | "private" | "not_video" }
+  | { status: "not_found" | "private" }
   /** 18+ on Instagram: the post is fine, but providers can't read it, so no numbers. */
   | { status: "age_restricted" }
   | { status: "unavailable"; error: string };
-
-const isVideo = (p: { media_type?: string | null }) =>
-  p.media_type !== "image" && p.media_type !== "carousel";
 
 /**
  * Look a post up (cache first, then providers in order) and say whether it can be a portfolio
@@ -209,10 +205,7 @@ const isVideo = (p: { media_type?: string | null }) =>
 export async function checkPost(network: Network, url: string): Promise<PostCheck> {
   const cached = await readPost(network, url);
   // A cached post without a cover (the copy failed) is asked again, so the cover gets another try.
-  if (cached && (cached.value.thumbnail_url || !isVideo(cached.value))) {
-    if (!isVideo(cached.value)) return { status: "not_video" };
-    return { status: "ok", ...cached };
-  }
+  if (cached?.value.thumbnail_url) return { status: "ok", ...cached };
 
   const providers = postProvidersFor(network);
   if (!providers.length) return { status: "unavailable", error: "no provider" };
@@ -232,7 +225,6 @@ export async function checkPost(network: Network, url: string): Promise<PostChec
         : null;
       const value: CachedPost = { ...numbers, thumbnail_url };
       const fetched_at = await writePost(network, url, provider.id, value);
-      if (!isVideo(value)) return { status: "not_video" };
       return { status: "ok", value, source: provider.id, fetched_at };
     } catch (e) {
       if (e instanceof PostUnavailableError) return { status: e.reason };
@@ -250,25 +242,23 @@ export function ownsPost(post: { owner_handle?: string | null; coauthors?: strin
 }
 
 /**
- * A post on someone else's account that still is the creator's work: the account is one of the brands in
- * their portfolio, or the post is the video of an accepted UGCMarket collaboration.
+ * Store a successful check on a portfolio item. `own` is the creator's handle on that network: on a
+ * Collab post published by the other account (usually the brand's), the creator is stored as the owner.
+ * The screens, mobile included, show numbers only when `owner_handle` is the creator's.
  */
-async function isPartnerPost(db: Db, creatorId: string, itemId: string, owner: string) {
-  if ((await portfolioBrandHandles(creatorId)).has(owner.toLowerCase())) return true;
-  const { data } = await db.from("post_submissions").select("id").eq("portfolio_item_id", itemId).limit(1);
-  return !!data?.length;
-}
-
-/** Store a successful check on a portfolio item. */
-export async function savePostStats(itemId: string, check: Extract<PostCheck, { status: "ok" }>) {
-  // media_type decides the gate; it isn't a column of portfolio_item_stats.
-  // media_type and coauthors decide the gates; they aren't columns of portfolio_item_stats.
+export async function savePostStats(
+  itemId: string,
+  check: Extract<PostCheck, { status: "ok" }>,
+  own: string | null | undefined,
+) {
+  // media_type and coauthors aren't columns of portfolio_item_stats.
   const { media_type: _media, coauthors: _co, thumbnail_url, ...numbers } = cleanPostCounts(check.value);
   void _media;
   void _co;
   await upsertOrThrow(createAdminClient(), "portfolio_item_stats", {
     portfolio_item_id: itemId,
     ...numbers,
+    ...(own && ownsPost(check.value, own) ? { owner_handle: own.toLowerCase() } : {}),
     // Keep the previous cover when this fetch didn't bring one.
     ...(thumbnail_url ? { thumbnail_url } : {}),
     source: check.source,
@@ -282,36 +272,23 @@ export async function refreshPortfolioItemStats(itemId: string) {
   const db = createAdminClient();
   const { data: item } = await db
     .from("portfolio_items")
-    .select("id, url, network, creator_id, portfolio_item_stats(owner_handle)")
+    .select("id, url, network, creator_id")
     .eq("id", itemId)
     .maybeSingle();
   if (!item) return "missing" as const;
 
-  // Someone else's post (added before the ownership gate): never sent to the provider again. A brand the
-  // creator worked with is not "someone else": its page is where many of these videos are published.
-  const raw = item.portfolio_item_stats as
-    { owner_handle: string | null } | { owner_handle: string | null }[] | null;
-  const owner = (Array.isArray(raw) ? raw[0] : raw)?.owner_handle;
-  if (owner) {
-    const { data: own } = await db
-      .from("creator_socials")
-      .select("handle")
-      .eq("creator_id", item.creator_id)
-      .eq("network", item.network)
-      .maybeSingle();
-    if (
-      own &&
-      !ownsPost({ owner_handle: owner }, own.handle) &&
-      !(await isPartnerPost(db, item.creator_id, item.id, owner))
-    )
-      return "foreign" as const;
-  }
+  const { data: own } = await db
+    .from("creator_socials")
+    .select("handle")
+    .eq("creator_id", item.creator_id)
+    .eq("network", item.network)
+    .maybeSingle();
 
   const check = await checkPost(item.network as Network, item.url);
   let error: string;
   if (check.status === "ok") {
     try {
-      await savePostStats(item.id, check);
+      await savePostStats(item.id, check, own?.handle);
       return "updated" as const;
     } catch (e) {
       error = (e as Error).message;
@@ -415,7 +392,7 @@ async function refreshCreatorPortfolioStats(creatorId: string) {
   return out;
 }
 
-// ── Daily cron: weekly refresh for everyone, within a time budget ──────────
+// ── Daily cron: monthly refresh for everyone, within a time budget ──────────
 
 const PAGE = 1000;
 
@@ -433,7 +410,7 @@ async function selectAll<T>(
 }
 
 /**
- * Re-check everything older than a week (oldest first) until the time budget runs out.
+ * Re-check everything older than a month (oldest first) until the time budget runs out.
  * The next day's run continues where this one stopped.
  */
 export async function refreshStaleStats({ budgetMs }: { budgetMs: number }) {

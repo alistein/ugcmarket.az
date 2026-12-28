@@ -24,13 +24,16 @@ withdraw, push, the admin view, a brand "confirm" button, videos that live only 
 ## Decisions (defaults the founder accepted)
 
 - D1. One link per application. Sending again replaces it.
-- D2. Instagram only (`ENABLED_NETWORKS`), Reels and video posts, via `checkPortfolioUrl`.
+- D2. Instagram only (`ENABLED_NETWORKS`), via `checkPortfolioUrl`. Reels, photos and carousels, including
+  Collab posts published from the brand's account with the creator credited (founder, 2026-12-22; before:
+  video only). Same rule for the portfolio. On such a post `portfolio_item_stats.owner_handle` holds the
+  creator's handle, so every screen shows its numbers. Photos and carousels have no views.
 - D3. The Reel is added to the portfolio automatically. If it is already there, the existing item is
   linked. The creator can remove it from the portfolio like any item; the application keeps the link and
   the last numbers (snapshot), which then stop refreshing.
 - D4. No brand confirm step. `confirmed_by_brand_at` and `confirmPost` stay as they are, unused.
   A new `seen_by_brand_at` marks that the team opened the video.
-- D7. The section is called «Yüklənən video» on the creator's card, the brand's sheet and mobile, set
+- D7. The section is called «Yüklənən paylaşım» (until 2026-12-22 «Yüklənən video») on the creator's card, the brand's sheet and mobile, set
   apart from the rest of the card. Every first video link e-mails the brand's team (no per-listing daily
   cap; members' own e-mail settings still apply). Founder, 2026-12-19.
 - D5. Only accepted applications can have a post (service check and RLS).

@@ -34,6 +34,9 @@ Next.js 16 (App Router, Turbopack, Cache Components) · TypeScript · Tailwind v
 6. **Schemas** in `src/schemas/*` are shared by forms (react-hook-form + zodResolver) and API validation. Change both together.
 7. **Database:** `supabase/migrations/*.sql` is the source of truth. Every table has RLS. After changes: `pnpm db:push && pnpm db:types:remote` (cloud) or `pnpm db:reset && pnpm db:types` (local).
    Contact details (Instagram/phone) live in `creator_contacts` / `brand_contacts` — never select them in public queries.
+   `campaigns` has column grants: pay (`compensation_value`, `compensation_details`) is read only through `readPay`, and a new column needs `grant select (col) … to anon, authenticated` in its migration.
+   Access tests: `pnpm test:rls` (local Postgres 17; GitHub runs it on every push; a failure stops the deploy only if Railway's "Wait for CI" is on). A new policy or table gets a case
+   in `scripts/test-rls.sql`, also for closed listings, unapproved profiles and team members who are not owners.
 8. **Analytics:** hypothesis events are fired server-side in services via `track()` (`src/server/analytics.ts`).
 9. **i18n:** every user-facing string goes in `messages/az.json` first (source of truth, type-checked), then ru/en.
    Use `Link`/`useRouter` from `@/i18n/navigation`, not `next/link`/`next/navigation` (except `useParams`).
@@ -105,7 +108,7 @@ Follow the `ugc-copywriting` skill (`.agents/skills/ugc-copywriting/SKILL.md`) f
   - **No tinted background boxes** for notes, statuses, hints or results (founders, 2026-11-12). Use plain text,
     `text-muted-foreground` (or `text-destructive` for problems) with a small icon. Backgrounds are for fields and controls.
     Exception: the brand's requirements text in the apply dialog sits in a `bg-muted` box, so it reads as their words (founders, 2026-12-03).
-    Exception: the "applications waiting" banner on the brand's Əsas is a coral gradient promo card with white text and a white pill button (founders, 2026-12-18).
+    Exception: the "applications waiting" banner on the brand's Əsas is a coral gradient promo card with white text and a white pill button (founders, 2026-12-18). The creator's "posts waiting" banner in Müraciətlərim is the same card (`PromoBanner`, founders, 2026-12-23).
   - Buttons press to `scale(0.97)`. Named avatars get a tone from the joy palette; one initial in overlapping groups.
   - Apple type: tighter tracking as size grows (`tracking-[-0.025em]` on titles), body at 0, `tabular-nums` for counts.
   - **Minimum font size is 12px** (`text-xs`) everywhere, landing and mockups included. Never `text-[10px]`/`text-[11px]`.
@@ -177,7 +180,7 @@ written natively per language, same copy rules (no em dash; body sentences keep 
 
 ## Scope guard (MVP)
 
-Not building yet: catalog/search, saved lists, compare, messaging, payments, ratings, disputes, AI assistant.
+Not building yet: catalog/search, saved lists, compare, payments, ratings, disputes, AI assistant.
 Ask before adding anything from that list.
 
 <!-- BEGIN:nextjs-agent-rules -->

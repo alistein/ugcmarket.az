@@ -30,6 +30,8 @@ export type Team = { role: BrandRole; members: TeamMember[]; invites: TeamInvite
 export const teamKeys = {
   mine: ["brands", "team"] as const,
   invite: (token: string) => ["invites", token] as const,
+  /** Invites waiting for this account's own e-mail. */
+  myInvites: (userId: string) => ["invites", "mine", userId] as const,
 };
 
 export function useTeam(enabled = true) {
@@ -131,6 +133,28 @@ export function useAcceptInvite(token: string) {
     /** `full_name`: the person's own name, saved on their profile as they join. */
     mutationFn: (full_name: string) =>
       api<{ brand_id: string }>(`/invites/${token}/accept`, { method: "POST", json: { full_name } }),
+    onSuccess: () => window.location.replace(`/${locale}/brand`),
+  });
+}
+
+export type MyInvite = { id: string; brand_name: string; logo_url: string | null; role: BrandRole };
+
+/** Onboarding: invites for the signed-in e-mail, for someone who came without the invite link. */
+export function useMyInvites(userId: string | null) {
+  return useQuery({
+    queryKey: teamKeys.myInvites(userId ?? ""),
+    queryFn: () => api<MyInvite[]>("/me/invites"),
+    enabled: !!userId,
+    retry: false,
+  });
+}
+
+/** Same ending as useAcceptInvite: the account's role and brand changed. */
+export function useAcceptMyInvite() {
+  const locale = useLocale();
+  return useMutation({
+    mutationFn: ({ id, full_name }: { id: string; full_name: string }) =>
+      api<{ brand_id: string }>(`/me/invites/${id}/accept`, { method: "POST", json: { full_name } }),
     onSuccess: () => window.location.replace(`/${locale}/brand`),
   });
 }

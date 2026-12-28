@@ -1,17 +1,17 @@
-/** The daily cron re-checks numbers older than this (≈ weekly refresh for everyone). */
-export const STALE_MS = 7 * 24 * 60 * 60 * 1000;
+/** The daily cron re-checks numbers older than this: monthly, to save Apify credit (founders, 2026-12-27). */
+export const STALE_MS = 30 * 24 * 60 * 60 * 1000;
 /** After a failed attempt, the cron waits this long before retrying. */
 export const RETRY_MS = 24 * 60 * 60 * 1000;
 
 const age = (iso: string, now: number) => now - new Date(iso).getTime();
 
-/** Never checked, or older than a week; and not attempted in the last day. */
+/** Never checked, or older than a month; and not attempted in the last day. */
 export const isStale = (fetched: string | null, attempted: string | null, now: number) =>
   (!fetched || age(fetched, now) > STALE_MS) && (!attempted || age(attempted, now) > RETRY_MS);
 
 /**
- * A portfolio post is due when its numbers are a week old, or when it has numbers but no cover
- * (copying the cover failed): that one is retried daily instead of waiting a week.
+ * A portfolio post is due when its numbers are a month old, or when it has numbers but no cover
+ * (copying the cover failed): that one is retried daily instead of waiting a month.
  */
 export function isPostDue(
   st: { fetched_at: string | null; attempted_at: string | null; thumbnail_url: string | null } | undefined,

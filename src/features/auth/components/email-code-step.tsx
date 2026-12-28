@@ -19,10 +19,23 @@ type Props = {
   onChangeEmail?: () => void;
   /** Hide the "we sent a code to …" line when the card subtitle already says it. */
   hideSentTo?: boolean;
+  /**
+   * After a sign-up with a password. The typed password is dropped when the email already has an account;
+   * shown to everyone, so it does not tell whether one exists.
+   */
+  passwordNote?: boolean;
 };
 
 /** "We sent a code to …" → 6-digit input (auto-submits) → resend with cooldown. */
-export function EmailCodeStep({ email, type, next, onVerified, onChangeEmail, hideSentTo }: Props) {
+export function EmailCodeStep({
+  email,
+  type,
+  next,
+  onVerified,
+  onChangeEmail,
+  hideSentTo,
+  passwordNote,
+}: Props) {
   const t = useTranslations("auth");
   const [error, setError] = useState<AuthErrorKey | null>(null);
   const verify = useVerifyEmailCode(type);
@@ -84,6 +97,7 @@ export function EmailCodeStep({ email, type, next, onVerified, onChangeEmail, hi
           />
         )}
       </Field>
+      {passwordNote && <p className="text-sm text-pretty text-muted-foreground">{t("code.passwordNote")}</p>}
       <FormError error={error} />
       <SubmitButton pending={verify.isPending || verify.isSuccess}>{t("code.verify")}</SubmitButton>
       <div className="flex flex-wrap items-center justify-between gap-2">

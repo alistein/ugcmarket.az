@@ -90,7 +90,7 @@ Yüz profil açmaq əvəzinə, bir elan yerləşdirib müraciətləri gözləyə
 2. **Elan yaradın.** Nəyi reklam etdiyinizi, hansı formatlar lazım olduğunu (Reels, Stories, post), şəhəri, minimum izləyici sayını, neçə bloger lazım olduğunu və son tarixi qeyd edin.
 3. **Ödəniş növünü seçin.** Sabit məbləğ, barter və ya qiyməti blogerlərin özlərinin təklif etməsi. İstəsəniz, ödənişin üstünə məhsul və ya xidmət hədiyyəsi də əlavə edə bilərsiniz.
 4. **Müraciətlərə baxın.** Müraciət edən blogerlərin profilini, Instagram hesabını və izləyici sayını görürsünüz. Rəqəmlər mümkün olduqda avtomatik yoxlanılır.
-5. **Seçin və birbaşa yazışın.** Bəyəndiyiniz blogerlə Instagram-da və ya telefonla əlaqə saxlayın, şərtləri birbaşa razılaşdırın. Danışıq platformadan kənarda, sizinlə bloger arasında gedir.
+5. **Seçin və birbaşa yazışın.** Bəyəndiyiniz blogerlə Instagram-da əlaqə saxlayın, şərtləri birbaşa razılaşdırın. Danışıq platformadan kənarda, sizinlə bloger arasında gedir.
 
 Bu yanaşmanın üstünlüyü: sizə yalnız elanınızla maraqlanan blogerlər yazır. Hələ cəhd etməmisinizsə, [elanlar səhifəsinə](/az/campaigns) baxın və ilk elanınızı yerləşdirin. Blogersinizsə, [qeydiyyatdan keçin](/az/signup) və brendlərin elanlarına müraciət edin.
 

@@ -4,9 +4,11 @@ import { after } from "next/server";
 import { type BrandRole, INVITE_DAYS, TEAM_MAX, type TeamInviteInput } from "@/schemas";
 import { track } from "@/server/analytics";
 import type { SessionUser } from "@/server/auth";
+import { missing } from "@/server/db/missing";
 import { createAdminClient, createPublicClient, createUserClient } from "@/server/db/supabase";
 import { sendTeamInvite } from "@/server/emails/team-invite";
 import { toEmailLang } from "@/server/emails/shell";
+import { denied } from "@/server/http/denied";
 import { ApiError, errors } from "@/server/http/errors";
 import { notifyTeamJoined } from "./brand-notifications";
 import { getMyBrand, getMyBrandAsOwner } from "./brands";
@@ -279,12 +281,46 @@ export async function acceptInvite(user: SessionUser, token: string, full_name?:
   if (error) {
     const known = ACCEPT_ERRORS[error.message];
     if (known) throw new ApiError(known[0], known[1], `errors.${known[1]}`);
-    if (error.code === "42501") throw errors.forbidden();
+    if (error.code === "42501") throw denied("team.accept_invite", error);
     throw error;
   }
+  return joined(user, data, full_name);
+}
+
+/** After either way of accepting: the person's name, the news for the team, analytics. */
+async function joined(user: SessionUser, brand_id: string, full_name?: string) {
   await saveOwnName(user, full_name);
   // The rest of the team: in "Bildirişlər" and by e-mail, after the response is sent.
-  after(() => notifyTeamJoined(data, user.id));
-  await track(user.id, "brand_member_joined", { brand_id: data }, { set: { role: "brand", brand_id: data } });
-  return { brand_id: data };
+  after(() => notifyTeamJoined(brand_id, user.id));
+  await track(user.id, "brand_member_joined", { brand_id }, { set: { role: "brand", brand_id } });
+  return { brand_id };
+}
+
+/**
+ * Live invites for the signed-in account's own e-mail, for someone who arrived without the invite link
+ * (onboarding). my_brand_invites() answers only for an address the person has proven to own.
+ */
+export async function listMyInvites() {
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("my_brand_invites");
+  if (error) {
+    // Before the migration (20261230130000) nobody is offered an invite here; the link still works.
+    if (missing(error)) return [];
+    throw error;
+  }
+  return data.map((i) => ({ ...i, role: i.role as BrandRole }));
+}
+
+/** Joins by invite id instead of the link's token. accept_my_brand_invite() ends in accept_brand_invite(). */
+export async function acceptMyInvite(user: SessionUser, id: string, full_name?: string) {
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("accept_my_brand_invite", { invite: id });
+  if (error) {
+    const known = ACCEPT_ERRORS[error.message];
+    if (known) throw new ApiError(known[0], known[1], `errors.${known[1]}`);
+    if (error.code === "42501") throw denied("team.accept_my_invite", error);
+    if (missing(error)) throw errors.notImplemented();
+    throw error;
+  }
+  return joined(user, data, full_name);
 }

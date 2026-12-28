@@ -240,7 +240,6 @@ const NETWORK_LABEL = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouT
 const LINK_ERRORS = new Set([
   "portfolio_not_found",
   "portfolio_private",
-  "portfolio_not_video",
   "portfolio_duplicate",
   "portfolio_not_yours",
   "portfolio_share_unresolved",
@@ -291,7 +290,7 @@ export function AddPortfolioSheet({
         return r.id;
       })
       .catch((e: unknown) => {
-        // Problems with this link (gone, private account, a photo, someone else's, already
+        // Problems with this link (gone, private account, someone else's, already
         // added) reopen the panel with the link and what to do; anything else is a toast.
         if (alive.current && e instanceof ApiClientError && LINK_ERRORS.has(e.code)) {
           form.reset({ url: v.url, title: v.title ?? "" });
@@ -336,7 +335,7 @@ export function AddPortfolioSheet({
                   autoCorrect="off"
                   spellCheck={false}
                   autoFocus
-                  placeholder="https://www.instagram.com/reel/…"
+                  placeholder="https://www.instagram.com/…"
                 />
               )}
             </Field>

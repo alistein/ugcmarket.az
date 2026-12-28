@@ -99,8 +99,8 @@ export function postCover(item: CreatorPublic["portfolio_items"][number]) {
 }
 
 /**
- * Checked numbers for a portfolio post, shown only when the post was published by the
- * creator's own account on that network (stops borrowing someone else's viral Reel).
+ * Checked numbers for a portfolio post, shown only for the creator's own posts on that network
+ * (stops borrowing someone else's viral Reel). On a Collab post the server stores the creator as owner.
  */
 export function postNumbers(
   c: Pick<CreatorPublic, "creator_socials">,
@@ -431,9 +431,9 @@ async function resizeToWebp(file: File, size: number, area?: CropArea): Promise<
   return blob;
 }
 
-export type CreatorContacts = { instagram: string | null; phone: string | null; email: string | null };
+export type CreatorContacts = { instagram: string | null; phone: string | null };
 
-/** Phone, email and Instagram for a signed-in brand; fetched only when the popup opens. */
+/** The Instagram account and phone for a signed-in brand; fetched only when the popup opens. */
 export function useCreatorContacts(
   handle: string,
   viewerId: string | undefined,

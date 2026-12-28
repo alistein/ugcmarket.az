@@ -161,15 +161,23 @@ function Details({
   );
 }
 
+/** An Instagram photo or carousel: a /p/ link that was read and has neither views nor a length. */
+const isPhoto = (v: PortfolioVideo) =>
+  /\/p\//.test(v.url) && v.likes != null && v.views == null && v.duration_seconds == null;
+
 /**
  * The whole 9:16 frame on a blurred copy of itself. Instagram's own player replaces it on tap: nothing is
  * loaded from Instagram before that, so the sheet opens at once and nobody is tracked for looking.
+ * Photos have nothing to play: 4:5, Instagram's tallest feed format, and the button opens the post.
  */
 function Media({ video: v }: { video: PortfolioVideo }) {
   const t = useTranslations("portfolio.sheet");
   const [playing, setPlaying] = useState(false);
-  const code = v.url.match(/instagram\.com\/(?:[\w.]+\/)?(?:reel|reels|p|tv)\/([\w-]+)/)?.[1];
-  const frame = "relative mx-auto aspect-[9/16] h-full overflow-hidden";
+  const photo = isPhoto(v);
+  const code = photo
+    ? undefined
+    : v.url.match(/instagram\.com\/(?:[\w.]+\/)?(?:reel|reels|p|tv)\/([\w-]+)/)?.[1];
+  const frame = cn("relative mx-auto h-full overflow-hidden", photo ? "aspect-[4/5]" : "aspect-[9/16]");
   return (
     <div
       className={cn(
@@ -198,7 +206,7 @@ function Media({ video: v }: { video: PortfolioVideo }) {
           type="button"
           disabled={!code}
           onClick={() => setPlaying(true)}
-          aria-label={t("play")}
+          aria-label={code ? t("play") : undefined}
           className={cn(
             frame,
             "group flex items-center justify-center outline-none focus-visible:ring-4 focus-visible:ring-ring/50",

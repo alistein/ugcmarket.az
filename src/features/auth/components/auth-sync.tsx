@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import posthog from "posthog-js";
 import { useEffect } from "react";
+import { syncPushDevice } from "@/features/chat/push";
 import { meKeys } from "@/features/me/hooks";
 import { isProtectedPath, splitLocale } from "@/lib/auth-routes";
 import { createClient } from "@/lib/supabase/client";
@@ -23,6 +24,8 @@ export function AuthSync() {
       const nextId = session?.user.id ?? null;
       const prevId = userId;
       userId = nextId;
+      // Chat notifications on this device follow whoever is signed in (a changed user reloads the page).
+      if (prevId === undefined) void syncPushDevice(nextId);
 
       if (prevId === undefined || prevId === nextId) {
         if (nextId && prevId === undefined) posthog.identify(nextId);

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { NamedAvatar } from "@/components/shared/named-avatar";
 import { SetupIntro } from "@/components/shared/setup-intro";
 import { Badge } from "@/components/ui/badge";
+import { SetupAccount } from "@/features/auth/components/setup-account";
 import { useMyBrand } from "../hooks";
 import { HomePage } from "./dashboard/home-page";
 
@@ -29,16 +30,19 @@ function BrandSetupPrompt() {
   const t = useTranslations("brand.dashboard");
   const ts = useTranslations("brand.steps");
   return (
-    <SetupIntro
-      eyebrow={t("setupEyebrow")}
-      eyebrowVariant="brand"
-      title={t("setupTitle")}
-      body={t("setupBody")}
-      steps={STEPS.map((s) => ({ title: ts(`${s}.title`), subtitle: ts(`${s}.subtitle`) }))}
-      note={t("contactRule")}
-      cta={{ label: t("setupCta"), href: "/brand/profile" }}
-      visual={<SetupVisual />}
-    />
+    <>
+      <SetupAccount />
+      <SetupIntro
+        eyebrow={t("setupEyebrow")}
+        eyebrowVariant="brand"
+        title={t("setupTitle")}
+        body={t("setupBody")}
+        steps={STEPS.map((s) => ({ title: ts(`${s}.title`), subtitle: ts(`${s}.subtitle`) }))}
+        note={t("contactRule")}
+        cta={{ label: t("setupCta"), href: "/brand/profile" }}
+        visual={<SetupVisual />}
+      />
+    </>
   );
 }
 

@@ -108,16 +108,16 @@ const SUBJECT_MANY: Record<EmailLang, (b: string, n: number) => string> = {
 
 const MAY_CONTACT: Record<EmailLang, { one: string; many: string }> = {
   az: {
-    one: "Brend sizinlə Instagram və ya telefonla əlaqə saxlaya bilər",
-    many: "Bu brendlər sizinlə Instagram və ya telefonla əlaqə saxlaya bilər",
+    one: "Brend sizə Instagram-da yaza bilər",
+    many: "Bu brendlər sizə Instagram-da yaza bilər",
   },
   ru: {
-    one: "Бренд может связаться с вами в Instagram или по телефону",
-    many: "Эти бренды могут связаться с вами в Instagram или по телефону",
+    one: "Бренд может написать вам в Instagram",
+    many: "Эти бренды могут написать вам в Instagram",
   },
   en: {
-    one: "The brand may reach you on Instagram or by phone",
-    many: "These brands may reach you on Instagram or by phone",
+    one: "The brand may message you on Instagram",
+    many: "These brands may message you on Instagram",
   },
 };
 

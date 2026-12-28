@@ -1,6 +1,7 @@
 import "server-only";
 import { serverEnv } from "@/server/env";
-import { fetchJson, PostUnavailableError, type PostStats, type PostStatsProvider } from "../types";
+import { runApifyActor } from "../apify";
+import { PostUnavailableError, type PostStats, type PostStatsProvider } from "../types";
 
 type ApifyPost = {
   url?: string;
@@ -39,18 +40,11 @@ export const instagramApifyPost: PostStatsProvider = {
   isConfigured: () => !!serverEnv.apifyToken,
 
   async fetchPost(postUrl): Promise<PostStats | null> {
-    const url = new URL("https://api.apify.com/v2/acts/apify~instagram-scraper/run-sync-get-dataset-items");
-    url.searchParams.set("token", serverEnv.apifyToken);
-    const items = await fetchJson<ApifyPost[]>(
-      this.id,
-      url.toString(),
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ directUrls: [postUrl], resultsType: "posts", resultsLimit: 1 }),
-      },
-      120_000,
-    );
+    const items = await runApifyActor<ApifyPost>(this.id, "apify/instagram-scraper", {
+      directUrls: [postUrl],
+      resultsType: "posts",
+      resultsLimit: 1,
+    });
     const p = items.find((i) => !i.error);
     if (!p) {
       // Apify answers with an error row: "not_found" for missing/deleted posts; private

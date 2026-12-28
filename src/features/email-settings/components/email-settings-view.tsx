@@ -11,12 +11,13 @@ import { Switch } from "@/components/ui/switch";
 import { EmailPrefsFields } from "@/features/brands/components/email-prefs-fields";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
-import { CREATOR_SWITCHES, type CreatorSwitch } from "@/schemas";
+import { CREATOR_SWITCHES, type CreatorNotificationPrefs, type CreatorSwitch } from "@/schemas";
 import { useEmailSettings, useRotateEmailToken, useUpdateEmailSettings } from "../hooks";
 
 /** Each creator switch's label key under `settings.` (its hint is the same key + "Hint"). */
 const SWITCH_COPY = {
   application_results: "notifyApplicationResults",
+  chat_messages: "notifyChatMessages",
   brand_interest: "notifyBrandInterest",
   weekly_digest: "notifyWeeklyDigest",
 } as const satisfies Record<CreatorSwitch, string>;
@@ -34,6 +35,9 @@ export function EmailSettingsView({ token }: { token: string }) {
   const save = useUpdateEmailSettings(token);
   const rotate = useRotateEmailToken(token);
   const creator = view.data?.audience === "creator";
+  // A switch the answer leaves out has no column in the database yet.
+  const prefs = view.data?.prefs;
+  const shown = CREATOR_SWITCHES.filter((k) => prefs && (prefs as CreatorNotificationPrefs)[k] !== undefined);
   const notify = (e: unknown) => {
     const key = e instanceof ApiClientError ? e.message : "errors.unknown";
     toast.error(te.has(key as never) ? te(key as never) : te("errors.unknown"));
@@ -81,7 +85,7 @@ export function EmailSettingsView({ token }: { token: string }) {
                 </div>
                 {view.data?.audience === "creator" ? (
                   <div className="flex flex-col">
-                    {CREATOR_SWITCHES.map((k) => (
+                    {shown.map((k) => (
                       <label
                         key={k}
                         className="flex min-h-11 cursor-pointer items-center justify-between gap-4 py-1.5"
@@ -95,7 +99,7 @@ export function EmailSettingsView({ token }: { token: string }) {
                         <Switch
                           aria-labelledby={`notify-${k}`}
                           className="data-checked:bg-foreground"
-                          checked={view.data?.audience === "creator" && view.data.prefs[k]}
+                          checked={view.data?.audience === "creator" && !!view.data.prefs[k]}
                           onCheckedChange={(on) => save.mutate({ [k]: on }, { onError: notify })}
                         />
                       </label>

@@ -3,7 +3,7 @@ import { requireRole } from "@/server/auth";
 import { handler, ok, parseBody } from "@/server/http/handler";
 import { apply } from "@/server/services/applications";
 
-/** Logs the application and returns the brand's contact (Instagram/phone). */
+/** Logs the application and returns the brand's contact (Instagram only). */
 export const POST = handler<{ id: string }>(async (req, { params }) => {
   const user = await requireRole("creator");
   const input = await parseBody(req, ApplicationInput);

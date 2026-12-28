@@ -1,12 +1,7 @@
 import "server-only";
 import { serverEnv } from "@/server/env";
-import {
-  average,
-  fetchJson,
-  isDefaultInstagramAvatar,
-  type ProfileStats,
-  type SocialStatsProvider,
-} from "../types";
+import { runApifyActor } from "../apify";
+import { average, isDefaultInstagramAvatar, type ProfileStats, type SocialStatsProvider } from "../types";
 
 type ApifyPost = {
   url?: string;
@@ -42,19 +37,9 @@ export const instagramApify: SocialStatsProvider = {
   isConfigured: () => !!serverEnv.apifyToken,
 
   async fetchProfile(handle): Promise<ProfileStats | null> {
-    const actor = serverEnv.apifyInstagramActor.replace("/", "~");
-    const url = new URL(`https://api.apify.com/v2/acts/${actor}/run-sync-get-dataset-items`);
-    url.searchParams.set("token", serverEnv.apifyToken);
-    const items = await fetchJson<ApifyProfile[]>(
-      this.id,
-      url.toString(),
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ usernames: [handle] }),
-      },
-      120_000,
-    );
+    const items = await runApifyActor<ApifyProfile>(this.id, serverEnv.apifyInstagramActor, {
+      usernames: [handle],
+    });
     const p = items.find((i) => i.username?.toLowerCase() === handle.toLowerCase()) ?? items[0];
     if (!p || p.private || p.followersCount == null) return null;
     const posts = p.latestPosts ?? [];

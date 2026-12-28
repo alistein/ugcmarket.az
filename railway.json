@@ -1,0 +1,9 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "deploy": {
+    "startCommand": "node node_modules/next/dist/bin/next start",
+    "drainingSeconds": 30,
+    "healthcheckPath": "/robots.txt",
+    "healthcheckTimeout": 120
+  }
+}

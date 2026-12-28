@@ -13,7 +13,6 @@ import { creatorCompleteness } from "@/lib/creator-completeness";
 import { signal } from "./creator-signals";
 import type { PortfolioItem } from "@/schemas/creator";
 import { track } from "@/server/analytics";
-import { notifyNewRegistration } from "@/server/notify";
 import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { ApiError, errors } from "@/server/http/errors";
@@ -282,7 +281,6 @@ export async function createMyCreator(user: SessionUser, input: CreatorProfileIn
     { city: profile.city, categories: profile.categories, networks: socials?.map((s) => s.network) ?? [] },
     { set: { role: "creator", city: profile.city, categories: profile.categories } },
   );
-  await notifyNewRegistration({ kind: "creator", id: data.id, name: `@${data.handle}` });
   const created = await getMyCreator(user);
   pushIfReadyForReview(created);
   return created;
@@ -321,9 +319,10 @@ type PortfolioRow = {
 /**
  * Check a post link and add it to the creator's portfolio: the one way a post enters the portfolio, from
  * the portfolio editor and from a collaboration video (spec "Collaboration video", D3). A share link is
- * resolved first; the post must be the creator's own (or have them as collaborator) or on the page of a
- * brand in their portfolio, exist, be public and be a video. `reuse`: a link already in the portfolio is
- * returned as it is instead of refused. Without `folder_ids` it goes into "Ən yaxşı işlər".
+ * resolved first; the post (a Reel, a photo or a carousel) must be the creator's own, have them as
+ * collaborator (Instagram Collab) or be on the page of a brand in their portfolio, exist and be public.
+ * `reuse`: a link already in the portfolio is returned as it is instead of refused. Without `folder_ids`
+ * it goes into "Ən yaxşı işlər".
  */
 export async function savePortfolioPost(
   me: MyCreatorRow,
@@ -346,26 +345,28 @@ export async function savePortfolioPost(
     return { item: { id, url, network, title, position }, created: false, age_restricted: false };
   }
 
-  // Only the creator's own posts. When the link names the account we know without a lookup;
-  // otherwise one (cached) lookup tells us, and a foreign post is refused and never stored.
-  // Videos made for a brand often live on the brand's page: its account counts once the creator has
+  // Only the creator's own posts. One (cached) lookup tells us, and a foreign post is refused and never
+  // stored. The account named in the link isn't enough: a Collab post's link can carry the brand's name.
+  // Work made for a brand often lives on the brand's page: its account counts once the creator has
   // added the brand to their portfolio (founders: the linked video is the proof, no verification).
   const own = me.creator_socials.find((s) => s.network === input.network)?.handle.toLowerCase();
   const partners = input.network === "instagram" ? await portfolioBrandHandles(me.id) : new Map();
   const notYours = () => new ApiError(422, "portfolio_not_yours", "errors.portfolio_not_yours");
-  if (own && input.account && input.account !== own && !partners.has(input.account)) throw notYours();
 
   // Gate before saving: things only the post itself can tell us (it's gone, the account is
-  // private, it's a photo). Provider outages aren't the creator's fault: save and check later.
+  // private). Provider outages aren't the creator's fault: save and check later.
   const check = await checkPost(input.network, input.url);
   if (check.status === "not_found")
     throw new ApiError(422, "portfolio_not_found", "errors.portfolio_not_found");
   if (check.status === "private") throw new ApiError(422, "portfolio_private", "errors.portfolio_private");
-  if (check.status === "not_video")
-    throw new ApiError(422, "portfolio_not_video", "errors.portfolio_not_video");
   const owner = (check.status === "ok" ? check.value.owner_handle : input.account)?.toLowerCase();
   const partner: string | undefined = owner ? partners.get(owner) : undefined;
-  if (check.status === "ok" && own && !partner && !ownsPost(check.value, own)) throw notYours();
+  if (check.status === "ok") {
+    if (own && !partner && !ownsPost(check.value, own)) throw notYours();
+  } else if (own && !partner && input.account && input.account !== own) {
+    // The post can't be read now, and its link names someone else.
+    throw notYours();
+  }
 
   const supabase = await createUserClient();
   const position = Math.max(-1, ...me.portfolio_items.map((p) => p.position)) + 1;
@@ -388,9 +389,11 @@ export async function savePortfolioPost(
   });
   if (check.status === "ok")
     // The item is already saved: a failed stats write is logged and left to the cron, not a 500.
-    await savePostStats(data.id, check).catch((e) => console.error("[social-stats] post save failed", e));
+    await savePostStats(data.id, check, own).catch((e) =>
+      console.error("[social-stats] post save failed", e),
+    );
   else if (check.status === "age_restricted")
-    // 18+ Reels count as portfolio, without numbers (founders, 2026-12-09): providers can't read
+    // 18+ posts count as portfolio, without numbers (founders, 2026-12-09): providers can't read
     // them, so no retry now. Ownership can't be checked either; the attempt is noted for the cron.
     await createAdminClient().from("portfolio_item_stats").upsert({
       portfolio_item_id: data.id,
@@ -468,8 +471,8 @@ type SnapshotStats = {
 };
 
 /**
- * A creator's contacts for a brand that wants to work with them (founders, 2026-11-25: brands
- * see phone, email and Instagram from the profile). Not rejected creators; the caller must be
+ * A creator's contacts for a brand that wants to work with them (founders, 2026-12-23:
+ * Instagram and phone; a creator's e-mail is never sent to a brand). Not rejected creators; the caller must be
  * a brand with a brand profile, and the creator must have applied to one of its listings. Contacts are read with the service role (never public) and every
  * reveal is tracked.
  */
@@ -485,7 +488,7 @@ export async function getCreatorContactsForBrand(
   const db = createAdminClient();
   const { data: creator, error } = await db
     .from("creators")
-    .select("id, profile_id, creator_socials(network, handle), creator_contacts(instagram, phone)")
+    .select("id, creator_socials(network, handle), creator_contacts(instagram, phone)")
     .eq("handle", handle.toLowerCase())
     // Pending creators can apply too (founders, 2026-12-08); the applicant check below still gates it.
     .neq("review_status", "rejected")
@@ -506,9 +509,8 @@ export async function getCreatorContactsForBrand(
     : creator.creator_contacts;
   const instagram =
     contacts?.instagram ?? creator.creator_socials.find((s) => s.network === "instagram")?.handle ?? null;
-  const { data: auth } = await db.auth.admin.getUserById(creator.profile_id);
 
   await track(user.id, "contact_revealed", { creator_id: creator.id, from });
   signal(user, creator.id, "contacts_opened", null, from);
-  return { instagram, phone: contacts?.phone ?? null, email: auth?.user?.email ?? null };
+  return { instagram, phone: contacts?.phone || null };
 }

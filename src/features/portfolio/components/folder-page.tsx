@@ -16,6 +16,7 @@ import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Button } from "@/components/ui/button";
 import { AddPortfolioSheet } from "@/features/creators/components/portfolio-editor";
 import { usePendingPortfolioUrls } from "@/features/creators/hooks";
+import { CreatorChatProvider } from "@/features/chat/creator-chat-provider";
 import { useMe } from "@/features/me/hooks";
 import { Link, useRouter } from "@/i18n/navigation";
 import { portfolioPath, sortVideos } from "@/lib/portfolio";
@@ -155,7 +156,11 @@ export function FolderPage({
           )}
         </div>
       </header>
-      {me?.role === "creator" && me.creator && <CreatorTabBar onProfile={ownsPage(me, c.handle)} />}
+      {me?.role === "creator" && me.creator && (
+        <CreatorChatProvider>
+          <CreatorTabBar onProfile={ownsPage(me, c.handle)} />
+        </CreatorChatProvider>
+      )}
 
       <main className={cn(PAGE, "relative pt-6 pb-28 lg:pt-14 lg:pb-20")}>
         {/* Phones (founders, 2026-12-28): whose work it is and how to reach them come first. */}

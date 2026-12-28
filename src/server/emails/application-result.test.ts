@@ -31,7 +31,7 @@ const copyRules = (mail: { subject: string; html: string; text: string }) => {
 
 describe("application result e-mails", () => {
   for (const lang of LANGS) {
-    it(`accepted (${lang}): from the team, steps, button to the application, Instagram when no phone`, () => {
+    it(`accepted (${lang}): from the team, steps, button to the application, the brand's Instagram`, () => {
       const mail = buildApplicationResult({
         result: "accepted",
         lang,
@@ -50,9 +50,10 @@ describe("application result e-mails", () => {
       expect(mail.text).toContain("Nur Kafe");
       expect(mail.text).toMatch(/^1\. /m);
       expect(mail.text).toMatch(/^3\. /m);
-      // No phone: the brand's Instagram is step 1.
+      // The brand's Instagram is step 1, never a phone.
       expect(mail.html).toContain("https://www.instagram.com/nurkafe/");
       expect(mail.text).toContain("@nurkafe");
+      expect(mail.html).not.toContain("tel:");
       // Few applicants: no numbers.
       expect(mail.text).not.toMatch(/kreator arasından|Из \d|Out of/);
       // From the UGCMarket team: its chip, not the brand's header; the brand name is escaped.
@@ -62,20 +63,36 @@ describe("application result e-mails", () => {
       expect(mail.headers["List-Unsubscribe"]).toContain("kind=application_results");
     });
 
-    it(`accepted (${lang}): the brand's phone in place of Instagram, the real numbers`, () => {
+    it(`accepted (${lang}) with a chat: step 1 leads there, no Instagram`, () => {
       const mail = buildApplicationResult({
         result: "accepted",
         lang,
-        brand: { ...BRAND, phone: "+994 50 123 45 67" },
+        brand: BRAND,
+        title: "Yay",
+        applicationId: APP,
+        chat: true,
+      });
+      copyRules(mail);
+      const chat = `${env.siteUrl}/${lang}/me/messages?chat=${APP}`;
+      expect(mail.html).toContain(`href="${chat}"`);
+      expect(mail.text).toContain(chat);
+      expect(mail.html + mail.text).not.toMatch(/instagram|nurkafe/i);
+      // The main button still leads to the application, where the video's link is added.
+      expect(mail.url).toBe(`${env.siteUrl}/${lang}/me/applications?open=${APP}`);
+      expect(mail.text).toMatch(/^3\. /m);
+    });
+
+    it(`accepted (${lang}): the real numbers`, () => {
+      const mail = buildApplicationResult({
+        result: "accepted",
+        lang,
+        brand: BRAND,
         title: "Yay",
         applicationId: APP,
         applied: 350,
         chosen: 10,
       });
       copyRules(mail);
-      expect(mail.html).toContain('href="tel:+994501234567"');
-      expect(mail.text).toContain("+994 50 123 45 67");
-      expect(mail.html).not.toContain("instagram.com");
       expect(mail.text).toContain("350");
       expect(mail.text).toMatch(/ 10[ ,]/);
     });
@@ -152,7 +169,7 @@ describe("application result e-mails", () => {
     );
   });
 
-  it("accepted without phone or Instagram skips the contact step, still the button", () => {
+  it("accepted without Instagram skips the contact step, still the button", () => {
     const mail = buildApplicationResult({
       result: "accepted",
       lang: "az",

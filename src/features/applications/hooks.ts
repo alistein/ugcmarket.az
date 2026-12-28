@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { campaignKeys } from "@/features/campaigns/hooks";
+import { chatKeys } from "@/features/chat/keys";
 import type { Network, SocialStats } from "@/features/creators/hooks";
 import { api } from "@/lib/api-client";
 import type {
@@ -154,7 +155,7 @@ export type Applicant = {
     }[];
     creator_social_stats: SocialStats[] | null;
   } | null;
-  contact: { instagram: string | null; phone: string | null } | null;
+  contact: { instagram: string | null } | null;
 };
 
 export function useApplicants(campaignId: string) {
@@ -177,6 +178,8 @@ export type BrandApplication = Omit<Applicant, "creator"> & {
   };
   /** The team's private status (the creator never sees it). */
   brand_status: BrandApplicationStatus;
+  /** What the creator was told; null: nothing yet. Missing before the results migration. */
+  result?: ApplicationResult | null;
   brand_note: string | null;
   /** null until someone on the brand's side opened it. */
   brand_seen_at: string | null;
@@ -194,7 +197,13 @@ export function useBrandApplications(enabled = true) {
   });
 }
 
-type ReviewResult = Pick<BrandApplication, "id" | "brand_status" | "brand_note" | "brand_seen_at">;
+/** Accepting and declining tell the creator, so only an approved brand can (the server refuses the rest). */
+export function useCanDecide() {
+  const { data: me } = useMe();
+  return !me?.brand || me.brand.review_status === "approved";
+}
+
+type ReviewResult = Pick<BrandApplication, "id" | "brand_status" | "brand_note" | "brand_seen_at" | "result">;
 
 /** Status or note of one application. The server returns the review: it goes straight into the list. */
 export function useUpdateApplicationReview() {
@@ -202,13 +211,29 @@ export function useUpdateApplicationReview() {
   return useMutation({
     mutationFn: ({ id, ...input }: { id: string } & ApplicationReviewInput) =>
       api<ReviewResult>(`/applications/${id}`, { method: "PATCH", json: input }),
-    onSuccess: (review) => {
+    onSuccess: (
+      { brand_status: status, brand_note: note, result, ...review },
+      { brand_status, brand_note },
+    ) => {
+      // Only what this call changed: a note and a status can be saved at the same moment, and the answer
+      // that comes last must not put the other one back.
+      const changed = {
+        ...review,
+        ...(brand_status !== undefined && { brand_status: status, ...(result !== undefined && { result }) }),
+        ...(brand_note !== undefined && { brand_note: note }),
+      };
       qc.setQueryData<BrandApplication[]>(applicationKeys.brand, (list) =>
-        list?.map((a) => (a.id === review.id ? { ...a, ...review } : a)),
+        list?.map((a) => (a.id === review.id ? { ...a, ...changed } : a)),
       );
       // The home numbers and the listings' "new" counts read the same marks.
       void qc.invalidateQueries({ queryKey: brandOverviewKey });
       void qc.invalidateQueries({ queryKey: campaignKeys.mine });
+      // The chat says the decision too, and opens or closes with it.
+      if (brand_status) void qc.invalidateQueries({ queryKey: chatKeys.all });
+    },
+    // The status may be saved and the creator not told: the list shows how it stands, to choose again.
+    onError: (_e, { brand_status }) => {
+      if (brand_status) void qc.invalidateQueries({ queryKey: applicationKeys.brand });
     },
   });
 }

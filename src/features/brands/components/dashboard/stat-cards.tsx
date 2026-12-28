@@ -17,11 +17,16 @@ import { useIsPhone } from "@/lib/use-is-phone";
 import { cn } from "@/lib/utils";
 
 /** Phone stat card: tighter padding so label and number fit half the width. */
-const PHONE_CARD = "h-full justify-between max-md:gap-2.5 max-md:p-4";
+const PHONE_CARD = "w-full justify-between max-md:gap-2.5 max-md:p-4";
+/**
+ * Cards in a row are equally tall because grid and flex stretch them. No `h-full` here, and the grid below
+ * is `content-start`: on a brand's iPhone (2026-12-23) Safari laid the grid out too tall, the rows stretched
+ * with it, and 328px cards covered the block under them. Now the rows never grow past their content.
+ */
 const CARD_LINK =
-  "block h-full press rounded-[22px] outline-none focus-visible:ring-2 focus-visible:ring-ring [&>article]:transition-colors [&>article]:duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:[&>article]:bg-[color-mix(in_oklch,var(--card),var(--muted)_60%)]";
+  "flex min-w-0 press rounded-[22px] outline-none focus-visible:ring-2 focus-visible:ring-ring [&>article]:transition-colors [&>article]:duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:[&>article]:bg-[color-mix(in_oklch,var(--card),var(--muted)_60%)]";
 /** Compact card (Əsas): label on top, the number and a small icon tile under it. No sparkline. */
-const COMPACT_CARD = "h-full gap-1.5 px-4 py-3.5 max-md:px-3.5 max-md:py-3";
+const COMPACT_CARD = "w-full gap-1.5 px-4 py-3.5 max-md:px-3.5 max-md:py-3";
 /**
  * Four numbers (Əsas, Elanlar); each card opens the screen behind it. Every time the page opens they count up.
  * `compact` (Əsas): short cards in one row, so "Son elanlar" starts right under them.
@@ -92,7 +97,7 @@ export function StatCards({
     <section
       aria-label={t("home.stats")}
       className={cn(
-        "grid min-w-0 gap-5 max-md:grid-cols-2 max-md:gap-3",
+        "grid min-w-0 content-start gap-5 max-md:grid-cols-2 max-md:gap-3",
         compact && "gap-3",
         className,
         cold && stats && "content-in",

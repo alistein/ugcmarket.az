@@ -11,3 +11,4 @@ export * from "./notifications";
 export * from "./person";
 export * from "./tools";
 export * from "./portfolio";
+export * from "./chat";

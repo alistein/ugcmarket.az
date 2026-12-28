@@ -80,3 +80,14 @@ export function viaOnboarding(next: string, fallbackLocale: Locale): string {
   if (path === "/onboarding") return next;
   return `/${locale ?? fallbackLocale}/onboarding?next=${encodeURIComponent(next)}`;
 }
+
+/**
+ * Where signing out leads: /login, keeping a destination that must survive the change of account (an
+ * invite). An unsafe `next` is dropped.
+ */
+export function loginPath(next: string | undefined, fallbackLocale: Locale): string {
+  const safe = safeNext(next, "");
+  if (!safe) return `/${fallbackLocale}/login`;
+  const { locale } = splitLocale(safe.split(/[?#]/)[0]);
+  return `/${locale ?? fallbackLocale}/login?next=${encodeURIComponent(safe)}`;
+}
