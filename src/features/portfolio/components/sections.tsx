@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "@/i18n/navigation";
+import { thumb } from "@/lib/image";
 import { isAutoFolder, portfolioPath } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 import type { Portfolio, PortfolioBrand, PortfolioFolder, PortfolioVideo } from "@/schemas";
@@ -312,7 +313,7 @@ function FolderCover({
         // eslint-disable-next-line @next/next/no-img-element -- our own storage URL
         <img
           key={i}
-          src={src}
+          src={thumb(src, 256)}
           alt=""
           loading="lazy"
           decoding="async"

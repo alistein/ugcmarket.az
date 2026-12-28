@@ -374,7 +374,11 @@ export async function storeImage(bucketId: string, key: string, source: string) 
     // One file per key (a post, an account), shared by everyone who links to it.
     const path = `${key.replace(/[^\w-]/g, "-")}.${ext}`;
     const bucket = createAdminClient().storage.from(bucketId);
-    const { error } = await bucket.upload(path, body, { contentType: type, upsert: true });
+    const { error } = await bucket.upload(path, body, {
+      contentType: type,
+      upsert: true,
+      cacheControl: "31536000", // the URL below changes with every new version
+    });
     if (error) throw error;
     // Same path on refresh: a version keeps browsers from showing the old cover.
     return `${bucket.getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;

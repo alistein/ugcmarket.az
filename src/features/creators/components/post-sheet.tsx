@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { InfoTip } from "@/components/shared/info-tip";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { thumb } from "@/lib/image";
 import { cn } from "@/lib/utils";
 import { type CreatorPublic, postCover, postNumbers, postOwner } from "../hooks";
 import { NETWORK_ICON, NETWORK_TINT } from "./profile-sections";
@@ -251,7 +252,7 @@ function PostMedia({ item, cover }: { item: Item; cover: string | null }) {
       >
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element -- our own storage URL
-          <img src={cover} alt="" className="size-full object-cover" />
+          <img src={thumb(cover, 640)} alt="" className="size-full object-cover" />
         ) : (
           <span className="flex size-full items-center justify-center">
             <span

@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { ApiClientError } from "@/lib/api-client";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { thumb } from "@/lib/image";
 import { cn } from "@/lib/utils";
 import { checkPortfolioUrl, PortfolioItemInput } from "@/schemas";
 import {
@@ -195,7 +196,7 @@ function PortfolioTile({
         <>
           {/* eslint-disable-next-line @next/next/no-img-element -- our own storage URL, small cover */}
           <img
-            src={cover}
+            src={thumb(cover, 640)}
             alt=""
             loading="lazy"
             className="absolute inset-0 size-full object-cover [transition:scale_300ms_var(--ease-out)] group-hover:scale-[1.04]"

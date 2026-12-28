@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
+import { thumb } from "@/lib/image";
 import { portfolioPath } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 import { isEnabledNetwork } from "@/schemas";
@@ -91,7 +92,7 @@ export function CreatorCard({ creator: c }: { creator: ShowcaseCreator }) {
         <div className="flex items-end gap-4 px-3.5">
           {/* eslint-disable-next-line @next/next/no-img-element -- user uploads from Supabase storage */}
           <img
-            src={c.avatar_url ?? ""}
+            src={thumb(c.avatar_url ?? "", 256)}
             alt=""
             className="-mt-10 size-24 shrink-0 rounded-full object-cover shadow-(--shadow-raised)"
           />

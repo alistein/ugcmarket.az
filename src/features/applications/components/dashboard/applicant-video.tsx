@@ -6,6 +6,7 @@ import { VideoFramePlayVerticalIcon } from "@solar-icons/react/linear/video-fram
 import { formatDate, formatDateTime, formatNumber } from "@/components/dashboard/format";
 import { useT } from "@/components/dashboard/i18n";
 import type { ApplicationPost } from "@/schemas";
+import { thumb } from "@/lib/image";
 
 /** How fresh the numbers are (founders, 2026-12-23): weekly for now, the post itself has the latest. Once per list. */
 export function VideoStatsNote() {
@@ -46,7 +47,7 @@ export function ApplicantVideo({ post }: { post: ApplicationPost }) {
         {post.thumbnail_url ? (
           // eslint-disable-next-line @next/next/no-img-element -- the Reel's cover, small, any host
           <img
-            src={post.thumbnail_url}
+            src={thumb(post.thumbnail_url, 256)}
             alt=""
             loading="lazy"
             className="absolute inset-0 size-full object-cover"

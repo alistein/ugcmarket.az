@@ -28,6 +28,7 @@ import { FormatChips, formatAmount } from "@/features/campaigns/components/listi
 import { useSubmitPost } from "@/features/posts/hooks";
 import { ApiClientError } from "@/lib/api-client";
 import { useIsPhone } from "@/lib/use-is-phone";
+import { thumb } from "@/lib/image";
 import { cn } from "@/lib/utils";
 import { type ApplicationPost, PostLinkInput } from "@/schemas";
 import type { MyApplication } from "../hooks";
@@ -131,7 +132,7 @@ function PostView({ post, onChange }: { post: ApplicationPost; onChange: () => v
           {post.thumbnail_url ? (
             // eslint-disable-next-line @next/next/no-img-element -- small cover from our own storage
             <img
-              src={post.thumbnail_url}
+              src={thumb(post.thumbnail_url, 256)}
               alt=""
               loading="lazy"
               className="absolute inset-0 size-full object-cover"

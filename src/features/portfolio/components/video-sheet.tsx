@@ -16,6 +16,7 @@ import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetFooter, SheetTitle } from "@/components/ui/sheet";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { thumb } from "@/lib/image";
 import { cn } from "@/lib/utils";
 import type { Portfolio, PortfolioBrand, PortfolioVideo } from "@/schemas";
 import { useCount } from "../hooks";
@@ -188,7 +189,7 @@ function Media({ video: v }: { video: PortfolioVideo }) {
       {v.cover_url && (
         // eslint-disable-next-line @next/next/no-img-element -- our own storage URL
         <img
-          src={v.cover_url}
+          src={thumb(v.cover_url, 64)}
           alt=""
           className="absolute inset-0 size-full scale-125 object-cover opacity-70 blur-2xl"
         />
@@ -214,7 +215,7 @@ function Media({ video: v }: { video: PortfolioVideo }) {
         >
           {v.cover_url && (
             // eslint-disable-next-line @next/next/no-img-element -- our own storage URL
-            <img src={v.cover_url} alt="" className="absolute inset-0 size-full object-cover" />
+            <img src={thumb(v.cover_url, 640)} alt="" className="absolute inset-0 size-full object-cover" />
           )}
           {code && (
             <span className="relative flex size-14 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm [transition:scale_160ms_var(--ease-out)] group-active:scale-[0.95]">

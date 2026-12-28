@@ -31,7 +31,10 @@ async function copyToAvatars(profileId: string, url: string) {
   if (!res.ok || !AVATAR_TYPES[type]) throw new Error(`avatar fetch: HTTP ${res.status} ${type}`);
   const path = `${profileId}/ig-${Date.now()}.${AVATAR_TYPES[type]}`;
   const bucket = createAdminClient().storage.from("avatars");
-  const { error } = await bucket.upload(path, await res.arrayBuffer(), { contentType: type });
+  const { error } = await bucket.upload(path, await res.arrayBuffer(), {
+    contentType: type,
+    cacheControl: "31536000", // a new photo gets a new path
+  });
   if (error) throw error;
   return bucket.getPublicUrl(path).data.publicUrl;
 }

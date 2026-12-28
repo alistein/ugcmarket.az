@@ -373,6 +373,7 @@ export function useUploadAvatar(kind: "avatar" | "logo" = "avatar") {
       const storage = createClient().storage.from(signed.bucket);
       const { error } = await storage.uploadToSignedUrl(signed.path, signed.token, blob, {
         contentType: "image/webp",
+        cacheControl: "31536000", // a new photo gets a new path
       });
       if (error) throw error;
       return storage.getPublicUrl(signed.path).data.publicUrl;

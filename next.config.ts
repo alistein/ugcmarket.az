@@ -3,6 +3,12 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+/** Our Supabase project's host; any project when the variable is missing (a build without env). */
+function supabaseHost() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  return url ? new URL(url).hostname : "*.supabase.co";
+}
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -21,7 +27,16 @@ const nextConfig: NextConfig = {
     "/api/tools/media-kit": ["./assets/fonts/*.ttf"],
   },
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
+    // Public files of our own project only (src/lib/image.ts). They never change under the same URL, so a
+    // resized copy is kept for a year (or until the next deploy): Supabase bills every original it sends.
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: supabaseHost(),
+        pathname: "/storage/v1/object/public/**",
+      },
+    ],
+    minimumCacheTTL: 31_536_000,
   },
   // PostHog through our own domain (/ingest), so ad blockers don't drop pageviews, replays and
   // the anonymous id that joins board views to the sign-up. EU cloud.

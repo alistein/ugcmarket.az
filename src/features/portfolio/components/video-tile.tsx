@@ -4,6 +4,7 @@ import { FavouriteIcon, InstagramIcon, Loading03Icon, ViewIcon } from "@hugeicon
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/shared/logo";
+import { thumb } from "@/lib/image";
 import { cn } from "@/lib/utils";
 import type { PortfolioVideo } from "@/schemas";
 import { useCount } from "../hooks";
@@ -52,7 +53,7 @@ export function VideoTile({ video: v, onOpen }: { video: PortfolioVideo; onOpen:
       {v.cover_url ? (
         // eslint-disable-next-line @next/next/no-img-element -- our own storage URL
         <img
-          src={v.cover_url}
+          src={thumb(v.cover_url, 640)}
           alt=""
           loading="lazy"
           decoding="async"

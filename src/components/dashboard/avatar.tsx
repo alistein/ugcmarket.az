@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { thumb } from "@/lib/image";
 import { cn } from "@/lib/utils";
 
 const TONES = [
@@ -64,9 +65,14 @@ export function Avatar({ name, kind = "person", size = 24, src, className }: Ava
       )}
     >
       {src && !broken ? (
-        // Small avatars and logos from storage: a plain <img>, like the admin panel (no optimizer round trip).
+        // Small avatars and logos from storage, resized by our server (lib/image).
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" className="size-full object-cover" onError={() => setBroken(true)} />
+        <img
+          src={thumb(src, size > 48 ? 256 : 128)}
+          alt=""
+          className="size-full object-cover"
+          onError={() => setBroken(true)}
+        />
       ) : (
         initial
       )}

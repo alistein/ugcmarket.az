@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Switch } from "@/components/ui/switch";
+import { thumb } from "@/lib/image";
 import { cn } from "@/lib/utils";
 
 /**
@@ -57,7 +58,7 @@ export function InstagramPrefill({
       >
         {avatarUrl && (
           <Avatar className="size-14">
-            <AvatarImage src={avatarUrl} alt="" />
+            <AvatarImage src={thumb(avatarUrl, 256)} alt="" />
           </Avatar>
         )}
         {bio && (

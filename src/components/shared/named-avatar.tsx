@@ -1,6 +1,7 @@
 "use client";
 
 import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { thumb } from "@/lib/image";
 import { cn } from "@/lib/utils";
 
 /** Named avatars take their own color from the joy palette, picked from the name so it stays stable. */
@@ -49,7 +50,7 @@ export function NamedAvatar({
     .toUpperCase();
   return (
     <Avatar size={size} className={cn(square && "rounded-[28%] after:rounded-[28%]", className)}>
-      {src && <AvatarImage src={src} alt="" className={cn(square && "rounded-[28%]")} />}
+      {src && <AvatarImage src={thumb(src, 256)} alt="" className={cn(square && "rounded-[28%]")} />}
       <AvatarFallback className={cn(avatarTone(name), square && "rounded-[28%]", fallbackClassName)}>
         {initials}
       </AvatarFallback>

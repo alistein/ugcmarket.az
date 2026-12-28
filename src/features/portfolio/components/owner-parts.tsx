@@ -17,6 +17,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { AddPortfolioSheet } from "@/features/creators/components/portfolio-editor";
 import { usePendingPortfolioUrls } from "@/features/creators/hooks";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { thumb } from "@/lib/image";
 import { cn } from "@/lib/utils";
 import type { PortfolioVideo } from "@/schemas";
 import { PendingTile } from "./video-tile";
@@ -200,7 +201,7 @@ export function VideoPicker({
             >
               {v.cover_url ? (
                 // eslint-disable-next-line @next/next/no-img-element -- our own storage URL
-                <img src={v.cover_url} alt="" loading="lazy" className="size-full object-cover" />
+                <img src={thumb(v.cover_url, 256)} alt="" loading="lazy" className="size-full object-cover" />
               ) : (
                 <span className="line-clamp-4 p-2 text-left text-xs text-muted-foreground">
                   {v.title ?? t("sheet.untitled")}

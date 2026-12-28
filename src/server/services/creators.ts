@@ -99,6 +99,17 @@ const SHOWCASE_FIELDS =
  * not let anyone page through all of them. Service role (see getPublicCreator), SHOWCASE_FIELDS only.
  */
 export async function listShowcaseCreators() {
+  if (showcase && Date.now() - showcase.at < SHOWCASE_TTL_MS) return showcase.rows;
+  const rows = await loadShowcaseCreators();
+  showcase = { at: Date.now(), rows };
+  return rows;
+}
+
+/** Every landing view asks for the same public list, so it is read from the database once per 15 minutes. */
+const SHOWCASE_TTL_MS = 15 * 60_000;
+let showcase: { at: number; rows: Awaited<ReturnType<typeof loadShowcaseCreators>> } | null = null;
+
+async function loadShowcaseCreators() {
   // Followers sit in child rows (checked stats, else self-reported), which PostgREST cannot sort
   // the parent by. Approved creators are a few dozen, so sort them here; revisit with a column
   // or view when the list grows past a few hundred.
