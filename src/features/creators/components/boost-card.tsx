@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
+import { myPagePath } from "@/lib/portfolio";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import {
@@ -61,6 +62,7 @@ export function BoostCard({
   onOpen,
 }: {
   creator: MyCreator;
+  /** The portfolio row: add a video. */
   onPortfolio: () => void;
   onOpen: (s: SheetSection) => void;
 }) {
@@ -188,8 +190,8 @@ export function BoostCard({
 }
 
 /**
- * The /me card in short, for the listings board: total, bar, and the next missing section. The
- * whole card is one link to /me (to the portfolio when that's next, else to the full card).
+ * The card in short, for the listings board: total, bar, and the next missing section. The whole card is
+ * one link to the full one on the creator's own page.
  * No entrance motion: the board is visited often. Hidden by the caller at 100%.
  */
 export function BoostTeaser({ creator: c, className }: { creator: MyCreator; className?: string }) {
@@ -199,7 +201,7 @@ export function BoostTeaser({ creator: c, className }: { creator: MyCreator; cla
   const next = [...ENHANCER_ORDER, ...ONBOARDING_ORDER].find((s) => sections[s] < 100);
   return (
     <Link
-      href={next === "portfolio" ? "/me#portfolio" : "/me#boost"}
+      href={`${myPagePath(c.handle)}#boost`}
       aria-label={`${t("title")}, ${total}%`}
       className={cn(
         "block rounded-3xl bg-card p-4 shadow-(--shadow-soft) outline-none sm:p-5",
@@ -355,7 +357,7 @@ function CompleteLine({ creatorId }: { creatorId: string }) {
   );
 }
 
-/** Sections that open in a panel from the card (portfolio scrolls to its own section instead). */
+/** Sections that open in a panel from the card (portfolio opens "Video əlavə et" instead). */
 export type SheetSection = "about" | "terms";
 
 /** Form label key for each "Özünüz haqqında" field. */

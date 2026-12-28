@@ -20,7 +20,7 @@ type Props = {
 };
 
 /**
- * First-run screen of a role home (creator /me, brand /brand) before the profile exists:
+ * First-run screen of a role home (brand /brand) before the profile exists:
  * numbered steps, one CTA and a preview of the result. Plain background, no motion (seen once).
  */
 export function SetupIntro({

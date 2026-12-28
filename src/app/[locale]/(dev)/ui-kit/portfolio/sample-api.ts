@@ -1,3 +1,4 @@
+import type { MyCreator } from "@/features/creators/hooks";
 import { allVideosFolder, nameSlug, portfolioStats } from "@/lib/portfolio";
 import {
   type FolderInput,
@@ -11,10 +12,11 @@ import {
 } from "@/schemas";
 
 /**
- * /api/creators/me/portfolio for the sample creator: the same answers as the real one, kept in this tab's
- * memory. Nothing reaches the server or the database, and a reload brings the sample back.
+ * /api/creators/me and everything under it for the sample creator: the same answers as the real one, kept in
+ * this tab's memory. Nothing reaches the server or the database, and a reload brings the sample back.
  */
-export const SAMPLE_API = "/api/creators/me/portfolio";
+export const SAMPLE_CREATOR = "/api/creators/me";
+const PORTFOLIO = `${SAMPLE_CREATOR}/portfolio`;
 
 /** The forms accept only real ids. `kind`: 1 videos, 2 folders, 3 brands. */
 export const sampleId = (kind: 1 | 2 | 3, n: number) =>
@@ -53,8 +55,44 @@ function slugOf(name: string, taken: string[]) {
   return slug;
 }
 
+/** The same person as /api/creators/me tells it. No prices yet, so the profile is not complete. */
+function profileOf(p: Portfolio, saved: Partial<MyCreator>): MyCreator {
+  const { instagram, ...c } = p.creator;
+  const ig = instagram && { network: "instagram" as const, handle: instagram.handle };
+  return {
+    ...c,
+    gender: "female",
+    birth_year: 1998,
+    country: "AZ",
+    languages: ["az"],
+    skills: [],
+    created_at: "2026-11-20T08:00:00Z",
+    creator_socials: ig ? [{ ...ig, followers: 0, avg_views: null, verified: false }] : [],
+    // Without a figure the check has run and found no such account.
+    creator_social_stats: ig
+      ? [
+          {
+            ...ig,
+            followers: instagram.followers,
+            posts: null,
+            avg_views: null,
+            avg_likes: null,
+            source: null,
+            fetched_at: instagram.followers == null ? null : "2026-12-20T09:30:00Z",
+          },
+        ]
+      : [],
+    creator_prices: [],
+    portfolio_items: p.videos.map((v, position) => ({ ...v, position })),
+    contact_instagram: null,
+    contact_phone: "+994500000000",
+    ...saved,
+  };
+}
+
 export function createSampleApi(start: Portfolio, newVideo: (n: number) => PortfolioVideo) {
   let p = start;
+  let profile: Partial<MyCreator> = {};
   let next = 100;
   const save = (patch: Partial<Portfolio>) => (p = recount({ ...p, ...patch }));
   /** Puts these videos, and only these, under a brand. */
@@ -64,9 +102,18 @@ export function createSampleApi(start: Portfolio, newVideo: (n: number) => Portf
       brand_ids: [...v.brand_ids.filter((b) => b !== id), ...(items.includes(v.id) ? [id] : [])],
     }));
 
-  /** `path` is what follows SAMPLE_API. undefined: no such request. */
-  function answer(method: string, path: string, json: unknown): unknown {
-    const [, first, id] = path.split("/");
+  /** `url` starts with SAMPLE_CREATOR. undefined: no such request. */
+  function answer(method: string, url: string, json: unknown): unknown {
+    if (!url.startsWith(PORTFOLIO)) {
+      if (method === "PATCH") {
+        const { prices, ...rest } = json as Partial<MyCreator> & { prices?: MyCreator["creator_prices"] };
+        profile = { ...profile, ...rest, ...(prices && { creator_prices: prices }) };
+        const { bio, avatar_url } = profileOf(p, profile);
+        save({ creator: { ...p.creator, bio, avatar_url } });
+      }
+      return method === "POST" ? {} : profileOf(p, profile);
+    }
+    const [, first, id] = url.slice(PORTFOLIO.length).split("/");
     if (!first) {
       if (method === "GET") return p;
       const input = json as PortfolioItemInput;

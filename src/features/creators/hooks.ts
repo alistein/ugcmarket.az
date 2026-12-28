@@ -239,7 +239,12 @@ export function useRefreshSocialStats() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => api<Record<string, string>>("/creators/me/socials/refresh", { method: "POST" }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: creatorKeys.mine }),
+    // The followers and the videos' numbers, on the creator's own page too.
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: creatorKeys.mine }),
+        qc.invalidateQueries({ queryKey: portfolioKeys.mine }),
+      ]),
   });
 }
 

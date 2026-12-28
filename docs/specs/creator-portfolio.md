@@ -61,6 +61,12 @@ From the founders' look at the built page, 2026-12-28:
   pages (`VerifiedBadge`, color token `--verified`). A profile that is still being checked has none.
 - D27. Where the owner picks videos (a folder, a brand), the first box adds a new one. It comes back already
   chosen, and saving waits until its link has been checked.
+- D28. One page, no separate dashboard. `/me` only leads to the signed-in creator's `/@handle` (no profile
+  yet: the setup form), and links go to `/@handle` directly (`myPagePath`). What the page shows depends on who
+  looks: a brand or a visitor gets the public page; the owner also gets what the old `/me` had, namely the
+  "Profilinizi gücləndirin" card until the profile is complete, a refresh of the numbers behind the followers
+  figure, a line when the Instagram account wasn't found, and a note while the profile is not approved.
+  "Brend kimi bax" hides all of that. `/me/profile`, `/me/applications` and `/me/messages` stay pages of their own.
 
 Defaults chosen while building, open to change:
 
@@ -69,7 +75,7 @@ Defaults chosen while building, open to change:
 - D9. The folder link comes from its name. After a rename the old link still leads to the folder.
 - D10. "Brendlər" is filled by hand, like the other folders. Existing videos start in "Ən yaxşı işlər".
 - D11. Brands without a video and empty folders are visible only to the owner.
-- D12. Numbers refresh weekly, as before. The page says how old they are.
+- D12. Numbers refresh once a month (weekly until December 2026). The page says how old they are.
 
 ## Data
 

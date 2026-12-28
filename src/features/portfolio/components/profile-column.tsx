@@ -17,7 +17,9 @@ import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
 import { NamedAvatar } from "@/components/shared/named-avatar";
 import { Button } from "@/components/ui/button";
+import { FollowersMenu, SocialProblems } from "@/features/creators/components/social-check";
 import { dealOpen } from "@/features/creators/form";
+import { useMyCreator } from "@/features/creators/hooks";
 import { useMe } from "@/features/me/hooks";
 import { Link } from "@/i18n/navigation";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -57,6 +59,10 @@ export function ProfileColumn({
   const city = (CITIES as readonly string[]).includes(c.city) ? tt(`cities.${c.city}` as never) : c.city;
   const brands = p.brands.filter((b) => b.video_count > 0).length;
   const hasStats = p.stats.total != null;
+  // The owner's figure opens the last check and a refresh, and is there before the first check too.
+  const { data: profile } = useMyCreator(owner);
+  const mine = owner ? profile : null;
+  const followers = c.instagram?.followers;
 
   return (
     <aside
@@ -88,11 +94,24 @@ export function ProfileColumn({
       </div>
 
       <dl className="flex justify-center gap-10 lg:grid lg:grid-cols-2 lg:gap-4">
-        {c.instagram?.followers != null && (
-          <Big value={count(c.instagram.followers)} label={t("followers")} />
+        {mine && c.instagram ? (
+          <Big
+            value={
+              <FollowersMenu
+                creator={mine}
+                className="inline-flex items-center gap-1.5 after:absolute after:-inset-x-3 after:-inset-y-1.5 after:rounded-2xl after:[transition:background-color_150ms_ease] hover:after:bg-foreground/[0.04] focus-visible:after:ring-4 focus-visible:after:ring-ring/25 aria-expanded:after:bg-foreground/[0.04]"
+              >
+                {followers != null ? count(followers) : "–"}
+              </FollowersMenu>
+            }
+            label={t("followers")}
+          />
+        ) : (
+          followers != null && <Big value={count(followers)} label={t("followers")} />
         )}
         {brands > 0 && <Big value={String(brands)} label={t("brandsWorked", { count: brands })} />}
       </dl>
+      {mine && <SocialProblems creator={mine} className="justify-items-center lg:justify-items-start" />}
 
       <Topics categories={c.categories} />
       {c.bio && <Bio text={c.bio} />}
@@ -117,8 +136,8 @@ export function ProfileColumn({
   );
 }
 
-const Big = ({ value, label }: { value: string; label: string }) => (
-  <div className="flex flex-col-reverse">
+const Big = ({ value, label }: { value: React.ReactNode; label: string }) => (
+  <div className="relative flex flex-col-reverse">
     <dt className="text-[13px] text-muted-foreground">{label}</dt>
     <dd className="text-[1.875rem] leading-[1.15] font-bold tracking-[-0.035em] tabular-nums lg:text-[2.125rem] short:text-[1.75rem]">
       {value}

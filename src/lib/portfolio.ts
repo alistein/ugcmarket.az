@@ -171,3 +171,6 @@ export function portfolioRoute(pathname: string): string | null {
 
 /** "/@aysel" and "/@aysel/gozellik": the links creators share. */
 export const portfolioPath = (handle: string, folder?: string) => `/@${handle}${folder ? `/${folder}` : ""}`;
+
+/** The signed-in creator's own page: /@handle, or /me, which leads there once the handle is known. */
+export const myPagePath = (handle: string | null | undefined) => (handle ? portfolioPath(handle) : "/me");

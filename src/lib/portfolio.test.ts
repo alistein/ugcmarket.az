@@ -8,6 +8,7 @@ import {
   daysSince,
   folderPage,
   formatCount,
+  myPagePath,
   portfolioRoute,
   portfolioStats,
   publicPortfolio,
@@ -260,5 +261,13 @@ describe("allVideosFolder", () => {
   it("is hidden from brands while it is empty", () => {
     const p = { ...portfolio, videos: [], folders: [allVideosFolder([])] };
     expect(publicPortfolio(p).folders).toEqual([]);
+  });
+});
+
+describe("myPagePath", () => {
+  it("is the creator's own /@handle, and /me until the handle is known", () => {
+    expect(myPagePath("aysel.mmd")).toBe("/@aysel.mmd");
+    expect(myPagePath(null)).toBe("/me");
+    expect(myPagePath(undefined)).toBe("/me");
   });
 });

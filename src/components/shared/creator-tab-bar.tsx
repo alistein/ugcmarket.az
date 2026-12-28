@@ -6,6 +6,7 @@ import { useMyApplications } from "@/features/applications/hooks";
 import { useChat, useShellPath } from "@/features/chat/chat-context";
 import { useMe } from "@/features/me/hooks";
 import { Link } from "@/i18n/navigation";
+import { myPagePath } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 
 /** Acceptances the creator has not opened yet under "Qəbul olduğum": the red count on Müraciətlərim. */
@@ -25,13 +26,14 @@ export function useNewAccepted() {
 export function CreatorTabBar({
   onProfile: ownPage,
 }: {
-  /** A page of the creator's own that isn't under /me: their portfolio at /@handle. */
+  /** The creator's own page (/@handle) or one of its folders. */
   onProfile?: boolean;
 }) {
   const t = useTranslations("app");
   const td = useTranslations("dashboard.nav");
   const pathname = useShellPath();
   const chat = useChat();
+  const { data: me } = useMe();
   const accepted = useNewAccepted();
   const tabs: Tab[] = [
     {
@@ -66,11 +68,11 @@ export function CreatorTabBar({
         ]
       : []),
     {
-      href: "/me",
+      href: myPagePath(me?.creator?.handle),
       icon: "profile",
       text: t("tabProfile"),
       label: t("myProfile"),
-      on: ownPage || pathname === "/me" || pathname === "/me/profile",
+      on: ownPage || pathname === "/me/profile",
     },
   ];
   return (
@@ -114,7 +116,7 @@ export function CreatorTabBar({
 
 type TabName = "board" | "applications" | "messages" | "profile";
 type Tab = {
-  href: "/campaigns" | "/me/applications" | "/me/messages" | "/me";
+  href: string;
   icon: TabName;
   text: string;
   /** Read out instead of the short name: the full one, with what is new. */

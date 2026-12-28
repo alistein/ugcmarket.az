@@ -866,55 +866,12 @@
       }
     },
     "dashboard": {
-      "hello": "Hi, {name}",
-      "status": {
-        "pending": {
-          "title": "Your profile is in review",
-          "body": "Your profile will be activated within 24 hours. Once approved, you can apply to listings. Meanwhile, finish your profile",
-          "badge": "In review"
-        },
-        "approved": {
-          "title": "Your profile is live",
-          "body": "Brands can see your profile and you can apply to listings"
-        },
-        "rejected": {
-          "title": "Profile not approved",
-          "body": "Check and update your details, or message the team",
-          "cta": "Edit",
-          "badge": "Not approved"
-        }
-      },
-      "shareTitle": "Your profile link",
-      "copied": "Copied",
-      "copyFailed": "Couldn’t copy",
-      "share": "Share",
-      "preview": "View",
-      "joined": "Joined {days, plural, =0 {today} one {# day ago} other {# days ago}}",
-      "editLinks": "Edit links",
-      "addLinks": "Add a social account",
-      "addBio": "+ Write about yourself",
-      "edit": "Edit",
-      "followers": "followers",
-      "works": "portfolio items",
-      "tabs": {
-        "portfolio": "Portfolio",
-        "prices": "Prices",
-        "applications": "Applications"
-      },
-      "applicationsEmpty": "No applications yet",
-      "pricesEmpty": "No prices yet. Your profile shows “negotiable”",
-      "editPrices": "Edit prices",
-      "checked": "Checked automatically",
-      "statsCheckedAt": "Numbers checked automatically: {when}",
-      "statsSelfReported": "You entered these numbers. Automatic checks are coming soon",
       "statsRefresh": "Refresh numbers",
       "statsRefreshing": "Checking…",
       "statsRefreshed": "Numbers updated",
-      "categoriesTitle": "Content directions",
       "statsRefreshHint": "Numbers come from Instagram. You can refresh them once a day, and they update automatically every month",
       "statsLastRun": "Last checked",
       "statsNeverRun": "Not checked yet",
-      "termsTitle": "Terms",
       "socialNotFound": "We couldn't find @{handle}",
       "socialFix": "Fix"
     },
@@ -924,8 +881,7 @@
       "home": "Home",
       "previewPending": "Preview: your profile is in review. Only you can see it for now",
       "previewRejected": "Preview: your profile wasn’t approved, so others can’t see it",
-      "portfolio": "Portfolio",
-      "tagsTitle": "About them"
+      "portfolio": "Portfolio"
     },
     "why": {
       "link": "Why do we ask?",
@@ -2472,6 +2428,9 @@
       "editProfile": "Edit profile",
       "viewAsBrand": "View as a brand",
       "viewingAsBrand": "This is how brands see your page",
+      "pending": "Your profile is in review. Your page opens to everyone within 24 hours",
+      "incomplete": "Only you can see your page for now. Complete your profile so we can review it",
+      "rejected": "Your profile wasn’t approved. Check and update your details, or message the team",
       "backToEdit": "Back to editing",
       "contactPreview": "Brands use this button to get in touch with you",
       "edit": "Edit",

@@ -39,7 +39,7 @@ export function PortfolioNav({
         <Link href="/" className="group/logo shrink-0 text-xl whitespace-nowrap max-[24rem]:text-base">
           <Logo />
         </Link>
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex items-center gap-1.5 lg:pl-4">
           {children}
           <LanguageMenu />
           {!me && !isPending && (

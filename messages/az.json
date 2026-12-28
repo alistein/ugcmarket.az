@@ -866,55 +866,12 @@
       }
     },
     "dashboard": {
-      "hello": "Salam, {name}",
-      "status": {
-        "pending": {
-          "title": "Profiliniz yoxlanılır",
-          "body": "Profiliniz 24 saat ərzində aktivləşəcək. Təsdiqdən sonra elanlara müraciət edə biləcəksiniz. Bu müddət ərzində profilinizi tamamlayın",
-          "badge": "Yoxlanılır"
-        },
-        "approved": {
-          "title": "Profiliniz aktivdir",
-          "body": "Brendlər profilinizi görə bilir. Siz də elanlara müraciət edə bilərsiniz"
-        },
-        "rejected": {
-          "title": "Profiliniz təsdiqlənmədi",
-          "body": "Məlumatlarınızı yoxlayıb yeniləyin və ya komandamıza yazın",
-          "cta": "Redaktə et",
-          "badge": "Təsdiqlənməyib"
-        }
-      },
-      "shareTitle": "Profil linkiniz",
-      "copied": "Kopyalandı",
-      "copyFailed": "Linki kopyalamaq mümkün olmadı",
-      "share": "Paylaş",
-      "preview": "Bax",
-      "joined": "{days, plural, =0 {Bu gün qoşulmusunuz} other {# gün əvvəl qoşulmusunuz}}",
-      "editLinks": "Linkləri redaktə et",
-      "addLinks": "Sosial şəbəkə əlavə et",
-      "addBio": "+ Özünüz haqqında yazın",
-      "edit": "Redaktə et",
-      "followers": "izləyici",
-      "works": "portfolio işi",
-      "tabs": {
-        "portfolio": "Portfolio",
-        "prices": "Qiymətlər",
-        "applications": "Müraciətlər"
-      },
-      "applicationsEmpty": "Hələ müraciətiniz yoxdur",
-      "pricesEmpty": "Qiymət göstərilməyib. Profilinizdə \"razılaşma yolu ilə\" görünür",
-      "editPrices": "Qiymətləri dəyiş",
-      "checked": "Avtomatik yoxlanılıb",
-      "statsCheckedAt": "Rəqəmlər avtomatik yoxlanılıb: {when}",
-      "statsSelfReported": "Rəqəmləri özünüz daxil etmisiniz. Avtomatik yoxlama tezliklə əlavə olunacaq",
       "statsRefresh": "Rəqəmləri yenilə",
       "statsRefreshing": "Yoxlanılır…",
       "statsRefreshed": "Rəqəmlər yeniləndi",
-      "categoriesTitle": "Kontent istiqamətləri",
       "statsRefreshHint": "Rəqəmlər Instagram-dan götürülür. Gündə bir dəfə yeniləyə bilərsiniz, hər ay isə avtomatik yenilənir",
       "statsLastRun": "Son yoxlama",
       "statsNeverRun": "Hələ yoxlanılmayıb",
-      "termsTitle": "Şərtlər",
       "socialNotFound": "@{handle} hesabını tapa bilmədik",
       "socialFix": "Düzəlt"
     },
@@ -924,8 +881,7 @@
       "home": "Ana səhifə",
       "previewPending": "Önizləmə: profiliniz yoxlanılır. Hələlik onu yalnız siz görürsünüz",
       "previewRejected": "Önizləmə: profiliniz təsdiqlənməyib, başqaları onu görmür",
-      "portfolio": "Portfolio",
-      "tagsTitle": "Xüsusiyyətlər"
+      "portfolio": "Portfolio"
     },
     "why": {
       "link": "Niyə soruşuruq?",
@@ -2472,6 +2428,9 @@
       "editProfile": "Profili redaktə et",
       "viewAsBrand": "Brend kimi bax",
       "viewingAsBrand": "Brendlər səhifənizi belə görür",
+      "pending": "Profiliniz yoxlanılır. 24 saat ərzində səhifəniz hamı üçün açılacaq",
+      "incomplete": "Səhifənizi hələlik yalnız siz görürsünüz. Yoxlanılması üçün profilinizi tamamlayın",
+      "rejected": "Profiliniz təsdiqlənmədi. Məlumatlarınızı yoxlayıb yeniləyin və ya komandamıza yazın",
       "backToEdit": "Redaktəyə qayıt",
       "contactPreview": "Brendlər sizinlə bu düymə ilə əlaqə saxlayır",
       "edit": "Redaktə et",

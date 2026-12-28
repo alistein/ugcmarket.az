@@ -20,7 +20,8 @@ export type AppRole = "brand" | "creator" | "admin";
 
 /**
  * Where a signed-in user lands. No role yet → onboarding. Admins moderate in the separate admin app
- * (admin.ugcmarket.az); on this site they land on the listing board.
+ * (admin.ugcmarket.az); on this site they land on the listing board. A creator's "/me" leads on to their own
+ * page at /@handle (`myPagePath` links there directly).
  */
 export function homeFor(role: AppRole | null | undefined): "/me" | "/brand" | "/campaigns" | "/onboarding" {
   if (role === "creator") return "/me";

@@ -33,6 +33,7 @@ import { CreatorChatProvider } from "@/features/chat/creator-chat-provider";
 import { useMyCreator } from "@/features/creators/hooks";
 import { useMe } from "@/features/me/hooks";
 import { Link, usePathname } from "@/i18n/navigation";
+import { myPagePath } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 
 /**
@@ -97,7 +98,7 @@ export function AppHeader({ className }: { className: string }) {
 }
 
 /** The one header action: creators browse listings, brands post one. Both only after setup. */
-function HeaderAction({
+export function HeaderAction({
   role,
   hasBrand,
   hasCreator,
@@ -192,10 +193,11 @@ export function AccountMenu() {
 function CreatorItems() {
   const t = useTranslations("app");
   const chat = useChat();
+  const { data: me } = useMe();
   const accepted = useNewAccepted();
   return (
     <>
-      <DropdownMenuItem render={<Link href="/me" />}>
+      <DropdownMenuItem render={<Link href={myPagePath(me?.creator?.handle)} />}>
         <HugeiconsIcon icon={UserCircleIcon} strokeWidth={2} />
         {t("myProfile")}
       </DropdownMenuItem>

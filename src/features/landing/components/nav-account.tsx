@@ -8,6 +8,7 @@ import { useMyCreator } from "@/features/creators/hooks";
 import { useMe } from "@/features/me/hooks";
 import { Link } from "@/i18n/navigation";
 import { homeFor } from "@/lib/auth-routes";
+import { myPagePath } from "@/lib/portfolio";
 
 /**
  * Landing header for a signed-in visitor: avatar and name, linking to their home. Loaded on its
@@ -31,7 +32,7 @@ export default function NavAccount({ fallback }: { fallback: React.ReactNode }) 
       size="sm"
       className="max-w-44 gap-2 pl-1"
       nativeButton={false}
-      render={<Link href={homeFor(me.role)} />}
+      render={<Link href={me.creator ? myPagePath(me.creator.handle) : homeFor(me.role)} />}
     >
       <NamedAvatar name={name} src={avatar} size="sm" single square={isBrand} />
       <span className="truncate">{name}</span>

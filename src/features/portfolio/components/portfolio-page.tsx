@@ -1,12 +1,19 @@
 "use client";
 
-import { Clock01Icon, PencilEdit02Icon, VideoReplayIcon, ViewIcon } from "@hugeicons/core-free-icons";
+import {
+  Alert02Icon,
+  Clock01Icon,
+  PencilEdit02Icon,
+  VideoReplayIcon,
+  ViewIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { HeaderAction } from "@/components/shared/app-shell";
 import { Button } from "@/components/ui/button";
 import { AddPortfolioSheet } from "@/features/creators/components/portfolio-editor";
-import { usePendingPortfolioUrls } from "@/features/creators/hooks";
+import { useMyCreator, usePendingPortfolioUrls } from "@/features/creators/hooks";
 import { Link } from "@/i18n/navigation";
 import { portfolioPath, publicPortfolio, sortVideos } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
@@ -17,6 +24,7 @@ import { PortfolioCover } from "./cover";
 import { FolderSheet } from "./folder-sheet";
 import { PAGE, PortfolioNav } from "./nav";
 import { ProfileColumn } from "./profile-column";
+import { ProfileProgress } from "./profile-progress";
 import { BrandsSection, FoldersSection, SectionHead, TEXT_ACTION } from "./sections";
 import { VideoSheet } from "./video-sheet";
 import { PendingTile, VideoGrid, VideoTile } from "./video-tile";
@@ -26,8 +34,9 @@ const FIRST = 8;
 
 /**
  * /@handle: the page a creator sends to brands instead of a media kit (spec docs/specs/creator-portfolio.md).
- * One page for both sides. The owner gets the same layout with their tools in it, and "Brend kimi bax"
- * (`?view=public`) shows exactly what a brand sees.
+ * One page for both sides, and the creator's home: /me leads here. The owner gets the same layout with their
+ * tools in it and what their profile still misses; "Brend kimi bax" (`?view=public`) shows exactly what a
+ * brand sees.
  */
 export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; isOwner: boolean }) {
   const t = useTranslations("portfolio");
@@ -39,6 +48,7 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
 
   const asBrand = params.get("view") === "public";
   const owner = isOwner && !asBrand;
+  const { data: profile } = useMyCreator(isOwner);
   const query = asBrand ? "?view=public" : "";
   const p = isOwner && !owner ? publicPortfolio(portfolio) : portfolio;
   const c = p.creator;
@@ -81,13 +91,14 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
       <PortfolioCover images={topCovers} className="h-64 lg:hidden" />
       <PortfolioCover images={[c.avatar_url ?? topCovers[0] ?? null]} className="hidden h-80 lg:block" />
       <PortfolioNav handle={c.handle} title={c.display_name}>
+        {owner && <HeaderAction role="creator" hasCreator hasBrand={false} />}
         {isOwner && (
           <ViewSwitch asBrand={asBrand} onSwitch={() => setParams({ view: asBrand ? null : "public" })} />
         )}
       </PortfolioNav>
       {isOwner && (
         <div className={cn(PAGE, "relative lg:hidden")}>
-          <OwnerNote status={c.review_status} asBrand={asBrand} className="justify-center pt-3 text-center" />
+          <OwnerNote portfolio={p} asBrand={asBrand} className="pt-3 text-center text-balance" />
         </div>
       )}
       <main
@@ -98,9 +109,8 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
       >
         <ProfileColumn portfolio={p} owner={owner} onAddVideo={() => setSheet("video")} />
         <div className="flex min-w-0 flex-col gap-9 lg:gap-12">
-          {isOwner && (
-            <OwnerNote status={c.review_status} asBrand={asBrand} className="hidden lg:-mb-6 lg:flex" />
-          )}
+          {isOwner && <OwnerNote portfolio={p} asBrand={asBrand} className="hidden lg:-mb-6 lg:block" />}
+          {owner && profile && <ProfileProgress creator={profile} onAddVideo={() => setSheet("video")} />}
           <BrandsSection
             brands={p.brands}
             selected={brand?.id ?? null}
@@ -194,32 +204,45 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
   );
 }
 
-/** Whether brands can see the page yet, or that this is how they see it. Nothing to say: nothing shown. */
+/**
+ * To the owner: whether brands can see the page yet and what to do about it, or, in the brand's view, that
+ * this is how brands see it. Nothing to say: nothing shown.
+ */
 function OwnerNote({
-  status,
+  portfolio: p,
   asBrand,
   className,
 }: {
-  status: Portfolio["creator"]["review_status"];
+  portfolio: Portfolio;
   asBrand: boolean;
   className?: string;
 }) {
   const t = useTranslations("portfolio.owner");
   const tp = useTranslations("creator.public");
+  const status = p.creator.review_status;
   if (status === "approved" && !asBrand) return null;
+  const rejected = status === "rejected";
+  const text = asBrand
+    ? status === "approved"
+      ? t("viewingAsBrand")
+      : tp(rejected ? "previewRejected" : "previewPending")
+    : // Without a video the profile isn't in review yet: say what gets it there instead.
+      t(rejected ? "rejected" : p.videos.length ? "pending" : "incomplete");
   return (
     <p
       role="status"
-      className={cn("flex items-start gap-2 text-sm text-pretty text-muted-foreground", className)}
+      className={cn(
+        "text-sm text-pretty",
+        rejected && !asBrand ? "text-destructive" : "text-muted-foreground",
+        className,
+      )}
     >
       <HugeiconsIcon
-        icon={status === "approved" ? ViewIcon : Clock01Icon}
+        icon={status === "approved" ? ViewIcon : rejected ? Alert02Icon : Clock01Icon}
         strokeWidth={2}
-        className="mt-0.5 size-4 shrink-0"
+        className="mr-1.5 inline size-4 align-[-0.2em]"
       />
-      {status === "approved"
-        ? t("viewingAsBrand")
-        : tp(status === "rejected" ? "previewRejected" : "previewPending")}
+      {text}
     </p>
   );
 }

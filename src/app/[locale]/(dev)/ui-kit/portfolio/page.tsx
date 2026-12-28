@@ -6,20 +6,22 @@ import { notFound, useSearchParams } from "next/navigation";
 import { Suspense, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { applicationKeys } from "@/features/applications/hooks";
 import { ChatContext, type ChatEntry } from "@/features/chat/chat-context";
+import { creatorKeys } from "@/features/creators/hooks";
 import { type Me, meKeys } from "@/features/me/hooks";
 import { FolderPage } from "@/features/portfolio/components/folder-page";
+import { MyPage } from "@/features/portfolio/components/my-page";
 import { PortfolioPage } from "@/features/portfolio/components/portfolio-page";
 import { PortfolioNotFound, PortfolioSkeleton } from "@/features/portfolio/components/status";
 import { useMyPortfolio } from "@/features/portfolio/hooks";
 import { portfolioKeys } from "@/features/portfolio/keys";
 import { folderPage, publicPortfolio } from "@/lib/portfolio";
 import type { Portfolio, PortfolioBrand, PortfolioFolder, PortfolioVideo } from "@/schemas";
-import { createSampleApi, recount, SAMPLE_API, sampleId } from "./sample-api";
+import { createSampleApi, recount, SAMPLE_CREATOR, sampleId } from "./sample-api";
 
 /**
  * The creator portfolio (/@handle) on sample data, without signing in:
- * `/ui-kit/portfolio?page=public|owner|folder|owner-folder|loading|missing`, plus `&data=demo|worst|few|empty`
- * and `&folder=<slug>`. Its links and its saving work, all inside this tab (sample-api.ts). Dev only, same rule
+ * `/ui-kit/portfolio?page=public|owner|folder|owner-folder|owner-me|loading|missing`, plus
+ * `&data=demo|worst|few|nobrands|rejected|empty` and `&folder=<slug>`. `owner-me` is /me, which leads to `owner`. Its links and its saving work, all inside this tab (sample-api.ts). Dev only, same rule
  * as /ui-kit.
  */
 export default function Page() {
@@ -72,7 +74,7 @@ function Screen({ owner }: { owner: boolean }) {
     const view = url.searchParams.get("view");
     if (data) query.set("data", data);
     if (view) query.set("view", view);
-    return `${window.location.pathname}?${query}`;
+    return `${window.location.pathname}?${query}${url.hash}`;
   };
   const onLink = (e: React.MouseEvent) => {
     const link = (e.target as Element).closest?.("a");
@@ -101,6 +103,8 @@ function Screen({ owner }: { owner: boolean }) {
       <div className="contents" onClickCapture={onLink}>
         {page === "loading" ? (
           <PortfolioSkeleton />
+        ) : page === "owner-me" ? (
+          <MyPage />
         ) : page === "missing" ? (
           <PortfolioNotFound handle="aysel" />
         ) : folder ? (
@@ -121,19 +125,21 @@ function Client({ me, data, children }: { me: Me; data: () => Portfolio; childre
     qc.setQueryData(meKeys.all, me);
     qc.setQueryData(portfolioKeys.mine, portfolio);
     qc.setQueryData(applicationKeys.mine, []);
+    const answer = createSampleApi(portfolio, (n) => video(n, { brand_ids: [] }));
+    if (me) qc.setQueryData(creatorKeys.mine, answer("GET", SAMPLE_CREATOR, undefined));
     // Adding a video also asks again who is signed in: here that is always the sample creator.
     const invalidate = qc.invalidateQueries.bind(qc);
     qc.invalidateQueries = (filters, options) =>
       (filters?.queryKey as unknown) === meKeys.all ? Promise.resolve() : invalidate(filters, options);
-    return { client: qc, answer: createSampleApi(portfolio, (n) => video(n, { brand_ids: [] })) };
+    return { client: qc, answer };
   });
   useEffect(() => {
     const real = window.fetch;
     window.fetch = async (input, init) => {
-      if (typeof input !== "string" || !input.startsWith(SAMPLE_API)) return real(input, init);
+      if (typeof input !== "string" || !input.startsWith(SAMPLE_CREATOR)) return real(input, init);
       await new Promise((done) => setTimeout(done, 400));
       const json = init?.body ? JSON.parse(String(init.body)) : undefined;
-      return Response.json({ data: answer(init?.method ?? "GET", input.slice(SAMPLE_API.length), json) });
+      return Response.json({ data: answer(init?.method ?? "GET", input, json) });
     };
     return () => {
       window.fetch = real;
@@ -387,9 +393,19 @@ const SAMPLES: Record<string, () => Portfolio> = {
       brands: ["Kenvue"],
       folders: [...DEFAULTS([0, 1], [], []), { name: "Gözəllik", slug: "gozellik", pick: [0] }],
     }),
+  rejected: () => {
+    const p = SAMPLES.demo();
+    return { ...p, creator: { ...p.creator, review_status: "rejected" } };
+  },
+  /** Right after signing up. The Instagram account wasn't found. */
   empty: () =>
     build({
-      creator: { bio: null, avatar_url: null },
+      creator: {
+        bio: null,
+        avatar_url: null,
+        review_status: "pending",
+        instagram: { handle: "aysel.yanlis", followers: null },
+      },
       videos: [],
       brands: [],
       folders: [...DEFAULTS([], [], []), { name: "Gözəllik", slug: "gozellik", pick: [] }],

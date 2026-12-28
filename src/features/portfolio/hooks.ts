@@ -130,7 +130,7 @@ export function useUpdatePortfolioItem() {
     mutationFn: ({ id, ...input }: PortfolioItemUpdate & { id: string }) => patch(`${ME}/${id}`, input),
     onSuccess: (p) => {
       store(p);
-      // /me shows the same video's name.
+      // The edit page shows the same video's name.
       return qc.invalidateQueries({ queryKey: creatorKeys.mine });
     },
   });

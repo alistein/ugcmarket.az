@@ -126,6 +126,7 @@ Follow the `ugc-copywriting` skill (`.agents/skills/ugc-copywriting/SKILL.md`) f
 - **Creator portfolio** (`/@handle`, spec `docs/specs/creator-portfolio.md`): one page for the public and for the owner
   (`src/features/portfolio`). The left column must fit the window whole on computers: check it at 1366×640 after adding
   anything to it (`short`, `shorter`, `shortest` variants). Preview without signing in: `/ui-kit/portfolio` (dev only).
+  It is also the creator's home: `/me` only redirects there. Link to it with `myPagePath(handle)`, never `/me`.
 - Product-level components (e.g. `CampaignCard`, `CreatorBadge`) go in `src/features/<domain>/components`; shared composites in `src/components/shared`.
 
 ## Folder map

@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SetupAccount } from "@/features/auth/components/setup-account";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
+import { portfolioPath } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 import { SocialUsername } from "@/schemas";
 import {
@@ -45,7 +46,7 @@ import { SetupWaiting } from "./setup-waiting";
 
 /** The waiting screen stays at least this long, so a fast answer doesn't flash it. */
 const MIN_WAIT_MS = 1800;
-/** Bar fills (300ms), check shows, then a short hold before /me. */
+/** Bar fills (300ms), check shows, then a short hold before the board. */
 const DONE_HOLD_MS = 900;
 /** "Profili yarat" waits this long at most for a background account lookup still running. */
 const LOOKUP_WAIT_MS = 90_000;
@@ -104,11 +105,11 @@ function useServerErrors(form: ReturnType<typeof useForm<CreatorFormValues>>) {
 }
 
 /** Round back arrow, left of the page title (same as the listing page). */
-function BackToMe() {
+function BackToMe({ handle }: { handle: string }) {
   const t = useTranslations("common");
   return (
     <Link
-      href="/me"
+      href={portfolioPath(handle)}
       aria-label={t("back")}
       className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-full text-foreground/80 outline-none [transition:scale_160ms_var(--ease-out),background-color_150ms_ease] hover:bg-muted hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/25 active:scale-[0.97]"
     >
@@ -321,7 +322,7 @@ function ProfileEdit({ creator }: { creator: MyCreator }) {
   return (
     <div>
       <div className="flex items-center gap-1">
-        <BackToMe />
+        <BackToMe handle={creator.handle} />
         <h1 className="text-3xl font-semibold tracking-[-0.03em]">{t("edit.title")}</h1>
       </div>
       <p className="mt-1.5 text-muted-foreground">{t("edit.subtitle")}</p>

@@ -110,8 +110,8 @@ export function OnboardingView() {
     else if (!me.role && me.status !== "blocked" && toInvite) router.replace(stripLocale(next));
     else if (me.role && me.status !== "blocked") {
       if (next) router.replace(stripLocale(next));
-      // Everyone lands on their own home. For creators that is /me: the profile with the
-      // "finish your profile" card, or the setup form when there is no profile yet (founder, 2026-11-25).
+      // Everyone lands on their own home. For creators /me leads to their page at /@handle
+      // with the "finish your profile" card, or to the setup form when there is no profile yet (founder, 2026-11-25).
       else router.replace(homeFor(me.role));
     }
   }, [me, isPending, failed, router, next, toInvite]);

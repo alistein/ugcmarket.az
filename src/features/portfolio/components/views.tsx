@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
+import { useMyCreator } from "@/features/creators/hooks";
 import { useMe } from "@/features/me/hooks";
 import { useRouter } from "@/i18n/navigation";
 import { folderPage, portfolioPath } from "@/lib/portfolio";
@@ -16,9 +17,11 @@ import { PortfolioNotFound, PortfolioSkeleton } from "./status";
  * the page also works while the profile is being checked.
  */
 function useViewer(handle: string) {
-  const { data: me, isPending } = useMe();
+  const { data: me, isPending, isFetching } = useMe();
+  // A creator without a profile may just have made one: the cached answer is a moment old, wait for the next.
+  const stale = isFetching && me?.role === "creator" && !me.creator;
   return {
-    ready: !isPending,
+    ready: !isPending && !stale,
     viewerId: me?.id ?? null,
     isOwner: ownsPage(me, handle),
   };
@@ -29,8 +32,11 @@ export function PortfolioView() {
   const { ready, viewerId, isOwner } = useViewer(handle);
   const mine = useMyPortfolio(ready && isOwner);
   const pub = usePortfolio(handle, viewerId, ready && !isOwner);
+  // What the owner's profile misses is on the page too: both come in at once, so nothing jumps.
+  const profile = useMyCreator(ready && isOwner);
   const q = isOwner ? mine : pub;
-  if (q.data) return <PortfolioPage portfolio={q.data} isOwner={isOwner} />;
+  if (q.data && !(isOwner && profile.isPending))
+    return <PortfolioPage portfolio={q.data} isOwner={isOwner} />;
   if (q.isError) return <PortfolioNotFound />;
   return <PortfolioSkeleton />;
 }
