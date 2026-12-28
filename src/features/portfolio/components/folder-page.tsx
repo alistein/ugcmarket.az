@@ -119,10 +119,7 @@ export function FolderPage({
 
   return (
     <div className="relative min-h-dvh bg-background">
-      <PortfolioCover
-        images={sortVideos(page.videos).map((v) => v.cover_url)}
-        className="h-96 lg:h-[38.75rem]"
-      />
+      <PortfolioCover images={sortVideos(page.videos).map((v) => v.cover_url)} />
       <header className={cn(PAGE, "relative z-10 flex items-center gap-3 pt-4 lg:pt-7")}>
         <Link href={home} aria-label={t("folderPage.back")} className={CIRCLE}>
           <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} className="size-5" />

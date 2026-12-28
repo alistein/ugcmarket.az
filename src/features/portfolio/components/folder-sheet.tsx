@@ -74,7 +74,6 @@ function FolderForm({
   const errorText = useErrorText();
   const create = useCreateFolder();
   const update = useUpdateFolder();
-  const remove = useDeleteFolder();
   const [confirm, setConfirm] = useState(false);
   const form = useForm<FolderInput>({
     resolver: zodResolver(FolderInput) as never,
@@ -146,8 +145,7 @@ function FolderForm({
             )}
           />
         </div>
-        {/* The three they started with can be renamed, not deleted. */}
-        {folder && !folder.kind && (
+        {folder && (
           <Button type="button" variant="destructive" className="w-fit" onClick={() => setConfirm(true)}>
             <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} data-icon="inline-start" />
             {t("deleteFolder")}
@@ -160,23 +158,52 @@ function FolderForm({
         </SubmitButton>
       </SheetFooter>
       {folder && (
-        <Confirm
+        <DeleteFolder
+          folder={folder}
           open={confirm}
-          onOpenChange={setConfirm}
-          title={t("deleteFolderTitle", { name: folder.name })}
-          body={t("deleteFolderBody")}
-          pending={remove.isPending}
-          onConfirm={() =>
-            remove.mutate(folder.id, {
-              onSuccess: () => {
-                toast.success(t("folderDeleted"));
-                onDeleted();
-              },
-              onError,
-            })
-          }
+          onClose={() => setConfirm(false)}
+          onDeleted={onDeleted}
         />
       )}
     </form>
+  );
+}
+
+/** Asks first, then deletes the folder and its link. The videos stay on the page. */
+export function DeleteFolder({
+  folder,
+  open,
+  onClose,
+  onDeleted,
+}: {
+  folder: Pick<PortfolioFolder, "id" | "name">;
+  open: boolean;
+  onClose: () => void;
+  onDeleted?: () => void;
+}) {
+  const t = useTranslations("portfolio.owner");
+  const errorText = useErrorText();
+  const remove = useDeleteFolder();
+  return (
+    <Confirm
+      open={open}
+      onOpenChange={(o) => !o && onClose()}
+      title={t("deleteFolderTitle", { name: folder.name })}
+      body={t("deleteFolderBody")}
+      pending={remove.isPending}
+      onConfirm={() =>
+        remove.mutate(folder.id, {
+          onSuccess: () => {
+            toast.success(t("folderDeleted"));
+            onClose();
+            onDeleted?.();
+          },
+          onError: (e) => {
+            toast.error(errorText(e));
+            onClose();
+          },
+        })
+      }
+    />
   );
 }

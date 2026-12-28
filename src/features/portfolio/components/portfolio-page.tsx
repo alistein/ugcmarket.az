@@ -17,15 +17,15 @@ import { useMyCreator, usePendingPortfolioUrls } from "@/features/creators/hooks
 import { Link } from "@/i18n/navigation";
 import { portfolioPath, publicPortfolio, sortVideos } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
-import type { Portfolio } from "@/schemas";
+import type { Portfolio, PortfolioFolder } from "@/schemas";
 import { useShallowParams, useVideoParam } from "../hooks";
 import { BrandSheet } from "./brand-sheet";
 import { PortfolioCover } from "./cover";
-import { FolderSheet } from "./folder-sheet";
+import { DeleteFolder, FolderSheet } from "./folder-sheet";
 import { PAGE, PortfolioNav } from "./nav";
 import { ProfileColumn } from "./profile-column";
 import { ProfileProgress } from "./profile-progress";
-import { BrandsSection, FoldersSection, SectionHead, TEXT_ACTION } from "./sections";
+import { BrandsSection, type FolderAction, FoldersSection, SectionHead, TEXT_ACTION } from "./sections";
 import { VideoSheet } from "./video-sheet";
 import { PendingTile, VideoGrid, VideoTile } from "./video-tile";
 
@@ -42,7 +42,9 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
   const t = useTranslations("portfolio");
   const [params, setParams] = useShallowParams();
   const video = useVideoParam();
-  const [sheet, setSheet] = useState<"video" | "folder" | "brand" | "editBrand" | null>(null);
+  const [sheet, setSheet] = useState<"video" | "folder" | "brand" | "editBrand" | FolderAction | null>(null);
+  // The folder its "⋯" was opened for. Kept while its window closes, also when it was just deleted.
+  const [managed, setManaged] = useState<PortfolioFolder | null>(null);
   const grid = useRef<HTMLElement>(null);
   const pending = usePendingPortfolioUrls();
 
@@ -82,14 +84,13 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
     );
   };
 
-  const topCovers = sortVideos(p.videos).map((v) => v.cover_url);
+  // The creator's three best videos, like a folder's own. None yet: their photo.
+  const covers = sortVideos(p.videos).flatMap((v) => v.cover_url ?? []);
   const close = () => setSheet(null);
 
   return (
     <div className="relative min-h-dvh bg-background">
-      {/* Phones: the creator's three best videos. Computers: their photo (Figma). */}
-      <PortfolioCover images={topCovers} className="h-64 lg:hidden" />
-      <PortfolioCover images={[c.avatar_url ?? topCovers[0] ?? null]} className="hidden h-80 lg:block" />
+      <PortfolioCover images={covers.length ? covers : [c.avatar_url]} />
       <PortfolioNav handle={c.handle} title={c.display_name}>
         {owner && <HeaderAction role="creator" hasCreator hasBrand={false} />}
         {isOwner && (
@@ -104,6 +105,8 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
       <main
         className={cn(
           PAGE,
+          // Quiet texts are see-through ink here: they stay readable on whatever colors the videos give the top.
+          "[--muted-foreground:color-mix(in_oklab,var(--foreground)_75%,transparent)]",
           "relative grid grid-cols-1 gap-x-12 gap-y-10 pt-5 pb-32 lg:grid-cols-[20rem_minmax(0,1fr)] lg:pt-6 lg:pb-20 xl:gap-x-18 short:pt-4",
         )}
       >
@@ -120,6 +123,14 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
           <FoldersSection
             portfolio={p}
             onAdd={canEdit ? () => setSheet("folder") : undefined}
+            onManage={
+              canEdit
+                ? (f, action) => {
+                    setManaged(f);
+                    setSheet(action);
+                  }
+                : undefined
+            }
             query={query}
           />
 
@@ -196,6 +207,17 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
         <>
           <AddPortfolioSheet open={sheet === "video"} onOpenChange={(o) => setSheet(o ? "video" : null)} />
           <FolderSheet portfolio={p} open={sheet === "folder"} onClose={close} />
+          {managed && (
+            <>
+              <FolderSheet
+                portfolio={p}
+                folder={p.folders.find((f) => f.id === managed.id) ?? managed}
+                open={sheet === "editFolder"}
+                onClose={close}
+              />
+              <DeleteFolder folder={managed} open={sheet === "deleteFolder"} onClose={close} />
+            </>
+          )}
           <BrandSheet portfolio={p} open={sheet === "brand"} onClose={close} />
           {brand && <BrandSheet portfolio={p} brand={brand} open={sheet === "editBrand"} onClose={close} />}
         </>
@@ -233,7 +255,7 @@ function OwnerNote({
       role="status"
       className={cn(
         "text-sm text-pretty",
-        rejected && !asBrand ? "text-destructive" : "text-muted-foreground",
+        rejected && !asBrand ? "text-destructive" : "text-foreground/75",
         className,
       )}
     >

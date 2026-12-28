@@ -24,28 +24,26 @@ From the document and the answers of 2026-12-27:
 - D3. Views come from the scraper until Meta approval. They are often missing, so every number can be
   empty. The statistics say how many videos they cover, and fall back to likes when no video has views.
 - D4. No video names in the feed. The tile has views and likes; the name is in the panel a tap opens.
-- D5. Phones: videos two in a row, edge to edge. The statistics are four equal tiles
-  (D18).
+- D5. Phones: videos two in a row, edge to edge.
 - D6. Computers: the left column stays on screen whole. On low windows it tightens (`short`, `shorter`,
   `shortest` in `globals.css`).
 
 From the founders' look at the built page, 2026-12-28:
 
 - D13. No Instagram button on the profile. A video's panel still has "Instagram-da aç".
-- D14. The page's link is one light pill with a copy icon. The statistics on computers are a plain list of
-  four lines, without a box.
+- D14. The page's link is one light pill with a copy icon. The statistics on computers are a plain list,
+  a line each, without a box.
 - D15. "+N" opens a small window with every topic the creator chose.
 - D16. The creator's photo is a circle. Brand logos stay rounded squares.
 - D17. On the profile a brand or a visitor sees "Əlaqə saxla" alone, without share. The owner keeps share, and
   sees the contact button too when looking as a brand; there it only explains itself.
-- D18. Phones: the statistics are the same four numbers as on computers, in four equal tiles. The first
-  version, with the best video's picture and small bars, was hard to read.
+- D18. Phones: the statistics are the same numbers as on computers, in one small line. Two louder versions
+  (the best video's picture with bars, then four big tiles) were dropped.
 - D19. Phones: a folder page starts with the creator and "Əlaqə saxla", then the folder.
 - D20. A folder page has no brand counts: brands belong to the whole portfolio. A video's panel still says
   which brand it was made for.
-- D21. The owner's own page is quieter than what brands see. "Çəkiliş və şərtlər" is not on it (it is edited
-  in `/me/profile`), and on phones the four statistics are one small line without tiles. Brands, visitors
-  and "Brend kimi bax" still get both in full.
+- D21. "Çəkiliş və şərtlər" is not on the owner's own page (it is edited in `/me/profile`). Brands, visitors
+  and "Brend kimi bax" have it.
 - D22. Phones: the creator's bottom bar is one glass capsule like the iOS tab bar (Elanlar, Müraciət, Profil),
   on every creator page. The current tab has a grey pill and a filled icon, and Profil is current on the
   creator's own portfolio and folders too.
@@ -53,8 +51,7 @@ From the founders' look at the built page, 2026-12-28:
   `/@aysel/butun-videolar`. Every video is in it by itself, newest first. It is made in code
   (`allVideosFolder`), not in the database, so it can't be renamed, reordered or deleted, and no other folder
   can take its name.
-- D24. The owner's own page has no video count in the statistics: the folder card already shows it. Brands
-  still see all four numbers.
+- D24. The statistics have no video count, for the owner or for brands: the folder card already shows it.
 - D25. No brands yet: the "Əməkdaşlıq etdiyi brendlər" section and the brand count are not shown at all, to
   brands or to the owner. The owner adds the first brand while editing a video ("Hansı brend üçün çəkilib").
 - D26. A green check stands after the name of a creator UGCMarket has approved, on the profile and on folder
@@ -67,6 +64,14 @@ From the founders' look at the built page, 2026-12-28:
   "Profilinizi gücləndirin" card until the profile is complete, a refresh of the numbers behind the followers
   figure, a line when the Instagram account wasn't found, and a note while the profile is not approved.
   "Brend kimi bax" hides all of that. `/me/profile`, `/me/applications` and `/me/messages` stay pages of their own.
+- D29. The profile's top is the same blurred background as a folder's, on phones and computers: the creator's
+  three best videos, at one height (`PortfolioCover`). No videos yet: their photo, else a soft brand tint.
+- D30. The creator can delete any folder, the three they started with too: from "⋯" on its card or from its
+  edit window, after a confirmation. The videos stay on the page. "Bütün videolar" can't be deleted. Without
+  "Ən yaxşı işlər" the feed shows all videos, and a new video goes only to "Bütün videolar".
+- D31. A brand sees the profile laid out like the creator's own page: the same small statistics, and
+  "Əlaqə saxla" where the creator has their buttons (not floating over the page on phones). Brands also get
+  the line that says what the numbers cover and when they were checked.
 
 Defaults chosen while building, open to change:
 
@@ -82,8 +87,8 @@ Defaults chosen while building, open to change:
 `supabase/migrations/20261231130000_creator_portfolio.sql`:
 
 - `portfolio_folders`, `portfolio_folder_items` (many to many, with the order), `portfolio_folder_slugs`
-  (links from before a rename). Every creator gets the three default folders by trigger; they can be
-  renamed, not deleted.
+  (links from before a rename). Every creator gets the three default folders by trigger. They can be
+  renamed, and deleted since `20261231140000_portfolio_delete_starting_folders.sql`.
 - `portfolio_brands`, `portfolio_brand_items`. Name and picture come from the brand's Instagram account.
   Brands of accepted UGCMarket collaborations are not stored: they are read from `post_submissions`.
 

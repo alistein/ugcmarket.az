@@ -178,20 +178,22 @@ export async function updateFolder(user: SessionUser, id: string, input: z.outpu
   return readPortfolio(me.id);
 }
 
-/** Only folders the creator made: the three they started with can be renamed, not deleted. The videos stay. */
+/** Any of their folders, the three they started with too (founders, 2026-12-28). The videos stay. */
 export async function deleteFolder(user: SessionUser, id: string) {
   const me = await getMyCreator(user);
   const db = await createUserClient();
   const { data, error } = await db
     .from("portfolio_folders")
-    .select("id, kind")
+    .select("id")
     .eq("id", id)
     .eq("creator_id", me.id)
     .maybeSingle();
   orThrow(error);
   if (!data) throw errors.notFound("folder");
-  if (data.kind) throw errors.conflict("portfolio_folder_default");
-  orThrow((await db.from("portfolio_folders").delete().eq("id", id)).error);
+  const gone = await db.from("portfolio_folders").delete().eq("id", id).select("id");
+  orThrow(gone.error);
+  // Before migration 20261231140000 the database keeps the starting folders without an error: say so.
+  if (!gone.data?.length) throw errors.conflict("portfolio_folder_default");
   return readPortfolio(me.id);
 }
 

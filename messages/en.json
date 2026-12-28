@@ -2450,6 +2450,7 @@
       "descriptionPh": "Work I picked for cosmetics and skincare brands",
       "pickVideos": "Videos",
       "pickHint": "Videos show in the order you pick them",
+      "folderMenu": "Options for {name}",
       "deleteFolder": "Delete portfolio",
       "deleteFolderTitle": "Delete {name}?",
       "deleteFolderBody": "The portfolio and its link will be deleted. The videos stay on your profile",

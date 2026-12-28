@@ -21,22 +21,21 @@ function Source({ stats: s, className }: { stats: PortfolioStats; className?: st
   );
 }
 
-/** The numbers, in the order every view shows them. The owner's page leaves the video count out. */
-function useRows(s: PortfolioStats, owner = false) {
+/** The numbers, in the order every view shows them. How many videos there are is on the folder cards. */
+function useRows(s: PortfolioStats) {
   const t = useTranslations("portfolio.stats");
   const count = useCount();
   return [
     [t(`${s.metric}.total`), count(s.total)],
     [t(`${s.metric}.average`), count(s.average)],
     [t(`${s.metric}.best`), count(s.best)],
-    ...(owner ? [] : [[t("videos", { count: s.video_count }), String(s.video_count)]]),
   ];
 }
 
 /** Computers (founders, 2026-12-28: clean and minimal): a line each, name on the left, number on the right. */
-export function StatsList({ stats: s, owner }: { stats: PortfolioStats; owner: boolean }) {
+export function StatsList({ stats: s }: { stats: PortfolioStats }) {
   const t = useTranslations("portfolio.stats");
-  const rows = useRows(s, owner);
+  const rows = useRows(s);
   return (
     <section>
       <h2 className="text-[13px] font-medium tracking-normal text-muted-foreground shortest:sr-only">
@@ -60,32 +59,13 @@ export function StatsList({ stats: s, owner }: { stats: PortfolioStats; owner: b
   );
 }
 
-/** Phones (founders, 2026-12-28: easier to read): the same four numbers in four equal tiles, nothing else. */
-export function StatsTiles({ stats: s }: { stats: PortfolioStats }) {
+/**
+ * Phones: one quiet line, the same for the owner and for brands (founders, 2026-12-28: simple, no big numbers).
+ * Brands are also told what the numbers count and how old they are.
+ */
+export function StatsRow({ stats: s, source }: { stats: PortfolioStats; source: boolean }) {
   const t = useTranslations("portfolio.stats");
   const rows = useRows(s);
-  return (
-    <section>
-      <h2 className="text-xl font-semibold">{t("title")}</h2>
-      <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex flex-col justify-between gap-1.5 rounded-[22px] bg-muted p-4">
-            <dt className="text-sm text-foreground/70 first-letter:uppercase">{label}</dt>
-            <dd className="text-[1.875rem] leading-none font-bold tracking-[-0.035em] tabular-nums">
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <Source stats={s} className="mt-2.5" />
-    </section>
-  );
-}
-
-/** Phones, the owner's own page (founders, 2026-12-28: simple, no big numbers, no video count): one quiet line. */
-export function StatsRow({ stats: s }: { stats: PortfolioStats }) {
-  const t = useTranslations("portfolio.stats");
-  const rows = useRows(s, true);
   return (
     <section>
       <h2 className="sr-only">{t("title")}</h2>
@@ -97,6 +77,7 @@ export function StatsRow({ stats: s }: { stats: PortfolioStats }) {
           </div>
         ))}
       </dl>
+      {source && <Source stats={s} className="mt-3" />}
     </section>
   );
 }

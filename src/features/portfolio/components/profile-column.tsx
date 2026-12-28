@@ -34,7 +34,7 @@ import {
 } from "@/schemas";
 import { ownsPage, useCount, useShareLink } from "../hooks";
 import { ContactButton } from "./contact";
-import { StatsList, StatsRow, StatsTiles } from "./stats";
+import { StatsList, StatsRow } from "./stats";
 import { VerifiedBadge } from "./verified-badge";
 
 /**
@@ -119,10 +119,10 @@ export function ProfileColumn({
       {hasStats ? (
         <>
           <div className="hidden lg:block">
-            <StatsList stats={p.stats} owner={owner} />
+            <StatsList stats={p.stats} />
           </div>
-          <div className={cn("lg:hidden", !owner && "mt-3 text-left")}>
-            {owner ? <StatsRow stats={p.stats} /> : <StatsTiles stats={p.stats} />}
+          <div className="lg:hidden">
+            <StatsRow stats={p.stats} source={!owner} />
           </div>
         </>
       ) : (
@@ -293,27 +293,10 @@ function Actions({
     );
   if (me?.role === "creator" && !ownsPage(me, c.handle))
     return <div className="flex max-lg:justify-center">{shareButton}</div>;
+  // In the same place as the owner's own buttons (founders, 2026-12-28).
   return (
-    <ContactBar inPage={me?.role === "creator"}>
+    <div className="flex">
       <ContactButton creator={c} className="flex-1 max-lg:h-12" />
-    </ContactBar>
-  );
-}
-
-/**
- * Phones: floats over the page, above the home indicator. Computers: a plain row. The owner looking as a
- * brand has the app's own bar down there, so for them the button stays in the page.
- */
-function ContactBar({ inPage, children }: { inPage: boolean; children: React.ReactNode }) {
-  return (
-    <div
-      className={cn(
-        "flex",
-        !inPage &&
-          "max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-lg:z-40 max-lg:mx-auto max-lg:max-w-md max-lg:rounded-full max-lg:bg-card/90 max-lg:p-2 max-lg:shadow-(--shadow-float) max-lg:ring-1 max-lg:ring-foreground/[0.06] max-lg:backdrop-blur-md",
-      )}
-    >
-      {children}
     </div>
   );
 }

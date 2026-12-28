@@ -1,10 +1,22 @@
 "use client";
 
-import { Add01Icon, Folder01Icon } from "@hugeicons/core-free-icons";
+import {
+  Add01Icon,
+  Delete02Icon,
+  Folder01Icon,
+  MoreHorizontalIcon,
+  PencilEdit02Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { NamedAvatar } from "@/components/shared/named-avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Link } from "@/i18n/navigation";
 import { portfolioPath } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
@@ -134,10 +146,13 @@ const Plus = () => (
 export function FoldersSection({
   portfolio: p,
   onAdd,
+  onManage,
   query = "",
 }: {
   portfolio: Portfolio;
   onAdd?: () => void;
+  /** The owner's "⋯" on a card. */
+  onManage?: (folder: PortfolioFolder, action: FolderAction) => void;
   /** Kept on the folder links ("?view=public" while the owner looks as a brand). */
   query?: string;
 }) {
@@ -147,19 +162,24 @@ export function FoldersSection({
   const videos = new Map(p.videos.map((v) => [v.id, v]));
   const tile =
     "block w-37 shrink-0 snap-start text-left outline-none [transition:scale_160ms_var(--ease-out)] active:scale-[0.97] group";
+  // With "⋯" on it the whole card presses, not the link under the button.
+  const card =
+    "relative w-37 shrink-0 snap-start [transition:scale_160ms_var(--ease-out)] has-[>a:active]:scale-[0.97]";
   return (
     <section>
       <SectionHead title={t("title")} count={p.folders.length || undefined} />
       <ul className={cn(ROW, "mt-3.5 lg:flex-wrap lg:gap-x-4 lg:gap-y-6")}>
         {p.folders.map((f) => (
-          <li key={f.id} className="contents">
-            <Link href={portfolioPath(p.creator.handle, f.slug) + query} className={tile}>
+          <li key={f.id} className={card}>
+            <Link href={portfolioPath(p.creator.handle, f.slug) + query} className="group block outline-none">
               <FolderCover folder={f} videos={videos} />
               <span className="mt-2.5 block truncate text-sm font-semibold tracking-[-0.01em]">
                 {nameOf(f)}
               </span>
               <FolderMeta folder={f} />
             </Link>
+            {/* "Bütün videolar" fills itself: nothing in it to edit or delete. */}
+            {onManage && f.kind !== "all" && <FolderMenu name={f.name} onAction={(a) => onManage(f, a)} />}
           </li>
         ))}
         {onAdd && (
@@ -175,6 +195,32 @@ export function FoldersSection({
         )}
       </ul>
     </section>
+  );
+}
+
+export type FolderAction = "editFolder" | "deleteFolder";
+
+function FolderMenu({ name, onAction }: { name: string; onAction: (action: FolderAction) => void }) {
+  const t = useTranslations("portfolio.owner");
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={t("folderMenu", { name })}
+        className="absolute top-2 right-2 flex size-8 press items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md outline-none after:absolute after:-inset-2 focus-visible:ring-4 focus-visible:ring-ring/40 aria-expanded:bg-black/60"
+      >
+        <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2.5} className="size-4.5" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={6} className="w-44">
+        <DropdownMenuItem onClick={() => onAction("editFolder")}>
+          <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={2} />
+          {t("edit")}
+        </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onClick={() => onAction("deleteFolder")}>
+          <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />
+          {t("delete")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

@@ -2450,6 +2450,7 @@
       "descriptionPh": "Kosmetika və baxım brendləri üçün seçdiyim işlər",
       "pickVideos": "Videolar",
       "pickHint": "Videolar seçdiyiniz ardıcıllıqla görünəcək",
+      "folderMenu": "Seçimlər: {name}",
       "deleteFolder": "Portfolionu sil",
       "deleteFolderTitle": "{name} silinsin?",
       "deleteFolderBody": "Portfolio və onun linki silinəcək. Videolar profilinizdə qalacaq",

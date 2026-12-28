@@ -195,7 +195,9 @@ select t.expect('portfolio: another creator cannot rename a folder', :bob,
 select t.expect('portfolio: a creator renames their folder', :ann,
   'update public.portfolio_folders set name = ''Food brands'' where id = ''10000000-0000-0000-0000-00000000002a'' returning id', '1') \g /dev/null
 select t.expect('portfolio: the old link is kept', :ann, 'select slug from public.portfolio_folder_slugs where slug = ''food''', '1') \g /dev/null
-select t.expect('portfolio: a starting folder cannot be deleted', :ann, 'delete from public.portfolio_folders where kind = ''best''', '0') \g /dev/null
+select t.expect('portfolio: another creator cannot delete a folder', :bob,
+  'delete from public.portfolio_folders where creator_id = ''c0000000-0000-0000-0000-0000000000a1''', '0') \g /dev/null
+select t.expect('portfolio: a creator deletes a starting folder', :ann, 'delete from public.portfolio_folders where kind = ''personal''', '1') \g /dev/null
 select t.expect('portfolio: a creator files their video', :ann,
   'insert into public.portfolio_folder_items (folder_id, portfolio_item_id) values (''10000000-0000-0000-0000-00000000002a'', ''10000000-0000-0000-0000-00000000001a'')', '1') \g /dev/null
 select t.expect('portfolio: a creator cannot file someone else''s video', :ann,
