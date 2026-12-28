@@ -104,7 +104,8 @@ export async function submitPost(user: SessionUser, input: PostLink): Promise<Ap
   const applicationId = full.data.id;
 
   // Into the portfolio first (all the link checks live there); a post already in it is linked as it is.
-  const { item } = await savePortfolioPost(me, input, { reuse: true });
+  // Only the creator's own or Collab posts count here; the portfolio itself also takes brands' posts.
+  const { item } = await savePortfolioPost(user, me, input, { forApplication: true });
 
   const previous = await currentPost(supabase, applicationId);
   let replaced = false;

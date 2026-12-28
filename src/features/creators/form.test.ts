@@ -11,7 +11,7 @@ import az from "../../../messages/az.json";
 import en from "../../../messages/en.json";
 import ru from "../../../messages/ru.json";
 import { CREATOR_CATEGORIES, CreatorProfileInput, LEGACY_CATEGORY, normalizeCategories } from "@/schemas";
-import { type MyCreator, portfolioSummary } from "./hooks";
+import { type MyCreator, portfolioSummary, postOwner, splitPortfolio } from "./hooks";
 import { ageFrom } from "./who";
 
 const filled = () => {
@@ -217,5 +217,16 @@ describe("portfolio summary", () => {
   it("leaves out posts from other accounts", () => {
     const s = portfolioSummary(creator([item("nigar", 1000, 10, 0), item("someone", 9_000_000, 0, 0)]))!;
     expect(s).toMatchObject({ count: 1, totalViews: 1000 });
+  });
+
+  it("puts posts on a brand's account under Əməkdaşlıqlar, named after the account", () => {
+    const mine = item("Nigar", 1000, 10, 0);
+    const brand = item("brand.az", 9_000_000, 0, 0);
+    const unread = { ...item("brand.az", null, 0, 0), portfolio_item_stats: null };
+    const c = creator([brand, mine]);
+    c.portfolio_items.push(unread as never);
+    expect(splitPortfolio(c)).toEqual({ own: [mine, unread], collabs: [brand] });
+    expect(postOwner(c, brand)).toBe("brand.az");
+    expect(postOwner(c, mine)).toBeNull();
   });
 });

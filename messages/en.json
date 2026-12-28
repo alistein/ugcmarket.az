@@ -75,7 +75,7 @@
     "campaign_not_archivable": "A live listing can't be archived. Close it first",
     "portfolio_not_found": "We couldn't find this post. The link may be cut off or the post deleted. Copy the link again",
     "portfolio_private": "The account is private, so brands can't see this post. Make the account public on Instagram and try again",
-    "portfolio_not_yours": "This post isn't on your Instagram account. If it's a Collab post, accept the invite on Instagram first. If it's on a brand's page, add that brand to your portfolio first",
+    "portfolio_not_yours": "This post isn't on your Instagram account. If it's a Collab post, accept the invite on Instagram first, then add the link again",
     "portfolio_share_unresolved": "We couldn't open the post from this share link. Open it in your browser, copy the address from the address bar and paste it here",
     "campaign_ended": "This listing has ended. It no longer takes applications",
     "profile_incomplete": "Your profile needs to be complete to apply",
@@ -850,7 +850,8 @@
         "youtube": "YouTube"
       },
       "checked": "Numbers checked automatically",
-      "notYours": "This post belongs to @{owner}. Numbers are shown only for your own posts",
+      "collabs": "Collaborations",
+      "addCollab": "Add your work posted on a brand's account",
       "ageRestricted": "Post added. It's age-restricted (18+) on Instagram, so we can't show its numbers",
       "slotEmpty": "Add a Reel or post",
       "addMore": "Add another piece",
@@ -953,7 +954,7 @@
       "less": "Less",
       "open": "Open on {network}",
       "noStats": "Numbers aren't checked yet",
-      "notYours": "This post belongs to @{owner}, so we don't show its numbers",
+      "notYours": "This post is on @{owner}'s account",
       "player": "Video",
       "play": "Play video"
     },

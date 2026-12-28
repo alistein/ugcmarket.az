@@ -35,7 +35,9 @@ import { Badge, badgeVariants } from "@/components/ui/badge";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { OneRowChips } from "@/components/shared/one-row-chips";
 import { ChipGroup } from "@/features/creators/components/form-bits";
+import { PortfolioEditor } from "@/features/creators/components/portfolio-editor";
 import { SetupWaiting } from "@/features/creators/components/setup-waiting";
+import type { CreatorPublic } from "@/features/creators/hooks";
 import { type ApplicationPost, CREATOR_CATEGORIES, type CreatorCategory } from "@/schemas";
 import { Button } from "@/components/ui/button";
 import {
@@ -1256,9 +1258,48 @@ function Patterns() {
       >
         <ApplicationDemos items={acceptedDemos} />
       </Panel>
+      <Panel
+        label="Portfolio: own posts, then Əməkdaşlıqlar (posts on brands' accounts, no numbers). Owner's view"
+        className="mt-4"
+      >
+        <PortfolioDemo />
+      </Panel>
+      <Panel label="Portfolio: the same, as brands see it" className="mt-4">
+        <PortfolioDemo readOnly />
+      </Panel>
+      <Panel label="Portfolio: nothing added yet" className="mt-4">
+        <PortfolioDemo empty />
+      </Panel>
     </Section>
   );
 }
+
+const portfolioDemo: Pick<CreatorPublic, "creator_socials" | "portfolio_items"> = {
+  creator_socials: [
+    { network: "instagram", handle: "nigar", followers: 48200, avg_views: null, verified: true },
+  ],
+  portfolio_items: [
+    ["nigar", null, "arzu-aliyeva-cover.jpg", 190_200],
+    ["luhive.az", "Kafe üçün Reels", "ayan-zada-cover.jpg", 64_300],
+    ["nigar", "Səhər rutini", null, 12_800],
+    ["international.coffee.house.network", null, "aysel-najafova-cover.jpg", 5_400],
+  ].map(([owner, title, cover, views], i) => ({
+    id: `demo-${i}`,
+    url: `https://www.instagram.com/reel/demo${i}/`,
+    network: "instagram",
+    title: title as string | null,
+    position: i,
+    portfolio_item_stats: {
+      owner_handle: owner as string,
+      views: views as number,
+      likes: Math.round((views as number) * 0.031),
+      comments: 42,
+      posted_at: "2026-12-20T10:00:00Z",
+      fetched_at: "2026-12-27T10:00:00Z",
+      thumbnail_url: cover ? `/testimonials/${cover}` : null,
+    },
+  })),
+};
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
 
@@ -1310,14 +1351,27 @@ function demoApplication(
 
 const noop = () => () => {};
 
-/** Every state of the Müraciətlərim card. After mount only: the cards read the time now. */
-function ApplicationDemos({ items }: { items: () => MyApplication[] }) {
-  const mounted = useSyncExternalStore(
+const useMounted = () =>
+  useSyncExternalStore(
     noop,
     () => true,
     () => false,
   );
-  if (!mounted) return null;
+
+/** Client only: the compact numbers of az differ between Node and browsers. */
+function PortfolioDemo({ readOnly, empty }: { readOnly?: boolean; empty?: boolean }) {
+  if (!useMounted()) return null;
+  return (
+    <PortfolioEditor
+      creator={empty ? { ...portfolioDemo, portfolio_items: [] } : portfolioDemo}
+      readOnly={readOnly}
+    />
+  );
+}
+
+/** Every state of the Müraciətlərim card. After mount only: the cards read the time now. */
+function ApplicationDemos({ items }: { items: () => MyApplication[] }) {
+  if (!useMounted()) return null;
   return (
     <ul className="m-0 contents list-none p-0">
       {items().map((a) => (

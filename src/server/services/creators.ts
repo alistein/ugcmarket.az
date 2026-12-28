@@ -25,7 +25,8 @@ import {
   savePostStats,
 } from "./social-stats";
 import { findMembership } from "./brands";
-import { fileNewItem, portfolioBrandHandles } from "./portfolio-links";
+import { brandOfPost } from "./portfolio-brands";
+import { fileNewItem } from "./portfolio-links";
 import { applyInstagramPrefillQuietly } from "./instagram-prefill";
 import { resolveInstagramShareLink } from "@/server/social/share-link";
 
@@ -316,19 +317,25 @@ type PortfolioRow = {
   position: number;
 };
 
+type OwnerRow = { owner_handle: string | null };
+
 /**
  * Check a post link and add it to the creator's portfolio: the one way a post enters the portfolio, from
  * the portfolio editor and from a collaboration video (spec "Collaboration video", D3). A share link is
- * resolved first; the post (a Reel, a photo or a carousel) must be the creator's own, have them as
- * collaborator (Instagram Collab) or be on the page of a brand in their portfolio, exist and be public.
- * `reuse`: a link already in the portfolio is returned as it is instead of refused. Without `folder_ids`
- * it goes into "Ən yaxşı işlər".
+ * resolved first; the post (a Reel, a photo or a carousel) must exist and be public. It may be on any
+ * account (founders, 2026-12-28): when it isn't the creator's own or a Collab with them, its account is
+ * added to their brands ("Əməkdaşlıq etdiyi brendlər") and the video is linked to it. The linked video is
+ * the proof, no verification. Without `folder_ids` it goes into "Ən yaxşı işlər".
+ * `forApplication`: the post is the proof for an accepted application, so it must be the creator's own or
+ * have them as collaborator (Instagram Collab), and a link already in the portfolio is returned as it is
+ * instead of refused.
  */
 export async function savePortfolioPost(
+  user: SessionUser,
   me: MyCreatorRow,
   item: Pick<PortfolioItem, "url" | "network" | "account" | "shared"> &
     Partial<Pick<PortfolioItem, "title" | "folder_ids" | "brand_ids">>,
-  { reuse = false }: { reuse?: boolean } = {},
+  { forApplication = false }: { forApplication?: boolean } = {},
 ): Promise<{ item: PortfolioRow; created: boolean; age_restricted: boolean }> {
   // A share link from the app (/share/…) only redirects to the post: store the post's own link,
   // so duplicates, ownership and stats work as for any other link.
@@ -338,20 +345,23 @@ export async function savePortfolioPost(
     if (!url) throw new ApiError(422, "portfolio_share_unresolved", "errors.portfolio_share_unresolved");
     input = { ...item, url, account: null, shared: false };
   }
+  const own = me.creator_socials.find((s) => s.network === input.network)?.handle.toLowerCase();
+  const notYours = () => new ApiError(422, "portfolio_not_yours", "errors.portfolio_not_yours");
+
   const existing = me.portfolio_items.find((p) => p.url === input.url);
   if (existing) {
-    if (!reuse) throw errors.conflict("portfolio_duplicate");
+    if (!forApplication) throw errors.conflict("portfolio_duplicate");
+    // A brand's post from "Əməkdaşlıqlar" isn't proof that the creator published theirs. Asked again
+    // (cached) before refusing: the stored owner can be the creator's previous username.
+    const raw = existing.portfolio_item_stats as unknown as OwnerRow | OwnerRow[] | null;
+    const owner = (Array.isArray(raw) ? raw[0] : raw)?.owner_handle?.toLowerCase();
+    if (own && owner && owner !== own) {
+      const again = await checkPost(input.network, input.url);
+      if (again.status !== "ok" || !ownsPost(again.value, own)) throw notYours();
+    }
     const { id, url, network, title, position } = existing;
     return { item: { id, url, network, title, position }, created: false, age_restricted: false };
   }
-
-  // Only the creator's own posts. One (cached) lookup tells us, and a foreign post is refused and never
-  // stored. The account named in the link isn't enough: a Collab post's link can carry the brand's name.
-  // Work made for a brand often lives on the brand's page: its account counts once the creator has
-  // added the brand to their portfolio (founders: the linked video is the proof, no verification).
-  const own = me.creator_socials.find((s) => s.network === input.network)?.handle.toLowerCase();
-  const partners = input.network === "instagram" ? await portfolioBrandHandles(me.id) : new Map();
-  const notYours = () => new ApiError(422, "portfolio_not_yours", "errors.portfolio_not_yours");
 
   // Gate before saving: things only the post itself can tell us (it's gone, the account is
   // private). Provider outages aren't the creator's fault: save and check later.
@@ -359,14 +369,14 @@ export async function savePortfolioPost(
   if (check.status === "not_found")
     throw new ApiError(422, "portfolio_not_found", "errors.portfolio_not_found");
   if (check.status === "private") throw new ApiError(422, "portfolio_private", "errors.portfolio_private");
+  // The lookup says whose post it is. The account named in the link isn't enough (a Collab post's link can
+  // carry the brand's name), so it only decides when the post can't be read now.
   const owner = (check.status === "ok" ? check.value.owner_handle : input.account)?.toLowerCase();
-  const partner: string | undefined = owner ? partners.get(owner) : undefined;
-  if (check.status === "ok") {
-    if (own && !partner && !ownsPost(check.value, own)) throw notYours();
-  } else if (own && !partner && input.account && input.account !== own) {
-    // The post can't be read now, and its link names someone else.
-    throw notYours();
-  }
+  const foreign = !!own && (check.status === "ok" ? !ownsPost(check.value, own) : !!owner && owner !== own);
+  if (forApplication && foreign) throw notYours();
+  // Before the video is saved: this lookup can be slow too, and nothing is half done if it is cut off.
+  const brand =
+    foreign && owner && input.network === "instagram" ? await brandOfPost(user, me.id, owner) : null;
 
   const supabase = await createUserClient();
   const position = Math.max(-1, ...me.portfolio_items.map((p) => p.position)) + 1;
@@ -385,7 +395,7 @@ export async function savePortfolioPost(
   await fileNewItem(supabase, me.id, data.id, {
     folder_ids: input.folder_ids,
     // Found on a brand's page: linked to that brand without asking.
-    brand_ids: [...(input.brand_ids ?? []), ...(partner ? [partner] : [])],
+    brand_ids: [...(input.brand_ids ?? []), ...(brand ? [brand] : [])],
   });
   if (check.status === "ok")
     // The item is already saved: a failed stats write is logged and left to the cron, not a 500.
@@ -410,7 +420,7 @@ export async function savePortfolioPost(
 
 export async function addPortfolioItem(user: SessionUser, item: PortfolioItem) {
   const me = await getMyCreator(user);
-  const { item: data, age_restricted } = await savePortfolioPost(me, item);
+  const { item: data, age_restricted } = await savePortfolioPost(user, me, item);
   // The editor tells the creator why this one shows no views.
   return { ...data, age_restricted };
 }

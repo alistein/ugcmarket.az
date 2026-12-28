@@ -99,6 +99,30 @@ export function postCover(item: CreatorPublic["portfolio_items"][number]) {
 }
 
 /**
+ * The account a portfolio post is on when it isn't the creator's: a brand they made it for. Such posts
+ * are allowed (founders, 2026-12-28) and go under "Əməkdaşlıqlar" with this name. null for the creator's
+ * own and Collab posts (the server stores the creator as their owner), and until the post has been read.
+ */
+export function postOwner(
+  c: Pick<CreatorPublic, "creator_socials">,
+  item: CreatorPublic["portfolio_items"][number],
+) {
+  const raw = item.portfolio_item_stats;
+  const st = Array.isArray(raw) ? raw[0] : raw;
+  if (!st?.fetched_at || !st.owner_handle) return null;
+  const own = c.creator_socials.find((s) => s.network === item.network)?.handle.toLowerCase();
+  return own && st.owner_handle.toLowerCase() !== own ? st.owner_handle : null;
+}
+
+/** The portfolio in its two parts: the creator's own posts, and the ones on brands' accounts. */
+export function splitPortfolio(c: Pick<CreatorPublic, "creator_socials" | "portfolio_items">) {
+  const own: CreatorPublic["portfolio_items"] = [];
+  const collabs: CreatorPublic["portfolio_items"] = [];
+  for (const item of c.portfolio_items) (postOwner(c, item) ? collabs : own).push(item);
+  return { own, collabs };
+}
+
+/**
  * Checked numbers for a portfolio post, shown only for the creator's own posts on that network
  * (stops borrowing someone else's viral Reel). On a Collab post the server stores the creator as owner.
  */

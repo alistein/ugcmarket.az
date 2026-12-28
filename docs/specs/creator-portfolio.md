@@ -72,12 +72,18 @@ From the founders' look at the built page, 2026-12-28:
 - D31. A brand sees the profile laid out like the creator's own page: the same small statistics, and
   "Əlaqə saxla" where the creator has their buttons (not floating over the page on phones). Brands also get
   the line that says what the numbers cover and when they were checked.
+- D32. A video on a brand's page needs no step before it (founder, 2026-12-28; before: refused until the
+  creator had added that brand). Its account joins "Əməkdaşlıq etdiyi brendlər" by itself, with the name and
+  picture from Instagram, and the video is linked to it (`brandOfPost`). In `/me/profile` and in the brand's
+  applicant window such videos stand under "Əməkdaşlıqlar" with the account's name. Private, deleted and
+  repeated links are still refused, and an accepted application's video must still be the creator's own or a
+  Collab post.
 - D33. A creator starts with one folder, "Hamısı", next to the "Yeni portfolio" tile. "Əməkdaşlıqlar"
   (`/@aysel/emekdasliqlar`) appears second with the first video made for a brand and fills itself: the videos
-  chosen for a brand and the UGCMarket collaborations. It follows the brands, so taking a video off its brand
-  takes it out. Also made in code (`autoFolders`); on its page the owner can add a brand. The three starting
-  folders are gone: untouched ones are deleted by the migration, changed ones stay as the creator's own. An old
-  link to "Ən yaxşı işlər" opens "Hamısı".
+  chosen for a brand, the ones found on a brand's page (D32) and the UGCMarket collaborations. It follows the
+  brands, so taking a video off its brand takes it out. Also made in code (`autoFolders`); on its page the owner
+  can add a brand. The three starting folders are gone: untouched ones are deleted by the migration, changed
+  ones stay as the creator's own. An old link to "Ən yaxşı işlər" opens "Hamısı".
 
 Defaults chosen while building, open to change:
 
