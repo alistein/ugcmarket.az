@@ -227,7 +227,7 @@ export function watchLoginBounces(page: Page) {
 
 /** Account menu → "Çıxış". Ends on the login page. */
 export async function signOut(page: Page) {
-  await page.getByRole("button", { name: "Hesab" }).click();
+  await page.getByRole("button", { name: "Hesab", exact: true }).click();
   await page.getByRole("menuitem", { name: "Çıxış" }).click();
   await expect(page).toHaveURL(/\/az\/login/);
 }

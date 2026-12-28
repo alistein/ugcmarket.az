@@ -13,11 +13,11 @@ test("after saving a listing, the next one starts empty on step 1", async ({ pag
   await login(page, email);
   await expect(page).toHaveURL(/\/az\/brand$/);
 
-  const newListing = page.getByRole("banner").getByRole("button", { name: "Elan yerləşdir" });
+  const newListing = page.getByRole("button", { name: "Yeni elan yaradın" });
   const title = page.getByLabel("Elanın adı");
 
   await newListing.click();
-  await expect(page.getByText("Addım 1/3")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nə lazımdır?" })).toBeVisible();
   await title.fill("Birinci elan");
   await page.getByRole("button", { name: "Qaralama kimi saxla" }).click();
   await expect(page.getByText("Elan qaralama kimi saxlanıldı")).toBeVisible();
@@ -26,6 +26,6 @@ test("after saving a listing, the next one starts empty on step 1", async ({ pag
   // Client navigation back to the kept page, as the PM did.
   await newListing.click();
   await expect(page).toHaveURL(/\/az\/brand\/campaigns\/new$/);
-  await expect(page.getByText("Addım 1/3")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nə lazımdır?" })).toBeVisible();
   await expect(title).toHaveValue("");
 });
