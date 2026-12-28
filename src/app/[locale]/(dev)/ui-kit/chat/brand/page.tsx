@@ -15,6 +15,9 @@ import { ChatThread } from "@/features/chat/components/chat-thread";
 import { MessagesPage, THREAD_PAGE } from "@/features/chat/components/messages-page";
 import type { ChatListing } from "@/features/chat/types";
 import { creatorKeys } from "@/features/creators/hooks";
+import { portfolioKeys } from "@/features/portfolio/keys";
+import { publicPortfolio } from "@/lib/portfolio";
+import { SAMPLES } from "../../portfolio/sample-data";
 import { meKeys } from "@/features/me/keys";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { MailMoment } from "../moments";
@@ -270,14 +273,7 @@ function seeded(s: Scenario) {
     if (!c) continue;
     // The window already shows their account; the endpoint has nothing to add.
     qc.setQueryData(creatorKeys.contacts(c.handle, "u1"), { instagram: null, phone: "+994 50 123 45 67" });
-    qc.setQueryData(creatorKeys.public(c.handle, "u1"), {
-      ...c,
-      bio: "Bakıda yemək və kafe məkanları haqqında Reels çəkirəm. Montajı özüm edirəm",
-      paid_open: true,
-      barter_open: false,
-      repost_open: false,
-      portfolio_items: [],
-    });
+    qc.setQueryData(portfolioKeys.public(c.handle, "u1"), publicPortfolio(SAMPLES.demo()));
   }
   return qc;
 }

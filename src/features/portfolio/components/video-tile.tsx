@@ -9,12 +9,22 @@ import type { PortfolioVideo } from "@/schemas";
 import { useCount } from "../hooks";
 
 /** Phones: edge to edge, two in a row with hairline gaps, like a profile grid on Instagram. */
-export function VideoGrid({ wide, children }: { wide?: boolean; children: React.ReactNode }) {
+export function VideoGrid({
+  wide,
+  narrow,
+  children,
+}: {
+  wide?: boolean;
+  /** In a window: three in a row at most, so the views and likes fit on a tile. */
+  narrow?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <ul
       className={cn(
-        "-mx-5 grid grid-cols-2 gap-0.5 sm:mx-0 sm:grid-cols-3 sm:gap-4",
-        wide ? "lg:grid-cols-4 xl:grid-cols-5" : "xl:grid-cols-4",
+        "-mx-5 grid grid-cols-2 gap-0.5 sm:mx-0 sm:gap-4",
+        narrow ? "lg:grid-cols-3" : "sm:grid-cols-3",
+        !narrow && (wide ? "lg:grid-cols-4 xl:grid-cols-5" : "xl:grid-cols-4"),
       )}
     >
       {children}

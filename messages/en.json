@@ -1714,7 +1714,6 @@
       "about": "About",
       "contact": "Contact",
       "showContacts": "Show contact details",
-      "reelsViews": "Reels average",
       "video": {
         "title": "Uploaded post",
         "open": "Open on Instagram",
@@ -1727,7 +1726,6 @@
         "sent": "The creator added the post link",
         "unseen": "The creator added the post link. Not opened yet"
       },
-      "terms": "Terms",
       "copy": "Copy",
       "copyFailed": "Could not copy",
       "notePh": "Write your note",

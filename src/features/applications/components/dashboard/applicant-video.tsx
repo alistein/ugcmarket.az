@@ -22,7 +22,7 @@ export function VideoStatsNote() {
  * The video an accepted creator shared (spec "Collaboration video"): the Reel's cover, which opens it on
  * Instagram, its views, likes and comments, when the link was added and when the numbers were read.
  * The numbers come from Instagram on their own schedule, so each one shows a dash until it is known.
- * Same cover look as the portfolio (`ApplicantPortfolio`). Phones: the numbers stack as label and value rows.
+ * Phones: the numbers stack as label and value rows.
  */
 export function ApplicantVideo({ post }: { post: ApplicationPost }) {
   const { t, lang } = useT();

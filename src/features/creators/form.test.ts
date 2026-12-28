@@ -11,7 +11,7 @@ import az from "../../../messages/az.json";
 import en from "../../../messages/en.json";
 import ru from "../../../messages/ru.json";
 import { CREATOR_CATEGORIES, CreatorProfileInput, LEGACY_CATEGORY, normalizeCategories } from "@/schemas";
-import { type MyCreator, portfolioSummary, postOwner, splitPortfolio } from "./hooks";
+import { type MyCreator, postOwner, splitPortfolio } from "./hooks";
 import { ageFrom } from "./who";
 
 const filled = () => {
@@ -199,24 +199,6 @@ describe("portfolio summary", () => {
       { network: "instagram" as const, handle: "nigar", followers: 0, avg_views: null, verified: false },
     ],
     portfolio_items: items,
-  });
-
-  it("is empty without checked numbers", () => {
-    expect(portfolioSummary(creator([]))).toBeNull();
-    expect(portfolioSummary(creator([item("nigar", null, 0, 0)]))).toBeNull();
-  });
-
-  it("uses median views, so one viral Reel doesn't inflate it", () => {
-    const s = portfolioSummary(
-      creator([item("nigar", 1000, 50, 0), item("nigar", 2000, 100, 0), item("nigar", 1_000_000, 10_000, 0)]),
-    )!;
-    expect(s).toMatchObject({ count: 3, medianViews: 2000, totalViews: 1_003_000, bestViews: 1_000_000 });
-    expect(s.er).toBeCloseTo((5 + 5 + 1) / 3);
-  });
-
-  it("leaves out posts from other accounts", () => {
-    const s = portfolioSummary(creator([item("nigar", 1000, 10, 0), item("someone", 9_000_000, 0, 0)]))!;
-    expect(s).toMatchObject({ count: 1, totalViews: 1000 });
   });
 
   it("puts posts on a brand's account under Əməkdaşlıqlar, named after the account", () => {

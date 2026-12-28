@@ -152,6 +152,8 @@ export function FoldersSection({
   onAdd,
   onAddBrand,
   onManage,
+  onOpen,
+  selected,
   query = "",
 }: {
   portfolio: Portfolio;
@@ -159,6 +161,9 @@ export function FoldersSection({
   onAddBrand?: () => void;
   /** The owner's "⋯" on a card. */
   onManage?: (folder: PortfolioFolder, action: FolderAction) => void;
+  /** Shows the folder's videos in place instead of opening its page (the applicant window). */
+  onOpen?: (folder: PortfolioFolder) => void;
+  selected?: string | null;
   /** Kept on the folder links ("?view=public" while the owner looks as a brand). */
   query?: string;
 }) {
@@ -170,15 +175,31 @@ export function FoldersSection({
   const videos = new Map(p.videos.map((v) => [v.id, v]));
   // With "⋯" on it the whole card presses, not the link under the button.
   const card =
-    "relative w-37 shrink-0 snap-start [transition:scale_160ms_var(--ease-out)] has-[>a:active]:scale-[0.97]";
+    "relative w-37 shrink-0 snap-start [transition:scale_160ms_var(--ease-out)] has-[>:is(a,[aria-pressed]):active]:scale-[0.97]";
   const row = cn(ROW, "mt-3.5 lg:flex-wrap lg:gap-x-4 lg:gap-y-6");
+  const inside = (f: PortfolioFolder) => (
+    <>
+      <FolderCover folder={f} videos={videos} selected={selected === f.id} />
+      <span className="mt-2.5 block truncate text-sm font-semibold tracking-[-0.01em]">{nameOf(f)}</span>
+      <FolderMeta folder={f} />
+    </>
+  );
   const folderCard = (f: PortfolioFolder) => (
     <li key={f.id} className={card}>
-      <Link href={portfolioPath(p.creator.handle, f.slug) + query} className="group block outline-none">
-        <FolderCover folder={f} videos={videos} />
-        <span className="mt-2.5 block truncate text-sm font-semibold tracking-[-0.01em]">{nameOf(f)}</span>
-        <FolderMeta folder={f} />
-      </Link>
+      {onOpen ? (
+        <button
+          type="button"
+          aria-pressed={selected === f.id}
+          onClick={() => onOpen(f)}
+          className="group block w-full text-left outline-none"
+        >
+          {inside(f)}
+        </button>
+      ) : (
+        <Link href={portfolioPath(p.creator.handle, f.slug) + query} className="group block outline-none">
+          {inside(f)}
+        </Link>
+      )}
       {/* "Əməkdaşlıqlar" fills itself: nothing in it to edit or delete. */}
       {onManage && !isAutoFolder(f) && <FolderMenu name={f.name} onAction={(a) => onManage(f, a)} />}
     </li>
@@ -273,13 +294,20 @@ function FolderMeta({ folder: f }: { folder: PortfolioFolder }) {
 function FolderCover({
   folder: f,
   videos,
+  selected,
 }: {
   folder: PortfolioFolder;
   videos: Map<string, PortfolioVideo>;
+  selected?: boolean;
 }) {
   const covers = f.item_ids.flatMap((id) => videos.get(id)?.cover_url ?? []).slice(0, 4);
   return (
-    <span className="relative grid aspect-square grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden rounded-[18px] bg-muted ring-1 ring-foreground/[0.06] group-focus-visible:ring-4 group-focus-visible:ring-ring/40">
+    <span
+      className={cn(
+        "relative grid aspect-square grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden rounded-[18px] bg-muted ring-1 ring-foreground/[0.06] group-focus-visible:ring-4 group-focus-visible:ring-ring/40",
+        selected && "ring-2 ring-foreground",
+      )}
+    >
       {covers.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element -- our own storage URL
         <img

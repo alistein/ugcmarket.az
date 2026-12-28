@@ -11,6 +11,7 @@ import { api, ApiClientError } from "@/lib/api-client";
 import { daysSince, formatCount, portfolioPath } from "@/lib/portfolio";
 import { shareOrCopy } from "@/lib/share";
 import type {
+  CreatorViewSource,
   FolderInput,
   FolderUpdate,
   Portfolio,
@@ -29,10 +30,19 @@ export const ownsPage = (me: Me | undefined, handle: string) =>
 // ── Reads ────────────────────────────────────────────────────────────────
 
 /** Waits for `me` (`enabled`): the answer depends on who is looking. */
-export function usePortfolio(handle: string, viewerId: string | null, enabled: boolean) {
+export function usePortfolio(
+  handle: string,
+  viewerId: string | null,
+  enabled: boolean,
+  /** Analytics: "sheet" when the brand's applicant window reads it. Same data, same key. */
+  from: CreatorViewSource = "profile",
+) {
   return useQuery({
     queryKey: portfolioKeys.public(handle, viewerId),
-    queryFn: () => api<Portfolio>(`/creators/${encodeURIComponent(handle)}/portfolio`),
+    queryFn: () =>
+      api<Portfolio>(
+        `/creators/${encodeURIComponent(handle)}/portfolio${from === "sheet" ? "?from=sheet" : ""}`,
+      ),
     enabled,
   });
 }

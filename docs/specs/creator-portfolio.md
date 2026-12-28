@@ -75,8 +75,8 @@ From the founders' look at the built page, 2026-12-28:
   the line that says what the numbers cover and when they were checked.
 - D32. A video on a brand's page needs no step before it (founder, 2026-12-28; before: refused until the
   creator had added that brand). Its account joins "Əməkdaşlıq etdiyi brendlər" by itself, with the name and
-  picture from Instagram, and the video is linked to it (`brandOfPost`). In `/me/profile` and in the brand's
-  applicant window such videos stand under "Əməkdaşlıqlar" with the account's name. Private, deleted and
+  picture from Instagram, and the video is linked to it (`brandOfPost`). In `/me/profile` such videos stand under "Əməkdaşlıqlar"
+  with the account's name. Private, deleted and
   repeated links are still refused, and an accepted application's video must still be the creator's own or a
   Collab post.
 - D33. A creator starts with one folder, "Hamısı", next to the "Yeni portfolio" tile. "Əməkdaşlıqlar"
@@ -96,6 +96,9 @@ From the founders' look at the built page, 2026-12-28:
   `/@aysel/butun-videolar` still opens, for links already sent.
 - D37. Adding a brand the creator already has links the chosen videos to it instead of refusing: a video added in
   that window from the brand's page has already added the brand (`brandOfPost`).
+- D38. "Haqqında" in the brand's applicant window has the same design (founder, 2026-12-28): the listing and the
+  creator's message stay on top, then topics, bio, statistics, brands, "Əməkdaşlıqlar", "Portfoliolar", videos and
+  terms (`PortfolioPeek`). A brand or a folder shows its videos right there, and a video opens over the window.
 
 Defaults chosen while building, open to change:
 

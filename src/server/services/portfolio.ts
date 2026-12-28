@@ -2,6 +2,7 @@ import "server-only";
 import type { z } from "zod";
 import { ALL_VIDEOS_SLUG, COLLABS_SLUG, folderPage, publicPortfolio } from "@/lib/portfolio";
 import type {
+  CreatorViewSource,
   FolderInput,
   FolderUpdate,
   Portfolio,
@@ -94,8 +95,9 @@ async function readCollabs(creatorId: string): Promise<CollabRow[]> {
 export async function getPortfolioForViewer(
   user: SessionUser | null,
   handle: string,
+  from?: CreatorViewSource,
 ): Promise<Portfolio | null> {
-  const creator = await getCreatorForViewer(user, handle);
+  const creator = await getCreatorForViewer(user, handle, from);
   return creator && publicPortfolio(await readPortfolio(creator.id));
 }
 

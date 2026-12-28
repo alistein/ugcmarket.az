@@ -25,8 +25,10 @@ import { SettingsPage } from "@/features/me/components/settings-page";
 import { InviteView } from "@/features/team/components/invite-view";
 import { TeamPage } from "@/features/team/components/team-page";
 import { type InvitePreview, type Team, teamKeys } from "@/features/team/hooks";
-import { creatorKeys } from "@/features/creators/hooks";
 import { meKeys } from "@/features/me/keys";
+import { portfolioKeys } from "@/features/portfolio/keys";
+import { publicPortfolio } from "@/lib/portfolio";
+import { SAMPLES } from "../../portfolio/sample-data";
 
 /**
  * The real brand dashboard pages (Əsas, Elanlar, Müraciətlər, Brend profili, Parametrlər) on sample data, without signing
@@ -221,37 +223,14 @@ function seeded() {
     });
   }
   qc.setQueryData(applicationKeys.brand, APPLICATIONS);
-  // The applicant sheet reads the portfolio from the public profile: every second creator has one.
+  // The applicant window shows the creator's page: a full one, long names and gaps, a new creator, no videos.
+  const kinds = [SAMPLES.demo, SAMPLES.worst, SAMPLES.few, SAMPLES.old, SAMPLES.empty];
   APPLICATIONS.forEach((a, i) => {
-    const c = a.creator;
-    if (!c) return;
-    const own = c.creator_socials[0]!.handle;
-    qc.setQueryData(creatorKeys.public(c.handle, "u1"), {
-      ...c,
-      bio: "Bakıda yemək və kafe məkanları haqqında Reels çəkirəm. Montajı özüm edirəm, təhvil 3 gün ərzində",
-      paid_open: true,
-      barter_open: i % 3 !== 0,
-      repost_open: false,
-      portfolio_items:
-        i % 2
-          ? []
-          : [190200, 64300, 12800, 5400, 48100].map((views, n) => ({
-              id: `p${i}-${n}`,
-              url: "https://www.instagram.com/reel/demo/",
-              network: "instagram",
-              title: `Reels ${n + 1}`,
-              position: n,
-              portfolio_item_stats: {
-                // The last two were made for brands and live on their accounts ("Əməkdaşlıqlar").
-                owner_handle: n < 3 ? own : n === 3 ? "luhive.az" : "international.coffee.house.network",
-                views,
-                likes: Math.round(views * 0.031),
-                comments: Math.round(views * 0.002),
-                posted_at: day(-n * 9),
-                fetched_at: day(-1),
-              },
-            })),
-    });
+    if (a.creator)
+      qc.setQueryData(
+        portfolioKeys.public(a.creator.handle, "u1"),
+        publicPortfolio(kinds[i % kinds.length]!()),
+      );
   });
   for (const p of BRAND_PERIODS) qc.setQueryData([...brandOverviewKey, p], OVERVIEW);
   qc.setQueryData(teamKeys.mine, TEAM);

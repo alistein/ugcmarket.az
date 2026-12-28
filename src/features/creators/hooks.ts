@@ -14,13 +14,9 @@ import {
 } from "@/schemas";
 
 export const creatorKeys = {
-  /** Prefix: every public profile. */
-  publics: ["creators", "public"] as const,
   /** Landing showcase: public, same for every viewer. */
   showcase: ["creators", "showcase"] as const,
   /** The /creators page (public, same for every viewer). */
-  /** Depends on the viewer: a brand also sees pending creators who applied to it. */
-  public: (handle: string, viewerId: string | null) => ["creators", "public", handle, viewerId] as const,
   mine: ["creators", "mine"] as const,
   handle: (handle: string) => ["creators", "handle", handle] as const,
   /** A creator's contacts as revealed to one brand (viewer in the key: it depends on who asks). */
@@ -136,37 +132,6 @@ export function postNumbers(
   const own = c.creator_socials.find((s) => s.network === item.network)?.handle.toLowerCase();
   if (!own || st.owner_handle?.toLowerCase() !== own) return null;
   return st;
-}
-
-const median = (xs: number[]) => {
-  const s = [...xs].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
-
-/**
- * Portfolio at a glance for brands, from the creator's own checked posts only (the same rule as
- * the tiles). Median views is the headline: one viral Reel can't inflate it the way an average
- * would. null when no post has checked numbers yet.
- */
-export function portfolioSummary(c: Pick<CreatorPublic, "creator_socials" | "portfolio_items">) {
-  const posts = c.portfolio_items.flatMap((item) => {
-    const n = postNumbers(c, item);
-    return n?.views != null ? [n as PostStats & { views: number }] : [];
-  });
-  if (!posts.length) return null;
-  const views = posts.map((p) => p.views);
-  const rates = posts
-    .filter((p) => p.views > 0 && (p.likes != null || p.comments != null))
-    .map((p) => (((p.likes ?? 0) + (p.comments ?? 0)) / p.views) * 100);
-  return {
-    count: posts.length,
-    medianViews: Math.round(median(views)),
-    totalViews: views.reduce((a, b) => a + b, 0),
-    bestViews: Math.max(...views),
-    /** Average engagement rate in %, over posts that report likes or comments. */
-    er: rates.length ? rates.reduce((a, b) => a + b, 0) / rates.length : null,
-  };
 }
 
 export type SocialStats = {
@@ -306,24 +271,6 @@ export function useCreatorShowcase() {
   });
 }
 
-/** Waits for `me`: the answer depends on who is looking (key carries the viewer id). */
-export function usePublicCreator(
-  handle: string,
-  viewerId: string | null,
-  enabled = true,
-  /** Analytics: "sheet" when the brand's applicant sheet reads the profile. Same data, same key. */
-  from: CreatorViewSource = "profile",
-) {
-  return useQuery({
-    queryKey: creatorKeys.public(handle, viewerId),
-    queryFn: () =>
-      api<CreatorPublic>(`/creators/${handle}${from === "sheet" ? "?from=sheet" : ""}`).then(
-        onlyEnabledNetworks,
-      ),
-    enabled,
-  });
-}
-
 /** null = signed-in creator who hasn't set up a profile yet. */
 export function useMyCreator(enabled = true) {
   return useQuery({
@@ -354,7 +301,6 @@ export function useInvalidateMine() {
     return Promise.all([
       qc.invalidateQueries({ queryKey: creatorKeys.mine }),
       qc.invalidateQueries({ queryKey: meKeys.all }),
-      qc.invalidateQueries({ queryKey: creatorKeys.publics }),
       // The same profile and videos at /@handle.
       qc.invalidateQueries({ queryKey: portfolioKeys.mine }),
     ]);

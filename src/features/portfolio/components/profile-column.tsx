@@ -149,7 +149,7 @@ const Big = ({ value, label }: { value: React.ReactNode; label: string }) => (
 );
 
 /** The first three. "+N" opens every topic the creator chose, over the page, so the column keeps its height. */
-function Topics({ categories }: { categories: string[] }) {
+export function Topics({ categories, className }: { categories: string[]; className?: string }) {
   const t = useTranslations("portfolio");
   const tt = useTranslations("taxonomy.categories");
   // The same window as `shortest` in globals.css: one line of topics.
@@ -166,7 +166,7 @@ function Topics({ categories }: { categories: string[] }) {
     </li>
   );
   return (
-    <ul className="flex flex-wrap justify-center gap-x-1 gap-y-1.5 lg:justify-start">
+    <ul className={cn("flex flex-wrap justify-center gap-x-1 gap-y-1.5 lg:justify-start", className)}>
       {shown.map(topic)}
       {rest > 0 && (
         <li>
@@ -203,7 +203,7 @@ function Topics({ categories }: { categories: string[] }) {
 }
 
 /** Cut to what the column has room for, with "Daha çox" only when something is really hidden. */
-function Bio({ text }: { text: string }) {
+export function Bio({ text }: { text: string }) {
   const t = useTranslations("portfolio");
   const ref = useRef<HTMLParagraphElement>(null);
   const [cut, setCut] = useState(false);
@@ -313,7 +313,14 @@ const TERM_ICON = {
 } as const;
 
 /** Where they film and how they work with brands: two different kinds of data, never mixed with topics. */
-function Terms({ creator: c }: { creator: PortfolioCreator }) {
+export function Terms({
+  creator: c,
+  chips: chipsOnly,
+}: {
+  creator: PortfolioCreator;
+  /** Chips on every screen size (the applicant window). */
+  chips?: boolean;
+}) {
   const t = useTranslations("portfolio");
   const tt = useTranslations("taxonomy");
   const places = SHOOT_OPTIONS.filter((o) => c.shoot_options.includes(o));
@@ -326,12 +333,19 @@ function Terms({ creator: c }: { creator: PortfolioCreator }) {
   const row = "flex items-center gap-2.5 text-sm shortest:gap-1.5 shortest:text-[13px]";
   const icon = "size-[18px] shrink-0 text-muted-foreground shortest:size-4";
   return (
-    <section className="mt-3 text-left lg:mt-0">
-      <h2 className="text-xl font-semibold lg:text-[13px] lg:font-medium lg:tracking-normal lg:text-muted-foreground shortest:sr-only">
+    <section className={cn("text-left", !chipsOnly && "mt-3 lg:mt-0")}>
+      <h2
+        className={cn(
+          "text-xl font-semibold",
+          chipsOnly
+            ? "leading-tight tracking-[-0.025em] lg:text-[1.375rem]"
+            : "lg:text-[13px] lg:font-medium lg:tracking-normal lg:text-muted-foreground shortest:sr-only",
+        )}
+      >
         {t("termsTitle")}
       </h2>
       {/* Phones: neutral chips (Figma), on the left like the sections around them. */}
-      <ul className="mt-3 flex flex-wrap gap-1.5 lg:hidden">
+      <ul className={cn("mt-3 flex flex-wrap gap-1.5", !chipsOnly && "lg:hidden")}>
         {chips.map((x) => (
           <li
             key={x.key}
@@ -342,7 +356,13 @@ function Terms({ creator: c }: { creator: PortfolioCreator }) {
           </li>
         ))}
       </ul>
-      <ul className="mt-2.5 hidden gap-2.5 lg:grid short:mt-2 short:gap-1.5 shortest:mt-0 shortest:flex shortest:flex-wrap shortest:gap-x-4 shortest:gap-y-1">
+      <ul
+        className={cn(
+          "mt-2.5 hidden gap-2.5",
+          !chipsOnly &&
+            "lg:grid short:mt-2 short:gap-1.5 shortest:mt-0 shortest:flex shortest:flex-wrap shortest:gap-x-4 shortest:gap-y-1",
+        )}
+      >
         {places.map((o) => (
           <li key={o} className={row}>
             <HugeiconsIcon icon={TERM_ICON[o]} strokeWidth={1.75} className={icon} />

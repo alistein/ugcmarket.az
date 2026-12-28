@@ -24,21 +24,20 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useChat } from "@/features/chat/chat-context";
 import { type SheetTab, SheetTabs } from "@/features/chat/components/sheet-tabs";
-import { dealOpen } from "@/features/creators/form";
-import { usePublicCreator } from "@/features/creators/hooks";
 import { useCreatorWho } from "@/features/creators/who";
 import { useMe } from "@/features/me/hooks";
+import { PortfolioPeek, PortfolioPeekSkeleton } from "@/features/portfolio/components/portfolio-peek";
+import { usePortfolio } from "@/features/portfolio/hooks";
 import { useSeePosts } from "@/features/posts/hooks";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { portfolioPath } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 import { useIsPhone } from "@/lib/use-is-phone";
-import { type ApplicationResult, type BrandApplicationStatus, DEAL_FORMATS } from "@/schemas";
+import { type ApplicationResult, type BrandApplicationStatus } from "@/schemas";
 import { type BrandApplication, useCanDecide, useUpdateApplicationReview } from "../../hooks";
 import { ApplicantContacts } from "./applicant-contacts";
 import { NoteField } from "./applicant-note";
-import { ApplicantPortfolio } from "./applicant-portfolio";
 import { ApplicantVideo, VideoStatsNote } from "./applicant-video";
 import { applicantNumbers, BRAND_STATUS_TONE, canShortlist, isDecided } from "./application-lib";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
@@ -46,12 +45,12 @@ import { ShortlistButton } from "./shortlist-button";
 
 /**
  * One application in the inbox, with everything a brand needs to decide without leaving the list
- * (founders, 2026-12-18): who applied and their numbers, the listing and what they wrote, then the whole
- * public profile (portfolio, bio, terms, directions) and how to reach them, and the team's own status
+ * (founders, 2026-12-18): who applied and their numbers, the listing and what they wrote, then the page at
+ * /@handle in the same design (`PortfolioPeek`, founder, 2026-12-28) and how to reach them, and the team's own status
  * and note. Desktop: a wide sheet in two columns, the person and the decisions fixed on the left, the
  * sections scrolling on the right. Phones: the full-screen page, one column.
  *
- * The profile is read from the public profile endpoint with `from=sheet`, so opening the sheet is a
+ * The profile is read from the public portfolio endpoint with `from=sheet`, so opening the sheet is a
  * "profile viewed" signal for the creator, like opening their page. The note and the private statuses
  * stay with the team; accepting or declining e-mails the creator (spec "Application results for creators").
  */
@@ -77,7 +76,6 @@ export function ApplicantSheet({
   const te = useTranslations();
   const tm = useTranslations("campaign.mine");
   const tt = useTranslations("taxonomy");
-  const tp = useTranslations("creator.public");
   const tc = useTranslations("chat");
   const chat = useChat();
   // The chat's and the posts' tabs, only where the chat exists. Another applicant, or the sheet opened again,
@@ -101,14 +99,13 @@ export function ApplicantSheet({
   const me = useMe();
   const c = a?.creator;
   const numbers = a ? applicantNumbers(a) : null;
-  // The whole profile, as the creator's page shows it. Loading it is the "profile viewed" signal.
-  const profile = usePublicCreator(
+  // The creator's page, as a brand sees it. Loading it is the "profile viewed" signal.
+  const portfolio = usePortfolio(
     c?.handle ?? "",
     me.data?.id ?? null,
     !!id && !!c?.handle && !!me.data,
     "sheet",
   );
-  const p = profile.data;
 
   // A video nobody on the team has opened is marked seen once it is on screen: with the tabs, on its own.
   const post = a?.posts?.[0];
@@ -306,34 +303,20 @@ export function ApplicantSheet({
     </section>
   );
 
-  // From the profile once it is here; the application's own copy of the lists until then.
-  const categories = (p?.categories ?? c?.categories ?? []).map((v) => label("categories", v));
-  const shoot = (p?.shoot_options ?? c?.shoot_options ?? []).map((v) => label("shootOptions", v));
-  const terms = p ? DEAL_FORMATS.filter((f) => dealOpen(p, f)).map((f) => tt(`dealFormats.${f}`)) : [];
-  const about = (p?.bio?.trim() || terms.length > 0 || categories.length > 0 || shoot.length > 0) && (
+  // The same page as at /@handle. Not readable (a rejected profile, an error): the application's own copy of
+  // the lists, so the brand still knows something about the creator.
+  const categories = (c?.categories ?? []).map((v) => label("categories", v));
+  const shoot = (c?.shoot_options ?? []).map((v) => label("shootOptions", v));
+  const profile = portfolio.data ? (
+    <PortfolioPeek portfolio={portfolio.data} />
+  ) : portfolio.isPending && c?.handle ? (
+    <PortfolioPeekSkeleton />
+  ) : categories.length > 0 || shoot.length > 0 ? (
     <Panel title={t("applications.about")}>
-      {p?.bio?.trim() && (
-        <p className="m-0 leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line">{p.bio}</p>
-      )}
-      {terms.length > 0 && <Chips title={t("applications.terms")} items={terms} />}
       {categories.length > 0 && <Chips title={t("applications.categories")} items={categories} limit={8} />}
       {shoot.length > 0 && <Chips title={t("applications.shoot")} items={shoot} />}
     </Panel>
-  );
-
-  const portfolio =
-    p && p.portfolio_items.length > 0 ? (
-      <Panel title={tp("portfolio")} className="content-in">
-        <ApplicantPortfolio creator={p} />
-      </Panel>
-    ) : profile.isPending && c?.handle ? (
-      // Holds the section's place while the profile loads, so the ones below do not jump.
-      <div aria-hidden="true" className={PANEL}>
-        <Skeleton className="h-3.5 w-20 rounded-full" />
-        <Skeleton className="h-10 w-full rounded-[10px]" />
-        <Skeleton className="h-[150px] w-full rounded-[14px] max-md:h-32" />
-      </div>
-    ) : null;
+  ) : null;
 
   // The accepted creator's video: first in the sheet, it is what the brand comes back for.
   // With the tabs it has its own.
@@ -524,8 +507,7 @@ export function ApplicantSheet({
                 {video}
                 {listing}
                 {message}
-                {portfolio}
-                {about}
+                {profile}
                 {contact}
                 {openProfile && <div className="flex justify-center">{openProfile}</div>}
               </SheetBody>,
@@ -666,11 +648,13 @@ export function ApplicantSheet({
                   <div className="flex flex-col gap-4 px-6 pb-8">
                     {a ? (
                       // Keyed by the application: another row starts at the top, and fades in once.
-                      <div key={a.id} className="flex content-in flex-col gap-4">
+                      <div
+                        key={a.id}
+                        className="flex content-in flex-col gap-4 [&>*:last-child:not(:first-child)]:mt-4"
+                      >
                         {video}
                         {application}
-                        {portfolio}
-                        {about}
+                        {profile}
                       </div>
                     ) : loading ? (
                       <div aria-hidden="true" className="flex flex-col gap-4">
