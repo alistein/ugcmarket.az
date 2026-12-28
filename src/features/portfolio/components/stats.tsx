@@ -5,12 +5,16 @@ import { cn } from "@/lib/utils";
 import type { PortfolioStats } from "@/schemas";
 import { useCount, useFreshness } from "../hooks";
 
-/** What the numbers count (this page's videos, or how many of them have numbers) and when they were checked. */
+/**
+ * What the numbers count (this page's videos, how many of them have numbers, or that brands' pages are left
+ * out) and when they were checked.
+ */
 function Source({ stats: s, className }: { stats: PortfolioStats; className?: string }) {
   const t = useTranslations("portfolio.stats");
   const fresh = useFreshness(s.refreshed_at);
-  const what =
-    s.measured < s.video_count
+  const what = s.on_brand_pages
+    ? t("ownOnly", { measured: s.measured })
+    : s.measured < s.video_count
       ? t(s.metric === "views" ? "partialViews" : "partialLikes", { measured: s.measured })
       : t("source");
   return (

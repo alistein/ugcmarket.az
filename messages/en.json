@@ -2366,6 +2366,7 @@
       "source": "These numbers cover only the videos on this page",
       "partialViews": "These numbers cover the {measured, plural, one {# video} other {# videos}} with known views",
       "partialLikes": "These numbers cover the {measured, plural, one {# video} other {# videos}} with known likes",
+      "ownOnly": "These numbers cover {measured, plural, one {# video} other {# videos}}. Videos on brands' accounts aren't counted",
       "fresh": "{days, plural, =0 {Updated from Instagram today} =1 {Updated from Instagram yesterday} other {Updated from Instagram # days ago}}",
       "waiting": "The numbers will show here once they are checked on Instagram"
     },

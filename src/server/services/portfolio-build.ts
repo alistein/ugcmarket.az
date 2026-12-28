@@ -135,12 +135,14 @@ export function buildPortfolio({ creator: c, folders, brands, collabs }: Portfol
       const st = one(i.portfolio_item_stats);
       const via_ugcmarket = viaUgcmarket.has(i.id);
       const owner = st?.owner_handle?.toLowerCase();
-      // Numbers belong to the creator's own posts, to posts on the page of a brand in their portfolio and to
-      // UGCMarket collaborations. Anyone else's viral Reel shows its cover, without numbers.
-      const theirs = via_ugcmarket || (!!owner && (owner === own.get(i.network) || partners.has(owner)));
-      const foreign = !!st?.fetched_at && !theirs;
-      const numbers = st?.fetched_at && theirs ? st : null;
-      if (numbers) refreshed.push(numbers.fetched_at);
+      // The totals count the creator's own posts and UGCMarket collaborations. A post on the page of a brand
+      // in their portfolio shows its numbers and isn't counted (founder, 2026-12-28): they are the brand's
+      // audience. Anyone else's viral Reel shows its cover, without numbers.
+      const theirs = via_ugcmarket || (!!owner && owner === own.get(i.network));
+      const brand_page = !!st?.fetched_at && !theirs && !!owner && partners.has(owner);
+      const foreign = !!st?.fetched_at && !theirs && !brand_page;
+      const numbers = st?.fetched_at && !foreign ? st : null;
+      if (numbers && theirs) refreshed.push(numbers.fetched_at);
       return {
         id: i.id,
         url: i.url,
@@ -156,6 +158,7 @@ export function buildPortfolio({ creator: c, folders, brands, collabs }: Portfol
         posted_at: st?.posted_at ?? null,
         added_at: i.created_at,
         foreign,
+        brand_page,
         via_ugcmarket,
         brand_ids: entries.filter((b) => b.items.has(i.id)).map((b) => b.id),
       };

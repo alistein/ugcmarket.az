@@ -60,11 +60,11 @@ export function brandName(displayName: string | null | undefined, handle: string
   return /[\p{L}\p{N}]/u.test(text) ? text : handle;
 }
 
-type Counted = Pick<PortfolioVideo, "views" | "likes" | "foreign">;
+type Counted = Pick<PortfolioVideo, "views" | "likes" | "foreign" | "brand_page">;
 
-/** The four numbers of a portfolio or a folder. Someone else's posts are left out. */
+/** The four numbers of a portfolio or a folder. Only the creator's own: no brand's page, nobody else's post. */
 export function portfolioStats(videos: Counted[]): Omit<PortfolioStats, "refreshed_at"> {
-  const own = videos.filter((v) => !v.foreign);
+  const own = videos.filter((v) => !v.foreign && !v.brand_page);
   const metric = own.some((v) => v.views != null) || !own.some((v) => v.likes != null) ? "views" : "likes";
   const values = own.map((v) => v[metric]).filter((n): n is number => n != null);
   const total = values.length ? values.reduce((a, b) => a + b, 0) : null;
@@ -75,6 +75,7 @@ export function portfolioStats(videos: Counted[]): Omit<PortfolioStats, "refresh
     best: values.length ? Math.max(...values) : null,
     video_count: videos.length,
     measured: values.length,
+    on_brand_pages: videos.filter((v) => v.brand_page).length,
   };
 }
 

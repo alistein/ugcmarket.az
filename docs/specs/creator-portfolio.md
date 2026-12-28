@@ -84,6 +84,10 @@ From the founders' look at the built page, 2026-12-28:
   brands, so taking a video off its brand takes it out. Also made in code (`autoFolders`); on its page the owner
   can add a brand. The three starting folders are gone: untouched ones are deleted by the migration, changed
   ones stay as the creator's own. An old link to "Ən yaxşı işlər" opens "Hamısı".
+- D34. Views and likes of a video on a brand's page show on the video and don't count in any total: not in
+  the statistics, not on folder cards, not on a folder page (founder, 2026-12-28). They are the brand's
+  audience, and nobody checks who made the video. The line under the statistics says so. A video of an
+  accepted UGCMarket collaboration still counts.
 
 Defaults chosen while building, open to change:
 

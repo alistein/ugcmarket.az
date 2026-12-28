@@ -126,7 +126,10 @@ export function ProfileColumn({
           </div>
         </>
       ) : (
-        owner && p.videos.length > 0 && <p className="text-sm text-muted-foreground">{t("stats.waiting")}</p>
+        owner &&
+        p.videos.some((v) => !v.foreign && !v.brand_page) && (
+          <p className="text-sm text-muted-foreground">{t("stats.waiting")}</p>
+        )
       )}
 
       <Actions creator={c} owner={owner} onAddVideo={onAddVideo} />

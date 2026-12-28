@@ -2366,6 +2366,7 @@
       "source": "Rəqəmlər yalnız bu səhifədəki videolara aiddir",
       "partialViews": "Rəqəmlər baxış sayı məlum olan {measured} videoya aiddir",
       "partialLikes": "Rəqəmlər bəyənmə sayı məlum olan {measured} videoya aiddir",
+      "ownOnly": "Rəqəmlər {measured} videoya aiddir. Brendlərin hesabındakı videolar sayılmır",
       "fresh": "{days, plural, =0 {Instagram-dan bu gün yenilənib} =1 {Instagram-dan dünən yenilənib} other {Instagram-dan # gün əvvəl yenilənib}}",
       "waiting": "Rəqəmlər Instagram-da yoxlanıldıqdan sonra burada görünəcək"
     },

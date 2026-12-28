@@ -70,9 +70,23 @@ describe("whose numbers count", () => {
     expect(p.videos[1]).toMatchObject({ views: null, likes: null, foreign: true });
     expect(p.stats).toMatchObject({ total: 100, video_count: 2, measured: 1 });
   });
-  it("counts a video on the page of a brand in the portfolio", () => {
-    const p = buildPortfolio(rows({ brands: [brand()] }, [item("x", stats("kenvue", 5000))]));
-    expect(p.videos[0]).toMatchObject({ views: 5000, foreign: false });
+  it("shows the views of a video on a brand's page and leaves them out of the totals", () => {
+    const items = [
+      item("own", stats("aysel.mmd", 100)),
+      item("x", stats("kenvue", 5000, "2026-12-28T09:00:00Z")),
+    ];
+    const p = buildPortfolio(rows({ brands: [brand()] }, items));
+    expect(p.videos[1]).toMatchObject({ views: 5000, foreign: false, brand_page: true });
+    expect(p.stats).toMatchObject({ total: 100, best: 100, measured: 1, on_brand_pages: 1 });
+    // As old as the numbers that are counted.
+    expect(p.stats.refreshed_at).toBe("2026-12-26T09:00:00Z");
+    expect(p.folders[0]).toMatchObject({ kind: "all", video_count: 2, total_views: 100 });
+  });
+  it("counts a UGCMarket collaboration whatever account it is on", () => {
+    const collabs = [{ portfolio_item_id: "x", brand: { id: "u1", name: "Kenvue AZ", logo_url: null } }];
+    const p = buildPortfolio(rows({ brands: [brand()], collabs }, [item("x", stats("kenvue", 5000))]));
+    expect(p.videos[0]).toMatchObject({ brand_page: false });
+    expect(p.stats.total).toBe(5000);
   });
   it("does not call a video foreign before it was checked", () => {
     expect(buildPortfolio(rows({}, [item("new", null)])).videos[0]).toMatchObject({

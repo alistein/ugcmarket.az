@@ -32,6 +32,7 @@ const video = (id: string, v: Partial<PortfolioVideo> = {}): PortfolioVideo => (
   posted_at: null,
   added_at: "2026-12-01T00:00:00Z",
   foreign: false,
+  brand_page: false,
   via_ugcmarket: false,
   brand_ids: [],
   ...v,
@@ -116,6 +117,23 @@ describe("portfolioStats", () => {
   });
 });
 
+describe("videos on brands' pages", () => {
+  const list = [video("own", { views: 100 }), video("brand", { views: 9_000_000, brand_page: true })];
+  it("keep their views and stay out of every total", () => {
+    expect(portfolioStats(list)).toEqual({
+      metric: "views",
+      total: 100,
+      average: 100,
+      best: 100,
+      video_count: 2,
+      measured: 1,
+      on_brand_pages: 1,
+    });
+    expect(autoFolders(list)[0]).toMatchObject({ video_count: 2, total_views: 100 });
+    expect(portfolioStats(list.slice(1))).toMatchObject({ total: null, best: null, measured: 0 });
+  });
+});
+
 describe("sortVideos", () => {
   const list = [
     video("old", { views: 5, posted_at: "2026-01-01T00:00:00Z" }),
@@ -179,6 +197,7 @@ const portfolio: Portfolio = {
     best: 1000,
     video_count: 3,
     measured: 3,
+    on_brand_pages: 0,
     refreshed_at: null,
   },
   brands: [

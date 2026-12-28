@@ -150,6 +150,11 @@ export type PortfolioVideo = {
   added_at: string;
   /** Someone else's post, neither theirs nor one of their brands': no numbers, not counted. */
   foreign: boolean;
+  /**
+   * On the page of a brand in their portfolio: its views are the brand's audience. They show on the video
+   * and are left out of every total (founder, 2026-12-28).
+   */
+  brand_page: boolean;
   /** Made in a collaboration that started on UGCMarket. */
   via_ugcmarket: boolean;
   brand_ids: string[];
@@ -182,7 +187,8 @@ export type PortfolioFolder = {
 /**
  * Counted from the videos themselves, never typed in. Instagram doesn't always tell a video's views:
  * `measured` says how many of `video_count` the view numbers cover. With no views at all, `metric` is
- * "likes" and the same three numbers are likes.
+ * "likes" and the same three numbers are likes. Videos on brands' pages (`on_brand_pages`) are in
+ * `video_count` only.
  */
 export type PortfolioStats = {
   metric: "views" | "likes";
@@ -191,6 +197,7 @@ export type PortfolioStats = {
   best: number | null;
   video_count: number;
   measured: number;
+  on_brand_pages: number;
   /** When the newest of these numbers was read from Instagram. */
   refreshed_at: string | null;
 };

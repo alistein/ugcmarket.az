@@ -217,6 +217,7 @@ const video = (i: number, over: Partial<PortfolioVideo> = {}): PortfolioVideo =>
   posted_at: day((i * 17) % 90),
   added_at: day(1),
   foreign: false,
+  brand_page: false,
   via_ugcmarket: i === 1 || i === 5,
   // The last ones were made for nobody: they are in "Hamısı" but not in "Əməkdaşlıqlar".
   brand_ids: i < 8 ? [sampleId(3, i % 6)] : [],
@@ -316,7 +317,8 @@ const STARTING = (best: number[], brands: number[], personal: number[], texts: s
 const SAMPLES: Record<string, () => Portfolio> = {
   demo: () =>
     build({
-      videos: range(12).map((i) => video(i)),
+      // The fourth is on the brand's own page: it shows its views and isn't in the totals.
+      videos: range(12).map((i) => video(i, { brand_page: i === 3 })),
       brands: [...BRANDS, "Yeni Brend"],
       folders: [
         {
@@ -366,6 +368,7 @@ const SAMPLES: Record<string, () => Portfolio> = {
           views: i % 3 === 1 ? null : VIEWS[i % 12]! * 40,
           likes: i % 4 === 3 ? null : VIEWS[i % 12]!,
           foreign: i === 6,
+          brand_page: i === 3,
         }),
       ),
       brands: [
