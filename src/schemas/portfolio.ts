@@ -25,7 +25,7 @@ const folderShape = {
     .trim()
     .min(1, "validation.required")
     .max(FOLDER_NAME_MAX, "validation.tooLong")
-    // "Hamısı" and "Əməkdaşlıqlar" make themselves.
+    // Taken by the folders that make themselves.
     .refine((v) => !isReservedFolderName(v), "validation.folderName"),
   description: z
     .string()

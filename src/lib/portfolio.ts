@@ -112,9 +112,9 @@ export const nameSlug = (name: string) =>
 export const ALL_VIDEOS_SLUG = "butun-videolar";
 export const COLLABS_SLUG = "emekdasliqlar";
 
-/** Names a creator can't give their own folder: they would look like one of ours or take its link. */
+/** Names a creator can't give their own folder: they would take the link of one of ours. */
 export const isReservedFolderName = (name: string) =>
-  [ALL_VIDEOS_SLUG, COLLABS_SLUG, "hamisi"].includes(nameSlug(name));
+  [ALL_VIDEOS_SLUG, COLLABS_SLUG].includes(nameSlug(name));
 
 const autoFolder = (
   kind: "all" | "collabs",
@@ -139,6 +139,7 @@ const autoFolder = (
  * The folders that fill themselves, newest video first, always before the creator's own: "Hamısı" with every
  * video, and "Əməkdaşlıqlar" with the ones made for a brand, from the first such video on. They are not in the
  * database, so they can't be renamed, reordered or deleted. The pages show their names in their own language.
+ * "Hamısı" has no card on the profile, only its page, for the links already sent (founder, 2026-12-28).
  */
 export function autoFolders(videos: PortfolioVideo[]): PortfolioFolder[] {
   const collabs = videos.filter((v) => v.brand_ids.length > 0);

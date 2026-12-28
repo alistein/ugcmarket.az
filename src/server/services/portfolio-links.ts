@@ -97,10 +97,11 @@ export async function setItemFolders(db: Db, itemId: string, folderIds: string[]
     );
 }
 
-/** The videos of one brand, or the brands of one video: exactly these pairs. */
+/** The videos of one brand, or the brands of one video: exactly these pairs. `keep`: these and the ones there. */
 export async function setBrandLinks(
   db: Db,
   side: { brandId: string; itemIds: string[] } | { itemId: string; brandIds: string[] },
+  { keep = false }: { keep?: boolean } = {},
 ) {
   const byBrand = "brandId" in side;
   const [own, id] = byBrand
@@ -123,6 +124,7 @@ export async function setBrandLinks(
         : { portfolio_brand_id: x, portfolio_item_id: id },
     );
   if (rows.length) orThrow((await db.from("portfolio_brand_items").insert(rows)).error);
+  if (keep) return;
   const gone = [...current].filter((x) => !wanted.includes(x));
   for (const part of chunks(gone))
     orThrow((await db.from("portfolio_brand_items").delete().eq(own, id).in(other, part)).error);

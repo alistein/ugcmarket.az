@@ -123,6 +123,7 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
           <FoldersSection
             portfolio={p}
             onAdd={canEdit ? () => setSheet("folder") : undefined}
+            onAddBrand={canEdit ? () => setSheet("brand") : undefined}
             onManage={
               canEdit
                 ? (f, action) => {

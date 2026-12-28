@@ -51,9 +51,10 @@ From the founders' look at the built page, 2026-12-28:
   `/@aysel/butun-videolar`. Every video is in it by itself, newest first. It is made in code
   (`autoFolders`), not in the database, so it can't be renamed, reordered or deleted, and no other folder
   can take its name.
-- D24. The statistics have no video count, for the owner or for brands: the folder card already shows it.
+- D24. The statistics have no video count, for the owner or for brands: the videos' heading already shows it.
 - D25. No brands yet: the "Əməkdaşlıq etdiyi brendlər" section and the brand count are not shown at all, to
-  brands or to the owner. The owner adds the first brand while editing a video ("Hansı brend üçün çəkilib").
+  brands or to the owner. The owner adds the first brand while editing a video ("Hansı brend üçün çəkilib")
+  or from the empty "Əməkdaşlıqlar" section (D35).
 - D26. A green check stands after the name of a creator UGCMarket has approved, on the profile and on folder
   pages (`VerifiedBadge`, color token `--verified`). A profile that is still being checked has none.
 - D27. Where the owner picks videos (a folder, a brand), the first box adds a new one. It comes back already
@@ -88,6 +89,13 @@ From the founders' look at the built page, 2026-12-28:
   the statistics, not on folder cards, not on a folder page (founder, 2026-12-28). They are the brand's
   audience, and nobody checks who made the video. The line under the statistics says so. A video of an
   accepted UGCMarket collaboration still counts.
+- D35. "Əməkdaşlıqlar" and "Portfoliolar" are two sections, one under the other (founder, 2026-12-28; before:
+  one row, D33). Until a video is linked to a brand, the owner sees a "+" in "Əməkdaşlıqlar" that opens "Brend
+  əlavə et"; brands don't see the empty section. Tabs were tried and refused.
+- D36. "Hamısı" has no card (founder, 2026-12-28): all the videos are right below on the same page.
+  `/@aysel/butun-videolar` still opens, for links already sent.
+- D37. Adding a brand the creator already has links the chosen videos to it instead of refusing: a video added in
+  that window from the brand's page has already added the brand (`brandOfPost`).
 
 Defaults chosen while building, open to change:
 

@@ -202,6 +202,8 @@ export async function deleteFolder(user: SessionUser, id: string) {
 /**
  * Add a brand the creator worked with, by its Instagram: its name and photo come from there. When
  * Instagram can't be read right now (not the creator's fault) the brand is saved under its username.
+ * One they already have gets the chosen videos too: a video added in the same window from the brand's own
+ * page has just added the brand by itself (`brandOfPost`).
  */
 export async function addPortfolioBrand(user: SessionUser, input: z.output<typeof PortfolioBrandInput>) {
   const me = await getMyCreator(user);
@@ -218,12 +220,13 @@ export async function addPortfolioBrand(user: SessionUser, input: z.output<typeo
     .eq("handle", handle)
     .maybeSingle();
   orThrow(existingError);
-  if (existing) throw errors.conflict("portfolio_brand_exists");
+  const videos = input.item_ids ?? [];
+  if (existing && !videos.length) throw errors.conflict("portfolio_brand_exists");
 
-  const id = await createPortfolioBrand(user, me.id, handle);
+  const id = existing?.id ?? (await createPortfolioBrand(user, me.id, handle));
   if (!id) throw errors.conflict("portfolio_brand_exists");
-  if (input.item_ids?.length) await setBrandLinks(db, { brandId: id, itemIds: input.item_ids });
-  await track(user.id, "portfolio_brand_added", { handle, videos: input.item_ids?.length ?? 0 });
+  if (videos.length) await setBrandLinks(db, { brandId: id, itemIds: videos }, { keep: true });
+  if (!existing) await track(user.id, "portfolio_brand_added", { handle, videos: videos.length });
   return { brand_id: id, portfolio: await readPortfolio(me.id) };
 }
 

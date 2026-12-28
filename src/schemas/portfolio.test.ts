@@ -32,14 +32,8 @@ describe("folders", () => {
     });
     expect(FolderUpdate.parse({ item_ids: [] })).toEqual({ item_ids: [] });
   });
-  it("keeps the names and links of the folders that fill themselves free", () => {
-    for (const name of [
-      "Hamısı",
-      "Bütün videolar",
-      " bütün - videolar! ",
-      "Əməkdaşlıqlar",
-      "ƏMƏKDAŞLIQLAR",
-    ]) {
+  it("keeps the links of the folders that fill themselves free", () => {
+    for (const name of ["Bütün videolar", " bütün - videolar! ", "Əməkdaşlıqlar", "ƏMƏKDAŞLIQLAR"]) {
       expect(FolderInput.safeParse({ name }).error?.issues[0].message).toBe("validation.folderName");
       expect(FolderUpdate.safeParse({ name }).success).toBe(false);
     }

@@ -219,7 +219,7 @@ const video = (i: number, over: Partial<PortfolioVideo> = {}): PortfolioVideo =>
   foreign: false,
   brand_page: false,
   via_ugcmarket: i === 1 || i === 5,
-  // The last ones were made for nobody: they are in "Hamısı" but not in "Əməkdaşlıqlar".
+  // The last ones were made for nobody: they are not in "Əməkdaşlıqlar".
   brand_ids: i < 8 ? [sampleId(3, i % 6)] : [],
   ...over,
 });
@@ -329,7 +329,7 @@ const SAMPLES: Record<string, () => Portfolio> = {
         },
       ],
     }),
-  /** The same creator before the first brand and the first folder of their own: "Hamısı" alone. */
+  /** The same creator before the first brand and the first folder of their own. */
   nobrands: () => {
     const p = SAMPLES.demo();
     const videos = p.videos.map((v) => ({ ...v, brand_ids: [], via_ugcmarket: false }));
