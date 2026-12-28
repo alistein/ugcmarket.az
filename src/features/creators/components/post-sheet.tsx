@@ -10,7 +10,7 @@ import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/com
 import { InfoTip } from "@/components/shared/info-tip";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
-import { type CreatorPublic, postCover, postNumbers } from "../hooks";
+import { type CreatorPublic, postCover, postNumbers, postOwner } from "../hooks";
 import { NETWORK_ICON, NETWORK_TINT } from "./profile-sections";
 
 type Item = CreatorPublic["portfolio_items"][number];
@@ -30,19 +30,17 @@ const date = (iso: string) => iso.slice(0, 10).split("-").reverse().join(".");
 /**
  * One portfolio post in full: the cover, every checked number and the details brands look at
  * (caption, tagged accounts, audio, paid partnership), plus a link to the post itself.
- * Numbers follow the same rule as the tile: shown only for the creator's own posts.
+ * Numbers follow the same rule as the tile: shown only for the creator's own posts. On a brand's post
+ * everyone reads whose it is.
  */
 export function PostSheet({
   item,
   creator,
   onClose,
-  explainMismatch,
 }: {
   item: Item | null;
   creator: Pick<CreatorPublic, "creator_socials">;
   onClose: () => void;
-  /** Owner view: say why numbers are hidden for someone else's post. */
-  explainMismatch?: boolean;
 }) {
   const desktop = useMediaQuery("(min-width: 640px)");
   return (
@@ -51,27 +49,20 @@ export function PostSheet({
         side={desktop ? "right" : "bottom"}
         className="data-[side=bottom]:max-h-[calc(100dvh-0.5rem)] sm:max-w-md!"
       >
-        {item && <PostDetails item={item} creator={creator} explainMismatch={explainMismatch} />}
+        {item && <PostDetails item={item} creator={creator} />}
       </SheetContent>
     </Sheet>
   );
 }
 
-function PostDetails({
-  item,
-  creator,
-  explainMismatch,
-}: {
-  item: Item;
-  creator: Pick<CreatorPublic, "creator_socials">;
-  explainMismatch?: boolean;
-}) {
+function PostDetails({ item, creator }: { item: Item; creator: Pick<CreatorPublic, "creator_socials"> }) {
   const t = useTranslations("creator.post");
   const locale = useLocale();
   const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const [more, setMore] = useState(false);
   const st = statsOf(item);
   const own = postNumbers(creator, item);
+  const owner = postOwner(creator, item);
   const cover = postCover(item);
   const network = NETWORK_NAME[item.network];
 
@@ -122,9 +113,7 @@ function PostDetails({
           </dl>
         ) : (
           <p className="text-sm text-pretty text-muted-foreground">
-            {explainMismatch && st?.fetched_at && st.owner_handle
-              ? t("notYours", { owner: st.owner_handle })
-              : t("noStats")}
+            {owner ? t("notYours", { owner }) : t("noStats")}
           </p>
         )}
 

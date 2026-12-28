@@ -19,6 +19,8 @@ import {
   type CreatorPublic,
   postCover,
   postNumbers,
+  postOwner,
+  splitPortfolio,
   useAddPortfolioItem,
   usePendingPortfolioUrls,
   useRemovePortfolioItem,
@@ -29,15 +31,16 @@ import { NETWORK_ICON, NETWORK_TINT } from "./profile-sections";
 /** Three slots are shown from the start (a complete profile needs 3), then a + tile up to the limit. */
 const SLOTS = 3;
 
-/** Links to the creator's best posts (we don't host video). Saved immediately, not with the form. */
+/**
+ * Links to the creator's best posts (we don't host video). Saved immediately, not with the form.
+ * Posts on other accounts (a brand's page) sit under "Əməkdaşlıqlar" with the account's name (founders,
+ * 2026-12-28). There is one way to add: the server reads whose post it is and that decides the part.
+ */
 export function PortfolioEditor({
-  items,
   creator,
   readOnly,
 }: {
-  items: CreatorPublic["portfolio_items"];
-  /** Used to show a post's numbers only when it belongs to the creator's own account. */
-  creator: Pick<CreatorPublic, "creator_socials">;
+  creator: Pick<CreatorPublic, "creator_socials" | "portfolio_items">;
   /** Public profile: the same grid, without empty slots, "+" or delete. */
   readOnly?: boolean;
 }) {
@@ -45,63 +48,84 @@ export function PortfolioEditor({
   const [open, setOpen] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const pending = usePendingPortfolioUrls();
+  const items = creator.portfolio_items;
+  const { own, collabs } = splitPortfolio(creator);
   const empty = readOnly ? 0 : Math.max(0, SLOTS - items.length - pending.length);
   // No upper limit: after the first three slots there is always one more "+" tile.
   const canAddMore = !readOnly && items.length >= SLOTS;
+  const tile = (item: (typeof items)[number]) => (
+    <li key={item.id}>
+      <PortfolioTile item={item} creator={creator} onOpen={() => setViewing(item.id)} removable={!readOnly} />
+    </li>
+  );
 
   return (
-    <div className="grid grid-cols-1 gap-3">
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-        {items.map((item) => (
-          <li key={item.id}>
-            <PortfolioTile
-              item={item}
-              creator={creator}
-              onOpen={() => setViewing(item.id)}
-              removable={!readOnly}
-            />
-          </li>
-        ))}
-        {!readOnly &&
-          pending.map((url, i) => (
-            <li key={`pending-${i}-${url}`}>
-              <PendingTile />
+    <div className="grid grid-cols-1 gap-6">
+      {(own.length > 0 || !readOnly) && (
+        <ul className={gridClass}>
+          {own.map(tile)}
+          {!readOnly &&
+            pending.map((url, i) => (
+              <li key={`pending-${i}-${url}`}>
+                <PendingTile />
+              </li>
+            ))}
+          {Array.from({ length: empty }, (_, i) => (
+            <li key={`empty-${i}`}>
+              <button type="button" onClick={() => setOpen(true)} className={cn(slotClass, "items-stretch")}>
+                <span className="flex size-9 items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground">
+                  <HugeiconsIcon icon={NETWORK_ICON.instagram} strokeWidth={2} className="size-4" />
+                </span>
+                <span className="flex flex-1 items-center justify-center px-2 text-center text-sm text-balance text-muted-foreground">
+                  {t("slotEmpty")}
+                </span>
+              </button>
             </li>
           ))}
-        {Array.from({ length: empty }, (_, i) => (
-          <li key={`empty-${i}`}>
-            <button type="button" onClick={() => setOpen(true)} className={cn(slotClass, "items-stretch")}>
-              <span className="flex size-9 items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground">
-                <HugeiconsIcon icon={NETWORK_ICON.instagram} strokeWidth={2} className="size-4" />
-              </span>
-              <span className="flex flex-1 items-center justify-center px-2 text-center text-sm text-balance text-muted-foreground">
-                {t("slotEmpty")}
-              </span>
-            </button>
-          </li>
-        ))}
-        {canAddMore && (
-          <li>
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              aria-label={t("addMore")}
-              className={cn(slotClass, "items-center justify-center gap-2 text-muted-foreground")}
-            >
-              <span className="flex size-10 items-center justify-center rounded-full bg-muted">
-                <HugeiconsIcon icon={Add01Icon} strokeWidth={2} className="size-5" />
-              </span>
-              <span className="px-2 text-center text-xs text-balance">{t("addMore")}</span>
-            </button>
-          </li>
-        )}
-      </ul>
+          {canAddMore && (
+            <li>
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                aria-label={t("addMore")}
+                className={cn(slotClass, "items-center justify-center gap-2 text-muted-foreground")}
+              >
+                <span className="flex size-10 items-center justify-center rounded-full bg-muted">
+                  <HugeiconsIcon icon={Add01Icon} strokeWidth={2} className="size-5" />
+                </span>
+                <span className="px-2 text-center text-xs text-balance">{t("addMore")}</span>
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
+      {(collabs.length > 0 || !readOnly) && (
+        <section className="grid grid-cols-1 gap-3">
+          <h3 className="text-sm font-semibold">{t("collabs")}</h3>
+          <ul className={gridClass}>
+            {collabs.map(tile)}
+            {!readOnly && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setOpen(true)}
+                  className={cn(slotClass, "items-center justify-center gap-2 text-muted-foreground")}
+                >
+                  <span className="flex size-10 items-center justify-center rounded-full bg-muted">
+                    <HugeiconsIcon icon={Add01Icon} strokeWidth={2} className="size-5" />
+                  </span>
+                  <span className="px-2 text-center text-xs text-balance">{t("addCollab")}</span>
+                </button>
+              </li>
+            )}
+          </ul>
+        </section>
+      )}
       {!readOnly && <AddPortfolioSheet open={open} onOpenChange={setOpen} />}
       <PostSheet
         item={items.find((i) => i.id === viewing) ?? null}
         creator={creator}
         onClose={() => setViewing(null)}
-        explainMismatch={!readOnly}
       />
     </div>
   );
@@ -134,6 +158,8 @@ function PendingTile() {
     </div>
   );
 }
+
+const gridClass = "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5";
 
 const slotClass =
   "flex aspect-[3/4] w-full flex-col rounded-2xl border border-dashed border-border p-3 outline-none transition-colors hover:border-foreground/30 hover:bg-muted/40 focus-visible:ring-4 focus-visible:ring-ring/25";
@@ -228,7 +254,7 @@ function PortfolioTile({
         {cover && item.title && (
           <span className="line-clamp-2 text-sm font-medium text-pretty break-words">{item.title}</span>
         )}
-        <PostStatsLine creator={creator} item={item} explainMismatch inverse={!!cover} />
+        <PostStatsLine creator={creator} item={item} inverse={!!cover} />
       </div>
     </div>
   );
@@ -241,7 +267,6 @@ const LINK_ERRORS = new Set([
   "portfolio_not_found",
   "portfolio_private",
   "portfolio_duplicate",
-  "portfolio_not_yours",
   "portfolio_share_unresolved",
 ]);
 
@@ -290,8 +315,7 @@ export function AddPortfolioSheet({
         return r.id;
       })
       .catch((e: unknown) => {
-        // Problems with this link (gone, private account, someone else's, already
-        // added) reopen the panel with the link and what to do; anything else is a toast.
+        // Problems with this link (gone, private account, already added) reopen the panel with the link and what to do; anything else is a toast.
         if (alive.current && e instanceof ApiClientError && LINK_ERRORS.has(e.code)) {
           form.reset({ url: v.url, title: v.title ?? "" });
           onOpenChange(true);
@@ -365,18 +389,16 @@ export function shortUrl(raw: string) {
 }
 
 /**
- * Views · likes of a portfolio post, checked automatically. Hidden unless the post was
- * published by the creator's own account; the owner sees why (explainMismatch).
+ * Views · likes of a portfolio post, checked automatically. A post on another account (a brand's) shows
+ * that account's name instead: its numbers are the brand's audience, not the creator's.
  */
 export function PostStatsLine({
   creator,
   item,
-  explainMismatch,
   inverse,
 }: {
   creator: Pick<CreatorPublic, "creator_socials">;
   item: CreatorPublic["portfolio_items"][number];
-  explainMismatch?: boolean;
   /** White text, for use on a cover image. */
   inverse?: boolean;
 }) {
@@ -385,16 +407,15 @@ export function PostStatsLine({
   const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const n = postNumbers(creator, item);
   if (!n) {
-    const raw = item.portfolio_item_stats;
-    const st = Array.isArray(raw) ? raw[0] : raw;
-    if (explainMismatch && st?.fetched_at && st.owner_handle) {
-      return (
-        <span className={cn("mt-0.5 block text-xs", inverse ? "text-white/80" : "text-muted-foreground")}>
-          {t("notYours", { owner: st.owner_handle })}
-        </span>
-      );
-    }
-    return null;
+    const owner = postOwner(creator, item);
+    if (!owner) return null;
+    return (
+      <span
+        className={cn("mt-0.5 block truncate text-xs", inverse ? "text-white/90" : "text-muted-foreground")}
+      >
+        @{owner}
+      </span>
+    );
   }
   return (
     <span

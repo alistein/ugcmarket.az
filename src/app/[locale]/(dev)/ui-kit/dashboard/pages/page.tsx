@@ -242,7 +242,8 @@ function seeded() {
               title: `Reels ${n + 1}`,
               position: n,
               portfolio_item_stats: {
-                owner_handle: own,
+                // The last two were made for brands and live on their accounts ("Əməkdaşlıqlar").
+                owner_handle: n < 3 ? own : n === 3 ? "luhive.az" : "international.coffee.house.network",
                 views,
                 likes: Math.round(views * 0.031),
                 comments: Math.round(views * 0.002),

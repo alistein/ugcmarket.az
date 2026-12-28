@@ -26,8 +26,10 @@ withdraw, push, the admin view, a brand "confirm" button, videos that live only 
 - D1. One link per application. Sending again replaces it.
 - D2. Instagram only (`ENABLED_NETWORKS`), via `checkPortfolioUrl`. Reels, photos and carousels, including
   Collab posts published from the brand's account with the creator credited (founder, 2026-12-22; before:
-  video only). Same rule for the portfolio. On such a post `portfolio_item_stats.owner_handle` holds the
-  creator's handle, so every screen shows its numbers. Photos and carousels have no views.
+  video only). The portfolio itself takes any public post since 2026-12-28 (founder, D32 in
+  `creator-portfolio.md`), but one on another account can't be sent as an application's post, not even when
+  it is already in the portfolio. On a Collab post `portfolio_item_stats.owner_handle` holds the creator's
+  handle, so every screen shows its numbers. Photos and carousels have no views.
 - D3. The Reel is added to the portfolio automatically. If it is already there, the existing item is
   linked. The creator can remove it from the portfolio like any item; the application keeps the link and
   the last numbers (snapshot), which then stop refreshing.

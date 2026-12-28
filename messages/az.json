@@ -75,7 +75,7 @@
     "campaign_not_archivable": "Aktiv elanı arxivə köçürmək olmur. Əvvəlcə elanı bağlayın",
     "portfolio_not_found": "Bu paylaşım tapılmadı. Link tam kopyalanmaya bilər və ya paylaşım silinib. Linki yenidən kopyalayıb yoxlayın",
     "portfolio_private": "Hesab gizlidir, ona görə brendlər bu paylaşımı görə bilməz. Instagram-da hesabı açıq edin və yenidən cəhd edin",
-    "portfolio_not_yours": "Bu paylaşım sizin Instagram hesabınızda deyil. Brendlə birgə (Collab) paylaşımdırsa, əvvəlcə Instagram-da dəvəti qəbul edin. Brendin səhifəsindədirsə, əvvəlcə həmin brendi portfolionuza əlavə edin",
+    "portfolio_not_yours": "Bu paylaşım sizin Instagram hesabınızda deyil. Brendlə birgə (Collab) paylaşımdırsa, əvvəlcə Instagram-da dəvəti qəbul edin, sonra linki yenidən əlavə edin",
     "portfolio_share_unresolved": "Bu linkdən paylaşımı tapmaq mümkün olmadı. Linki brauzerdə açın, ünvan sətrindəki linki kopyalayıb bura yapışdırın",
     "campaign_ended": "Bu elanın müddəti bitib. Müraciət qəbul olunmur",
     "profile_incomplete": "Müraciət etmək üçün profiliniz tam doldurulmalıdır",
@@ -850,7 +850,8 @@
         "youtube": "YouTube"
       },
       "checked": "Rəqəmlər avtomatik yoxlanılıb",
-      "notYours": "Bu paylaşım @{owner} hesabına aiddir. Rəqəmlər yalnız öz paylaşımlarınız üçün göstərilir",
+      "collabs": "Əməkdaşlıqlar",
+      "addCollab": "Brendin hesabında paylaşılan işinizi əlavə edin",
       "ageRestricted": "Paylaşım əlavə olundu. Instagram-da yaş həddi (18+) qoyulduğu üçün rəqəmlərini göstərə bilmirik",
       "slotEmpty": "Reels və ya post əlavə edin",
       "addMore": "Daha bir iş əlavə edin",
@@ -953,7 +954,7 @@
       "less": "Daha az",
       "open": "{network}-da aç",
       "noStats": "Rəqəmlər hələ yoxlanılmayıb",
-      "notYours": "Bu paylaşım @{owner} hesabınındır, ona görə rəqəmləri göstərmirik",
+      "notYours": "Bu paylaşım @{owner} hesabındadır",
       "player": "Video",
       "play": "Videonu oynat"
     },

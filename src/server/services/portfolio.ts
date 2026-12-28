@@ -1,6 +1,6 @@
 import "server-only";
 import type { z } from "zod";
-import { brandName, folderPage, publicPortfolio } from "@/lib/portfolio";
+import { folderPage, publicPortfolio } from "@/lib/portfolio";
 import type {
   FolderInput,
   FolderUpdate,
@@ -23,8 +23,8 @@ import {
   type CreatorRow,
   type FolderRow,
 } from "./portfolio-build";
+import { createPortfolioBrand } from "./portfolio-brands";
 import { orThrow, setBrandLinks, setFolderItems, setItemFolders } from "./portfolio-links";
-import { lookupAccount } from "./social-stats";
 
 /**
  * The creator's portfolio (spec docs/specs/creator-portfolio.md): the page at /@handle, its folders and
@@ -197,21 +197,6 @@ export async function deleteFolder(user: SessionUser, id: string) {
   return readPortfolio(me.id);
 }
 
-/** The brand on UGCMarket whose Instagram this is, if exactly one: it is then listed once, not twice. */
-async function platformBrandByInstagram(handle: string) {
-  // "_" matches any letter in LIKE, so the rows are compared again below.
-  const { data, error } = await createAdminClient()
-    .from("brand_contacts")
-    .select("brand_id, instagram")
-    .ilike("instagram", handle.replace(/[\\%_]/g, "\\$&"));
-  if (error) {
-    console.warn("[portfolio] brand match failed", error.code);
-    return null;
-  }
-  const same = data.filter((b) => b.instagram?.toLowerCase() === handle);
-  return same.length === 1 ? same[0].brand_id : null;
-}
-
 /**
  * Add a brand the creator worked with, by its Instagram: its name and photo come from there. When
  * Instagram can't be read right now (not the creator's fault) the brand is saved under its username.
@@ -233,27 +218,11 @@ export async function addPortfolioBrand(user: SessionUser, input: z.output<typeo
   orThrow(existingError);
   if (existing) throw errors.conflict("portfolio_brand_exists");
 
-  const account = await lookupAccount(user, "instagram", handle).catch((e) => {
-    if (e instanceof ApiError && e.status >= 500) return null;
-    throw e;
-  });
-  // The creator can't write this table (only rename and delete), so nobody can fake a brand's photo.
-  const { data, error } = await createAdminClient()
-    .from("portfolio_brands")
-    .insert({
-      creator_id: me.id,
-      handle,
-      name: brandName(account?.value.name, handle),
-      avatar_url: account?.value.avatar_url ?? null,
-      brand_id: await platformBrandByInstagram(handle),
-    })
-    .select("id")
-    .single();
-  if (error?.code === "23505") throw errors.conflict("portfolio_brand_exists");
-  orThrow(error);
-  if (input.item_ids?.length) await setBrandLinks(db, { brandId: data!.id, itemIds: input.item_ids });
+  const id = await createPortfolioBrand(user, me.id, handle);
+  if (!id) throw errors.conflict("portfolio_brand_exists");
+  if (input.item_ids?.length) await setBrandLinks(db, { brandId: id, itemIds: input.item_ids });
   await track(user.id, "portfolio_brand_added", { handle, videos: input.item_ids?.length ?? 0 });
-  return { brand_id: data!.id, portfolio: await readPortfolio(me.id) };
+  return { brand_id: id, portfolio: await readPortfolio(me.id) };
 }
 
 export async function updatePortfolioBrand(
