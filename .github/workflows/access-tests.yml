@@ -1,6 +1,6 @@
 # Database access tests (pnpm test:rls): all migrations on a throwaway Postgres 17, then who can read and write
-# what with the public key. No secrets and no real database. A failure does not stop
-# the Railway deploy unless "Wait for CI" is on in the service settings (it was off on 2026-12-23).
+# what with the public key. No secrets and no real database. A failure stops
+# the deploy: our server only takes a commit whose checks passed (autodeploy.sh there).
 name: Access tests
 
 on:

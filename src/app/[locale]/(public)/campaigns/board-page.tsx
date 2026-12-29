@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { DynamicMarker } from "@/components/shared/dynamic-marker";
 import { JsonLd } from "@/components/shared/json-ld";
@@ -41,6 +42,8 @@ async function Prefetched({
   };
   const parsed = CampaignFilters.safeParse(filters);
   if (!parsed.success) return children;
+  // listBoard reads today's date before its first await. A runtime prefetch must stop here, or Next logs it.
+  await io();
   // No distinct id: a server render is not a board view (the browser's refetch counts it).
   const page = await listBoard(parsed.data, { user: null, brandId: null, creatorId: null }).catch(() => null);
   if (!page) return children;

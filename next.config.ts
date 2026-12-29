@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     // Public files of our own project only (src/lib/image.ts). They never change under the same URL, so a
-    // resized copy is kept for a year (or until the next deploy): Supabase bills every original it sends.
+    // resized copy is kept for a year on a volume that survives deploys.
     remotePatterns: [
       {
         protocol: "https",
@@ -37,6 +37,7 @@ const nextConfig: NextConfig = {
       },
     ],
     minimumCacheTTL: 31_536_000,
+    maximumDiskCacheSize: 500_000_000,
   },
   // PostHog through our own domain (/ingest), so ad blockers don't drop pageviews, replays and
   // the anonymous id that joins board views to the sign-up. EU cloud.

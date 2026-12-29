@@ -975,7 +975,7 @@
     "contactEmail": "support@ugcmarket.az",
     "privacy": {
       "title": "Privacy Policy",
-      "updated": "Last updated: 23 December 2026",
+      "updated": "Last updated: 29 December 2026",
       "intro": "This page explains what data UGCMarket collects, how we use it and how you can control it.",
       "collect": {
         "title": "What we collect",
@@ -999,7 +999,7 @@
       },
       "processors": {
         "title": "Service providers",
-        "body": "To run the platform we use Supabase (database and sign-in), Railway (hosting), Resend (email delivery), PostHog (analytics) and Google (Sign in with Google). They process your data only on our behalf."
+        "body": "To run the platform we use Oracle Cloud (server in Frankfurt: site, database, sign-in and photos), Cloudflare (traffic delivery and protection), Resend (email delivery), PostHog (analytics) and Google (Sign in with Google). They process your data only on our behalf."
       },
       "cookies": {
         "title": "Cookies",

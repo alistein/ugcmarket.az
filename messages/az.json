@@ -975,7 +975,7 @@
     "contactEmail": "support@ugcmarket.az",
     "privacy": {
       "title": "Məxfilik siyasəti",
-      "updated": "Son yenilənmə: 23 dekabr 2026",
+      "updated": "Son yenilənmə: 29 dekabr 2026",
       "intro": "Bu səhifə UGCMarket-in hansı məlumatları topladığını, onlardan necə istifadə etdiyini və məlumatlarınızı necə idarə edə biləcəyinizi izah edir.",
       "collect": {
         "title": "Hansı məlumatları toplayırıq",
@@ -999,7 +999,7 @@
       },
       "processors": {
         "title": "Xidmət təminatçıları",
-        "body": "Platformanın işləməsi üçün bu xidmətlərdən istifadə edirik: Supabase (verilənlər bazası və giriş), Railway (hostinq), Resend (e-poçt göndərişi), PostHog (statistika) və Google (Google ilə giriş). Onlar məlumatlarınızı yalnız bizim tapşırığımızla emal edir."
+        "body": "Platformanın işləməsi üçün bu xidmətlərdən istifadə edirik: Oracle Cloud (Frankfurtdakı server: sayt, verilənlər bazası, giriş və şəkillər), Cloudflare (trafikin ötürülməsi və qorunması), Resend (e-poçt göndərişi), PostHog (statistika) və Google (Google ilə giriş). Onlar məlumatlarınızı yalnız bizim tapşırığımızla emal edir."
       },
       "cookies": {
         "title": "Cookie-lər",

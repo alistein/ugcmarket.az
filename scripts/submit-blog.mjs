@@ -67,7 +67,7 @@ function urlOf(file) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Polls until every URL answers 200, up to `minutes`. Returns the ones still failing. */
-async function waitLive(urls, minutes = 15) {
+async function waitLive(urls, minutes = 28) {
   const deadline = Date.now() + minutes * 60_000;
   let pending = urls;
   while (pending.length && Date.now() < deadline) {
