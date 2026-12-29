@@ -17,9 +17,9 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types --lang=typescript > src/types/database.ts",
     "skills:update": "pnpm dlx skills update",
-    "db:link": "supabase link",
-    "db:push": "supabase db push --remote",
-    "db:types:remote": "supabase gen types --lang=typescript --remote > src/types/database.ts"
+    "db:status": "bash scripts/db-push.sh status",
+    "db:push": "bash scripts/db-push.sh",
+    "db:types:remote": "bash scripts/db-types.sh"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

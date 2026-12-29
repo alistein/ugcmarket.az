@@ -19,17 +19,16 @@ Dependency install scripts must be approved in `pnpm-workspace.yaml` → `allowB
 
 ## Database (Supabase)
 
-**Option A — Supabase cloud (no Docker):** create a project at supabase.com (region: Frankfurt), copy URL + anon + service_role keys
-into `.env.local`, then:
+**The live database** runs on our own server (self-hosted Supabase). Needs SSH access: put `DB_SSH=user@host` in
+`.env.local` (ask a founder for the address, it is never committed), then:
 
 ```bash
-pnpm exec supabase login
-pnpm db:link --project-ref <your-project-ref>
-pnpm db:push                              # applies supabase/migrations to the cloud DB
+pnpm db:status                            # which migrations are not applied yet, changes nothing
+pnpm db:push                              # backup, list, typed "yes", then applies them to the LIVE database
 pnpm db:types:remote                      # regenerate src/types/database.ts
 ```
 
-**Option B — local Supabase (needs Docker Desktop):** runs the same Supabase stack on your machine, free and offline.
+**A local database (needs Docker Desktop):** runs the same Supabase stack on your machine, free and offline.
 
 ```bash
 pnpm db:start                             # prints local URL + keys for .env.local

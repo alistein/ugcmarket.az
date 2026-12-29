@@ -32,7 +32,7 @@ Next.js 16 (App Router, Turbopack, Cache Components) · TypeScript · Tailwind v
 5. **API contract:** snake_case JSON matching DB columns. Success `{ data }`; error `{ error: { code, message, details? } }`
    with correct HTTP status. `message` is an i18n key (`errors.*`), translated on the client.
 6. **Schemas** in `src/schemas/*` are shared by forms (react-hook-form + zodResolver) and API validation. Change both together.
-7. **Database:** `supabase/migrations/*.sql` is the source of truth. Every table has RLS. After changes: `pnpm db:push && pnpm db:types:remote` (cloud) or `pnpm db:reset && pnpm db:types` (local).
+7. **Database:** `supabase/migrations/*.sql` is the source of truth. Every table has RLS. After changes: `pnpm db:status`, then `pnpm db:push && pnpm db:types:remote` (the LIVE database on our own server, over SSH; asks for a typed yes) or `pnpm db:reset && pnpm db:types` (local).
    Contact details (Instagram/phone) live in `creator_contacts` / `brand_contacts` — never select them in public queries.
    `campaigns` has column grants: pay (`compensation_value`, `compensation_details`) is read only through `readPay`, and a new column needs `grant select (col) … to anon, authenticated` in its migration.
    Access tests: `pnpm test:rls` (local Postgres 17; GitHub runs it on every push; a failure stops the deploy only if Railway's "Wait for CI" is on). A new policy or table gets a case
@@ -155,7 +155,7 @@ src/schemas/  src/lib/  src/i18n/  src/types/  messages/  supabase/
 ## Commands (pnpm only — never npm/npx/yarn)
 
 `pnpm dev` · `pnpm build` · `pnpm lint` · `pnpm typecheck` · `pnpm format`
-`pnpm db:push` · `pnpm db:types:remote` · `pnpm db:start` · `pnpm db:reset` · `pnpm db:types` · `pnpm skills:update`
+`pnpm db:status` · `pnpm db:push` · `pnpm db:types:remote` · `pnpm db:start` · `pnpm db:reset` · `pnpm db:types` · `pnpm skills:update`
 Add deps: `pnpm add <pkg>` / `pnpm add -D <pkg>`. One-off CLIs: `pnpm dlx <cli>` (e.g. `pnpm dlx shadcn@latest add <component>`).
 Local CLIs: `pnpm exec <bin>` (e.g. `pnpm exec supabase`). Commit `pnpm-lock.yaml`; never create `package-lock.json`.
 New dependency with an install script → decide it in `pnpm-workspace.yaml` → `allowBuilds` (true only if it needs it).
