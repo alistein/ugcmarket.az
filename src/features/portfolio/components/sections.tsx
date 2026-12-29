@@ -144,14 +144,13 @@ const Plus = () => (
 );
 
 /**
- * "Əməkdaşlıqlar" and "Portfoliolar", two sections (founder, 2026-12-28). Every folder is a page with its own
- * link. "Hamısı" has no card: every video is right below. The owner also sees empty folders, the "new" tile
- * and, until a video is linked to a brand, a "+" in "Əməkdaşlıqlar": that folder can't be made by hand.
+ * "Portfoliolar": every folder is a page with its own link. "Əməkdaşlıqlar" is the first of them, not a section
+ * of its own (founder, 2026-12-29); it fills itself and is there once a video is linked to a brand. "Hamısı" has
+ * no card: every video is right below. The owner also sees empty folders and the "new" tile.
  */
 export function FoldersSection({
   portfolio: p,
   onAdd,
-  onAddBrand,
   onManage,
   onOpen,
   selected,
@@ -159,7 +158,6 @@ export function FoldersSection({
 }: {
   portfolio: Portfolio;
   onAdd?: () => void;
-  onAddBrand?: () => void;
   /** The owner's "⋯" on a card. */
   onManage?: (folder: PortfolioFolder, action: FolderAction) => void;
   /** Shows the folder's videos in place instead of opening its page (the applicant window). */
@@ -169,15 +167,12 @@ export function FoldersSection({
   query?: string;
 }) {
   const t = useTranslations("portfolio.folders");
-  const tb = useTranslations("portfolio.brands");
   const nameOf = useFolderName();
-  const collabs = p.folders.find((f) => f.kind === "collabs");
-  const folders = p.folders.filter((f) => !isAutoFolder(f));
+  const folders = p.folders.filter((f) => f.kind !== "all");
   const videos = new Map(p.videos.map((v) => [v.id, v]));
   // With "⋯" on it the whole card presses, not the link under the button.
   const card =
     "relative w-37 shrink-0 snap-start [transition:scale_160ms_var(--ease-out)] has-[>:is(a,[aria-pressed]):active]:scale-[0.97]";
-  const row = cn(ROW, "mt-3.5 lg:flex-wrap lg:gap-x-4 lg:gap-y-6");
   const inside = (f: PortfolioFolder) => (
     <>
       <FolderCover folder={f} videos={videos} selected={selected === f.id} />
@@ -205,30 +200,15 @@ export function FoldersSection({
       {onManage && !isAutoFolder(f) && <FolderMenu name={f.name} onAction={(a) => onManage(f, a)} />}
     </li>
   );
+  if (!folders.length && !onAdd) return null;
   return (
-    <>
-      {(collabs || onAddBrand) && (
-        <section>
-          <SectionHead title={t("collabs")} />
-          <ul className={row}>
-            {collabs ? (
-              folderCard(collabs)
-            ) : (
-              <AddTile title={tb("add")} hint={t("empty")} onClick={onAddBrand!} />
-            )}
-          </ul>
-        </section>
-      )}
-      {(folders.length > 0 || onAdd) && (
-        <section>
-          <SectionHead title={t("title")} count={folders.length || undefined} />
-          <ul className={row}>
-            {folders.map(folderCard)}
-            {onAdd && <AddTile title={t("new")} hint={t("newHint")} onClick={onAdd} />}
-          </ul>
-        </section>
-      )}
-    </>
+    <section>
+      <SectionHead title={t("title")} count={folders.length || undefined} />
+      <ul className={cn(ROW, "mt-3.5 lg:flex-wrap lg:gap-x-4 lg:gap-y-6")}>
+        {folders.map(folderCard)}
+        {onAdd && <AddTile title={t("new")} hint={t("newHint")} onClick={onAdd} />}
+      </ul>
+    </section>
   );
 }
 
