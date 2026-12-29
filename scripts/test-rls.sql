@@ -238,6 +238,14 @@ select t.expect('team: a removed member cannot mark a post seen', :removed,
 select t.expect('team: a removed member cannot change a listing', :removed,
   'update public.campaigns set title = ''x'' where id = ''e0000000-0000-0000-0000-0000000000e1''', '0') \g /dev/null
 
+-- ── New tables ────────────────────────────────────────────────────────────
+-- A migration that forgets row level security must not leave its table open.
+create table public.forgotten (id int);
+insert into public.forgotten values (1);
+grant select on public.forgotten to anon, authenticated;
+select t.expect('new table: a visitor reads nothing', null, 'select id from public.forgotten', '0') \g /dev/null
+select t.expect('new table: a signed-in person reads nothing', :ann, 'select id from public.forgotten', '0') \g /dev/null
+
 -- ── Result ────────────────────────────────────────────────────────────────
 \pset tuples_only on
 \pset format unaligned
