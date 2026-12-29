@@ -359,7 +359,6 @@ export function AddPortfolioSheet({
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}
-                  autoFocus
                   placeholder="https://www.instagram.com/…"
                 />
               )}

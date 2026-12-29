@@ -29,3 +29,28 @@ function read() {
 export function useKeyboardInset(): number {
   return useSyncExternalStore(subscribe, read, () => 0);
 }
+
+/** Height of the part of the screen above the keyboard, 0 while the keyboard is closed. */
+function readHeight() {
+  const vv = window.visualViewport;
+  // Pinch-zoomed: the visible part is small for another reason.
+  if (!vv || vv.scale > 1.01) return 0;
+  return window.innerHeight - vv.height > 60 ? Math.round(vv.height) : 0;
+}
+
+function readCovered() {
+  const vv = window.visualViewport;
+  return vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+}
+
+/**
+ * The room left above the on-screen keyboard, or null while it is closed: `height` is what is visible and
+ * `covered` the pixels under it, up to the bottom of the layout viewport. Unlike `useKeyboardInset` it also
+ * works after iOS Safari has panned the page up to show a field: `covered` is then 0, but a tall `bottom: 0`
+ * element still has to shrink to `height`, or its top is off the screen.
+ */
+export function useKeyboardArea(): { height: number; covered: number } | null {
+  const height = useSyncExternalStore(subscribe, readHeight, () => 0);
+  const covered = useSyncExternalStore(subscribe, readCovered, () => 0);
+  return height ? { height, covered } : null;
+}
