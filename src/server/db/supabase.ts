@@ -16,6 +16,12 @@ export async function bearerToken(): Promise<string | null> {
   return token || null;
 }
 
+/**
+ * For clients made per request. Without `autoRefreshToken: false` each one starts a 30 s timer that is never cleared
+ * and keeps the client (and the request around it) in memory for good: most likely what hung the site on 2026-12-29.
+ */
+const NO_SESSION = { persistSession: false, autoRefreshToken: false } as const;
+
 /** Acts as the signed-in user. RLS applies. Use in API routes by default. */
 export async function createUserClient() {
   const token = await bearerToken();
@@ -44,13 +50,13 @@ export async function createUserClient() {
 /** Anonymous, cookie-less client for public reads (e.g. generateMetadata). RLS applies. */
 export function createPublicClient() {
   return createSupabaseClient<Database>(env.supabaseUrl, env.supabaseAnonKey, {
-    auth: { persistSession: false },
+    auth: NO_SESSION,
   });
 }
 
 /** Bypasses RLS. Admin actions and system jobs ONLY — never pass user input unchecked. */
 export function createAdminClient() {
   return createSupabaseClient<Database>(env.supabaseUrl, serverEnv.supabaseServiceRoleKey, {
-    auth: { persistSession: false },
+    auth: NO_SESSION,
   });
 }
