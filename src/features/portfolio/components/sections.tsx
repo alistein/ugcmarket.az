@@ -61,19 +61,22 @@ const ROW =
 
 /**
  * Brands the creator worked with. A tap shows the videos made for that brand (the proof: brands are not
- * verified). The owner also sees brands without a video yet, faded, and adds new ones here. No brands at all:
- * no section, for the owner too (founders, 2026-12-28). They add the first one while editing a video.
+ * verified). The owner also sees brands without a video yet, and a tap on one opens its editor to add them
+ * (founder, 2026-12-29); new brands are added here too. No brands at all: no section, for the owner too
+ * (founders, 2026-12-28). They add the first one while editing a video.
  */
 export function BrandsSection({
   brands,
   selected,
   onSelect,
   onAdd,
+  onEdit,
 }: {
   brands: PortfolioBrand[];
   selected: string | null;
   onSelect: (id: string | null) => void;
   onAdd?: () => void;
+  onEdit?: (brand: PortfolioBrand) => void;
 }) {
   const t = useTranslations("portfolio.brands");
   const [all, setAll] = useState(false);
@@ -103,25 +106,29 @@ export function BrandsSection({
         }
       />
       <ul className={cn(ROW, "mt-3.5 -ml-6 gap-2 lg:-ml-2 lg:gap-4", all && "flex-wrap gap-y-4")}>
-        {brands.map((b) => (
-          <li key={b.id} className="contents">
-            <button
-              type="button"
-              aria-pressed={selected === b.id}
-              onClick={() => onSelect(selected === b.id ? null : b.id)}
-              className={cn(item, b.video_count === 0 && "opacity-50")}
-            >
-              <NamedAvatar
-                name={b.name}
-                src={b.avatar_url}
-                square
-                className={cn(logo, selected === b.id && "ring-2 ring-foreground")}
-                fallbackClassName="text-lg"
-              />
-              <span className={name}>{b.name}</span>
-            </button>
-          </li>
-        ))}
+        {brands.map((b) => {
+          // Nothing to show for it yet: the tap opens the editor instead of an empty feed.
+          const edit = b.video_count === 0 && b.editable ? onEdit : undefined;
+          return (
+            <li key={b.id} className="contents">
+              <button
+                type="button"
+                aria-pressed={edit ? undefined : selected === b.id}
+                onClick={() => (edit ? edit(b) : onSelect(selected === b.id ? null : b.id))}
+                className={item}
+              >
+                <NamedAvatar
+                  name={b.name}
+                  src={b.avatar_url}
+                  square
+                  className={cn(logo, selected === b.id && "ring-2 ring-foreground")}
+                  fallbackClassName="text-lg"
+                />
+                <span className={name}>{b.name}</span>
+              </button>
+            </li>
+          );
+        })}
         {onAdd && (
           <li className="contents">
             <button type="button" onClick={onAdd} className={item}>

@@ -174,7 +174,15 @@ function EditBrand({
         title={t("removeBrandTitle", { name: brand.name })}
         body={t("removeBrandBody")}
         pending={remove.isPending}
-        onConfirm={() => remove.mutate(brand.id, { onSuccess: onDone, onError })}
+        onConfirm={() =>
+          remove.mutate(brand.id, {
+            onSuccess: () => {
+              setConfirm(false);
+              onDone();
+            },
+            onError,
+          })
+        }
       />
     </form>
   );

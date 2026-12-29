@@ -17,7 +17,7 @@ import { useMyCreator, usePendingPortfolioUrls } from "@/features/creators/hooks
 import { Link } from "@/i18n/navigation";
 import { portfolioPath, publicPortfolio, sortVideos } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
-import type { Portfolio, PortfolioFolder } from "@/schemas";
+import type { Portfolio, PortfolioBrand, PortfolioFolder } from "@/schemas";
 import { useShallowParams, useVideoParam } from "../hooks";
 import { BrandSheet } from "./brand-sheet";
 import { PortfolioCover } from "./cover";
@@ -45,6 +45,8 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
   const [sheet, setSheet] = useState<"video" | "folder" | "brand" | "editBrand" | FolderAction | null>(null);
   // The folder its "⋯" was opened for. Kept while its window closes, also when it was just deleted.
   const [managed, setManaged] = useState<PortfolioFolder | null>(null);
+  // The brand being edited, kept the same way.
+  const [edited, setEdited] = useState<PortfolioBrand | null>(null);
   const grid = useRef<HTMLElement>(null);
   const pending = usePendingPortfolioUrls();
 
@@ -87,6 +89,10 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
   // The creator's three best videos, like a folder's own. None yet: their photo.
   const covers = sortVideos(p.videos).flatMap((v) => v.cover_url ?? []);
   const close = () => setSheet(null);
+  const editBrand = (b: PortfolioBrand) => {
+    setEdited(b);
+    setSheet("editBrand");
+  };
 
   return (
     <div className="relative min-h-dvh bg-background">
@@ -119,6 +125,7 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
             selected={brand?.id ?? null}
             onSelect={selectBrand}
             onAdd={canEdit ? () => setSheet("brand") : undefined}
+            onEdit={canEdit ? editBrand : undefined}
           />
           <FoldersSection
             portfolio={p}
@@ -142,7 +149,7 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
               action={
                 <span className="flex shrink-0 items-baseline gap-5">
                   {brand && canEdit && brand.editable && (
-                    <button type="button" className={TEXT_ACTION} onClick={() => setSheet("editBrand")}>
+                    <button type="button" className={TEXT_ACTION} onClick={() => editBrand(brand)}>
                       {t("owner.edit")}
                     </button>
                   )}
@@ -219,7 +226,14 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
             </>
           )}
           <BrandSheet portfolio={p} open={sheet === "brand"} onClose={close} />
-          {brand && <BrandSheet portfolio={p} brand={brand} open={sheet === "editBrand"} onClose={close} />}
+          {edited && (
+            <BrandSheet
+              portfolio={p}
+              brand={p.brands.find((b) => b.id === edited.id) ?? edited}
+              open={sheet === "editBrand"}
+              onClose={close}
+            />
+          )}
         </>
       )}
     </div>
