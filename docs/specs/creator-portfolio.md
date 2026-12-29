@@ -118,6 +118,7 @@ Defaults chosen while building, open to change:
   three starting folders is dropped by `20261231150000_portfolio_no_starting_folders.sql`.
 - `portfolio_brands`, `portfolio_brand_items`. Name and picture come from the brand's Instagram account.
   Brands of accepted UGCMarket collaborations are not stored: they are read from `post_submissions`.
+  Videos from before D32 got their brands once, by `20261231170000_portfolio_brands_backfill.sql`.
 
 `portfolio_items` and `portfolio_item_stats` are the videos and their numbers, unchanged. Totals are always
 counted from them, never stored.
