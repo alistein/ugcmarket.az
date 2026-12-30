@@ -70,7 +70,8 @@ export function ChipGroup<T extends string>({
             ) : (
               on && <HugeiconsIcon icon={Tick02Icon} strokeWidth={2.5} className="size-3.5" />
             )}
-            {label(o)}
+            {/* In its own element: the tick comes in before it, also when the browser translates the page. */}
+            <span>{label(o)}</span>
           </button>
         );
       })}
