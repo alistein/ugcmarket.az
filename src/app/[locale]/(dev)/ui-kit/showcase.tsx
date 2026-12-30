@@ -1420,6 +1420,13 @@ const applicationDemos = (): MyApplication[] => [
       selection: { applied: 350, chosen: 10 },
     },
   ),
+  demoApplication(
+    "a9",
+    "Elan bitdi, qərar verilmədi",
+    12,
+    { stage: "result", latest: "declined", latest_at: daysAgo(1) },
+    { result: "declined", result_reason: "expired", result_at: daysAgo(1) },
+  ),
 ];
 
 /** An accepted application with the listing's terms and the brand's Instagram, as the server sends it. */

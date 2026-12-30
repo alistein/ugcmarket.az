@@ -322,7 +322,12 @@ export function Row({
   const accepted = a.result === "accepted";
   const brand = a.campaign?.brand?.name ?? "";
   const title = a.campaign?.title || t("untitled");
-  const reason = a.result_reason && a.result_reason !== "other" ? t(`reasons.${a.result_reason}`) : null;
+  // The listing ended before the brand decided: nobody was chosen instead of them (founders, 2026-12-30).
+  const expired = a.result_reason === "expired";
+  const reason =
+    a.result_reason && a.result_reason !== "other" && a.result_reason !== "expired"
+      ? t(`reasons.${a.result_reason}`)
+      : null;
   const counts = [
     a.selection?.applied != null && t("selection.applied", { count: a.selection.applied }),
     a.selection?.chosen != null && t("selection.chosen", { count: a.selection.chosen }),
@@ -357,6 +362,7 @@ export function Row({
         <ProgressSummary
           progress={a.progress}
           closed={view.closed}
+          expired={expired}
           open={open}
           controls={panel}
           onToggle={(e) => {
@@ -381,7 +387,7 @@ export function Row({
                   <AcceptedTerms application={a} />
                 </div>
               )}
-              <ProgressSteps progress={a.progress} closed={view.closed} />
+              <ProgressSteps progress={a.progress} closed={view.closed} expired={expired} />
               {view.note && (
                 <p className="m-0 flex items-start gap-2 border-t border-border pt-3 text-sm font-medium text-foreground">
                   <HugeiconsIcon
@@ -428,14 +434,16 @@ export function Row({
       {/* Declined: how the selection went, then the way on (founders, 2026-12-21). */}
       {a.result === "declined" && (
         <div className="flex flex-col gap-1 text-sm text-muted-foreground">
-          <p className="m-0 font-medium text-foreground">{t("selection.title")}</p>
-          {counts && <p className="m-0 tabular-nums">{counts}</p>}
+          <p className="m-0 font-medium text-foreground">
+            {t(expired ? "expired.title" : "selection.title")}
+          </p>
+          {!expired && counts && <p className="m-0 tabular-nums">{counts}</p>}
           {reason && <p className="m-0">{reason}</p>}
           {a.result_note && (
             <p className="m-0 [overflow-wrap:anywhere]">{t("brandNote", { note: a.result_note })}</p>
           )}
           <p className="m-0">
-            {t("selection.body")}{" "}
+            {t(expired ? "expired.body" : "selection.body")}{" "}
             <Link
               href="/campaigns"
               className="font-medium text-foreground underline underline-offset-2"

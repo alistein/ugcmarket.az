@@ -323,9 +323,14 @@ async function applicationsOf(creatorId: string, since: Date) {
   const admin = createAdminClient();
   const full = await admin
     .from("applications")
-    .select("campaign_id, result, result_at")
+    .select("campaign_id, result, result_reason, result_at")
     .eq("creator_id", creatorId);
-  let rows: { campaign_id: string; result?: string | null; result_at?: string | null }[];
+  let rows: {
+    campaign_id: string;
+    result?: string | null;
+    result_reason?: string | null;
+    result_at?: string | null;
+  }[];
   if (missing(full.error)) {
     // Before the results migration: every application is still open.
     const plain = await admin.from("applications").select("campaign_id").eq("creator_id", creatorId);
@@ -341,7 +346,9 @@ async function applicationsOf(creatorId: string, since: Date) {
     counts: {
       open: rows.filter((r) => !r.result).length,
       accepted: rows.filter((r) => r.result === "accepted" && recent(r)).length,
-      declined: rows.filter((r) => r.result === "declined" && recent(r)).length,
+      // "Another creator was chosen": not when the listing ended with no decision.
+      declined: rows.filter((r) => r.result === "declined" && r.result_reason !== "expired" && recent(r))
+        .length,
     },
   };
 }

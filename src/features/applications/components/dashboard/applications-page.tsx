@@ -42,6 +42,7 @@ import {
 import { ApplicantList, type ApplicantRow, VideoMark } from "./applicant-list";
 import { ApplicantSheet } from "./applicant-sheet";
 import { applicantNumbers, BRAND_STATUS_TONE, showsStatus } from "./application-lib";
+import { HiddenApplicant } from "./hidden-applicant";
 import { ResultDialog, type ResultChoice } from "./result-dialog";
 import { type ShortlistChoice, ShortlistDialog } from "./shortlist-dialog";
 
@@ -139,7 +140,12 @@ export function ApplicationsPage() {
       .sort((a, b) => {
         const x = value(a);
         const y = value(b);
-        return (x < y ? -1 : x > y ? 1 : 0) * sign || b.created_at.localeCompare(a.created_at);
+        return (
+          // Whoever can still be opened first, whatever the sort: the rest are blurred rows.
+          Number(!!a.hidden) - Number(!!b.hidden) ||
+          (x < y ? -1 : x > y ? 1 : 0) * sign ||
+          b.created_at.localeCompare(a.created_at)
+        );
       });
   }, [all, tests, search.status, sort?.id, sort?.dir]);
 
@@ -239,6 +245,9 @@ export function ApplicationsPage() {
   );
 
   const mobileRow = (a: Row): MobileRow => ({
+    locked: a.hidden && (
+      <HiddenApplicant application={a} reason={a.hidden} withListing className="px-3 py-3" />
+    ),
     avatar: <Avatar name={a.creator?.display_name || "?"} src={a.creator?.avatar_url} size={40} />,
     title: (
       <span className={cn(!a.brand_seen_at && "font-semibold")}>
@@ -287,10 +296,13 @@ export function ApplicationsPage() {
   };
 
   // The open row: found in the whole list, so it stays open when a status change moves it out of the pill.
-  const openIndex = search.open && rows ? rows.findIndex((a) => a.id === search.open) : -1;
-  const opened = search.open ? all?.find((a) => a.id === search.open) : undefined;
+  // One the brand no longer sees does not open, also from an old link.
+  const found = search.open ? all?.find((a) => a.id === search.open) : undefined;
+  const opened = found?.hidden ? undefined : found;
+  const openable = rows?.filter((a) => !a.hidden);
+  const openIndex = opened && openable ? openable.findIndex((a) => a.id === opened.id) : -1;
   const go = (delta: number) => {
-    const next = rows?.[openIndex + delta];
+    const next = openable?.[openIndex + delta];
     if (next) set({ open: next.id, tab: undefined });
   };
 
@@ -499,10 +511,10 @@ export function ApplicationsPage() {
       />
 
       <ApplicantSheet
-        id={search.open}
+        id={found?.hidden ? undefined : search.open}
         application={opened}
         loading={list.isPending}
-        position={openIndex >= 0 && rows ? { index: openIndex, total: rows.length } : undefined}
+        position={openIndex >= 0 && openable ? { index: openIndex, total: openable.length } : undefined}
         onStep={go}
         onClose={() => sheet.close(() => set({ open: undefined, tab: undefined }))}
       />

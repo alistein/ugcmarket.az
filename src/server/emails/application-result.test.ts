@@ -30,6 +30,36 @@ const copyRules = (mail: { subject: string; html: string; text: string }) => {
 };
 
 describe("application result e-mails", () => {
+  it.each(LANGS)("the listing ended with no decision (%s): says so, blames nobody, no numbers", (lang) => {
+    const mail = buildApplicationResult({
+      result: "declined",
+      reason: "expired",
+      lang,
+      brand: BRAND,
+      title: "Yay",
+      applicationId: APP,
+      creatorName: "Aysel Məmmədova",
+      applied: 350,
+      chosen: 10,
+      token: TOKEN,
+    });
+    copyRules(mail);
+    expect(mail.text).toContain("Aysel");
+    expect(mail.text).toContain("Yay");
+    expect(mail.text).toMatch(/avtomatik|автоматически|automatically/);
+    expect(mail.text).not.toMatch(/350|başqa kreator|других креаторов|other creators/);
+    const usual = buildApplicationResult({
+      result: "declined",
+      lang,
+      brand: BRAND,
+      title: "Yay",
+      applicationId: APP,
+      token: TOKEN,
+    });
+    expect(mail.subject).not.toBe(usual.subject);
+    expect(mail.url).toBe(usual.url);
+  });
+
   for (const lang of LANGS) {
     it(`accepted (${lang}): from the team, steps, button to the application, the brand's Instagram`, () => {
       const mail = buildApplicationResult({

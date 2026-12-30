@@ -35,6 +35,7 @@ end $$;
 \set bob     '\'00000000-0000-0000-0000-0000000000a2\''
 \set pending '\'00000000-0000-0000-0000-0000000000a3\''
 \set refused '\'00000000-0000-0000-0000-0000000000a4\''
+\set cem     '\'00000000-0000-0000-0000-0000000000a5\''
 \set owner   '\'00000000-0000-0000-0000-0000000000b1\''
 \set member  '\'00000000-0000-0000-0000-0000000000b2\''
 \set removed '\'00000000-0000-0000-0000-0000000000b3\''
@@ -42,7 +43,7 @@ end $$;
 
 insert into auth.users (id, email)
 select v::uuid, right(v, 2) || '@test.local'
-from unnest(array[:ann, :bob, :pending, :refused, :owner, :member, :removed, :rival]) v;
+from unnest(array[:ann, :bob, :pending, :refused, :cem, :owner, :member, :removed, :rival]) v;
 update public.profiles set role = case when id::text like '%a_' then 'creator' else 'brand' end::public.user_role;
 
 -- A creator's and a brand's id is their account's id with c / d in front, to keep the statements readable.
@@ -120,16 +121,18 @@ select t.expect('application update: the brand cannot write it directly', :owner
   'update public.applications set result = ''accepted'' where id = ''f0000000-0000-0000-0000-0000000000f3''', 'denied') \g /dev/null
 select t.expect('application: the server writes the result', null,
   'update public.applications set result = ''declined'' where id = ''f0000000-0000-0000-0000-0000000000f3''', '1', 'service_role') \g /dev/null
+select t.expect('application: the server writes "time ran out" as the reason', null,
+  'update public.applications set result_reason = ''expired'' where id = ''f0000000-0000-0000-0000-0000000000f3''', '1', 'service_role') \g /dev/null
 select t.expect('application: an approved creator applies', :ann,
   'insert into public.applications (campaign_id, creator_id, message) values (''e0000000-0000-0000-0000-0000000000e4'', ''c0000000-0000-0000-0000-0000000000a1'', ''Hi'') returning id', '1') \g /dev/null
-select t.expect('application: a pending creator applies', :pending,
-  'insert into public.applications (campaign_id, creator_id) values (''e0000000-0000-0000-0000-0000000000e1'', ''c0000000-0000-0000-0000-0000000000a3'') returning id', '1') \g /dev/null
-select t.expect('application: a pending creator cannot accept themself while applying', :pending,
-  'insert into public.applications (campaign_id, creator_id, result) values (''e0000000-0000-0000-0000-0000000000e4'', ''c0000000-0000-0000-0000-0000000000a3'', ''accepted'')', 'denied') \g /dev/null
+select t.expect('application: a pending creator cannot apply', :pending,
+  'insert into public.applications (campaign_id, creator_id) values (''e0000000-0000-0000-0000-0000000000e1'', ''c0000000-0000-0000-0000-0000000000a3'')', 'denied') \g /dev/null
+select t.expect('application: a creator cannot accept themself while applying', :bob,
+  'insert into public.applications (campaign_id, creator_id, result) values (''e0000000-0000-0000-0000-0000000000e4'', ''c0000000-0000-0000-0000-0000000000a2'', ''accepted'')', 'denied') \g /dev/null
 select t.expect('application: a rejected creator cannot apply', :refused,
   'insert into public.applications (campaign_id, creator_id) values (''e0000000-0000-0000-0000-0000000000e1'', ''c0000000-0000-0000-0000-0000000000a4'')', 'denied') \g /dev/null
-select t.expect('application: nobody applies to a closed listing', :pending,
-  'insert into public.applications (campaign_id, creator_id) values (''e0000000-0000-0000-0000-0000000000e2'', ''c0000000-0000-0000-0000-0000000000a3'')', 'denied') \g /dev/null
+select t.expect('application: nobody applies to a closed listing', :cem,
+  'insert into public.applications (campaign_id, creator_id) values (''e0000000-0000-0000-0000-0000000000e2'', ''c0000000-0000-0000-0000-0000000000a5'')', 'denied') \g /dev/null
 select t.expect('application: nobody applies for another creator', :ann,
   'insert into public.applications (campaign_id, creator_id) values (''e0000000-0000-0000-0000-0000000000e4'', ''c0000000-0000-0000-0000-0000000000a2'')', 'denied') \g /dev/null
 select t.expect('application: a creator reads only their own', :bob, 'select id from public.applications', '2') \g /dev/null

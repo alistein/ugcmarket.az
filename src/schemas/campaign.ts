@@ -151,3 +151,12 @@ export const CampaignFilters = Pagination.extend({
   source: z.literal("landing").optional(),
 });
 export type CampaignFilters = z.infer<typeof CampaignFilters>;
+
+/** Follower levels: the minimums a brand picks from (0 = anyone). */
+export const FOLLOWER_LEVELS = [0, 1_000, 5_000, 10_000, 25_000, 50_000, 100_000] as const;
+
+/**
+ * The followers needed to apply to a listing with this minimum: one level below it (founders,
+ * 2026-12-30). On a 10K+ listing 5K+ creators may still apply with a note; under 5K cannot.
+ */
+export const applyFloor = (min: number): number => FOLLOWER_LEVELS.findLast((l) => l < min) ?? 0;

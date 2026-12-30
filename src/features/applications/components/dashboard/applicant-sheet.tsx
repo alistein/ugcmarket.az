@@ -145,7 +145,8 @@ export function ApplicantSheet({
 
   // Taking a decision back is the quiet action next to the two results. The shortlist has its own button.
   const moreActions: SheetMenuAction[] = [
-    ...(a && ((a.brand_status !== "new" && a.brand_status !== "shortlisted") || a.result)
+    // Not once the listing is over: there is nothing left to decide.
+    ...(a && !a.campaign.over && ((a.brand_status !== "new" && a.brand_status !== "shortlisted") || a.result)
       ? [{ label: t("applications.action.backToNew"), onClick: () => setStatus("new") }]
       : []),
   ];

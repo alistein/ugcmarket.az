@@ -28,6 +28,7 @@ export type AnalyticsEvent =
   | "applicants_viewed"
   | "application_status_changed"
   | "applications_declined_on_close"
+  | "applications_expired"
   | "brand_member_invited"
   | "brand_member_joined"
   | "brand_deleted"

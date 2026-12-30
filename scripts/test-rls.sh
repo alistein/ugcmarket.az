@@ -104,5 +104,7 @@ if [ "$prove" = 1 ]; then
 20261231140000_portfolio_delete_starting_folders.sql|portfolio: a creator deletes a starting folder
 20261231150000_portfolio_no_starting_folders.sql|portfolio: a creator starts without folders
 20261231160000_new_tables_locked.sql|new table:
+20270102100000_result_expired.sql|application: the server writes "time ran out"
+20270102110000_apply_needs_approval.sql|application: a pending creator cannot apply
 LIST
 fi

@@ -570,6 +570,7 @@ function Messages({
                   kind={m.kind}
                   side={side}
                   name={chat.name}
+                  expired={chat.expired}
                   postUrl={chat.listing.post_url}
                   // Asked twice: only the last request has the button.
                   onAddVideo={m === request ? onAddVideo : undefined}
@@ -694,6 +695,7 @@ function EventNote({
   kind,
   side,
   name,
+  expired,
   postUrl,
   onAddVideo,
   onOpenVideo,
@@ -701,6 +703,8 @@ function EventNote({
   kind: Exclude<ChatMessage["kind"], "text">;
   side: ChatSide;
   name: string;
+  /** Declined because the listing ended with no decision (creator). */
+  expired?: boolean;
   postUrl?: string | null;
   onAddVideo?: () => void;
   onOpenVideo?: () => void;
@@ -767,7 +771,9 @@ function EventNote({
         {t(`${kind}${side === "creator" ? "Creator" : "Brand"}`, { name })}
       </p>
       <p className="m-0 text-[13px] text-pretty text-muted-foreground">
-        {t(`${kind}${side === "creator" ? "CreatorBody" : "BrandBody"}`, { name })}
+        {kind === "declined" && expired
+          ? t("expiredCreatorBody", { name })
+          : t(`${kind}${side === "creator" ? "CreatorBody" : "BrandBody"}`, { name })}
       </p>
     </div>
   );

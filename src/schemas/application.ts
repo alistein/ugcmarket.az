@@ -46,6 +46,16 @@ export const isApplicationResult = (s: string): s is ApplicationResult =>
 export const DECLINE_REASONS = ["not_fit", "filled", "price", "other"] as const;
 export const DeclineReason = z.enum(DECLINE_REASONS);
 export type DeclineReason = z.infer<typeof DeclineReason>;
+/**
+ * The reason as it is saved and shown to the creator: the brand's own, or "expired" when the listing ended
+ * with no answer. Only the server writes that one (services/ended-listings.ts).
+ */
+export type ResultReason = DeclineReason | "expired";
+/**
+ * Why the brand no longer sees an application of a listing that is over: nobody answered in time, the listing
+ * was closed without choosing them, or the brand declined them itself (founders, 2026-12-30).
+ */
+export type HiddenReason = "expired" | "closed" | "declined";
 /** The optional note to the creator on a decline. */
 export const DECLINE_NOTE_MAX = 300;
 

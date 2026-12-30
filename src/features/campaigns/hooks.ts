@@ -267,8 +267,10 @@ export type CampaignDetail = Omit<CampaignCard, "brand" | "applied" | "mine" | "
   brand: { id: string; slug?: string | null; name: string; logo_url: string | null; category: string } | null;
   /** Deadline passed: still opens from a link, but takes no applications. */
   ended?: boolean;
-  /** Creators under the listing's minimum followers: a warning, they may still apply. */
+  /** Creators under the listing's minimum followers: one level under they may still apply, with a note. */
   below_min_followers?: boolean;
+  /** More than one level under the minimum: they cannot apply. */
+  below_apply_level?: boolean;
   /** Creators: their followers on the listing's network (null = no account), when there is a minimum. */
   my_followers?: number | null;
 };

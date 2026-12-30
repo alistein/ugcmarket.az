@@ -79,6 +79,7 @@ vi.mock("@/server/db/supabase", () => {
         ...r,
         ...(table === "applications" && {
           review: db.reviews.find((x) => x.application_id === r.id) ?? null,
+          campaign: db.campaigns.find((x) => x.id === r.campaign_id) ?? null,
         }),
       }));
       return { data: one ? (data[0] ?? null) : data, error: null };
@@ -114,7 +115,7 @@ vi.mock("@/server/db/supabase", () => {
 });
 
 import { track } from "@/server/analytics";
-import { declineUnchosen } from "./application-results";
+import { declineExpired, declineUnchosen } from "./application-results";
 import { updateApplicationReview } from "./brand-inbox";
 import { changeCampaignStatus } from "./campaigns";
 import { postChatResult } from "./chats";
@@ -247,6 +248,67 @@ describe("closing a listing", () => {
     expect(await declineUnchosen(user, "c1")).toBe(0);
     expect(review("a")).toMatchObject({ status: "new" });
     expect(told()).toEqual([]);
+  });
+});
+
+describe("a listing that ended by itself", () => {
+  it("declines everyone without an answer, shortlisted too, in nobody's name and without an e-mail yet", async () => {
+    add("a", "new");
+    add("b", "shortlisted");
+    add("c");
+    add("in", "accepted", "accepted");
+    add("in-untold", "accepted");
+    add("told", "declined", "declined");
+    expect(await declineExpired("c1")).toBe(3);
+    for (const id of ["a", "b", "c"]) {
+      expect(app(id)).toMatchObject({ result: "declined", result_reason: "expired" });
+      expect(review(id)).toMatchObject({ status: "declined", status_by: null });
+    }
+    expect(app("told")).toMatchObject({ result_reason: null });
+    expect(app("in-untold")).toMatchObject({ result: null });
+    expect(db.after).toEqual([]); // the e-mails are the caller's
+    expect(vi.mocked(postChatResult).mock.calls[0]![0]).toMatchObject({ by: null, start: false });
+    expect(await declineExpired("c1")).toBe(0);
+  });
+
+  it("closed by the brand after the deadline: the time ran out, nobody was chosen instead", async () => {
+    add("a", "new");
+    db.campaigns[0]!.deadline = "2020-01-01";
+    await changeCampaignStatus(user, "c1", { status: "closed" });
+    expect(app("a")).toMatchObject({ result: "declined", result_reason: "expired" });
+    expect(told()).toEqual(["a:declined"]);
+  });
+});
+
+describe("answering on a listing that is over", () => {
+  const over = { status: 409, code: "application_over", message: "errors.application_over" };
+
+  it.each([
+    ["ended", { status: "published", deadline: "2020-01-01" }],
+    ["closed", { status: "closed", deadline: null }],
+  ])("%s: an undecided or declined creator can no longer be answered", async (_, listing) => {
+    Object.assign(db.campaigns[0]!, listing);
+    add("a", "new");
+    add("b", "declined", "declined");
+    for (const id of ["a", "b"])
+      for (const input of [
+        { brand_status: "accepted" },
+        { brand_status: "shortlisted" },
+        { brand_note: "x" },
+      ] as const)
+        await expect(updateApplicationReview(user, id, input)).rejects.toMatchObject(over);
+    expect(review("a")).toMatchObject({ status: "new", note: null });
+    expect(told()).toEqual([]);
+  });
+
+  it("an accepted one can still be noted and declined, not put back among the undecided", async () => {
+    db.campaigns[0]!.status = "closed";
+    add("a", "accepted", "accepted");
+    await updateApplicationReview(user, "a", { brand_note: "Yaxşı" });
+    expect(review("a")).toMatchObject({ note: "Yaxşı" });
+    await expect(updateApplicationReview(user, "a", { brand_status: "new" })).rejects.toMatchObject(over);
+    await updateApplicationReview(user, "a", { brand_status: "declined", decline_reason: "other" });
+    expect(told()).toEqual(["a:declined"]);
   });
 });
 

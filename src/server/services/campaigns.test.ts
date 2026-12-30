@@ -175,3 +175,21 @@ describe("pay on the brand's own listings", () => {
     expect(await duplicateCampaign(user("brand"), "l3")).toMatchObject({ id: "new", ...pay });
   });
 });
+
+describe("follower levels on a 10K+ listing", () => {
+  it("10K+ applies, 5K+ applies with a note, lower or without an account cannot", async () => {
+    const { isBelowApplyLevel, isBelowMin } = await import("./campaigns");
+    const state = (n: number | null) =>
+      isBelowApplyLevel(n, 10_000) ? "no" : isBelowMin(n, 10_000) ? "note" : "yes";
+    expect([10_000, 9_999, 5_000, 4_999, 0, null].map(state)).toEqual([
+      "yes",
+      "note",
+      "note",
+      "no",
+      "no",
+      "no",
+    ]);
+    expect(isBelowApplyLevel(null, 1_000)).toBe(false);
+    expect(isBelowApplyLevel(0, 0)).toBe(false);
+  });
+});

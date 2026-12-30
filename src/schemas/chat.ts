@@ -105,6 +105,8 @@ export type ChatSummary = {
   other_read_at: string | null;
   /** Read-only for both: reported and blocked, or the application was declined. */
   closed: boolean;
+  /** Creator, in a chat's own answer: declined because the listing ended with no decision. */
+  expired?: boolean;
   /** Creator: the brand has neither written nor accepted yet (a decline it took back), so there is no answering. */
   waiting?: boolean;
   /** Brand: accepted, no video link yet, and not asked for one in the last 24 hours. */

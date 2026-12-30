@@ -1,6 +1,6 @@
 import "server-only";
 import { env } from "@/lib/env";
-import { type ApplicationResult, type DeclineReason, shownSelection } from "@/schemas";
+import { type ApplicationResult, type DeclineReason, type ResultReason, shownSelection } from "@/schemas";
 import { serverEnv } from "@/server/env";
 import { emailSettingsUrl, unsubscribeUrl } from "./brand-notify";
 import { ruPlural } from "./creator-interest";
@@ -228,6 +228,33 @@ export function firstName(displayName: string | null | undefined): string | null
   return /^\p{L}[\p{L}'’-]{0,19}$/u.test(word) ? word : null;
 }
 
+type ExpiredCopy = { subject: string; news: (v: Vars) => string; kind: string };
+
+/**
+ * The listing ended and the brand never answered (founders, 2026-12-30). "Could not decide", not "did not
+ * look": the creator may have seen that the brand opened the application.
+ */
+const EXPIRED: Record<EmailLang, ExpiredCopy> = {
+  az: {
+    subject: "Elanın müddəti başa çatdı",
+    news: (v) =>
+      `Təəssüf ki, ${v.brand} «${v.title}» elanının müddəti bitənə qədər müraciətinizlə bağlı qərar verə bilmədi. Buna görə müraciətinizə avtomatik imtina verildi`,
+    kind: "Bu, profilinizin qiymətləndirilməsi demək deyil. Sizi yeni elanlar gözləyir",
+  },
+  ru: {
+    subject: "Срок объявления истёк",
+    news: (v) =>
+      `К сожалению, бренд ${v.brand} не успел принять решение по вашему отклику до окончания срока объявления «${v.title}». Поэтому отклик был отклонён автоматически`,
+    kind: "Это не оценка вашего профиля. Вас ждут новые объявления",
+  },
+  en: {
+    subject: "The listing has ended",
+    news: (v) =>
+      `Unfortunately, ${v.brand} could not decide on your application before the listing “${v.title}” ended, so it was declined automatically`,
+    kind: "This says nothing about your profile. New listings are waiting for you",
+  },
+};
+
 /** The reason in plain words. "other" has none: only the brand's note is shown. */
 export const REASON_TEXT: Record<Exclude<DeclineReason, "other">, Record<EmailLang, string>> = {
   not_fit: {
@@ -283,7 +310,7 @@ export type ApplicationResultVars = {
   applicationId?: string;
   /** The application has an open chat: step 1 leads there instead of the brand's Instagram. */
   chat?: boolean;
-  reason?: DeclineReason | null;
+  reason?: ResultReason | null;
   note?: string | null;
   /** The creator's display name, for the greeting. */
   creatorName?: string | null;
@@ -352,20 +379,27 @@ export function buildApplicationResult(o: ApplicationResultVars): ApplicationRes
     text.push(`${c.cta}: ${url}`, "", c.wish);
   } else {
     const c = DECLINED[o.lang];
-    subject = c.subject;
+    const expired = o.reason === "expired" ? EXPIRED[o.lang] : null;
+    subject = expired?.subject ?? c.subject;
     url = `${env.siteUrl}/${o.lang}/campaigns`;
     const { applied, chosen } = shownSelection(o.applied ?? 0, o.chosen ?? 0);
-    const reason = o.reason && o.reason !== "other" ? REASON_TEXT[o.reason][o.lang] : null;
+    const reason =
+      o.reason && o.reason !== "other" && o.reason !== "expired" ? REASON_TEXT[o.reason][o.lang] : null;
     const note = o.note?.trim() ? c.note(o.note.trim()) : null;
     const brandLines = [reason, note].filter((l): l is string => !!l);
-    const paragraphs = [
-      [c.hello(firstName(o.creatorName))],
-      [c.done(v), c.counts(applied, chosen)],
-      brandLines,
-      [c.styles],
-      [c.waiting, c.keep],
-      [c.click],
-    ].filter((p) => p.length);
+    const hello = [c.hello(firstName(o.creatorName))];
+    const paragraphs = (
+      expired
+        ? [hello, [expired.news(v)], [expired.kind]]
+        : [
+            hello,
+            [c.done(v), c.counts(applied, chosen)],
+            brandLines,
+            [c.styles],
+            [c.waiting, c.keep],
+            [c.click],
+          ]
+    ).filter((p) => p.length);
     for (const p of paragraphs) {
       html.push(row(p.map(escapeHtml).join("<br />")));
       text.push(...p, "");
@@ -393,7 +427,12 @@ export function buildApplicationResult(o: ApplicationResultVars): ApplicationRes
   const mail = shell({
     lang: o.lang,
     subject,
-    preheader: o.result === "accepted" ? SELECTED[o.lang].chosen(v) : DECLINED[o.lang].done(v),
+    preheader:
+      o.result === "accepted"
+        ? SELECTED[o.lang].chosen(v)
+        : o.reason === "expired"
+          ? EXPIRED[o.lang].kind
+          : DECLINED[o.lang].done(v),
     bodyHtml: html.join("\n"),
     bodyText: text.join("\n"),
     // Both come from the UGCMarket team now (founders, 2026-12-21), each with its own sign-off.

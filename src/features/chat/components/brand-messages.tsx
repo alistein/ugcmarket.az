@@ -64,7 +64,7 @@ export function BrandMessages() {
       />
       <ApplicantSheet
         id={person}
-        application={applications.data?.find((a) => a.id === (person ?? shown))}
+        application={applications.data?.find((a) => a.id === (person ?? shown) && !a.hidden)}
         loading={applications.isPending}
         onStep={() => {}}
         onClose={() => sheet.close(() => set({ person: undefined, tab: undefined }))}

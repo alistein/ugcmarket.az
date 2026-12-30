@@ -5,7 +5,7 @@ import type {
   BrandApplicationStatus,
   CreatorNotificationPrefs,
   CreatorNotificationPrefsInput,
-  DeclineReason,
+  ResultReason,
 } from "@/schemas";
 import { CREATOR_NOTIFICATION_DEFAULTS, CREATOR_SWITCHES } from "@/schemas";
 import type { CreatorSwitch } from "@/schemas";
@@ -38,16 +38,19 @@ export type SavedResult = ApplicationResult | null | undefined;
 export async function tellResult(c: {
   applicationId: string;
   result: ApplicationResult;
-  reason?: DeclineReason | null;
+  reason?: ResultReason | null;
   note?: string | null;
-  by: string;
+  /** Null: the platform did it (the listing ended with no answer). */
+  by: string | null;
   /**
    * A listing closed: only for creators with no result yet, so a decision made meanwhile stays, and the chat
    * gets it only when it is there already.
    */
   closing?: boolean;
+  /** False: only save it, the caller sends the e-mails. */
+  mail?: boolean;
 }): Promise<{ result: SavedResult; told: boolean }> {
-  const { applicationId, result, by, note, closing = false } = c;
+  const { applicationId, result, by, note, closing = false, mail = true } = c;
   const declined = result === "declined";
   const update = createAdminClient()
     .from("applications")
@@ -68,7 +71,7 @@ export async function tellResult(c: {
 
   // Before the answer: the brand's screen opens the chat right after accepting. Never throws.
   await postChatResult({ applicationId, result, by, note, start: !closing });
-  after(() => emailResult(applicationId, result, by));
+  if (mail) after(() => emailResult(applicationId, result, by));
   return { result, told: true };
 }
 
@@ -87,13 +90,14 @@ export async function clearResult(applicationId: string): Promise<SavedResult> {
   return null;
 }
 
+type Db = Awaited<ReturnType<typeof createUserClient>> | ReturnType<typeof createAdminClient>;
 type Untold = { id: string; status: BrandApplicationStatus | null };
 
 /**
  * The listing's applications whose creator has no result yet, with the team's status (null: no review).
  * Read by id in pages until one comes back empty: an answer holds at most 1000 rows.
  */
-async function readUntold(db: Awaited<ReturnType<typeof createUserClient>>, campaignId: string) {
+async function readUntold(db: Db, campaignId: string) {
   const rows: Untold[] = [];
   let results = true;
   for (let last: string | null = null; ;) {
@@ -124,21 +128,46 @@ async function readUntold(db: Awaited<ReturnType<typeof createUserClient>>, camp
   return results ? rows : rows.filter((a) => a.status !== "declined");
 }
 
+/** Everyone still without an answer: they are declined when the listing closes or ends. */
+const readUnchosen = async (db: Db, campaignId: string) =>
+  (await readUntold(db, campaignId)).filter((a) => a.status !== "accepted");
+
+/** How many creators of a listing wait for an answer. Service role: for the deadline e-mails. */
+export const countUnchosen = async (campaignId: string) =>
+  (await readUnchosen(createAdminClient(), campaignId)).length;
+
 const chunks = <T>(list: T[], size: number) =>
   Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
 
 /**
  * Closing a listing ends it for everyone the brand did not choose: every application that is not accepted
- * and whose creator was never told becomes declined with the reason "filled", and each creator gets the usual
- * result e-mail. Not marked as seen: nobody opened them.
+ * and whose creator was never told becomes declined with the reason "filled" ("expired" once the deadline has
+ * passed), and each creator gets the result e-mail. Not marked as seen: nobody opened them.
  *
  * Safe to repeat: it starts from the creators without a result, so a second call finishes what a failed one
  * left, also for people the team declined but nobody told. Only for an approved brand: the caller checks.
  * Returns how many creators were told.
  */
-export async function declineUnchosen(user: SessionUser, campaignId: string): Promise<number> {
-  const supabase = await createUserClient();
-  const untold = (await readUntold(supabase, campaignId)).filter((a) => a.status !== "accepted");
+export async function declineUnchosen(
+  user: SessionUser,
+  campaignId: string,
+  reason: "filled" | "expired" = "filled",
+): Promise<number> {
+  const told = await declineRest(await createUserClient(), campaignId, { reason, by: user.id });
+  if (told) await track(user.id, "applications_declined_on_close", { campaign_id: campaignId, count: told });
+  return told;
+}
+
+/** The same for a listing that ended by itself: nobody's action, so the service role and no name on it. */
+export const declineExpired = (campaignId: string) =>
+  declineRest(createAdminClient(), campaignId, { reason: "expired", by: null, mail: false });
+
+async function declineRest(
+  supabase: Db,
+  campaignId: string,
+  { reason, by, mail }: { reason: "filled" | "expired"; by: string | null; mail?: boolean },
+): Promise<number> {
+  const untold = await readUnchosen(supabase, campaignId);
   if (untold.length === 0) return 0;
 
   // The team's status first. A colleague may be accepting someone right now: a row that appeared meanwhile is
@@ -152,7 +181,7 @@ export async function declineUnchosen(user: SessionUser, campaignId: string): Pr
       const { data, error } = await supabase
         .from("application_reviews")
         .upsert(
-          added.map((a) => ({ application_id: a.id, status: "declined", status_by: user.id })),
+          added.map((a) => ({ application_id: a.id, status: "declined", status_by: by })),
           { onConflict: "application_id", ignoreDuplicates: true },
         )
         .select("application_id");
@@ -161,7 +190,7 @@ export async function declineUnchosen(user: SessionUser, campaignId: string): Pr
     }
     const { data, error } = await supabase
       .from("application_reviews")
-      .update({ status: "declined", status_by: user.id })
+      .update({ status: "declined", status_by: by })
       .in(
         "application_id",
         part.map((a) => a.id),
@@ -178,7 +207,7 @@ export async function declineUnchosen(user: SessionUser, campaignId: string): Pr
   for (const part of chunks(declined, 10)) {
     const done = await Promise.allSettled(
       part.map((applicationId) =>
-        tellResult({ applicationId, result: "declined", reason: "filled", by: user.id, closing: true }),
+        tellResult({ applicationId, result: "declined", reason, by, closing: true, mail }),
       ),
     );
     for (const d of done) {
@@ -186,16 +215,19 @@ export async function declineUnchosen(user: SessionUser, campaignId: string): Pr
       else if (d.value.told) told++;
     }
   }
-  if (told) await track(user.id, "applications_declined_on_close", { campaign_id: campaignId, count: told });
   if (failed.length) throw failed[0];
   return told;
 }
 
 /**
  * The result e-mail, at most once per application and result (D5), by the creator's own setting (D10).
- * Never throws: the status is saved already.
+ * Never throws: the status is saved already. Whether it went out.
  */
-export async function emailResult(applicationId: string, result: ApplicationResult, by?: string) {
+export async function emailResult(
+  applicationId: string,
+  result: ApplicationResult,
+  by?: string | null,
+): Promise<boolean> {
   try {
     const admin = createAdminClient();
     const { data: app, error } = await admin
@@ -207,27 +239,27 @@ export async function emailResult(applicationId: string, result: ApplicationResu
       .maybeSingle();
     if (error) throw error;
     // The status moved on before this ran: say nothing.
-    if (!app || app.result !== result) return;
+    if (!app || app.result !== result) return false;
     const brand = app.campaign.brand;
-    if (brand.review_status !== "approved") return;
+    if (brand.review_status !== "approved") return false;
     const profileId = app.creator.profile_id;
 
     const prefs = await creatorPrefs(profileId);
-    if (!prefs.application_results) return;
+    if (!prefs.application_results) return false;
 
     const [{ data: profile }, { data: auth }] = await Promise.all([
       admin.from("profiles").select("locale, status").eq("id", profileId).maybeSingle(),
       admin.auth.admin.getUserById(profileId),
     ]);
     const email = auth.user?.email;
-    if (!email || profile?.status !== "active") return;
+    if (!email || profile?.status !== "active") return false;
 
     // The claim is the "once": a second accept, a retry or a double click finds it taken.
     const claim = await admin.from("application_result_emails").insert({ application_id: app.id, result });
     if (claim.error) {
       if (claim.error.code !== "23505" && !missing(claim.error))
         console.warn("[result email] claim failed", claim.error.code);
-      return;
+      return false;
     }
 
     const contacts = brand.brand_contacts;
@@ -243,7 +275,7 @@ export async function emailResult(applicationId: string, result: ApplicationResu
       title: app.campaign.title,
       applicationId: app.id,
       chat,
-      reason: app.result_reason as DeclineReason | null,
+      reason: app.result_reason as ResultReason | null,
       note: app.result_note,
       creatorName: app.creator.display_name,
       applied: counts?.applied,
@@ -251,7 +283,12 @@ export async function emailResult(applicationId: string, result: ApplicationResu
       token: prefs.token,
     });
     const sent = await sendSystemEmail({
-      template: result === "accepted" ? "creator-application-selected" : "creator-application-declined",
+      template:
+        result === "accepted"
+          ? "creator-application-selected"
+          : app.result_reason === "expired"
+            ? "creator-application-expired"
+            : "creator-application-declined",
       to: email,
       profileId,
       lang,
@@ -267,8 +304,10 @@ export async function emailResult(applicationId: string, result: ApplicationResu
         .eq("application_id", app.id)
         .eq("result", result);
     else if (by) await track(by, "application_result_emailed", { application_id: app.id, result });
+    return sent;
   } catch (e) {
     console.warn("[result email] failed", e instanceof Error ? e.message : "unknown");
+    return false;
   }
 }
 

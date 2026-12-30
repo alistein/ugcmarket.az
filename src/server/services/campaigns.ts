@@ -2,6 +2,7 @@ import "server-only";
 import { barterValue } from "@/lib/barter-value";
 import type { z } from "zod";
 import {
+  applyFloor,
   CampaignInput,
   type CampaignDraft,
   type CampaignArchiveChange,
@@ -19,6 +20,7 @@ import { inAllLocales, submitToIndexNow } from "@/server/seo/indexnow";
 import { findMembership, getMyBrand, getPublicBrand } from "./brands";
 import { countCampaignView, listingExtras } from "./brand-inbox";
 import { declineUnchosen } from "./application-results";
+import { isOver } from "./application-visibility";
 import { rejectReasons } from "./review-reasons";
 
 // Pay (compensation_value, compensation_details) is not in these lists on purpose: the public key and
@@ -283,7 +285,7 @@ export async function getPublicCampaign(
 
 /**
  * The listing page as a viewer opens it: the public detail, plus for creators whether they're
- * under the listing's minimum followers (a warning, not a block: D10), and a view event.
+ * under the listing's minimum followers (one level under: a warning; lower: no applying), and a view event.
  */
 export async function viewPublicCampaign(idOrSlug: string, v: BoardViewer, distinctId: string | null = null) {
   const campaign = await getPublicCampaign(idOrSlug, v);
@@ -292,9 +294,11 @@ export async function viewPublicCampaign(idOrSlug: string, v: BoardViewer, disti
   // The creator's own followers, so the apply dialog can say "you have 24K" next to the minimum.
   let my_followers: number | null = null;
   let below_min_followers = false;
+  let below_apply_level = false;
   if (v.creatorId && campaign.min_followers > 0) {
     my_followers = await creatorFollowers(v.creatorId, campaign.network);
     below_min_followers = isBelowMin(my_followers, campaign.min_followers);
+    below_apply_level = isBelowApplyLevel(my_followers, campaign.min_followers);
   }
 
   const who = v.user?.id ?? distinctId;
@@ -309,12 +313,16 @@ export async function viewPublicCampaign(idOrSlug: string, v: BoardViewer, disti
     if (!v.brandId || v.brandId !== campaign.brand_id) await countCampaignView(campaign.id);
   }
 
-  return { ...campaign, my_followers, below_min_followers };
+  return { ...campaign, my_followers, below_min_followers, below_apply_level };
 }
 
 /** Under the listing's minimum (no account on the network counts as under). */
 export const isBelowMin = (followers: number | null, min: number) =>
   min > 0 && (followers === null || followers < min);
+
+/** More than one level under the minimum: may not apply at all. No account counts as 0 followers. */
+export const isBelowApplyLevel = (followers: number | null, min: number) =>
+  (followers ?? 0) < applyFloor(min);
 
 /**
  * A creator's followers on one network: the checked number when it exists for the same handle,
@@ -386,6 +394,8 @@ export async function listMyCampaigns(user: SessionUser) {
   const pay = await readPay({ brandId: brand.id });
   return data.map((c) => ({
     ...c,
+    // Over: only the accepted creators are shown, in the inbox (application-visibility.ts).
+    recent_applicants: isOver(c) ? [] : c.recent_applicants,
     ...(pay.get(c.id) ?? NO_PAY),
     description: excerpt(c.description),
     barter_value: barterValueOf(c, pay.get(c.id)?.compensation_details ?? null),
@@ -504,7 +514,11 @@ export async function changeCampaignStatus(
   // it was closed already: the call may finish what a failed one left. Last, so a failure here loses nothing else.
   // A brand that is not approved cannot decline: its applications stay undecided, and once it is approved the
   // same call declines them.
-  if (next === "closed" && brand.review_status === "approved") await declineUnchosen(user, id);
+  if (next === "closed" && brand.review_status === "approved") {
+    // Already past its deadline: nobody was chosen instead of them, the time ran out.
+    const ended = !!campaign.deadline && campaign.deadline < bakuToday();
+    await declineUnchosen(user, id, ended ? "expired" : "filled");
+  }
   return data;
 }
 

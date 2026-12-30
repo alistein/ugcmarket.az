@@ -55,7 +55,7 @@ async function Prefetched({ params, children }: { params: Params; children: Reac
   const brandUrl = campaign.brand?.slug ? abs(`/${locale}/brands/${campaign.brand.slug}`) : undefined;
 
   // Same answer as GET /api/campaigns/[id] for a signed-out viewer (no follower check).
-  const detail = { ...campaign, my_followers: null, below_min_followers: false };
+  const detail = { ...campaign, my_followers: null, below_min_followers: false, below_apply_level: false };
   const city = campaign.city && t.has(campaign.city as never) ? t(campaign.city as never) : null;
 
   const ld: object[] = [

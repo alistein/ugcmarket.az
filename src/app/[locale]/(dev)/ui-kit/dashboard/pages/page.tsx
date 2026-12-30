@@ -273,7 +273,7 @@ const VIDEOS: Record<number, Partial<ApplicationPost>> = {
   },
 };
 
-const APPLICATIONS = Array.from({ length: 17 }, (_, i): BrandApplication => {
+const LIVE = Array.from({ length: 17 }, (_, i): BrandApplication => {
   const [name, handle, city, followers, views] = PEOPLE[i % PEOPLE.length]!;
   const c = LISTINGS[[0, 0, 0, 1, 2, 3][i % 6]!]!;
   const status = STATUSES[i % STATUSES.length]!;
@@ -331,6 +331,36 @@ const APPLICATIONS = Array.from({ length: 17 }, (_, i): BrandApplication => {
         : [],
   } as BrandApplication;
 });
+
+/** Listing c7 is over: one accepted creator, the others as the server sends them, with only the reason. */
+const OVER = (["expired", "expired", "closed", "declined"] as const).map((hidden, i): BrandApplication => {
+  const c = LISTINGS.find((l) => l.id === "c7")!;
+  return {
+    id: `h${i}`,
+    message: null,
+    bid_amount: null,
+    created_at: day(-14 - i),
+    creator: null,
+    contact: null,
+    campaign: {
+      id: c.id,
+      title: c.title,
+      compensation_type: c.compensation_type,
+      published_at: c.published_at,
+      over: true,
+    },
+    hidden,
+    brand_status: "declined",
+    brand_note: null,
+    brand_seen_at: day(-14 - i),
+    posts: [],
+  };
+});
+const APPLICATIONS: BrandApplication[] = [
+  ...LIVE,
+  ...OVER,
+  { ...LIVE[2]!, id: "h-in", created_at: day(-20), campaign: OVER[0]!.campaign, posts: [] },
+];
 
 const OVERVIEW: BrandOverview = {
   stats: {

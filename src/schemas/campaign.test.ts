@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApplicationInput } from "./application";
-import { CampaignDraft, CampaignInput } from "./campaign";
+import { applyFloor, CampaignDraft, CampaignInput } from "./campaign";
 
 const future = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
 
@@ -169,5 +169,15 @@ describe("ApplicationInput", () => {
   it("rejects a zero, negative or huge bid", () => {
     for (const bid_amount of [0, -5, 2_000_000])
       expect(ApplicationInput.safeParse({ bid_amount }).success).toBe(false);
+  });
+});
+
+describe("applyFloor", () => {
+  it("one follower level below the minimum may apply, lower may not", () => {
+    const floors = [0, 1_000, 5_000, 10_000, 25_000, 50_000, 100_000].map(applyFloor);
+    expect(floors).toEqual([0, 0, 1_000, 5_000, 10_000, 25_000, 50_000]);
+    // A minimum that is not one of the levels: the level under it.
+    expect(applyFloor(3_000)).toBe(1_000);
+    expect(applyFloor(500_000)).toBe(100_000);
   });
 });

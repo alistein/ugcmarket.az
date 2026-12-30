@@ -18,6 +18,7 @@ import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { firstName } from "@/server/emails/application-result";
 import { toEmailLang } from "@/server/emails/shell";
 import { errors } from "@/server/http/errors";
+import { hiddenAmong, isHidden } from "./application-visibility";
 import { findMembership } from "./brands";
 import {
   applicationMessage,
@@ -62,28 +63,34 @@ async function findOwner(user: SessionUser): Promise<Owner | null> {
 
 /**
  * The person's side of this chat, or 404. A brand gets in with an application to one of its listings, chat or
- * not (its first message opens it); a creator only once the chat is there.
+ * not (its first message opens it), while it still sees that creator (application-visibility.ts); a creator only
+ * once the chat is there.
  */
 async function myChat(user: SessionUser, id: string): Promise<Owner> {
   const owner = await findOwner(user);
   if (!owner) throw errors.notFound("chat");
   const supabase = await createUserClient();
-  const { data, error } =
-    owner.side === "brand"
-      ? await supabase
-          .from("applications")
-          .select("id, campaign:campaigns!inner(brand_id)")
-          .eq("id", id)
-          .eq("campaign.brand_id", owner.id)
-          .maybeSingle()
-      : await supabase
-          .from("chats")
-          .select("application_id")
-          .eq("application_id", id)
-          .eq("creator_id", owner.id)
-          .maybeSingle();
+  if (owner.side === "creator") {
+    const { data, error } = await supabase
+      .from("chats")
+      .select("application_id")
+      .eq("application_id", id)
+      .eq("creator_id", owner.id)
+      .maybeSingle();
+    if (error && !missing(error)) throw error;
+    if (!data) throw errors.notFound("chat");
+    return owner;
+  }
+  const { data, error } = await supabase
+    .from("applications")
+    .select(
+      "id, result, campaign:campaigns!inner(brand_id, status, deadline), review:application_reviews(status)",
+    )
+    .eq("id", id)
+    .eq("campaign.brand_id", owner.id)
+    .maybeSingle();
   if (error && !missing(error)) throw error;
-  if (!data) throw errors.notFound("chat");
+  if (!data || isHidden(data)) throw errors.notFound("chat");
   return owner;
 }
 
@@ -125,7 +132,16 @@ export async function listChats(user: SessionUser): Promise<ChatInbox> {
   );
   if (missing(error)) return { enabled: false, chats: [] };
   if (error) throw error;
-  return { enabled: true, chats: owner ? data.map((row) => toSummary(row, owner.side)) : [] };
+  if (!owner) return { enabled: true, chats: [] };
+  // The brand no longer sees creators it did not accept once the listing is over.
+  const hidden =
+    owner.side === "brand"
+      ? await hiddenAmong(data.filter((r) => r.result !== "accepted").map((r) => r.application_id))
+      : new Set<string>();
+  return {
+    enabled: true,
+    chats: data.filter((r) => !hidden.has(r.application_id)).map((row) => toSummary(row, owner.side)),
+  };
 }
 
 /**
@@ -135,12 +151,26 @@ export async function listChats(user: SessionUser): Promise<ChatInbox> {
 export async function getChat(user: SessionUser, id: string, afterId?: string): Promise<ChatDetail> {
   const owner = await myChat(user, id);
   const [row, messages] = await Promise.all([readSummary(owner, id), readMessages(owner.side, id, afterId)]);
+  const expired = owner.side === "creator" && row.result === "declined" && (await isExpired(id));
   const applied = afterId === undefined ? applicationMessage(row) : null;
   return {
     ...toSummary(row, owner.side),
+    ...(expired && { expired }),
     messages: applied ? [applied, ...messages] : messages,
     exists: row.chat_exists,
   };
+}
+
+/** Declined because the listing ended with no decision. The creator's own application (RLS). */
+async function isExpired(id: string) {
+  const supabase = await createUserClient();
+  const { data, error } = await supabase
+    .from("applications")
+    .select("result_reason")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.result_reason === "expired";
 }
 
 async function readMessages(side: ChatSide, id: string, afterId?: string): Promise<ChatMessage[]> {
@@ -274,7 +304,8 @@ export async function reportChat(user: SessionUser, id: string, input: ChatRepor
 export async function postChatResult(o: {
   applicationId: string;
   result: ApplicationResult;
-  by: string;
+  /** Null: the platform declined it, the listing ended with no answer. */
+  by: string | null;
   note?: string | null;
   start: boolean;
 }): Promise<void> {
@@ -282,7 +313,8 @@ export async function postChatResult(o: {
     const { data, error } = await createAdminClient().rpc("chat_result", {
       p_application: o.applicationId,
       p_result: o.result,
-      p_sender: o.by,
+      // The function takes null; the generated types do not know.
+      p_sender: o.by as string,
       p_text: o.result === "accepted" ? await acceptMessage(o.applicationId) : storable(o.note ?? ""),
       p_start: o.start,
     });

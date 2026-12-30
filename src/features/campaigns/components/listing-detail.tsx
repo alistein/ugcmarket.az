@@ -277,7 +277,7 @@ function Listing({
         !isOwner &&
         !preview && (
           <div className={cn("mt-6", !d.ended && "max-sm:order-1 max-sm:mt-8")}>
-            {/* Requirements live on the apply page. Not meeting them never blocks (D10). */}
+            {/* Requirements live on the apply page. Only too few followers blocks. */}
             <ApplyBlock
               campaignId={d.id}
               ended={d.ended ? <EndedNote className="mt-0" /> : undefined}
@@ -286,6 +286,7 @@ function Listing({
                 minFollowers: d.min_followers,
                 myFollowers: d.my_followers ?? null,
                 below: !!d.below_min_followers,
+                tooLow: !!d.below_apply_level,
                 text: d.requirements,
               }}
             />

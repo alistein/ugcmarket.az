@@ -72,6 +72,7 @@
     "campaign_deadline_passed": "Son tarix keçib. Yeni tarix seçib yenidən dərc edin",
     "campaign_archived": "Arxivdəki elanı dəyişmək olmur. Əvvəlcə onu arxivdən çıxarın",
     "brand_not_approved": "Brendiniz təsdiqləndikdən sonra müraciətlərə cavab verə biləcəksiniz",
+    "application_over": "Elan bitdiyi üçün qərarı dəyişmək olmur. Elanın surətini çıxarıb yenidən yerləşdirə bilərsiniz",
     "campaign_not_archivable": "Aktiv elanı arxivə köçürmək olmur. Əvvəlcə elanı bağlayın",
     "portfolio_not_found": "Bu paylaşım tapılmadı. Link tam kopyalanmaya bilər və ya paylaşım silinib. Linki yenidən kopyalayıb yoxlayın",
     "portfolio_private": "Hesab gizlidir, ona görə brendlər bu paylaşımı görə bilməz. Instagram-da hesabı açıq edin və yenidən cəhd edin",
@@ -79,6 +80,8 @@
     "portfolio_share_unresolved": "Bu linkdən paylaşımı tapmaq mümkün olmadı. Linki brauzerdə açın, ünvan sətrindəki linki kopyalayıb bura yapışdırın",
     "campaign_ended": "Bu elanın müddəti bitib. Müraciət qəbul olunmur",
     "profile_incomplete": "Müraciət etmək üçün profiliniz tam doldurulmalıdır",
+    "creator_not_approved": "Profiliniz yoxlanılır. Təsdiqdən sonra elanlara müraciət edə biləcəksiniz",
+    "followers_too_low": "İzləyici sayınız bu elan üçün kifayət etmir",
     "brand_profile_required": "Əlaqə məlumatlarını görmək üçün əvvəlcə brend profilinizi yaradın",
     "contacts_applicants_only": "Əlaqə məlumatları yalnız elanınıza müraciət etmiş kreatorlar üçün açıqdır",
     "team_already_member": "Bu şəxs artıq komandadadır",
@@ -1336,9 +1339,12 @@
       "createProfile": "Kreator profili yarat",
       "noProfileNote": "Müraciət etmək üçün əvvəlcə kreator profilinizi yaradın",
       "rejectedNote": "Profiliniz təsdiqlənmədiyi üçün elanlara müraciət edə bilməzsiniz",
+      "pendingNote": "Profiliniz yoxlanılır. Təsdiqdən sonra elanlara müraciət edə biləcəksiniz",
+      "tooLowNote": "Bu elana müraciət etmək üçün ən azı {needed} izləyici lazımdır. Sizdə {count} izləyici var",
       "incompleteTitle": "Profilinizi tamamlayın",
       "finishProfile": "Profili doldurun",
       "incompleteNote": "Elanlara müraciət etmək üçün profiliniz 100% doldurulmalıdır. İndi {percent}% hazırdır",
+      "incompletePendingNote": "Elanlara müraciət etmək üçün profiliniz 100% doldurulmalı və təsdiqlənməlidir. İndi {percent}% hazırdır",
       "dialogTitle": "Elana müraciət",
       "cancel": "Ləğv et",
       "send": "Müraciət et",
@@ -1394,6 +1400,7 @@
     "createProfileNote": "Elanlara müraciət etmək üçün kreator profilinizi yaradın",
     "createProfileCta": "Profil yarat",
     "rejectedNote": "Profiliniz təsdiqlənmədiyi üçün elanlara müraciət edə bilməzsiniz",
+    "pendingNote": "Profiliniz yoxlanılır. Təsdiqdən sonra elanlara müraciət edə biləcəksiniz",
     "metaTitle": "Elanlar",
     "metaDescription": "Azərbaycan brendlərinin kontent yaradıcıları üçün elanları: ödənişli, barter və qiymət təklifi ilə",
     "related": "Bunlara da baxın"
@@ -1637,7 +1644,7 @@
       "deleteWhatMember": "Hesabınız silinəcək. Brend və onun elanları komandada qalacaq",
       "notifications": "E-poçt bildirişləri",
       "notifyNewApplication": "Yeni müraciət",
-      "notifyDeadlineSoon": "Elanın bitməsinə 3 gün qalıb",
+      "notifyDeadlineSoon": "Elanın bitməsinə 3 gün və 1 gün qalıb",
       "name": "Ad",
       "namePh": "Adınız və soyadınız",
       "notifyAll": "Hamısı",
@@ -1687,6 +1694,11 @@
         "posted": "Paylaşım edənlər"
       },
       "unseen": "Hələ baxılmayıb",
+      "hidden": {
+        "expired": "Elanın müddəti bitdi. Qərar verilmədiyi üçün avtomatik imtina edildi",
+        "closed": "Elan bağlanıb, bu kreator seçilməyib",
+        "declined": "Siz imtina etmisiniz"
+      },
       "searchLabel": "Kreatorun adı və ya istifadəçi adı ilə axtarın",
       "action": {
         "decline": "Uyğun deyil",
@@ -1915,6 +1927,10 @@
       "body": "Brend bu dəfə digər kreatorlarla əməkdaşlığa qərar verdi. Sizin üçün yeni fürsətlər var!",
       "link": "Elanlara baxın"
     },
+    "expired": {
+      "title": "Elanın müddəti başa çatdı",
+      "body": "Brend müraciətinizlə bağlı vaxtında qərar verə bilmədi. Sizin üçün yeni fürsətlər var!"
+    },
     "untitled": "Adsız elan",
     "emailSwitch": "Cavablar e-poçta gəlsin",
     "emailHint": "Brend müraciətinizə cavab verdikdə",
@@ -1934,7 +1950,8 @@
         "contacts_opened": "Əlaqə məlumatlarınız açıldı",
         "result": "Brendin cavabı",
         "accepted": "Müraciətiniz qəbul edildi",
-        "declined": "Brend bu elan üçün başqa kreatorları seçdi"
+        "declined": "Brend bu elan üçün başqa kreatorları seçdi",
+        "expired": "Elanın müddəti bitdi, brend qərar verə bilmədi"
       },
       "status": {
         "sent": "Müraciətiniz göndərildi",
@@ -2286,6 +2303,7 @@
     "event": {
       "declinedCreator": "Bu dəfə alınmadı",
       "declinedCreatorBody": "{name} bu elan üçün başqa kreatorları seçdi. Digər elanlara müraciət edə bilərsiniz",
+      "expiredCreatorBody": "Elanın müddəti bitənə qədər {name} qərar verə bilmədi. Digər elanlara müraciət edə bilərsiniz",
       "declinedBrand": "Müraciətdən imtina etdiniz",
       "declinedBrandBody": "Kreatora bildiriş göndərildi",
       "acceptedCreator": "Təbriklər! {name} sizi seçdi",

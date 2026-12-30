@@ -1,6 +1,6 @@
 "use client";
 
-import { Add01Icon, Alert02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Alert02Icon, Clock01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -258,7 +258,8 @@ function Filters({
 /**
  * Creators: profile under 100% → the profile card on top of the page, above the title (BoostTeaser,
  * on every visit until complete). Under the title: no profile → how to start; a rejected profile →
- * why they can't apply. Pending creators apply like approved ones once at 100% (founders, 2026-12-08).
+ * why they can't apply; a full profile still in review → that applying opens with the approval (founders,
+ * 2026-12-30).
  * Rendered in both slots; each shows only its own case.
  * Reads the creator's own profile, not `me.creator`: right after setup that one is still
  * refreshing and would flash "create your profile" at someone who just did.
@@ -288,6 +289,13 @@ function CreatorNote({ slot }: { slot: "top" | "below" }) {
       <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
         <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" />
         {t("rejectedNote")}
+      </p>
+    );
+  if (c?.review_status === "pending" && !boost)
+    return (
+      <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+        <HugeiconsIcon icon={Clock01Icon} strokeWidth={2} className="mt-0.5 size-4 shrink-0" />
+        {t("pendingNote")}
       </p>
     );
   return null;

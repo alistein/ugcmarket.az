@@ -53,6 +53,27 @@ describe("brand notification e-mails", () => {
     expect(buildBrandNotification({ kind: "team_joined", lang: "az" }).url).toMatch(/\/az\/brand\/team$/);
   });
 
+  it("a listing about to end: 3 days or 1, and who still waits for an answer", () => {
+    const base = { kind: "deadline_soon", title: TITLE, campaignId: ID } as const;
+    for (const lang of ["az", "ru", "en"] as const) {
+      const three = buildBrandNotification({ ...base, lang });
+      const one = buildBrandNotification({ ...base, lang, daysLeft: 1, waiting: 5 });
+      expect(three.subject).toContain("3");
+      expect(one.subject).toContain("1");
+      expect(three.text).not.toMatch(/avtomatik|автоматически|automatically/);
+      expect(one.text).toMatch(/avtomatik|автоматически|automatically/);
+      expect(one.text).toContain("5");
+      // Somebody waits: the button opens them.
+      expect(one.url).toMatch(new RegExp(`/${lang}/brand/applications\\?campaign=${ID}$`));
+      expect(one.text + one.html).not.toContain("\u2014");
+    }
+    const ru = (waiting: number) =>
+      buildBrandNotification({ ...base, lang: "ru", daysLeft: 1, waiting }).text;
+    expect(ru(1)).toContain("ждёт ещё 1 отклик.");
+    expect(ru(3)).toContain("ждут ещё 3 отклика.");
+    expect(ru(12)).toContain("ждут ещё 12 откликов.");
+  });
+
   it("links to the reader's own settings and sends one-click unsubscribe headers", () => {
     const TOKEN = "99999999-8888-7777-6666-555555555555";
     const a = buildBrandNotification({

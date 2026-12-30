@@ -12,9 +12,10 @@ import {
   shownSelection,
 } from "@/schemas";
 import { errors } from "@/server/http/errors";
+import { hiddenAmong } from "./application-visibility";
 import { buildProgress, type ProgressSignal } from "./application-progress";
 import { notifyNewApplication } from "./brand-notifications";
-import { bakuToday, creatorFollowers, getOwnCampaign, isBelowMin } from "./campaigns";
+import { bakuToday, creatorFollowers, getOwnCampaign, isBelowApplyLevel, isBelowMin } from "./campaigns";
 import { getMyCreator, liveCompleteness } from "./creators";
 import { readApplicationPosts } from "./posts";
 import { selectionCounts } from "./selection-counts";
@@ -31,8 +32,8 @@ export async function apply(
 ) {
   const supabase = await createUserClient();
   const creator = await getMyCreator(user);
-  // Approval and applying are separate (founders, 2026-12-08): a pending creator may apply once the
-  // profile is full; a rejected one never can.
+  // Only approved creators apply (founders, 2026-12-30). What a pending one sent before the rule stays, so
+  // that case is checked below, with the new applications.
   if (creator.review_status === "rejected") throw errors.forbidden();
 
   const { data: campaign } = await supabase
@@ -59,16 +60,18 @@ export async function apply(
     if (ended) throw errors.conflict("campaign_ended");
     // A full profile is needed to apply (Profile completion nudges, D7); the e-mails say so.
     if (liveCompleteness(creator) < 100) throw errors.conflict("profile_incomplete");
+    if (creator.review_status !== "approved") throw errors.conflict("creator_not_approved");
     // A bid is set once, with the application; showing the contacts again needs no bid.
     if (isBid && !bid_amount)
       throw errors.validation({ formErrors: [], fieldErrors: { bid_amount: ["validation.bidRequired"] } });
-    // Under the minimum followers: they may still apply, but must tell the brand why they fit.
-    if (
-      campaign.min_followers > 0 &&
-      (message?.trim().length ?? 0) < NOTE_MIN &&
-      isBelowMin(await creatorFollowers(creator.id, campaign.network), campaign.min_followers)
-    )
-      throw errors.validation({ formErrors: [], fieldErrors: { message: ["validation.noteMin"] } });
+    // One level under the minimum followers: they may still apply, but must tell the brand why they
+    // fit. Lower than that they cannot (founders, 2026-12-30).
+    if (campaign.min_followers > 0) {
+      const followers = await creatorFollowers(creator.id, campaign.network);
+      if (isBelowApplyLevel(followers, campaign.min_followers)) throw errors.conflict("followers_too_low");
+      if (isBelowMin(followers, campaign.min_followers) && (message?.trim().length ?? 0) < NOTE_MIN)
+        throw errors.validation({ formErrors: [], fieldErrors: { message: ["validation.noteMin"] } });
+    }
     const { data, error } = await supabase
       .from("applications")
       .insert({
@@ -109,7 +112,7 @@ export async function apply(
 export async function listApplicants(user: SessionUser, campaignId: string) {
   await getOwnCampaign(user, campaignId);
   const supabase = await createUserClient();
-  const { data, error } = await supabase
+  const { data: rows, error } = await supabase
     .from("applications")
     .select(
       "id, message, bid_amount, created_at, creator:creators(id, handle, display_name, avatar_url, gender, birth_year, city, categories, skills, shoot_options, creator_socials(network, handle, followers, avg_views), creator_social_stats(network, handle, followers, avg_views, avg_likes, fetched_at)), post_submissions(*)",
@@ -117,6 +120,9 @@ export async function listApplicants(user: SessionUser, campaignId: string) {
     .eq("campaign_id", campaignId)
     .order("created_at", { ascending: false });
   if (error) throw error;
+  // Once the listing is over the brand sees only the creators it accepted.
+  const hidden = await hiddenAmong(rows.map((a) => a.id));
+  const data = rows.filter((a) => !hidden.has(a.id));
 
   const creatorIds = data.map((a) => a.creator?.id).filter((x): x is string => Boolean(x));
   const { data: contacts } = await createAdminClient()

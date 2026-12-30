@@ -26,6 +26,7 @@ export const SYSTEM_TEMPLATES = [
   "brand-team-invite",
   "creator-application-selected",
   "creator-application-declined",
+  "creator-application-expired",
   "creator-brand-interest",
   "creator-weekly-digest",
   "chat-message-brand",

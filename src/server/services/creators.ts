@@ -25,6 +25,7 @@ import {
   savePostStats,
 } from "./social-stats";
 import { findMembership } from "./brands";
+import { isHidden } from "./application-visibility";
 import { brandOfPost } from "./portfolio-brands";
 import { fileNewItem } from "./portfolio-links";
 import { applyInstagramPrefillQuietly } from "./instagram-prefill";
@@ -54,8 +55,8 @@ export async function getPublicCreator(handle: string) {
 
 /**
  * A creator's profile as the viewer may see it: approved profiles for everyone (getPublicCreator);
- * a pending one also for a member of a brand it applied to, since creators can apply before review
- * (founders, 2026-12-08: browse now, apply at 100%). Rejected profiles stay hidden.
+ * a pending one also for a member of a brand it applied to, since creators could apply before the review
+ * until 2026-12-30. Rejected profiles stay hidden.
  */
 export async function getCreatorForViewer(
   user: SessionUser | null,
@@ -491,6 +492,20 @@ type SnapshotStats = {
   fetched_at: string | null;
 };
 
+/** The brand still sees at least one of this creator's applications to its listings. */
+async function stillSees(brandId: string, creatorId: string) {
+  const supabase = await createUserClient();
+  const { data, error } = await supabase
+    .from("applications")
+    .select(
+      "result, campaign:campaigns!inner(brand_id, status, deadline), review:application_reviews(status)",
+    )
+    .eq("creator_id", creatorId)
+    .eq("campaign.brand_id", brandId);
+  if (error) throw error;
+  return data.some((a) => !isHidden(a));
+}
+
 /**
  * A creator's contacts for a brand that wants to work with them (founders, 2026-12-23:
  * Instagram and phone; a creator's e-mail is never sent to a brand). Not rejected creators; the caller must be
@@ -511,7 +526,7 @@ export async function getCreatorContactsForBrand(
     .from("creators")
     .select("id, creator_socials(network, handle), creator_contacts(instagram, phone)")
     .eq("handle", handle.toLowerCase())
-    // Pending creators can apply too (founders, 2026-12-08); the applicant check below still gates it.
+    // Pending creators could apply until 2026-12-30; the applicant check below still gates it.
     .neq("review_status", "rejected")
     .maybeSingle();
   if (error) throw error;
@@ -523,7 +538,9 @@ export async function getCreatorContactsForBrand(
     cr: creator.id,
   });
   if (appliedError) throw appliedError;
-  if (!applied) throw new ApiError(403, "contacts_applicants_only", "errors.contacts_applicants_only");
+  // Nor for creators the brand did not accept on listings that are over (application-visibility.ts).
+  if (!applied || !(await stillSees(brand.brand_id, creator.id)))
+    throw new ApiError(403, "contacts_applicants_only", "errors.contacts_applicants_only");
 
   const contacts = Array.isArray(creator.creator_contacts)
     ? creator.creator_contacts[0]

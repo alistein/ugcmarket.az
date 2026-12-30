@@ -19,12 +19,14 @@ import type { SessionUser } from "@/server/auth";
 import { missing } from "@/server/db/missing";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import {
+  type BrandNotifyVars,
   buildBrandSummary,
   deliverBrandEmail,
   type SummaryListing,
   sendBrandNotification,
 } from "@/server/emails/brand-notify";
 import { type EmailLang, toEmailLang } from "@/server/emails/shell";
+import { countUnchosen } from "./application-results";
 import { bakuToday } from "./campaigns";
 
 /**
@@ -44,8 +46,8 @@ import { bakuToday } from "./campaigns";
  */
 
 const DAY = 86_400_000;
-/** A listing's team is told this many days before its deadline. */
-const DEADLINE_DAYS = 3;
+/** A listing's team is told this many days before its deadline (the last day it takes applications). */
+const DEADLINE_DAYS = [3, 1] as const;
 /** The daily summary goes out at 19:00 Baku = 15:00 UTC (Baku has no daylight saving). */
 const SUMMARY_HOUR_UTC = 15;
 
@@ -263,7 +265,7 @@ async function recipients(to: Member[], kind: BrandEmailKind): Promise<Recipient
 async function email(
   to: Member[],
   kind: Exclude<BrandNotification, "new_application">,
-  vars: { title?: string; name?: string; campaignId?: string; applicationId?: string },
+  vars: Omit<BrandNotifyVars, "kind" | "lang" | "token" | "last">,
 ): Promise<number> {
   let sent = 0;
   for (const r of await recipients(to, kind))
@@ -399,25 +401,39 @@ export async function notifyTeamJoined(brandId: string, joinerId: string): Promi
 }
 
 /**
- * Daily (cron): live listings whose deadline is in exactly 3 Baku days. Returns how many listings were
+ * Daily (cron): listings whose deadline is in exactly 3 Baku days, and again the day before it. The e-mail says
+ * how many creators still wait for an answer, because they are declined once the listing ends
+ * (services/ended-listings.ts). A paused listing is announced only for them. Returns how many listings were
  * announced in this run and how many e-mails went out. Never throws.
  */
 export async function notifyDeadlines(): Promise<{ listings: number; emails: number }> {
   const result = { listings: 0, emails: 0 };
+  const on = new Map<string | null, 1 | 3>(
+    DEADLINE_DAYS.map((d) => [bakuToday(new Date(Date.now() + d * DAY)), d]),
+  );
   try {
     const { data, error } = await createAdminClient()
       .from("campaigns")
-      .select("id, title, brand_id")
-      .eq("status", "published")
+      .select("id, title, brand_id, status, deadline, brand:brands!inner(review_status)")
+      .in("status", ["published", "paused"])
       .is("archived_at", null)
-      .eq("deadline", bakuToday(new Date(Date.now() + DEADLINE_DAYS * DAY)));
+      .in("deadline", [...on.keys()] as string[]);
     if (error) throw error;
     for (const l of data) {
       try {
-        if (!l.title || !(await claim(l.id, "deadline_soon"))) continue;
+        if (!l.title) continue;
+        // A brand that is not approved cannot answer, and nobody is declined for it.
+        const waiting = l.brand.review_status === "approved" ? await countUnchosen(l.id) : 0;
+        if (l.status === "paused" && !waiting) continue;
+        if (!(await claim(l.id, "deadline_soon"))) continue;
         result.listings += 1;
         const team = await members(l.brand_id);
-        result.emails += await email(team, "deadline_soon", { title: l.title, campaignId: l.id });
+        result.emails += await email(team, "deadline_soon", {
+          title: l.title,
+          campaignId: l.id,
+          daysLeft: on.get(l.deadline),
+          waiting,
+        });
       } catch (e) {
         warn("deadline_soon", e);
       }

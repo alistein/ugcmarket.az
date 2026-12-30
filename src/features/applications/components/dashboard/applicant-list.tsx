@@ -27,6 +27,7 @@ import {
   isDecided,
   showsStatus,
 } from "./application-lib";
+import { HiddenApplicant } from "./hidden-applicant";
 import { ShortlistButton } from "./shortlist-button";
 
 export type ApplicantRow = BrandApplication & ReturnType<typeof applicantNumbers>;
@@ -37,6 +38,7 @@ export type ApplicantRow = BrandApplication & ReturnType<typeof applicantNumbers
  * directions and the listing they applied to (what they wrote is in the sheet and the chat); on the right the chat, where it exists, the
  * shortlist (its button asks for a note) and the two results: not a fit and accept. A row with
  * a note says so beside the name and shows the note under it. The row itself opens the applicant's sheet. Nothing animates: a work list.
+ * Creators not accepted on a listing that is over are blurred rows with the reason (`HiddenApplicant`).
  */
 export function ApplicantList({
   rows,
@@ -90,6 +92,12 @@ export function ApplicantList({
   return (
     <ul aria-label={t("nav.applications")} className="m-0 flex list-none flex-col p-0">
       {rows.map((a) => {
+        if (a.hidden)
+          return (
+            <li key={a.id} className="border-t border-border/70 first:border-t-0">
+              <HiddenApplicant application={a} reason={a.hidden} withListing className="px-6 py-5" />
+            </li>
+          );
         const c = a.creator;
         const decided = isDecided(a);
         // Every direction, the ones the listing asks for first: that match is why they applied here.

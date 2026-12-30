@@ -67,6 +67,8 @@ export type MobileRow = {
   meta?: ReactNode;
   /** Paints `meta` red (overdue, failed, blocked). */
   danger?: boolean;
+  /** Drawn instead of everything above, across the whole row: a row that cannot be opened. */
+  locked?: ReactNode;
 };
 
 export type DataTableProps<T> = {
@@ -241,6 +243,12 @@ export function DataTable<T>({
 
           {rows.map((row) => {
             const m = mobileRow(row.original);
+            if (m.locked)
+              return (
+                <div key={row.id} role="listitem" className={phoneItem}>
+                  {m.locked}
+                </div>
+              );
             const selected = selectedId != null && row.id === selectedId;
             const inner = (
               <>

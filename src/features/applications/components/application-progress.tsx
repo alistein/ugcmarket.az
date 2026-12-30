@@ -48,6 +48,8 @@ export function useProgressView(p: Progress, createdAt: string): View {
 
 type StepKind = Progress["events"][number] | "result";
 
+const labelOf = (kind: StepKind, expired: boolean) => (kind === "declined" && expired ? "expired" : kind);
+
 /** A step counts only when it happened: a brand can accept without ever opening Instagram. */
 function stepDone(stage: Stage, events: Progress["events"]) {
   const did = (...kinds: Progress["events"]) => kinds.some((k) => events.includes(k));
@@ -61,7 +63,16 @@ function stepDone(stage: Stage, events: Progress["events"]) {
  * The steps top to bottom: the day it happened, a ticked dot, what happened. Steps that have not
  * happened keep an empty ring and no day.
  */
-export function ProgressSteps({ progress: p, closed }: { progress: Progress; closed: boolean }) {
+export function ProgressSteps({
+  progress: p,
+  closed,
+  expired = false,
+}: {
+  progress: Progress;
+  closed: boolean;
+  /** Declined because the listing ended with no answer: nobody else was chosen instead. */
+  expired?: boolean;
+}) {
   const t = useTranslations("myApplications.progress");
   const lang = useLocale() as Locale;
   const reached = APPLICATION_STAGES.indexOf(p.stage);
@@ -87,7 +98,7 @@ export function ProgressSteps({ progress: p, closed }: { progress: Progress; clo
 
   return (
     <ol
-      aria-label={t("aria", { step: reached + 1, label: t(`steps.${p.latest}`) })}
+      aria-label={t("aria", { step: reached + 1, label: t(`steps.${labelOf(p.latest, expired)}`) })}
       className="m-0 flex list-none flex-col p-0"
     >
       {steps.map((s, i) => {
@@ -132,7 +143,7 @@ export function ProgressSteps({ progress: p, closed }: { progress: Progress; clo
                 s.done && !closed ? "text-foreground" : "text-muted-foreground",
               )}
             >
-              {t(`steps.${s.kind}`)}
+              {t(`steps.${labelOf(s.kind, expired)}`)}
               {s.times && (
                 <span className="whitespace-nowrap text-muted-foreground tabular-nums">
                   {" · "}
@@ -154,12 +165,15 @@ export function ProgressSteps({ progress: p, closed }: { progress: Progress; clo
 export function ProgressSummary({
   progress: p,
   closed,
+  expired = false,
   open,
   controls,
   onToggle,
 }: {
   progress: Progress;
   closed: boolean;
+  /** See ProgressSteps. */
+  expired?: boolean;
   open: boolean;
   /** The id of the panel this opens. */
   controls: string;
@@ -193,7 +207,7 @@ export function ProgressSummary({
         ))}
       </span>
       <span className="min-w-0 flex-1 text-sm font-medium [overflow-wrap:anywhere]">
-        {t(`steps.${p.latest}`)}
+        {t(`steps.${labelOf(p.latest, expired)}`)}
         <span className="font-normal whitespace-nowrap text-muted-foreground">
           {" "}
           · {formatDate(p.latest_at, lang)}

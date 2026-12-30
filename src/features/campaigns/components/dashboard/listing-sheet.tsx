@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApplicantVideo, VideoStatsNote } from "@/features/applications/components/dashboard/applicant-video";
 import { isUnchosen } from "@/features/applications/components/dashboard/application-lib";
+import { HiddenApplicant } from "@/features/applications/components/dashboard/hidden-applicant";
 import {
   applicationKeys,
   type BrandApplication,
@@ -438,32 +439,42 @@ function Applications({ listing: c }: { listing: MyCampaign }) {
     );
   const list = inbox.data
     .filter((a) => a.campaign.id === c.id)
-    .sort((x, y) => y.created_at.localeCompare(x.created_at));
+    // Once the listing is over only the accepted creators open: they come first, the rest are blurred rows.
+    .sort((x, y) => Number(!!x.hidden) - Number(!!y.hidden) || y.created_at.localeCompare(x.created_at));
   if (list.length === 0) return <p className="m-0 text-muted-foreground">{t("listings.noApplications")}</p>;
   return (
     <div className="flex content-in flex-col">
-      {list.slice(0, 5).map((a) => (
-        <Link
-          key={a.id}
-          href={`/brand/applications?campaign=${c.id}&open=${a.id}`}
-          className="-mx-2 flex min-h-11 items-center gap-2.5 rounded-xl px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
-        >
-          <Avatar name={a.creator?.display_name || "?"} size={32} src={a.creator?.avatar_url} />
-          <span className="flex min-w-0 flex-1 flex-col leading-[1.3]">
-            <span className={cn("truncate", a.brand_seen_at ? "font-medium" : "font-semibold")}>
-              {a.creator?.display_name || "–"}
+      {list.slice(0, 5).map((a) =>
+        a.hidden ? (
+          <HiddenApplicant
+            key={a.id}
+            application={a}
+            reason={a.hidden}
+            className="border-t border-border/70 py-3 first:border-t-0"
+          />
+        ) : (
+          <Link
+            key={a.id}
+            href={`/brand/applications?campaign=${c.id}&open=${a.id}`}
+            className="-mx-2 flex min-h-11 items-center gap-2.5 rounded-xl px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
+          >
+            <Avatar name={a.creator?.display_name || "?"} size={32} src={a.creator?.avatar_url} />
+            <span className="flex min-w-0 flex-1 flex-col leading-[1.3]">
+              <span className={cn("truncate", a.brand_seen_at ? "font-medium" : "font-semibold")}>
+                {a.creator?.display_name || "–"}
+              </span>
+              <span className="truncate text-[13px] text-muted-foreground tabular-nums">
+                {[a.creator?.handle && `@${a.creator.handle}`, formatDate(a.created_at, lang)]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
             </span>
-            <span className="truncate text-[13px] text-muted-foreground tabular-nums">
-              {[a.creator?.handle && `@${a.creator.handle}`, formatDate(a.created_at, lang)]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
-          </span>
-          {takesBids && a.bid_amount !== null && (
-            <span className="font-medium whitespace-nowrap tabular-nums">{formatMoney(a.bid_amount)}</span>
-          )}
-        </Link>
-      ))}
+            {takesBids && a.bid_amount !== null && (
+              <span className="font-medium whitespace-nowrap tabular-nums">{formatMoney(a.bid_amount)}</span>
+            )}
+          </Link>
+        ),
+      )}
       <Link
         href={`/brand/applications?campaign=${c.id}`}
         className="mt-2 inline-flex items-center self-start font-medium hover:underline max-md:min-h-11"

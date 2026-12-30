@@ -100,9 +100,10 @@ const ROW = {
   last_id: null,
 } as unknown as InboxRow;
 
+const OPEN = { brand_id: "b1", status: "published", deadline: null };
 const asBrand = () => {
   db.answers.membership = { brand_id: "b1", role: "member" };
-  set("user.applications", { id: ID });
+  set("user.applications", { id: ID, result: null, campaign: OPEN, review: [] });
   set("user.brands", { review_status: "approved" });
 };
 const asCreator = () => {
@@ -135,6 +136,37 @@ describe("who gets in", () => {
         await expect(run()).rejects.toMatchObject({ status: 404, message: "errors.notFound.chat" });
     }
     expect(calls().filter((c) => c.client === "admin")).toEqual([]);
+  });
+
+  it("a brand has no chat with somebody it did not accept once the listing is over; the creator keeps it", async () => {
+    asBrand();
+    const closed = { ...OPEN, status: "closed" };
+    set("user.applications", {
+      id: ID,
+      result: "declined",
+      campaign: closed,
+      review: { status: "declined" },
+    });
+    await expect(getChat(brand, ID)).rejects.toMatchObject({ status: 404 });
+    set("user.applications", {
+      id: ID,
+      result: "accepted",
+      campaign: closed,
+      review: { status: "accepted" },
+    });
+    set("chat_inbox", [ROW]);
+    expect(await getChat(brand, ID)).toMatchObject({ id: ID });
+    // The list leaves the hidden ones out.
+    set("chat_inbox", [ROW, { ...ROW, application_id: "app-2" }]);
+    set("user.applications", [
+      { id: ID, result: null, campaign: closed, review: null },
+      { id: "app-2", result: null, campaign: OPEN, review: null },
+    ]);
+    expect((await listChats(brand)).chats.map((x) => x.id)).toEqual(["app-2"]);
+    asCreator();
+    set("user.applications", { result_reason: "expired" });
+    set("chat_inbox", [{ ...ROW, result: "declined", closed: true }]);
+    expect(await getChat(creator, ID)).toMatchObject({ expired: true });
   });
 
   it("the ownership check uses the person's own client and their own brand or creator", async () => {

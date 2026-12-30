@@ -16,7 +16,8 @@ import type {
   CreatorNotificationPrefs,
   Deliverable,
   CreatorNotificationPrefsInput,
-  DeclineReason,
+  HiddenReason,
+  ResultReason,
 } from "@/schemas";
 import { useMe } from "@/features/me/hooks";
 
@@ -76,7 +77,7 @@ export type MyApplication = {
   post: ApplicationPost | null;
   /** The brand's decision, once it made one (spec "Application results for creators", D9). */
   result: ApplicationResult | null;
-  result_reason: DeclineReason | null;
+  result_reason: ResultReason | null;
   /** The brand's note to the creator on a decline. */
   result_note: string | null;
   result_at: string | null;
@@ -175,7 +176,14 @@ export type BrandApplication = Omit<Applicant, "creator"> & {
     category?: string | null;
     compensation_type: string;
     published_at: string | null;
+    /** Closed or past its deadline: nobody can be answered any more. */
+    over?: boolean;
   };
+  /**
+   * The listing is over and this creator was not accepted: why. The row then says nothing else, the server
+   * leaves the creator, the message, the price and the contacts out.
+   */
+  hidden?: HiddenReason | null;
   /** The team's private status (the creator never sees it). */
   brand_status: BrandApplicationStatus;
   /** What the creator was told; null: nothing yet. Missing before the results migration. */
@@ -230,6 +238,13 @@ export function useUpdateApplicationReview() {
       void qc.invalidateQueries({ queryKey: campaignKeys.mine });
       // The chat says the decision too, and opens or closes with it.
       if (brand_status) void qc.invalidateQueries({ queryKey: chatKeys.all });
+      // Declined after the listing was over: the server hides the creator from now on.
+      if (status === "declined") {
+        const row = qc
+          .getQueryData<BrandApplication[]>(applicationKeys.brand)
+          ?.find((a) => a.id === review.id);
+        if (row?.campaign.over) void qc.invalidateQueries({ queryKey: applicationKeys.brand });
+      }
     },
     // The status may be saved and the creator not told: the list shows how it stands, to choose again.
     onError: (_e, { brand_status }) => {

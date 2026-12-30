@@ -6,6 +6,7 @@ import type { SessionUser } from "@/server/auth";
 import { createAdminClient, createUserClient } from "@/server/db/supabase";
 import { errors } from "@/server/http/errors";
 import { missing } from "@/server/db/missing";
+import { hiddenAmong, hiddenReason, isOver } from "./application-visibility";
 import { clearResult, type SavedResult, tellResult } from "./application-results";
 import { readApplicationPosts } from "./posts";
 import { signalApplicationsOpened } from "./creator-signals";
@@ -36,15 +37,17 @@ const reviewFields = (r: Review | Review[] | undefined) => {
  * Every application to the brand's listings, newest first, with the creator, their contacts (the brand
  * may reach its applicants: off-platform deal model) and the team's review. The dashboard filters, sorts
  * and pages this list in the browser: a brand has tens of applications, not thousands.
+ * Once a listing is over only its accepted creators are sent; the others are rows with the reason and nothing
+ * about the person (`hidden`, application-visibility.ts).
  */
 export async function listBrandApplications(user: SessionUser) {
   const supabase = await createUserClient();
   const brand = await getMyBrand(user);
   const FIELDS =
-    `id, message, bid_amount, created_at, campaign:campaigns!inner(id, title, category, compensation_type, published_at, brand_id), creator:creators(${CREATOR})` as const;
+    `id, message, bid_amount, created_at, campaign:campaigns!inner(id, title, category, compensation_type, published_at, brand_id, status, deadline), creator:creators(${CREATOR})` as const;
   const WITH_REVIEW = `${FIELDS}, review:application_reviews(status, note, seen_at)` as const;
   // `result`: what the creator was told. It differs from the team's status when telling them failed.
-  const WITH_RESULT = `${WITH_REVIEW}, result` as const;
+  const WITH_RESULT = `${WITH_REVIEW}, result, result_reason` as const;
   const mine = <
     Q extends {
       eq: (c: string, v: string) => Q;
@@ -55,9 +58,10 @@ export async function listBrandApplications(user: SessionUser) {
     q: Q,
   ) => q.eq("campaign.brand_id", brand.id).order("created_at", { ascending: false }).limit(1000);
   const full = await mine(supabase.from("applications").select(WITH_RESULT));
-  let rows: (Omit<NonNullable<typeof full.data>[number], "review" | "result"> & {
+  let rows: (Omit<NonNullable<typeof full.data>[number], "review" | "result" | "result_reason"> & {
     review?: Review | Review[];
     result?: string | null;
+    result_reason?: string | null;
   })[];
   if (!missing(full.error)) {
     if (full.error) throw full.error;
@@ -75,7 +79,20 @@ export async function listBrandApplications(user: SessionUser) {
     }
   }
 
-  const creatorIds = [...new Set(rows.map((a) => a.creator?.id).filter((x): x is string => Boolean(x)))];
+  const today = bakuToday();
+  const hidden = new Map(
+    rows.map((a) => [
+      a.id,
+      hiddenReason(
+        { ...reviewFields(a.review), result: a.result, result_reason: a.result_reason },
+        a.campaign,
+        today,
+      ),
+    ]),
+  );
+  const visible = rows.filter((a) => !hidden.get(a.id));
+
+  const creatorIds = [...new Set(visible.map((a) => a.creator?.id).filter((x): x is string => Boolean(x)))];
   const { data: contacts } = creatorIds.length
     ? await createAdminClient()
         .from("creator_contacts")
@@ -86,25 +103,48 @@ export async function listBrandApplications(user: SessionUser) {
   // The video each accepted creator sent (one per application), with its numbers.
   const posts = await readApplicationPosts(
     supabase,
-    rows.map((a) => a.id),
+    visible.map((a) => a.id),
   );
 
-  return rows.map(({ review, campaign, ...a }) => ({
-    ...a,
-    posts: posts.get(a.id) ?? [],
-    campaign: {
+  return rows.map(({ review, campaign, ...a }) => {
+    const listing = {
       id: campaign.id,
       title: campaign.title,
       compensation_type: campaign.compensation_type,
       published_at: campaign.published_at,
-    },
-    contact: a.creator
-      ? {
-          instagram: byId.get(a.creator.id)?.instagram ?? null,
-        }
-      : null,
-    ...reviewFields(review),
-  }));
+      over: isOver(campaign, today),
+    };
+    const reason = hidden.get(a.id) ?? null;
+    if (reason)
+      return {
+        id: a.id,
+        created_at: a.created_at,
+        ...(a.result !== undefined && { result: a.result }),
+        hidden: reason,
+        campaign: listing,
+        message: null,
+        bid_amount: null,
+        creator: null,
+        contact: null,
+        posts: [],
+        brand_status: "declined" as const,
+        brand_note: null,
+        // Nobody can open it any more, so it never counts as unseen.
+        brand_seen_at: a.created_at,
+      };
+    return {
+      ...a,
+      hidden: null,
+      posts: posts.get(a.id) ?? [],
+      campaign: listing,
+      contact: a.creator
+        ? {
+            instagram: byId.get(a.creator.id)?.instagram ?? null,
+          }
+        : null,
+      ...reviewFields(review),
+    };
+  });
 }
 
 /** The application, if it belongs to one of the brand's listings (RLS + the brand filter). */
@@ -128,6 +168,9 @@ async function ownApplicationIds(user: SessionUser, ids: string[]) {
  * Choosing the same again finishes what a failed call left: the creator is told when they were not yet. The
  * two writes go in the order that leaves the brand its button when the second one fails: a result is told
  * after the status, and taken back before it.
+ *
+ * Once the listing is over nobody can be answered any more (409); an accepted creator can still be declined
+ * or noted, but not put back among the undecided ones.
  */
 export async function updateApplicationReview(user: SessionUser, id: string, input: ApplicationReviewInput) {
   const [own] = await ownApplicationIds(user, [id]);
@@ -136,6 +179,7 @@ export async function updateApplicationReview(user: SessionUser, id: string, inp
   const chosen: ApplicationResult | null = to !== undefined && isApplicationResult(to) ? to : null;
   if (chosen && (await getMyBrand(user)).review_status !== "approved")
     throw errors.conflict("brand_not_approved");
+  await assertAnswerable(id, to);
 
   const supabase = await createUserClient();
   const { data: before, error: readError } = await supabase
@@ -174,9 +218,25 @@ export async function updateApplicationReview(user: SessionUser, id: string, inp
   return { id, ...reviewFields(data), ...(result !== undefined && { result }) };
 }
 
+/** 409 for an application of a listing that is over, unless it is an accepted one (see above). */
+async function assertAnswerable(id: string, to: BrandApplicationStatus | undefined) {
+  const supabase = await createUserClient();
+  const { data, error } = await supabase
+    .from("applications")
+    .select("campaign:campaigns!inner(status, deadline)")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data || !isOver(data.campaign)) return;
+  const undecided = to !== undefined && !isApplicationResult(to);
+  if (undecided || (await hiddenAmong([id])).has(id)) throw errors.conflict("application_over");
+}
+
 /** Opening an application marks it as seen (once, for the whole brand). */
 export async function markApplicationsSeen(user: SessionUser, ids: string[]) {
-  const own = await ownApplicationIds(user, ids);
+  const mine = await ownApplicationIds(user, ids);
+  const hidden = await hiddenAmong(mine);
+  const own = mine.filter((id) => !hidden.has(id));
   if (own.length === 0) return { ids: [] };
   const seen_at = new Date().toISOString();
   const supabase = await createUserClient();
@@ -199,7 +259,10 @@ export async function markApplicationsSeen(user: SessionUser, ids: string[]) {
 }
 
 const DAY = 86_400_000;
-/** Views per listing since it went up, and applications nobody opened yet (for Elanlar). */
+/**
+ * Views per listing since it went up, and applications nobody opened yet (for Elanlar). A listing that is over
+ * has none: there is nothing left to open.
+ */
 export async function listingExtras(campaignIds: string[]) {
   const views = new Map<string, number>();
   const unseen = new Map<string, number>();
@@ -209,14 +272,15 @@ export async function listingExtras(campaignIds: string[]) {
     supabase.from("campaign_daily_views").select("campaign_id, views").in("campaign_id", campaignIds),
     supabase
       .from("applications")
-      .select("campaign_id, review:application_reviews(seen_at)")
+      .select("campaign_id, campaign:campaigns!inner(status, deadline), review:application_reviews(seen_at)")
       .in("campaign_id", campaignIds),
   ]);
   if (v.error && !missing(v.error)) throw v.error;
   for (const r of v.data ?? []) views.set(r.campaign_id, (views.get(r.campaign_id) ?? 0) + r.views);
   if (a.error && !missing(a.error)) throw a.error;
+  const today = bakuToday();
   for (const r of a.data ?? []) {
-    if (!reviewFields(r.review as Review | Review[]).brand_seen_at)
+    if (!isOver(r.campaign, today) && !reviewFields(r.review as Review | Review[]).brand_seen_at)
       unseen.set(r.campaign_id, (unseen.get(r.campaign_id) ?? 0) + 1);
   }
   return { views, unseen };
@@ -254,16 +318,19 @@ export async function getBrandOverview(user: SessionUser, period: BrandPeriod = 
     ids.length
       ? supabase
           .from("applications")
-          .select("created_at, review:application_reviews(seen_at)")
+          .select("campaign_id, created_at, review:application_reviews(seen_at)")
           .in("campaign_id", ids)
       : { data: [], error: null },
     ids.length
       ? supabase.from("campaign_daily_views").select("day, views").in("campaign_id", ids)
       : { data: [], error: null },
   ]);
-  let applications: { created_at: string; review?: unknown }[] = apps.data ?? [];
+  let applications: { campaign_id: string; created_at: string; review?: unknown }[] = apps.data ?? [];
   if (missing(apps.error)) {
-    const plain = await supabase.from("applications").select("created_at").in("campaign_id", ids);
+    const plain = await supabase
+      .from("applications")
+      .select("campaign_id, created_at")
+      .in("campaign_id", ids);
     if (plain.error) throw plain.error;
     applications = plain.data;
   } else if (apps.error) throw apps.error;
@@ -307,7 +374,11 @@ export async function getBrandOverview(user: SessionUser, period: BrandPeriod = 
   );
   const appDay = (a: { created_at: string }) => bakuToday(new Date(a.created_at));
   const appsIn = applications.filter((a) => inPeriod(appDay(a)));
-  const unseenIn = appsIn.filter((a) => !reviewFields(a.review as Review | Review[]).brand_seen_at);
+  // A listing that is over has nothing left to open.
+  const over = new Set(listings.filter((c) => isOver(c, today)).map((c) => c.id));
+  const unseenIn = appsIn.filter(
+    (a) => !over.has(a.campaign_id) && !reviewFields(a.review as Review | Review[]).brand_seen_at,
+  );
 
   return {
     stats: {

@@ -72,6 +72,7 @@
     "campaign_deadline_passed": "The deadline has passed. Pick a new date and publish again",
     "campaign_archived": "An archived listing can't be changed. Restore it first",
     "brand_not_approved": "You can answer applications once your brand is approved",
+    "application_over": "This listing is over, so the decision can't be changed. You can duplicate the listing and post it again",
     "campaign_not_archivable": "A live listing can't be archived. Close it first",
     "portfolio_not_found": "We couldn't find this post. The link may be cut off or the post deleted. Copy the link again",
     "portfolio_private": "The account is private, so brands can't see this post. Make the account public on Instagram and try again",
@@ -79,6 +80,8 @@
     "portfolio_share_unresolved": "We couldn't open the post from this share link. Open it in your browser, copy the address from the address bar and paste it here",
     "campaign_ended": "This listing has ended. It no longer takes applications",
     "profile_incomplete": "Your profile needs to be complete to apply",
+    "creator_not_approved": "Your profile is being reviewed. You can apply to listings once it is approved",
+    "followers_too_low": "You don't have enough followers for this listing",
     "brand_profile_required": "Create your brand profile first to see contact details",
     "contacts_applicants_only": "Contact details are available only for creators who applied to your listing",
     "team_already_member": "This person is already on the team",
@@ -1336,9 +1339,12 @@
       "createProfile": "Create creator profile",
       "noProfileNote": "Create your creator profile first to apply",
       "rejectedNote": "Your profile wasn't approved, so you can't apply to listings",
+      "pendingNote": "Your profile is being reviewed. You can apply to listings once it is approved",
+      "tooLowNote": "You need at least {needed} followers to apply to this listing. You have {count}",
       "incompleteTitle": "Complete your profile",
       "finishProfile": "Complete my profile",
       "incompleteNote": "You can apply to listings once your profile is 100% complete. It is {percent}% now",
+      "incompletePendingNote": "You can apply to listings once your profile is 100% complete and approved. It is {percent}% now",
       "dialogTitle": "Apply to this listing",
       "cancel": "Cancel",
       "send": "Apply",
@@ -1394,6 +1400,7 @@
     "createProfileNote": "Create your creator profile to apply to listings",
     "createProfileCta": "Create profile",
     "rejectedNote": "Your profile wasn't approved, so you can't apply to listings",
+    "pendingNote": "Your profile is being reviewed. You can apply to listings once it is approved",
     "metaTitle": "Listings",
     "metaDescription": "Listings from brands in Azerbaijan for content creators: paid, barter and price offers",
     "related": "See also"
@@ -1637,7 +1644,7 @@
       "deleteWhatMember": "Your account will be deleted. The brand and its listings stay with the team",
       "notifications": "Email notifications",
       "notifyNewApplication": "New application",
-      "notifyDeadlineSoon": "A listing ends in 3 days",
+      "notifyDeadlineSoon": "A listing ends in 3 days, and again 1 day before",
       "name": "Name",
       "namePh": "Your full name",
       "notifyAll": "All",
@@ -1687,6 +1694,11 @@
         "posted": "Posted"
       },
       "unseen": "Not opened yet",
+      "hidden": {
+        "expired": "The listing ended. Declined automatically because no decision was made",
+        "closed": "The listing is closed, this creator was not chosen",
+        "declined": "You declined this creator"
+      },
       "searchLabel": "Search by creator name or handle",
       "action": {
         "decline": "Not a fit",
@@ -1915,6 +1927,10 @@
       "body": "This time the brand decided to work with other creators. New opportunities are waiting for you!",
       "link": "Browse listings"
     },
+    "expired": {
+      "title": "The listing has ended",
+      "body": "The brand could not decide on your application in time. New opportunities are waiting for you!"
+    },
     "untitled": "Untitled listing",
     "emailSwitch": "Email me the results",
     "emailHint": "When a brand replies to your application",
@@ -1934,7 +1950,8 @@
         "contacts_opened": "Your contact details were opened",
         "result": "Brand's reply",
         "accepted": "Your application was accepted",
-        "declined": "The brand chose other creators for this listing"
+        "declined": "The brand chose other creators for this listing",
+        "expired": "The listing ended before the brand could decide"
       },
       "status": {
         "sent": "Your application was sent",
@@ -2286,6 +2303,7 @@
     "event": {
       "declinedCreator": "Not this time",
       "declinedCreatorBody": "{name} picked other creators for this listing. You can apply to other listings",
+      "expiredCreatorBody": "{name} could not decide before the listing ended. You can apply to other listings",
       "declinedBrand": "You declined the application",
       "declinedBrandBody": "The creator has been told",
       "acceptedCreator": "Congratulations! {name} picked you",

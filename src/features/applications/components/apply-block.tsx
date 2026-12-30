@@ -26,14 +26,14 @@ import { useMe } from "@/features/me/hooks";
 import { Link } from "@/i18n/navigation";
 import { ApiClientError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
-import { APPLICATION_NOTE_MIN } from "@/schemas";
+import { APPLICATION_NOTE_MIN, applyFloor } from "@/schemas";
 import { type ApplyResult, useApply, useMyApplications } from "../hooks";
 
 /**
  * The creator's action on a live listing: apply (with an optional note), then see the brand's
  * contacts. The deal itself happens off-platform. Shown to guests (log in), creators (apply or
  * the steps before it) and nobody else. On a bid listing (`bidCurrency` set) the creator also
- * names their price. Not meeting the requirements never blocks: it makes the note required.
+ * names their price. One follower level under the minimum the note is required; lower, they cannot apply.
  */
 export function ApplyBlock({
   campaignId,
@@ -100,8 +100,7 @@ export function ApplyBlock({
       </Block>
     );
 
-  // Approval and applying are separate (founders, 2026-12-08): pending creators apply at 100%,
-  // rejected ones never do.
+  // Only approved creators with a full profile apply (founders, 2026-12-30). Rejected ones never do.
   if (me.creator.review_status === "rejected")
     return (
       <Block>
@@ -115,7 +114,23 @@ export function ApplyBlock({
   if (contact !== undefined) return <Contacts contact={contact} />;
 
   const percent = profile.data ? profileCompleteness(profile.data).total : null;
-  if (!applied && percent !== null && percent < 100) return <IncompleteAction percent={percent} />;
+  // Applied before the rule, or being read still: a waiting profile must not flash the wrong step.
+  const pending = me.creator.review_status === "pending";
+  if (pending && (mine.isPending || profile.isPending)) return null;
+  // Without an account yet the profile comes first: adding Instagram may be all that is missing.
+  if (!applied && requirements.tooLow && (requirements.myFollowers !== null || percent === 100))
+    return <TooLowAction requirements={requirements} />;
+  if (!applied && percent !== null && percent < 100)
+    return <IncompleteAction percent={percent} pending={pending} />;
+  if (!applied && pending)
+    return (
+      <Block>
+        <Button size="lg" className="w-full sm:w-auto" disabled>
+          {t("apply")}
+        </Button>
+        <Note icon={Clock01Icon}>{t("pendingNote")}</Note>
+      </Block>
+    );
 
   return applied ? (
     <AlreadyApplied
@@ -137,11 +152,31 @@ export function ApplyBlock({
   );
 }
 
+/** More than one follower level under the listing's minimum: what is needed, and what they have. */
+function TooLowAction({ requirements: req }: { requirements: ApplyRequirements }) {
+  const t = useTranslations("listing.apply");
+  // Full numbers: 4,960 must not read as "5K".
+  const format = new Intl.NumberFormat(useLocale()).format;
+  return (
+    <Block>
+      <Button size="lg" className="w-full sm:w-auto" disabled>
+        {t("apply")}
+      </Button>
+      <Note icon={AlertCircleIcon}>
+        {t("tooLowNote", {
+          needed: format(applyFloor(req.minFollowers)),
+          count: format(req.myFollowers ?? 0),
+        })}
+      </Note>
+    </Block>
+  );
+}
+
 /**
  * Profile under 100%: the button looks like any other Apply, and pressing it says why not yet,
  * with a way straight into the profile (founders, 2026-12-08).
  */
-function IncompleteAction({ percent }: { percent: number }) {
+function IncompleteAction({ percent, pending }: { percent: number; pending: boolean }) {
   const t = useTranslations("listing.apply");
   const [open, setOpen] = useState(false);
   return (
@@ -155,7 +190,7 @@ function IncompleteAction({ percent }: { percent: number }) {
             <DialogTitle className="text-[1.1875rem] tracking-[-0.02em]">{t("incompleteTitle")}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-pretty text-muted-foreground tabular-nums">
-            {t("incompleteNote", { percent })}
+            {t(pending ? "incompletePendingNote" : "incompleteNote", { percent })}
           </p>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>
@@ -212,6 +247,8 @@ export type ApplyRequirements = {
   myFollowers: number | null;
   /** Under the minimum: the note becomes required. */
   below: boolean;
+  /** More than one level under the minimum: no applying. */
+  tooLow: boolean;
   /** The brand's own words, shown as written. */
   text: string | null;
 };

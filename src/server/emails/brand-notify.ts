@@ -4,7 +4,7 @@ import type { BrandEmailKind, BrandNotification, EmailSettingsKind } from "@/sch
 import { type SystemTemplate, sendSystemEmail } from "./log";
 import { type BuiltEmail, button, type EmailLang, escapeHtml, row, shell } from "./shell";
 
-type Vars = { title: string; name: string };
+type Vars = { title: string; name: string; daysLeft: 1 | 3; waiting: number };
 type Copy = {
   subject: (v: Vars) => string;
   body: (v: Vars) => string;
@@ -60,21 +60,30 @@ const COPY: Record<BrandNotification, Record<EmailLang, Copy>> = {
   },
   deadline_soon: {
     az: {
-      subject: (v) => `Elanın bitməsinə 3 gün qalıb: ${v.title}`,
+      subject: (v) => `Elanın bitməsinə ${v.daysLeft} gün qalıb: ${v.title}`,
       body: (v) =>
-        `«${v.title}» elanınızın müddəti 3 gün sonra bitir. Bundan sonra elan lövhədə görünməyəcək və yeni müraciət qəbul etməyəcək`,
+        v.waiting
+          ? `«${v.title}» elanınızın müddəti ${v.daysLeft === 1 ? "sabah" : "3 gün sonra"} bitir. ${v.waiting} müraciət hələ cavabınızı gözləyir. Elan bitəndə cavabsız qalan müraciətlərə avtomatik imtina veriləcək və kreatorlara məktub gedəcək`
+          : `«${v.title}» elanınızın müddəti ${v.daysLeft === 1 ? "sabah" : "3 gün sonra"} bitir. Bundan sonra elan lövhədə görünməyəcək və yeni müraciət qəbul etməyəcək`,
       cta: "Elana baxın",
     },
     ru: {
-      subject: (v) => `До конца объявления осталось 3 дня: ${v.title}`,
+      subject: (v) =>
+        v.daysLeft === 1
+          ? `До конца объявления остался 1 день: ${v.title}`
+          : `До конца объявления осталось 3 дня: ${v.title}`,
       body: (v) =>
-        `Срок вашего объявления «${v.title}» заканчивается через 3 дня. После этого оно исчезнет с доски и перестанет принимать отклики`,
+        v.waiting
+          ? `Срок вашего объявления «${v.title}» заканчивается ${v.daysLeft === 1 ? "завтра" : "через 3 дня"}. Вашего ответа ${ru(v.waiting, ["ждёт", "ждут", "ждут"])} ещё ${v.waiting} ${ru(v.waiting, ["отклик", "отклика", "откликов"])}. Когда объявление закончится, отклики без ответа будут отклонены автоматически, и креаторы получат письмо`
+          : `Срок вашего объявления «${v.title}» заканчивается ${v.daysLeft === 1 ? "завтра" : "через 3 дня"}. После этого оно исчезнет с доски и перестанет принимать отклики`,
       cta: "Открыть объявление",
     },
     en: {
-      subject: (v) => `3 days left on your listing: ${v.title}`,
+      subject: (v) => `${v.daysLeft} ${en(v.daysLeft, "day")} left on your listing: ${v.title}`,
       body: (v) =>
-        `Your listing “${v.title}” ends in 3 days. After that it leaves the board and stops taking applications`,
+        v.waiting
+          ? `Your listing “${v.title}” ends ${v.daysLeft === 1 ? "tomorrow" : "in 3 days"}. ${v.waiting} ${en(v.waiting, "application")} still ${v.waiting === 1 ? "waits" : "wait"} for your answer. Once it ends, applications without an answer are declined automatically and the creators get an email`
+          : `Your listing “${v.title}” ends ${v.daysLeft === 1 ? "tomorrow" : "in 3 days"}. After that it leaves the board and stops taking applications`,
       cta: "Open the listing",
     },
   },
@@ -122,6 +131,10 @@ export type BrandNotifyVars = {
   name?: string;
   campaignId?: string;
   applicationId?: string;
+  /** `deadline_soon`: days to the last day of the listing (3 by default). */
+  daysLeft?: 1 | 3;
+  /** `deadline_soon`: applications without an answer. With any, the button opens them. */
+  waiting?: number;
   /** The reader's e-mail settings token: the footer link and the one-click unsubscribe header. */
   token?: string | null;
   /** A new-application e-mail that uses the day's last slot. */
@@ -131,7 +144,9 @@ export type BrandNotifyVars = {
 export type BrandEmail = BuiltEmail & { url: string; headers: Record<string, string> };
 
 /** Where the button goes, in the dashboard, in the reader's language. */
-export function brandNotifyUrl(o: Pick<BrandNotifyVars, "kind" | "lang" | "campaignId" | "applicationId">) {
+export function brandNotifyUrl(
+  o: Pick<BrandNotifyVars, "kind" | "lang" | "campaignId" | "applicationId" | "waiting">,
+) {
   const base = `${env.siteUrl}/${o.lang}/brand`;
   switch (o.kind) {
     case "new_application":
@@ -139,7 +154,9 @@ export function brandNotifyUrl(o: Pick<BrandNotifyVars, "kind" | "lang" | "campa
     case "post_submitted":
       return `${base}/applications?open=${o.applicationId}`;
     case "deadline_soon":
-      return `${base}/campaigns?open=${o.campaignId}`;
+      return o.waiting
+        ? `${base}/applications?campaign=${o.campaignId}`
+        : `${base}/campaigns?open=${o.campaignId}`;
     case "team_joined":
       return `${base}/team`;
   }
@@ -181,7 +198,11 @@ export function buildBrandNotification(opts: BrandNotifyVars): BrandEmail {
   const vars: Vars = {
     title: opts.title ?? "",
     name: opts.name || (opts.kind === "team_joined" ? MEMBER : SOMEONE)[opts.lang],
+    daysLeft: opts.daysLeft ?? 3,
+    waiting: opts.waiting ?? 0,
   };
+  // Creators wait for an answer: the button opens them, and says so.
+  const cta = opts.kind === "deadline_soon" && opts.waiting ? COPY.new_application[opts.lang].cta : c.cta;
   const body = c.body(vars);
   const notes = [
     ...(opts.kind === "new_application" && opts.last ? [LAST_TODAY[opts.lang]] : []),
@@ -194,11 +215,11 @@ export function buildBrandNotification(opts: BrandNotifyVars): BrandEmail {
     preheader: body,
     bodyHtml: [
       row(escapeHtml(body)),
-      row(button(c.cta, url), 24),
+      row(button(cta, url), 24),
       ...notes.map((n) => row(grey(n))),
       ...foot.html,
     ].join("\n"),
-    bodyText: [body, "", `${c.cta}: ${url}`, ...notes.flatMap((n) => ["", n]), ...foot.text].join("\n"),
+    bodyText: [body, "", `${cta}: ${url}`, ...notes.flatMap((n) => ["", n]), ...foot.text].join("\n"),
   });
   return { ...mail, url, headers: foot.headers };
 }
