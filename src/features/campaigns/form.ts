@@ -13,7 +13,7 @@ export const STEP_FIELDS = {
 } as const satisfies Record<Step, readonly (keyof CampaignFormValues)[]>;
 
 /** Minimum follower presets offered as chips (0 = anyone). */
-export const MIN_FOLLOWER_OPTIONS = [0, 1_000, 5_000, 10_000, 50_000, 100_000] as const;
+export const MIN_FOLLOWER_OPTIONS = [0, 1_000, 5_000, 10_000, 25_000, 50_000, 100_000] as const;
 
 /** Payment types a brand picks from: paid, barter, bid (offer-based). */
 export { LISTING_COMPENSATION_TYPES as COMPENSATION_TYPES, GIFT_TYPES } from "@/schemas";
