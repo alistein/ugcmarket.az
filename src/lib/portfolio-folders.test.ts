@@ -14,6 +14,8 @@ import {
   showsBrands,
 } from "./portfolio-folders";
 
+/** Business decisions. LOCKED: edited or removed only when the founder says so (AGENTS.md). */
+
 const video = (id: string, brand_ids: string[] = [], v: Partial<PortfolioVideo> = {}): PortfolioVideo => ({
   id,
   url: `https://www.instagram.com/reel/${id}/`,

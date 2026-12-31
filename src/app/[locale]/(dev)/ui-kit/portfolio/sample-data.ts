@@ -202,7 +202,8 @@ export const SAMPLES: Record<string, () => Portfolio> = {
           cover_url: i % 5 === 2 ? null : PHOTOS[i % 12]!,
           views: i % 3 === 1 ? null : VIEWS[i % 12]! * 40,
           likes: i % 4 === 3 ? null : VIEWS[i % 12]!,
-          foreign: i === 6,
+          // The server leaves out the numbers of someone else's post (portfolio-build.ts).
+          ...(i === 6 && { foreign: true, views: null, likes: null, comments: null }),
           brand_page: i === 3,
         }),
       ),

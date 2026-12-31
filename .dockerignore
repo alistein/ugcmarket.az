@@ -1,4 +1,4 @@
-# Railway (Railpack) build context. .claude/skills holds symlinks that break the image copy.
+# Docker build context. .claude/skills holds symlinks that break the image copy.
 .git
 .claude
 .agents

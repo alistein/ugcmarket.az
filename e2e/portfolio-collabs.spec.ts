@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 /**
  * "Əməkdaşlıqlar" on the creator's page is never missing for its owner (2026-12-30: a creator without a
- * brand couldn't find it). The rules are unit-tested in src/lib/portfolio-folders.test.ts; this is the way
+ * brand couldn't find it). LOCKED like portfolio-rules.spec.ts. The rules are unit-tested in src/lib/portfolio-folders.test.ts; this is the way
  * through the screens. Runs on the sample portfolio, no account needed.
  */
 test.use({ viewport: { width: 390, height: 844 } });

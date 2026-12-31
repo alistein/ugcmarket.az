@@ -1,0 +1,64 @@
+# The rules of the creator's page: unit tests (pnpm test), then the pages in a real browser (pnpm test:ui) on
+# sample data. No secrets, no database. A failure stops the deploy, like access-tests.yml.
+name: UI tests
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Decision tests change only when the founder says so (AGENTS.md).
+  locked-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: bash scripts/check-decision-tests.sh
+        env:
+          # On main: what was there before this push. Elsewhere: where the branch left main.
+          BASE: ${{ github.ref == 'refs/heads/main' && github.event.before || '' }}
+
+  unit-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+  ui-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # The sample pages never call Supabase; the app only wants the values to be there.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm test:ui
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ui-test-results
+          path: test-results
+          retention-days: 7

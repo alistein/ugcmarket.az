@@ -26,5 +26,9 @@ switch as full page loads, sign-out across tabs, one verify request per code, de
 - Supabase limits how often one IP may request codes; the suite waits and retries when that happens,
   so a run can take a few minutes.
 
+`portfolio-rules.spec.ts` and `portfolio-collabs.spec.ts` are the business decisions of the creator's page, one test
+each. They run on sample data without an account or `.env.local` secrets: `pnpm test:ui`, also on every push. They are
+locked: see "Business decisions are tests" in AGENTS.md.
+
 First run: `pnpm exec playwright install chromium`.
 Unit tests (no network): `pnpm test`.

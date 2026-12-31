@@ -49,7 +49,7 @@ function Preview() {
   if (!mounted) return null;
   const data = SAMPLES[sample as keyof typeof SAMPLES] ?? SAMPLES.demo;
   return (
-    <Client key={`${owner}-${sample}`} me={owner ? OWNER : null} data={data}>
+    <Client key={`${owner}-${sample}`} me={owner ? ownerOf(data()) : null} data={data}>
       <Screen owner={owner} />
     </Client>
   );
@@ -156,12 +156,13 @@ function Client({ me, data, children }: { me: Me; data: () => Portfolio; childre
 /** A creator with one unread chat: the tab bar and the account menu show Mesajlar. */
 const CHAT: ChatEntry = { unread: 1, has: () => false, open: () => {} };
 
-const OWNER: Me = {
+/** The signed-in creator is always the one on the page: the samples have different handles. */
+const ownerOf = (p: Portfolio): Me => ({
   id: "me",
   email: null,
   role: "creator",
   status: "active",
   full_name: null,
-  creator: { id: "c1", handle: "aysel", review_status: "approved" },
+  creator: { id: "c1", handle: p.creator.handle, review_status: "approved" },
   brand: null,
-};
+});

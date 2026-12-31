@@ -7,7 +7,7 @@ Key pages: `decisions/mvp-scope`, `decisions/mvp-validation-plan`, `decisions/pr
 ## Stack
 
 Next.js 16 (App Router, Turbopack, Cache Components) · TypeScript · Tailwind v4 + shadcn/ui (Base UI primitives, `base-maia` style, Hugeicons) · Supabase (Postgres, Auth, Storage, RLS)
-· TanStack Query · zod v4 · react-hook-form · next-intl v4 (az default, ru, en) · PostHog · Resend · Vercel.
+· TanStack Query · zod v4 · react-hook-form · next-intl v4 (az default, ru, en) · PostHog · Resend · Coolify (our own server).
 
 ## Architecture rules (non-negotiable)
 
@@ -69,6 +69,18 @@ Full text and reasons: wiki `decisions/client-state-rules`; the audit behind it:
 - **Guards** (`RoleGate`, onboarding) act only on a settled `me`. Proxy redirects are hints; the router can replay them.
 - **Mutations:** server returned the entity → `setQueryData`; otherwise invalidate every view it touches (mine, own,
   detail, board), no wider. If navigation follows, return/await the invalidation in `onSuccess`.
+
+## Business decisions are tests (non-negotiable, founder 2026-12-31)
+
+- **Test first.** A new or changed business decision starts with a test that fails, then the code that makes it pass.
+  Name the decision in the test ("D34" in the feature's spec).
+- **Decision tests are locked.** Files in `scripts/decision-tests.txt` are never edited, weakened, skipped or deleted to get
+  a change through. Red means the change broke a decision: fix the change. Adding tests is always fine.
+- **Only the founder changes a decision.** When they say so, in their own words for that decision, update the spec, the test
+  and the code together, and put `Decision-change: <what they decided>` in the commit message. Not sure: ask.
+- `pnpm test`, `pnpm test:ui` and `pnpm test:locked` run on every push (`.github/workflows/ui-tests.yml`). The last one fails
+  when a line of a locked test was changed or removed without that commit line.
+- A feature that gets decision tests adds its files to the list. So far: the creator's page.
 
 ## Copywriting (must, everywhere)
 
