@@ -12,7 +12,7 @@
     "test:rls": "bash scripts/test-rls.sh",
     "test:e2e": "playwright test",
     "test:locked": "bash scripts/check-decision-tests.sh",
-    "test:ui": "playwright test portfolio translated-page",
+    "test:ui": "playwright test portfolio translated-page --fully-parallel --workers=3",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "db:start": "supabase start",

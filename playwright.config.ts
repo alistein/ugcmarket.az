@@ -23,7 +23,7 @@ export default defineConfig({
     trace: "retain-on-failure",
     locale: "az-AZ",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], channel: process.env.E2E_CHANNEL } }],
   webServer: {
     // Emails on (code screens visible); its own port so it never clashes with your `pnpm dev`.
     command: PROD

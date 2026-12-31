@@ -46,6 +46,8 @@ jobs:
       # The sample pages never call Supabase; the app only wants the values to be there.
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_ANON_KEY: none
+      # The Chrome that is already on the machine: no download.
+      E2E_CHANNEL: chrome
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -54,7 +56,6 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm test:ui
       - uses: actions/upload-artifact@v4
         if: failure()
