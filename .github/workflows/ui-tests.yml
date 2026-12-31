@@ -41,7 +41,12 @@ jobs:
 
   ui-tests:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
+    # Half of the tests on each of two machines, at the same time.
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [1, 2]
     env:
       # The sample pages never call Supabase; the app only wants the values to be there.
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
@@ -56,10 +61,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test:ui
+      - run: pnpm test:ui --shard=${{ matrix.half }}/2
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: ui-test-results
+          name: ui-test-results-${{ matrix.half }}
           path: test-results
           retention-days: 7
