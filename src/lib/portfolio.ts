@@ -1,16 +1,9 @@
-import type {
-  Portfolio,
-  PortfolioFolder,
-  PortfolioFolderPage,
-  PortfolioSort,
-  PortfolioStats,
-  PortfolioVideo,
-} from "@/schemas";
+import type { PortfolioSort, PortfolioStats, PortfolioVideo } from "@/schemas";
 import { splitLocale } from "./auth-routes";
 
 /**
  * Pure rules of the creator portfolio, shared by the server (public reads) and the browser (the owner's
- * preview), so a brand and the creator can't see different numbers. Unit-tested.
+ * preview), so a brand and the creator can't see different numbers. Unit-tested. Folders: portfolio-folders.ts.
  */
 
 /** 1800000 → "1,8M", 18300 → "18,3K", 312000 → "312K". Comma decimals, a point in English. */
@@ -107,79 +100,6 @@ export const nameSlug = (name: string) =>
     .replace(/[əışçğöü]/g, (c) => LATIN[c]!)
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-
-/** Where "Hamısı" and "Əməkdaşlıqlar" open: /@aysel/butun-videolar and /@aysel/emekdasliqlar. */
-export const ALL_VIDEOS_SLUG = "butun-videolar";
-export const COLLABS_SLUG = "emekdasliqlar";
-
-/** Names a creator can't give their own folder: they would take the link of one of ours. */
-export const isReservedFolderName = (name: string) =>
-  [ALL_VIDEOS_SLUG, COLLABS_SLUG].includes(nameSlug(name));
-
-const autoFolder = (
-  kind: "all" | "collabs",
-  name: string,
-  slug: string,
-  videos: PortfolioVideo[],
-): PortfolioFolder => {
-  const stats = portfolioStats(videos);
-  return {
-    id: kind,
-    kind,
-    name,
-    slug,
-    description: null,
-    item_ids: sortVideos(videos, "new").map((v) => v.id),
-    video_count: videos.length,
-    total_views: stats.metric === "views" ? stats.total : null,
-  };
-};
-
-/**
- * The folders that fill themselves, newest video first, always before the creator's own: "Hamısı" with every
- * video, and "Əməkdaşlıqlar" with the ones made for a brand, from the first such video on. They are not in the
- * database, so they can't be renamed, reordered or deleted. The pages show their names in their own language.
- * "Hamısı" has no card on the profile, only its page, for the links already sent (founder, 2026-12-28).
- */
-export function autoFolders(videos: PortfolioVideo[]): PortfolioFolder[] {
-  const collabs = videos.filter((v) => v.brand_ids.length > 0);
-  return [
-    autoFolder("all", "Hamısı", ALL_VIDEOS_SLUG, videos),
-    ...(collabs.length ? [autoFolder("collabs", "Əməkdaşlıqlar", COLLABS_SLUG, collabs)] : []),
-  ];
-}
-
-export const isAutoFolder = (f: Pick<PortfolioFolder, "kind">) => f.kind === "all" || f.kind === "collabs";
-
-/**
- * What anyone but the owner sees: no empty folders, and only brands with a video, because the video is
- * the proof (spec 5: brands are not verified).
- */
-export function publicPortfolio(p: Portfolio): Portfolio {
-  return {
-    ...p,
-    editable: false,
-    folders: p.folders.filter((f) => f.video_count > 0),
-    brands: p.brands.filter((b) => b.video_count > 0),
-  };
-}
-
-/** One folder's page, cut out of the whole portfolio. null: no such folder. */
-export function folderPage(p: Portfolio, slug: string): PortfolioFolderPage | null {
-  const folder = p.folders.find((f) => f.slug === slug);
-  if (!folder) return null;
-  const byId = new Map(p.videos.map((v) => [v.id, v]));
-  const videos = folder.item_ids.flatMap((id) => byId.get(id) ?? []);
-  const brandIds = new Set(videos.flatMap((v) => v.brand_ids));
-  return {
-    creator: p.creator,
-    totals: p.stats,
-    folder,
-    stats: { ...portfolioStats(videos), refreshed_at: p.stats.refreshed_at },
-    videos,
-    brands: p.brands.filter((b) => brandIds.has(b.id)),
-  };
-}
 
 /**
  * Where a portfolio link is served from: "/az/@aysel/gozellik" → "/az/creator/aysel/gozellik" (a folder

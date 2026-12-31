@@ -27,7 +27,7 @@ import { TeamPage } from "@/features/team/components/team-page";
 import { type InvitePreview, type Team, teamKeys } from "@/features/team/hooks";
 import { meKeys } from "@/features/me/keys";
 import { portfolioKeys } from "@/features/portfolio/keys";
-import { publicPortfolio } from "@/lib/portfolio";
+import { publicPortfolio } from "@/lib/portfolio-folders";
 import { SAMPLES } from "../../portfolio/sample-data";
 
 /**

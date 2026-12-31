@@ -1,6 +1,6 @@
 import "server-only";
 import type { z } from "zod";
-import { ALL_VIDEOS_SLUG, COLLABS_SLUG, folderPage, publicPortfolio } from "@/lib/portfolio";
+import { ALL_VIDEOS_SLUG, COLLABS_SLUG, folderPage, publicPortfolio } from "@/lib/portfolio-folders";
 import type {
   CreatorViewSource,
   FolderInput,

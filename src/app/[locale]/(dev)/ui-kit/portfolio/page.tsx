@@ -14,7 +14,7 @@ import { PortfolioPage } from "@/features/portfolio/components/portfolio-page";
 import { PortfolioNotFound, PortfolioSkeleton } from "@/features/portfolio/components/status";
 import { useMyPortfolio } from "@/features/portfolio/hooks";
 import { portfolioKeys } from "@/features/portfolio/keys";
-import { folderPage, publicPortfolio } from "@/lib/portfolio";
+import { folderPage, publicPortfolio } from "@/lib/portfolio-folders";
 import type { Portfolio } from "@/schemas";
 import { createSampleApi, SAMPLE_CREATOR } from "./sample-api";
 import { SAMPLES, video } from "./sample-data";

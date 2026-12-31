@@ -128,6 +128,10 @@ Follow the `ugc-copywriting` skill (`.agents/skills/ugc-copywriting/SKILL.md`) f
 - **Creator portfolio** (`/@handle`, spec `docs/specs/creator-portfolio.md`): one page for the public and for the owner
   (`src/features/portfolio`). The left column must fit the window whole on computers: check it at 1366×640 after adding
   anything to it (`short`, `shorter`, `shortest` variants). Preview without signing in: `/ui-kit/portfolio` (dev only).
+  **Empty sections are placeholders for the creator only** (founder, 2026-12-31): "Əməkdaşlıq etdiyi brendlər" and
+  "Əməkdaşlıqlar" always show on the owner's page, with a "+" while empty, and never show empty in the public view
+  (brands, visitors, "Brend kimi bax"). These rules live in `src/lib/portfolio-folders.ts`, not in components; a change
+  there needs a test case.
   It is also the creator's home: `/me` only redirects there. Link to it with `myPagePath(handle)`, never `/me`.
 - Product-level components (e.g. `CampaignCard`, `CreatorBadge`) go in `src/features/<domain>/components`; shared composites in `src/components/shared`.
 

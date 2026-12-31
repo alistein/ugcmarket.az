@@ -1,21 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { Portfolio, PortfolioVideo } from "@/schemas";
+import type { PortfolioVideo } from "@/schemas";
 import {
-  ALL_VIDEOS_SLUG,
-  autoFolders,
-  COLLABS_SLUG,
-  isAutoFolder,
   brandName,
   captionTitle,
   daysSince,
-  folderPage,
   formatCount,
   myPagePath,
   portfolioRoute,
   portfolioStats,
-  publicPortfolio,
   sortVideos,
 } from "./portfolio";
+import { autoFolders } from "./portfolio-folders";
 
 const video = (id: string, v: Partial<PortfolioVideo> = {}): PortfolioVideo => ({
   id,
@@ -166,145 +161,6 @@ describe("portfolioRoute", () => {
   it("leaves everything else alone", () => {
     for (const p of ["/@aysel", "/az", "/az/@", "/az/campaigns/@x", "/az/@a/b/c", "/az/creator/aysel"])
       expect(portfolioRoute(p)).toBeNull();
-  });
-});
-
-const portfolio: Portfolio = {
-  creator: {
-    id: "c",
-    handle: "aysel",
-    display_name: "Aysel",
-    avatar_url: null,
-    city: "baku",
-    bio: null,
-    categories: [],
-    shoot_options: [],
-    paid_open: true,
-    barter_open: false,
-    repost_open: false,
-    review_status: "approved",
-    instagram: null,
-  },
-  videos: [
-    video("a", { views: 100, brand_ids: ["b1"] }),
-    video("b", { views: 300, brand_ids: ["b1", "b2"] }),
-    video("c", { views: 1000 }),
-  ],
-  stats: {
-    metric: "views",
-    total: 1400,
-    average: 467,
-    best: 1000,
-    video_count: 3,
-    measured: 3,
-    on_brand_pages: 0,
-    refreshed_at: null,
-  },
-  brands: [
-    {
-      id: "b1",
-      name: "A",
-      avatar_url: null,
-      handle: "a",
-      via_ugcmarket: false,
-      editable: true,
-      video_count: 2,
-    },
-    {
-      id: "b2",
-      name: "B",
-      avatar_url: null,
-      handle: null,
-      via_ugcmarket: true,
-      editable: false,
-      video_count: 1,
-    },
-    {
-      id: "b3",
-      name: "C",
-      avatar_url: null,
-      handle: "c",
-      via_ugcmarket: false,
-      editable: true,
-      video_count: 0,
-    },
-  ],
-  folders: [
-    {
-      id: "f1",
-      kind: "best",
-      name: "Ən yaxşı işlər",
-      slug: "en-yaxsi-isler",
-      description: null,
-      item_ids: ["b", "a"],
-      video_count: 2,
-      total_views: 400,
-    },
-    {
-      id: "f2",
-      kind: "personal",
-      name: "Şəxsi",
-      slug: "shexsi",
-      description: null,
-      item_ids: [],
-      video_count: 0,
-      total_views: null,
-    },
-  ],
-  editable: true,
-};
-
-describe("publicPortfolio", () => {
-  it("hides empty folders and brands without a video", () => {
-    const p = publicPortfolio(portfolio);
-    expect(p.folders.map((f) => f.id)).toEqual(["f1"]);
-    expect(p.brands.map((b) => b.id)).toEqual(["b1", "b2"]);
-    expect(p.editable).toBe(false);
-  });
-});
-
-describe("folderPage", () => {
-  it("counts only the folder's own videos, in the creator's order", () => {
-    const page = folderPage(portfolio, "en-yaxsi-isler")!;
-    expect(page.videos.map((v) => v.id)).toEqual(["b", "a"]);
-    expect(page.stats).toMatchObject({ total: 400, average: 200, best: 300, video_count: 2 });
-    expect(page.totals).toMatchObject({ total: 1400 });
-  });
-  it("is null for a folder that isn't there", () => expect(folderPage(portfolio, "x")).toBeNull());
-});
-
-describe("autoFolders", () => {
-  const videos = ["a", "b", "c"].map((id, i) => ({
-    ...portfolio.videos[0],
-    id,
-    views: 10 * (i + 1),
-    foreign: false,
-    posted_at: `2026-06-0${i + 1}T00:00:00Z`,
-    brand_ids: id === "b" ? [] : ["b1"],
-  }));
-  it("starts with every video, newest first", () => {
-    const [all] = autoFolders(videos);
-    expect(all).toMatchObject({ kind: "all", slug: ALL_VIDEOS_SLUG, video_count: 3, total_views: 60 });
-    expect(all.item_ids).toEqual(["c", "b", "a"]);
-  });
-  it("collects the videos made for brands, from the first one on", () => {
-    const [, collabs] = autoFolders(videos);
-    expect(collabs).toMatchObject({ kind: "collabs", slug: COLLABS_SLUG, video_count: 2, total_views: 40 });
-    expect(collabs.item_ids).toEqual(["c", "a"]);
-    expect(autoFolders([videos[1]]).map((f) => f.kind)).toEqual(["all"]);
-  });
-  it("counts a video made for two brands once", () => {
-    const two = [{ ...videos[0], brand_ids: ["b1", "b2"] }];
-    expect(autoFolders(two)[1].item_ids).toEqual(["a"]);
-  });
-  it("are ours, unlike the creator's folders", () => {
-    expect(autoFolders(videos).every(isAutoFolder)).toBe(true);
-    expect(portfolio.folders.some(isAutoFolder)).toBe(false);
-  });
-  it("is hidden from brands while there is no video", () => {
-    const p = { ...portfolio, videos: [], folders: autoFolders([]) };
-    expect(p.folders).toHaveLength(1);
-    expect(publicPortfolio(p).folders).toEqual([]);
   });
 });
 

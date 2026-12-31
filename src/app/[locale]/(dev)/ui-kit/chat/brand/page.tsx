@@ -16,7 +16,7 @@ import { MessagesPage, THREAD_PAGE } from "@/features/chat/components/messages-p
 import type { ChatListing } from "@/features/chat/types";
 import { creatorKeys } from "@/features/creators/hooks";
 import { portfolioKeys } from "@/features/portfolio/keys";
-import { publicPortfolio } from "@/lib/portfolio";
+import { publicPortfolio } from "@/lib/portfolio-folders";
 import { SAMPLES } from "../../portfolio/sample-data";
 import { meKeys } from "@/features/me/keys";
 import { usePathname, useRouter } from "@/i18n/navigation";

@@ -1,4 +1,5 @@
-import { autoFolders, captionTitle, latestDate, portfolioStats } from "@/lib/portfolio";
+import { captionTitle, latestDate, portfolioStats } from "@/lib/portfolio";
+import { autoFolders } from "@/lib/portfolio-folders";
 import {
   isEnabledNetwork,
   type FolderKind,

@@ -52,7 +52,7 @@ From the founders' look at the built page, 2026-12-28:
   (`autoFolders`), not in the database, so it can't be renamed, reordered or deleted, and no other folder
   can take its name.
 - D24. The statistics have no video count, for the owner or for brands: the videos' heading already shows it.
-- D25. No brands yet: the "Əməkdaşlıq etdiyi brendlər" section and the brand count are not shown at all, to
+- D25. (For the owner replaced by D40.) No brands yet: the "Əməkdaşlıq etdiyi brendlər" section and the brand count are not shown at all, to
   brands or to the owner. The owner adds the first brand while editing a video ("Hansı brend üçün çəkilib")
   or from the empty "Əməkdaşlıqlar" section (D35).
 - D26. A green check stands after the name of a creator UGCMarket has approved, on the profile and on folder
@@ -99,6 +99,13 @@ From the founders' look at the built page, 2026-12-28:
 - D38. "Haqqında" in the brand's applicant window has the same design (founder, 2026-12-28): the listing and the
   creator's message stay on top, then topics, bio, statistics, brands, "Əməkdaşlıqlar", "Portfoliolar", videos and
   terms (`PortfolioPeek`). A brand or a folder shows its videos right there, and a video opens over the window.
+- D39. "Əməkdaşlıqlar" is a folder, the first card in "Portfoliolar", not a section (founder, 2026-12-29; replaces
+  the sections of D35), and it always exists (2026-12-31; before: only from the first linked video on, so a creator
+  without one couldn't find it). While no video is linked to a brand, the owner sees it as a placeholder with a "+":
+  "Brend əlavə et", or "Video seçin" when they have a brand without videos. Its page opens for them too. Brands,
+  visitors and "Brend kimi bax" don't see it empty; its link leads them to "Hamısı".
+- D40. "Əməkdaşlıq etdiyi brendlər" is always on the owner's page: without a brand it is a "+" alone, "Brend əlavə
+  et" (founder, 2026-12-31; replaces D25 for the owner). Brands and visitors still don't see it empty.
 
 Defaults chosen while building, open to change:
 
@@ -128,7 +135,8 @@ Until the migration is applied the page works without folders and brands, and th
 
 ## Code
 
-- Counting, formatting and links, without a server: `src/lib/portfolio.ts`.
+- Counting, formatting and links, without a server: `src/lib/portfolio.ts`. Every rule about folders (which exist,
+  who sees them, the cards and the placeholder): `src/lib/portfolio-folders.ts`.
 - Reads and writes: `src/server/services/portfolio.ts`, `portfolio-build.ts`, `portfolio-links.ts`.
 - API: `GET /api/creators/[handle]/portfolio[/folder]`; the owner's under `/api/creators/me/portfolio`.
   Every change answers with the whole portfolio.

@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { sortVideos } from "@/lib/portfolio";
+import { showsBrands } from "@/lib/portfolio-folders";
 import type { Portfolio } from "@/schemas";
 import { useFolderName } from "../hooks";
 import { Bio, Terms, Topics } from "./profile-column";
@@ -62,11 +63,13 @@ export function PortfolioPeek({ portfolio: p }: { portfolio: Portfolio }) {
           {p.stats.total != null && <StatsRow stats={p.stats} source />}
         </div>
       )}
-      <BrandsSection
-        brands={p.brands}
-        selected={brand?.id ?? null}
-        onSelect={(id) => select(id ? { kind: "brand", id } : null)}
-      />
+      {showsBrands(p, { editing: false }) && (
+        <BrandsSection
+          brands={p.brands}
+          selected={brand?.id ?? null}
+          onSelect={(id) => select(id ? { kind: "brand", id } : null)}
+        />
+      )}
       <FoldersSection
         portfolio={p}
         selected={folder?.id ?? null}

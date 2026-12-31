@@ -20,11 +20,13 @@ import { usePendingPortfolioUrls } from "@/features/creators/hooks";
 import { CreatorChatProvider } from "@/features/chat/creator-chat-provider";
 import { useMe } from "@/features/me/hooks";
 import { Link, useRouter } from "@/i18n/navigation";
-import { isAutoFolder, portfolioPath, sortVideos } from "@/lib/portfolio";
+import { portfolioPath, sortVideos } from "@/lib/portfolio";
+import { brandToFill, isAutoFolder } from "@/lib/portfolio-folders";
 import { cn } from "@/lib/utils";
 import {
   type Portfolio,
   PORTFOLIO_SORTS,
+  type PortfolioBrand,
   type PortfolioFolderPage as FolderData,
   type PortfolioSort,
 } from "@/schemas";
@@ -59,7 +61,9 @@ export function FolderPage({
   const router = useRouter();
   const [params, setParams] = useShallowParams();
   const video = useVideoParam();
-  const [sheet, setSheet] = useState<"edit" | "video" | "brand" | null>(null);
+  const [sheet, setSheet] = useState<"edit" | "video" | "brand" | "editBrand" | null>(null);
+  // The brand whose videos are being chosen. Kept while its window closes.
+  const [edited, setEdited] = useState<PortfolioBrand | null>(null);
   const pending = usePendingPortfolioUrls();
   const { data: me } = useMe();
   const { creator: c, folder: f, stats: s, totals } = page;
@@ -72,6 +76,16 @@ export function FolderPage({
     : f.kind === "collabs"
       ? ({ sheet: "brand", icon: Add01Icon, label: "owner.addBrand" } as const)
       : ({ sheet: "edit", icon: PencilEdit02Icon, label: "owner.edit" } as const);
+  // What an empty folder needs first.
+  const toFill = editing && f.kind === "collabs" ? brandToFill(editing) : null;
+  const fill =
+    f.kind === "collabs"
+      ? toFill
+        ? ({ sheet: "editBrand", label: "folderPage.chooseVideos" } as const)
+        : ({ sheet: "brand", label: "owner.addBrand" } as const)
+      : editing?.videos.length
+        ? ({ sheet: "edit", label: "folderPage.chooseVideos" } as const)
+        : ({ sheet: "video", label: "owner.addVideo" } as const);
   const link = useShareLink({ handle: c.handle, folder: f.slug, title: `${name} · ${c.display_name}` });
   // The owner looking as a brand stays in that view on the way back.
   const home = portfolioPath(c.handle) + (params.get("view") === "public" ? "?view=public" : "");
@@ -254,8 +268,13 @@ export function FolderPage({
                   {t(editing ? "folderPage.ownerEmpty" : "folderPage.empty")}
                 </p>
                 {editing && (
-                  <Button onClick={() => setSheet(editing.videos.length ? "edit" : "video")}>
-                    {t(editing.videos.length ? "folderPage.chooseVideos" : "owner.addVideo")}
+                  <Button
+                    onClick={() => {
+                      setEdited(toFill);
+                      setSheet(fill.sheet);
+                    }}
+                  >
+                    {t(fill.label)}
                   </Button>
                 )}
               </div>
@@ -291,6 +310,14 @@ export function FolderPage({
             folderIds={isAutoFolder(f) ? undefined : [f.id]}
           />
           <BrandSheet portfolio={editing} open={sheet === "brand"} onClose={() => setSheet(null)} />
+          {edited && (
+            <BrandSheet
+              portfolio={editing}
+              brand={editing.brands.find((b) => b.id === edited.id) ?? edited}
+              open={sheet === "editBrand"}
+              onClose={() => setSheet(null)}
+            />
+          )}
         </>
       )}
     </div>

@@ -15,7 +15,8 @@ import { Button } from "@/components/ui/button";
 import { AddPortfolioSheet } from "@/features/creators/components/portfolio-editor";
 import { useMyCreator, usePendingPortfolioUrls } from "@/features/creators/hooks";
 import { Link } from "@/i18n/navigation";
-import { portfolioPath, publicPortfolio, sortVideos } from "@/lib/portfolio";
+import { portfolioPath, sortVideos } from "@/lib/portfolio";
+import { publicPortfolio, showsBrands } from "@/lib/portfolio-folders";
 import { cn } from "@/lib/utils";
 import type { Portfolio, PortfolioBrand, PortfolioFolder } from "@/schemas";
 import { useShallowParams, useVideoParam } from "../hooks";
@@ -120,21 +121,26 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
         <div className="flex min-w-0 flex-col gap-9 lg:gap-12">
           {isOwner && <OwnerNote portfolio={p} asBrand={asBrand} className="hidden lg:-mb-6 lg:block" />}
           {owner && profile && <ProfileProgress creator={profile} onAddVideo={() => setSheet("video")} />}
-          <BrandsSection
-            brands={p.brands}
-            selected={brand?.id ?? null}
-            onSelect={selectBrand}
-            onAdd={canEdit ? () => setSheet("brand") : undefined}
-            onEdit={canEdit ? editBrand : undefined}
-          />
+          {showsBrands(p, { editing: owner }) && (
+            <BrandsSection
+              brands={p.brands}
+              selected={brand?.id ?? null}
+              onSelect={selectBrand}
+              onAdd={canEdit ? () => setSheet("brand") : undefined}
+              onEdit={canEdit ? editBrand : undefined}
+            />
+          )}
           <FoldersSection
             portfolio={p}
-            onAdd={canEdit ? () => setSheet("folder") : undefined}
-            onManage={
-              canEdit
-                ? (f, action) => {
-                    setManaged(f);
-                    setSheet(action);
+            editing={
+              owner
+                ? {
+                    onNew: () => setSheet("folder"),
+                    onCollab: (b) => (b ? editBrand(b) : setSheet("brand")),
+                    onManage: (f, action) => {
+                      setManaged(f);
+                      setSheet(action);
+                    },
                   }
                 : undefined
             }

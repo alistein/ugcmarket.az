@@ -5,7 +5,8 @@ import { useEffect } from "react";
 import { useMyCreator } from "@/features/creators/hooks";
 import { useMe } from "@/features/me/hooks";
 import { useRouter } from "@/i18n/navigation";
-import { folderPage, portfolioPath } from "@/lib/portfolio";
+import { portfolioPath } from "@/lib/portfolio";
+import { folderPage, publicPortfolio } from "@/lib/portfolio-folders";
 import { ownsPage, useMyPortfolio, usePortfolio, usePortfolioFolder, useShallowParams } from "../hooks";
 import { FolderPage } from "./folder-page";
 import { PortfolioPage } from "./portfolio-page";
@@ -47,7 +48,10 @@ export function PortfolioFolderView() {
   const [params] = useShallowParams();
   const router = useRouter();
   const mine = useMyPortfolio(ready && isOwner);
-  const own = mine.data ? folderPage(mine.data, folder.toLowerCase()) : null;
+  // Looking as a brand, the owner gets no empty folder either: the public read says what brands get instead.
+  const asBrand = params.get("view") === "public";
+  const seen = mine.data && asBrand ? publicPortfolio(mine.data) : mine.data;
+  const own = seen ? folderPage(seen, folder.toLowerCase()) : null;
   // The owner opening a link from before a rename: only the public read knows the old names.
   const pub = usePortfolioFolder(handle, folder, viewerId, ready && (!isOwner || (!!mine.data && !own)));
   const page = own ?? pub.data;
@@ -56,13 +60,10 @@ export function PortfolioFolderView() {
   const slug = page?.folder.slug;
   const moved = !!slug && slug !== folder.toLowerCase();
   useEffect(() => {
-    if (moved) router.replace(portfolioPath(handle, slug));
-  }, [moved, handle, slug, router]);
+    if (moved) router.replace(portfolioPath(handle, slug) + (asBrand ? "?view=public" : ""));
+  }, [moved, handle, slug, asBrand, router]);
 
-  if (page)
-    return (
-      <FolderPage page={page} editing={own && params.get("view") !== "public" ? mine.data : undefined} />
-    );
+  if (page) return <FolderPage page={page} editing={own && !asBrand ? mine.data : undefined} />;
   if (pub.isError || mine.isError) return <PortfolioNotFound handle={handle} />;
   return <PortfolioSkeleton folder />;
 }
