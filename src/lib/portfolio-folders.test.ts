@@ -11,6 +11,7 @@ import {
   isAutoFolder,
   isReservedFolderName,
   publicPortfolio,
+  showsBrands,
 } from "./portfolio-folders";
 
 const video = (id: string, brand_ids: string[] = [], v: Partial<PortfolioVideo> = {}): PortfolioVideo => ({
@@ -174,6 +175,22 @@ describe("folderCards: what brands and visitors see", () => {
       { folder: { id: "collabs" }, manageable: false },
       { folder: { id: "x" }, manageable: false },
     ]);
+  });
+});
+
+describe("showsBrands", () => {
+  it("is always there for the owner, also without a brand or a video", () => {
+    expect(showsBrands(portfolio(), { editing: true })).toBe(true);
+    expect(showsBrands(portfolio({ brands: [brand("b1")] }), { editing: true })).toBe(true);
+  });
+  it("is there for others only with a brand that has a video", () => {
+    const seen = (p: Portfolio) => showsBrands(publicPortfolio(p), { editing: false });
+    expect(seen(portfolio())).toBe(false);
+    expect(seen(portfolio({ brands: [brand("b1")] }))).toBe(false);
+    expect(seen(portfolio({ videos: [video("a", ["b1"])], brands: [brand("b1")] }))).toBe(true);
+  });
+  it("has no empty row while the database can't save a brand", () => {
+    expect(showsBrands(portfolio({ editable: false }), { editing: true })).toBe(false);
   });
 });
 

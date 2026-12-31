@@ -16,7 +16,7 @@ import { AddPortfolioSheet } from "@/features/creators/components/portfolio-edit
 import { useMyCreator, usePendingPortfolioUrls } from "@/features/creators/hooks";
 import { Link } from "@/i18n/navigation";
 import { portfolioPath, sortVideos } from "@/lib/portfolio";
-import { publicPortfolio } from "@/lib/portfolio-folders";
+import { publicPortfolio, showsBrands } from "@/lib/portfolio-folders";
 import { cn } from "@/lib/utils";
 import type { Portfolio, PortfolioBrand, PortfolioFolder } from "@/schemas";
 import { useShallowParams, useVideoParam } from "../hooks";
@@ -121,13 +121,15 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
         <div className="flex min-w-0 flex-col gap-9 lg:gap-12">
           {isOwner && <OwnerNote portfolio={p} asBrand={asBrand} className="hidden lg:-mb-6 lg:block" />}
           {owner && profile && <ProfileProgress creator={profile} onAddVideo={() => setSheet("video")} />}
-          <BrandsSection
-            brands={p.brands}
-            selected={brand?.id ?? null}
-            onSelect={selectBrand}
-            onAdd={canEdit ? () => setSheet("brand") : undefined}
-            onEdit={canEdit ? editBrand : undefined}
-          />
+          {showsBrands(p, { editing: owner }) && (
+            <BrandsSection
+              brands={p.brands}
+              selected={brand?.id ?? null}
+              onSelect={selectBrand}
+              onAdd={canEdit ? () => setSheet("brand") : undefined}
+              onEdit={canEdit ? editBrand : undefined}
+            />
+          )}
           <FoldersSection
             portfolio={p}
             editing={

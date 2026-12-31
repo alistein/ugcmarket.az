@@ -63,8 +63,8 @@ const ROW =
 /**
  * Brands the creator worked with. A tap shows the videos made for that brand (the proof: brands are not
  * verified). The owner also sees brands without a video yet, and a tap on one opens its editor to add them
- * (founder, 2026-12-29); new brands are added here too. No brands at all: no section, for the owner too
- * (founders, 2026-12-28). They add the first one while editing a video.
+ * (founder, 2026-12-29); new brands are added here too. Without a brand the owner sees the "+" alone and
+ * nobody else sees the section: `showsBrands` (lib/portfolio-folders.ts), asked by the page.
  */
 export function BrandsSection({
   brands,
@@ -81,7 +81,6 @@ export function BrandsSection({
 }) {
   const t = useTranslations("portfolio.brands");
   const [all, setAll] = useState(false);
-  if (!brands.length) return null;
   const item =
     "group w-19 shrink-0 snap-start rounded-2xl text-center outline-none [transition:scale_160ms_var(--ease-out)] active:scale-[0.97] lg:w-21";
   const logo =
@@ -91,7 +90,7 @@ export function BrandsSection({
     <section>
       <SectionHead
         title={t("title")}
-        count={brands.length}
+        count={brands.length || undefined}
         action={
           // Only when the row really hides something: 4 fit on a phone, 8 on a computer.
           brands.length > 4 && (

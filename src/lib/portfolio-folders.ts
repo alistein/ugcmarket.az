@@ -8,8 +8,8 @@ import type {
 import { nameSlug, portfolioStats, sortVideos } from "./portfolio";
 
 /**
- * Every rule about the folders of a creator portfolio, in one place: which exist, who sees them, what the
- * "Portfoliolar" row shows and where an empty "Əməkdaşlıqlar" leads. The server, the pages and the samples
+ * Every rule about the folders and the brands row of a creator portfolio, in one place: which exist, who sees
+ * them, what the "Portfoliolar" row shows and where an empty "Əməkdaşlıqlar" leads. The server, the pages and the samples
  * ask here; components only draw the answer. No I/O, unit-tested (portfolio-folders.test.ts).
  *
  * "Əməkdaşlıqlar" always exists. While no video is linked to a brand:
@@ -98,6 +98,13 @@ export function folderPage(p: Portfolio, slug: string): PortfolioFolderPage | nu
  */
 export const brandToFill = (p: Pick<Portfolio, "brands">): PortfolioBrand | null =>
   p.brands.find((b) => b.editable && b.video_count === 0) ?? null;
+
+/**
+ * Whether "Əməkdaşlıq etdiyi brendlər" is on the page. The owner always has it, without a brand as a "+" alone
+ * (founder, 2026-12-31); brands and visitors only when there is a brand to show.
+ */
+export const showsBrands = (p: Portfolio, { editing }: { editing: boolean }): boolean =>
+  p.brands.length > 0 || (editing && p.editable);
 
 export type FolderCard =
   /** `manageable`: the owner's "⋯", only on folders of their own. */
