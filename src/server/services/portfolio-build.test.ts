@@ -153,9 +153,9 @@ describe("folders and followers", () => {
     const p = buildPortfolio(
       rows({ folders: [folder("second", 1, []), folder("first", 0, ["a", "b"])] }, items),
     );
-    expect(p.folders.map((f) => f.id)).toEqual(["all", "first", "second"]);
-    expect(p.folders[1]).toMatchObject({ item_ids: ["b", "a"], total_views: 3 });
-    expect(p.folders[2]).toMatchObject({ video_count: 0, total_views: null });
+    expect(p.folders.map((f) => f.id)).toEqual(["all", "collabs", "first", "second"]);
+    expect(p.folders[2]).toMatchObject({ item_ids: ["b", "a"], total_views: 3 });
+    expect(p.folders[3]).toMatchObject({ video_count: 0, total_views: null });
     expect(buildPortfolio(rows({ folders: null, brands: null }))).toMatchObject({
       editable: false,
       folders: [],
@@ -166,7 +166,8 @@ describe("folders and followers", () => {
     const [all, ...rest] = buildPortfolio(rows({ folders: [] }, items)).folders;
     expect(all).toMatchObject({ kind: "all", slug: "butun-videolar", video_count: 2, total_views: 3 });
     expect([...all.item_ids].sort()).toEqual(["a", "b"]);
-    expect(rest).toEqual([]);
+    // "Əməkdaşlıqlar" is there from the start, empty.
+    expect(rest).toMatchObject([{ kind: "collabs", video_count: 0, item_ids: [] }]);
   });
   it("collects a brand's videos and UGCMarket collaborations before the creator's own folders", () => {
     const linked = brand({ brand_id: null, portfolio_brand_items: [{ portfolio_item_id: "a" }] });

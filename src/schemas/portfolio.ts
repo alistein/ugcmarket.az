@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isReservedFolderName } from "@/lib/portfolio";
+import { isReservedFolderName } from "@/lib/portfolio-folders";
 import { SocialUsername } from "./creator";
 
 /**
@@ -109,7 +109,7 @@ export type PortfolioSort = (typeof PORTFOLIO_SORTS)[number];
 // ── What the reads answer with ───────────────────────────────────────────
 
 /**
- * "all" and "collabs" are made from the videos (autoFolders). The others are the three folders creators started
+ * "all" and "collabs" are made from the videos (lib/portfolio-folders.ts). The others are the three folders creators started
  * with until 2026-12-28: whoever had changed one keeps it as their own.
  */
 export type FolderKind = "all" | "collabs" | "best" | "brands" | "personal";

@@ -19,7 +19,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Link } from "@/i18n/navigation";
 import { thumb } from "@/lib/image";
-import { isAutoFolder, portfolioPath } from "@/lib/portfolio";
+import { portfolioPath } from "@/lib/portfolio";
+import { folderCards } from "@/lib/portfolio-folders";
 import { cn } from "@/lib/utils";
 import type { Portfolio, PortfolioBrand, PortfolioFolder, PortfolioVideo } from "@/schemas";
 import { useCount, useFolderName } from "../hooks";
@@ -151,35 +152,36 @@ const Plus = () => (
 );
 
 /**
- * "Portfoliolar": every folder is a page with its own link. "Əməkdaşlıqlar" is the first of them, not a section
- * of its own (founder, 2026-12-29); it fills itself and is there once a video is linked to a brand. "Hamısı" has
- * no card: every video is right below. The owner also sees empty folders and the "new" tile.
+ * "Portfoliolar": every folder is a page with its own link. Which cards there are is decided in
+ * `folderCards` (lib/portfolio-folders.ts); this only draws them. "Əməkdaşlıqlar" is the first, not a section
+ * of its own (founder, 2026-12-29), and until a video is linked to a brand the owner sees it as a placeholder.
  */
 export function FoldersSection({
   portfolio: p,
-  onAdd,
-  onManage,
+  editing,
   onOpen,
   selected,
   query = "",
 }: {
   portfolio: Portfolio;
-  onAdd?: () => void;
-  /** The owner's "⋯" on a card. */
-  onManage?: (folder: PortfolioFolder, action: FolderAction) => void;
+  /** The owner's tools. Omitted: the page as brands see it. */
+  editing?: {
+    onNew: () => void;
+    /** Fills "Əməkdaşlıqlar": the brand to choose videos for, or null to add one. */
+    onCollab: (brand: PortfolioBrand | null) => void;
+    /** "⋯" on a card. */
+    onManage: (folder: PortfolioFolder, action: FolderAction) => void;
+  };
   /** Shows the folder's videos in place instead of opening its page (the applicant window). */
   onOpen?: (folder: PortfolioFolder) => void;
   selected?: string | null;
   /** Kept on the folder links ("?view=public" while the owner looks as a brand). */
   query?: string;
 }) {
-  const t = useTranslations("portfolio.folders");
+  const t = useTranslations("portfolio");
   const nameOf = useFolderName();
-  const folders = p.folders.filter((f) => f.kind !== "all");
+  const cards = folderCards(p, { editing: !!editing });
   const videos = new Map(p.videos.map((v) => [v.id, v]));
-  // With "⋯" on it the whole card presses, not the link under the button.
-  const card =
-    "relative w-37 shrink-0 snap-start [transition:scale_160ms_var(--ease-out)] has-[>:is(a,[aria-pressed]):active]:scale-[0.97]";
   const inside = (f: PortfolioFolder) => (
     <>
       <FolderCover folder={f} videos={videos} selected={selected === f.id} />
@@ -187,33 +189,63 @@ export function FoldersSection({
       <FolderMeta folder={f} />
     </>
   );
-  const folderCard = (f: PortfolioFolder) => (
-    <li key={f.id} className={card}>
-      {onOpen ? (
-        <button
-          type="button"
-          aria-pressed={selected === f.id}
-          onClick={() => onOpen(f)}
-          className="group block w-full text-left outline-none"
-        >
-          {inside(f)}
-        </button>
-      ) : (
-        <Link href={portfolioPath(p.creator.handle, f.slug) + query} className="group block outline-none">
-          {inside(f)}
-        </Link>
-      )}
-      {/* "Əməkdaşlıqlar" fills itself: nothing in it to edit or delete. */}
-      {onManage && !isAutoFolder(f) && <FolderMenu name={f.name} onAction={(a) => onManage(f, a)} />}
-    </li>
-  );
-  if (!folders.length && !onAdd) return null;
+  if (!cards.length) return null;
   return (
     <section>
-      <SectionHead title={t("title")} count={folders.length || undefined} />
+      <SectionHead
+        title={t("folders.title")}
+        count={cards.filter((c) => c.type === "folder").length || undefined}
+      />
       <ul className={cn(ROW, "mt-3.5 lg:flex-wrap lg:gap-x-4 lg:gap-y-6")}>
-        {folders.map(folderCard)}
-        {onAdd && <AddTile title={t("new")} hint={t("newHint")} onClick={onAdd} />}
+        {cards.map((card) => {
+          if (card.type === "new")
+            return (
+              <AddTile
+                key="new"
+                title={t("folders.new")}
+                hint={t("folders.newHint")}
+                onClick={() => editing?.onNew()}
+              />
+            );
+          if (card.type === "collabs-placeholder")
+            return (
+              <AddTile
+                key="collabs"
+                title={t("folders.collabs")}
+                hint={t(card.brand ? "folderPage.chooseVideos" : "brands.add")}
+                onClick={() => editing?.onCollab(card.brand)}
+              />
+            );
+          const f = card.folder;
+          return (
+            // With "⋯" on it the whole card presses, not the link under the button.
+            <li
+              key={f.id}
+              className="relative w-37 shrink-0 snap-start [transition:scale_160ms_var(--ease-out)] has-[>:is(a,[aria-pressed]):active]:scale-[0.97]"
+            >
+              {onOpen ? (
+                <button
+                  type="button"
+                  aria-pressed={selected === f.id}
+                  onClick={() => onOpen(f)}
+                  className="group block w-full text-left outline-none"
+                >
+                  {inside(f)}
+                </button>
+              ) : (
+                <Link
+                  href={portfolioPath(p.creator.handle, f.slug) + query}
+                  className="group block outline-none"
+                >
+                  {inside(f)}
+                </Link>
+              )}
+              {editing && card.manageable && (
+                <FolderMenu name={f.name} onAction={(a) => editing.onManage(f, a)} />
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

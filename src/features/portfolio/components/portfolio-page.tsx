@@ -15,7 +15,8 @@ import { Button } from "@/components/ui/button";
 import { AddPortfolioSheet } from "@/features/creators/components/portfolio-editor";
 import { useMyCreator, usePendingPortfolioUrls } from "@/features/creators/hooks";
 import { Link } from "@/i18n/navigation";
-import { portfolioPath, publicPortfolio, sortVideos } from "@/lib/portfolio";
+import { portfolioPath, sortVideos } from "@/lib/portfolio";
+import { publicPortfolio } from "@/lib/portfolio-folders";
 import { cn } from "@/lib/utils";
 import type { Portfolio, PortfolioBrand, PortfolioFolder } from "@/schemas";
 import { useShallowParams, useVideoParam } from "../hooks";
@@ -129,12 +130,15 @@ export function PortfolioPage({ portfolio, isOwner }: { portfolio: Portfolio; is
           />
           <FoldersSection
             portfolio={p}
-            onAdd={canEdit ? () => setSheet("folder") : undefined}
-            onManage={
-              canEdit
-                ? (f, action) => {
-                    setManaged(f);
-                    setSheet(action);
+            editing={
+              owner
+                ? {
+                    onNew: () => setSheet("folder"),
+                    onCollab: (b) => (b ? editBrand(b) : setSheet("brand")),
+                    onManage: (f, action) => {
+                      setManaged(f);
+                      setSheet(action);
+                    },
                   }
                 : undefined
             }

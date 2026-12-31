@@ -1,5 +1,6 @@
 import type { MyCreator } from "@/features/creators/hooks";
-import { autoFolders, isAutoFolder, nameSlug, portfolioStats } from "@/lib/portfolio";
+import { nameSlug, portfolioStats } from "@/lib/portfolio";
+import { autoFolders, isAutoFolder } from "@/lib/portfolio-folders";
 import {
   type FolderInput,
   type FolderUpdate,
