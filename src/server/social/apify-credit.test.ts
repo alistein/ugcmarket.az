@@ -8,9 +8,14 @@ import { creditAlert, isApifyCreditError, LOW_USD, readCredit } from "./apify-cr
 const credit = (remaining_usd: number) => ({ remaining_usd, resets_at: null });
 
 describe("isApifyCreditError", () => {
-  it("knows both refusals we have seen", () => {
+  it("knows the refusals we have seen", () => {
     expect(isApifyCreditError('HTTP 403: { "message": "Monthly usage hard limit exceeded" }')).toBe(true);
     expect(isApifyCreditError('HTTP 402: { "type": "not-enough-usage-to-run-paid-actor" }')).toBe(true);
+  });
+  it("knows the monthly limit whatever the sentence says", () => {
+    const free =
+      'HTTP 403: { "error": { "type": "platform-feature-disabled", "message": "You\'ve used the $5 of monthly usage included in the Free plan." } }';
+    expect(isApifyCreditError(free)).toBe(true);
   });
   it("leaves other failures alone", () => {
     expect(isApifyCreditError("HTTP 502: Bad Gateway")).toBe(false);

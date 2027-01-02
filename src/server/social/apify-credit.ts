@@ -24,9 +24,12 @@ type Limits = {
   };
 };
 
-/** Apify refused to run because of money: 402 without credit, 403 at the account's monthly limit. */
+/**
+ * Apify refused to run because of money: 402 without credit, 403 `platform-feature-disabled` at the monthly
+ * limit. Match the type, not the sentence: the wording changed on 2027-01-01 and the alert came 12 hours late.
+ */
 export const isApifyCreditError = (message: string) =>
-  /HTTP 402|not-enough-usage|usage hard limit exceeded/i.test(message);
+  /HTTP 402|not-enough-usage|platform-feature-disabled|usage hard limit exceeded/i.test(message);
 
 export function readCredit(json: Limits): ApifyCredit | null {
   const max = json.data?.limits?.maxMonthlyUsageUsd;
