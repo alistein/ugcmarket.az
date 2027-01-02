@@ -84,7 +84,7 @@ export function BrandsSection({
   const item =
     "group w-19 shrink-0 snap-start rounded-2xl text-center outline-none [transition:scale_160ms_var(--ease-out)] active:scale-[0.97] lg:w-21";
   const logo =
-    "mx-auto size-17 rounded-[18px] shadow-(--shadow-soft) ring-1 ring-foreground/[0.07] group-focus-visible:ring-4 group-focus-visible:ring-ring/40";
+    "mx-auto size-17 rounded-[28%] shadow-(--shadow-soft) ring-1 ring-foreground/[0.07] group-focus-visible:ring-4 group-focus-visible:ring-ring/40";
   const name = "mt-2 block truncate text-xs font-medium";
   return (
     <section>

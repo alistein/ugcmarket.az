@@ -64,7 +64,7 @@ const LOGOS: Record<string, string> = {
   "San Tortino": "san-tortino-bakery",
   "Gül Təmizlik": "gul-temizlik",
   "DIV Academy": "div",
-  "Berg Drinks": "berg",
+  Decoliv: "decoliv",
   "189 Taksi": "189-taxi",
 };
 const BRANDS = Object.keys(LOGOS);
